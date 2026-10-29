@@ -4,6 +4,11 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
+# 모델·갤러리 폴더는 바이트 그대로 보존 (registry가 embedding.json·xml 해시로 모델을 식별함)
+rag/** -text
+models/** -text
+ros_ws/src/amr_vision/models/** -text
+
 # 가중치·바이너리 문서: Git LFS
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.bin filter=lfs diff=lfs merge=lfs -text
