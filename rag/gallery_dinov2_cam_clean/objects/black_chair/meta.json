@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "name": "black_chair",
+  "category": "obstacle",
+  "description": "black plastic chair with a perforated backrest and metal legs",
+  "images": [
+    {
+      "file": "001.jpg",
+      "box": [
+        1649.0,
+        1495.0,
+        1948.0,
+        1964.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_09.jpg",
+      "sha256": "e542cac7b49da9a859050b5f8f09210159f9b6f3ba1c8b3983ae9bc9d008177c"
+    },
+    {
+      "file": "002.jpg",
+      "box": [
+        988.0,
+        1174.0,
+        1799.0,
+        2520.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_10.jpg",
+      "sha256": "4f8c3710d4fd39ff0cbcd5d557780ecebaaaffbd7f6e9d98b0673e634093cd24"
+    },
+    {
+      "file": "003.jpg",
+      "box": [
+        1358.0,
+        1459.0,
+        1877.0,
+        2114.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_11.jpg",
+      "sha256": "7be3f5f9e4aea8570f066d55ed5e7491240bc64efc6b5cb3d2202e3a236a2ab3"
+    },
+    {
+      "file": "004.jpg",
+      "box": [
+        988.0,
+        1274.0,
+        2047.0,
+        2783.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_12.jpg",
+      "sha256": "cee1b05ccc4941b7b271c693c1da6ba82d1a24d7a3727bd7b9b3aa3ac9c76a7b"
+    },
+    {
+      "file": "005.jpg",
+      "box": [
+        1052.0,
+        1231.0,
+        1969.0,
+        2391.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_13.jpg",
+      "sha256": "9c762b634d4c0b6081d4911d54e2ec4b478c4316d7f1a6147d1662e23ebfc8a6"
+    },
+    {
+      "file": "006.jpg",
+      "box": [
+        412.0,
+        655.0,
+        2197.0,
+        3146.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_14.jpg",
+      "sha256": "d65721f0b9fb10f579bd301b94dc338c697aecb4062a26904572a3ebbbdc3b3b"
+    },
+    {
+      "file": "007.jpg",
+      "box": [
+        867.0,
+        826.0,
+        2403.0,
+        3488.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_15.jpg",
+      "sha256": "e92abaa0c31821e08a7eca096734d3ec54a0fab132918f04b49fc3db13fee7e6"
+    },
+    {
+      "file": "008.jpg",
+      "box": [
+        1173.0,
+        961.0,
+        2367.0,
+        2477.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_16.jpg",
+      "sha256": "6b13458d7f4fd4686e6fa8c1c176c258b695e6fe49523cb4997200aa9a66ab5c"
+    },
+    {
+      "file": "009.jpg",
+      "box": [
+        1265.0,
+        1082.0,
+        2133.0,
+        2256.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_17.jpg",
+      "sha256": "45eeb4caaa8c6f0090ae3ceb91385aaeef493492ae62fe2264024ce524244cfd"
+    },
+    {
+      "file": "010.jpg",
+      "box": [
+        867.0,
+        662.0,
+        1998.0,
+        2833.0
+      ],
+      "source_name": "KakaoTalk_20261023_145509844_18.jpg",
+      "sha256": "bd8e4923973fdecedcf4126f3f6c10de561a22f3866947882305810a7b10cedf"
+    }
+  ],
+  "created_at": "2026-10-23T15:19:06+09:00",
+  "updated_at": "2026-10-23T15:19:06+09:00"
+}

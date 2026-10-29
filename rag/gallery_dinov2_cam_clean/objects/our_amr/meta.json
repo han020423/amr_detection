@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "name": "our_amr",
+  "category": "transport_equipment",
+  "description": "in-house mobile robot with a flat metal top and a green light strip",
+  "images": [
+    {
+      "file": "001.jpg",
+      "box": [
+        668.0,
+        1473.0,
+        2182.0,
+        2470.0
+      ],
+      "source_name": "001.jpg",
+      "sha256": "4b911af849647c85de196b963386120699f6088d80cba157a8ae0e7aae53527d"
+    },
+    {
+      "file": "002.jpg",
+      "box": [
+        903.0,
+        1018.0,
+        2275.0,
+        1879.0
+      ],
+      "source_name": "002.jpg",
+      "sha256": "940c2fb2588999676e0f2dc0e4b29106c07092599cf4577d3c7d4c8c05569229"
+    },
+    {
+      "file": "003.jpg",
+      "box": [
+        1052.0,
+        1367.0,
+        2218.0,
+        2036.0
+      ],
+      "source_name": "003.jpg",
+      "sha256": "fea3e3d78edd3f036c3b5887e1cd7927b8b8bf3847b94b394710a29eed0cd429"
+    },
+    {
+      "file": "004.jpg",
+      "box": [
+        1073.0,
+        1530.0,
+        1749.0,
+        2064.0
+      ],
+      "source_name": "004.jpg",
+      "sha256": "cba5cb49da2a080b8bc529501589e08b81a1d58cd83ed16fea57d28b297840ca"
+    },
+    {
+      "file": "005.jpg",
+      "box": [
+        1159.0,
+        1345.0,
+        2062.0,
+        1758.0
+      ],
+      "source_name": "005.jpg",
+      "sha256": "701be508ab89781d4d3d15b31a7a742d1bbeee35b71215852934eb0576993f47"
+    },
+    {
+      "file": "006.jpg",
+      "box": [
+        825.0,
+        947.0,
+        2488.0,
+        2349.0
+      ],
+      "source_name": "006.jpg",
+      "sha256": "e2057b691fab3c8632a010f8cbb340314e496087882b062c70457d45a09b9f6d"
+    },
+    {
+      "file": "007.jpg",
+      "box": [
+        789.0,
+        619.0,
+        2467.0,
+        2349.0
+      ],
+      "source_name": "007.jpg",
+      "sha256": "82edb15808ea76a9d6f2ca5f8ba8e12e5c4507558f218d5bdae876379b531c39"
+    },
+    {
+      "file": "008.jpg",
+      "box": [
+        498.0,
+        1196.0,
+        2637.0,
+        2605.0
+      ],
+      "source_name": "008.jpg",
+      "sha256": "ad2c2eb852226c730a4e10583af465737a621de287b5228a849dc7ccda1cd3d6"
+    },
+    {
+      "file": "009.jpg",
+      "box": [
+        739.0,
+        1217.0,
+        2410.0,
+        2384.0
+      ],
+      "source_name": "009.jpg",
+      "sha256": "68ede2ff7ee34d26bb6471ac135c38f28d8de99f7a505462413981439dd69490"
+    },
+    {
+      "file": "010.jpg",
+      "box": [
+        938.0,
+        814.0,
+        2891.0,
+        2091.0
+      ],
+      "source_name": "010.jpg",
+      "sha256": "0421659484746e9452619d316fd8fc36ecac125464d23b58d2c48110fcf26398"
+    },
+    {
+      "file": "011.jpg",
+      "box": [
+        368.0,
+        266.0,
+        466.0,
+        308.0
+      ],
+      "source_name": "cam_094004_1394.png",
+      "sha256": "0cfa04158b74904c8dbcc6aba3610880dc8ab662c8f0c810c4edffc99d7de005"
+    },
+    {
+      "file": "012.jpg",
+      "box": [
+        362.0,
+        266.0,
+        464.0,
+        304.0
+      ],
+      "source_name": "cam_094004_1600.png",
+      "sha256": "4578b20f3497ac151aacbb85abb152fdaa3f0e800df0fcad5ad8cf0f6632a185"
+    },
+    {
+      "file": "013.jpg",
+      "box": [
+        360.0,
+        274.0,
+        466.0,
+        308.0
+      ],
+      "source_name": "cam_094004_1771.png",
+      "sha256": "8be549346a8a97741ccaf96c25323077dd9fddbf60619ebd748ddae38aa967e2"
+    },
+    {
+      "file": "014.jpg",
+      "box": [
+        352.0,
+        266.0,
+        434.0,
+        304.0
+      ],
+      "source_name": "cam_094004_217.png",
+      "sha256": "9814bd3b0ada8ed8dd1fe7efd6dd878e75723e19fd7159e837b1ce1367f1c557"
+    }
+  ],
+  "created_at": "2026-10-23T15:19:05+09:00",
+  "updated_at": "2026-10-26T14:17:41+09:00"
+}
