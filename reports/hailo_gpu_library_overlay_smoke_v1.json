@@ -1,0 +1,13 @@
+{
+  "checked_at_utc": "2026-10-02T01:49:48.530069+00:00",
+  "executable": "/home/rnd-001/amr-hailo/.venv/bin/python",
+  "tensorflow_version": "2.19.1",
+  "gpu_operations_passed": false,
+  "sdk_client_passed": false,
+  "toy_gpu_optimization_passed": false,
+  "production_model_quantized": false,
+  "error_type": "ImportError",
+  "error": "/home/rnd-001/amr-hailo/.venv/lib/python3.10/site-packages/tensorflow/python/platform/../_pywrap_tensorflow_internal.so: undefined symbol: _ZN10tensorflow10RunOptionsC2EPN6google8protobuf5ArenaEb",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/c/Users/RND-001/prj/amr_detection/scripts/check_hailo_gpu_smoke.py\", line 43, in main\n    import tensorflow as tf\n  File \"/home/rnd-001/amr-hailo/.venv/lib/python3.10/site-packages/tensorflow/__init__.py\", line 40, in <module>\n    from tensorflow.python import pywrap_tensorflow as _pywrap_tensorflow  # pylint: disable=unused-import\n  File \"/home/rnd-001/amr-hailo/.venv/lib/python3.10/site-packages/tensorflow/python/pywrap_tensorflow.py\", line 37, in <module>\n    self_check.preload_check()\n  File \"/home/rnd-001/amr-hailo/.venv/lib/python3.10/site-packages/tensorflow/python/platform/self_check.py\", line 63, in preload_check\n    from tensorflow.python.platform import _pywrap_cpu_feature_guard\nImportError: /home/rnd-001/amr-hailo/.venv/lib/python3.10/site-packages/tensorflow/python/platform/../_pywrap_tensorflow_internal.so: undefined symbol: _ZN10tensorflow10RunOptionsC2EPN6google8protobuf5ArenaEb\n",
+  "elapsed_seconds": 0.6
+}

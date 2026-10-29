@@ -1,0 +1,44 @@
+노트북(192.168.0.11, Windows + WSL Ubuntu 24.04, 사용자 amr) - 객체탐지·장애물·바닥 성능 확인
+세팅: 2026-10-28, 개발 PC의 AMR_IPC_INT8_WBF_RAG 현재 상태(바닥 평면 토픽 포함)
+
+설치 위치(WSL ~)
+  AMR_IPC_INT8_WBF_RAG/              전달본
+  amr_vision_int8_wbf_rag_ws/        작업공간(laptop_setup.sh가 빌드)
+  rag_test/                          등록 비교 시험용 DINOv2 모델·갤러리
+  laptop_setup.sh                    최초 1회 설치 스크립트
+노트북에는 VLM이 없으므로 카메라는 따로 켭니다: ros2 launch amr_vision camera.launch.py (180° 회전·시간 필터 포함)
+노트북 vision.yaml은 등록 비교(RAG)가 기본 켜짐(2026-10-28, 갤러리 ~/rag_test/gallery_dinov2_cam_clean, DINOv2, 기준 0.55).
+  원래 설정(RAG 꺼짐): ~/AMR_IPC_INT8_WBF_RAG/src/amr_vision/config/vision.yaml.orig_registry_off
+  한 번만 끄려면 실행 명령 끝에 registry_enable:=false
+
+0) 최초 1회 설치 [노트북 WSL 터미널]
+  bash ~/laptop_setup.sh
+  (sudo 비밀번호를 한 번 묻습니다. 10~30분. 기록 ~/laptop_setup.log)
+
+1) 카메라를 WSL에 연결 [노트북, 관리자 PowerShell]
+  카메라를 노트북 USB 3 포트에 직접 꽂고:
+  usbipd list                                  (Orbbec Gemini 335L의 BUSID 확인, 예: 2-1)
+  usbipd bind --busid <BUSID>                  (처음 한 번만)
+  usbipd attach --wsl --busid <BUSID>
+  [WSL] lsusb -t 에서 5000M이면 정상. 480M이면 USB 2라 RGB가 안 열림 → 다른 포트
+
+  WSL에 USB 장치가 아예 안 보이면 [WSL] sudo modprobe vhci_hcd 후 다시 attach
+
+2) 실행 [노트북 WSL 터미널]
+  장애물·바닥 확인(화면 + 기록):
+  ros2 launch amr_vision vision.launch.py start_camera:=true detections_enable:=true show_window:=true record_enable:=true
+
+  화면: 바닥 초록, 벽 파랑, 장애물 주황, 사람 등 YOLO 초록 박스
+  기록: ~/amr_vision_records (1초 1장) → 개발 PC에서 분석
+
+  등록 비교(RAG)까지:
+  ros2 launch amr_vision vision.launch.py start_camera:=true detections_enable:=true show_window:=true record_enable:=true registry_enable:=true registry_threshold:=0.55 registry_path:=$HOME/rag_test/gallery_dinov2_cam_clean embedding_model_path:=$HOME/rag_test/dinov2_small
+
+3) 부하 측정(다른 WSL 터미널, 1분)
+  ros2 run amr_vision measure_load --seconds 60 --label laptop --output ~/load_laptop.json
+
+주의
+- 카메라는 하나의 프로그램만 열 수 있습니다. amr을 두 개 띄우지 마세요.
+- 비정상 종료 후 카메라가 안 열리면: rm -f /dev/shm/orbbec_device_lock
+- 테스트가 끝나면 원격 접속 닫기: [관리자 PowerShell] Remove-NetFirewallHyperVRule -Name WSL-SSH
+  [WSL] sudo systemctl disable --now ssh

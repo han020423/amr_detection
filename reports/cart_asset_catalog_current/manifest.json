@@ -1,0 +1,182 @@
+[
+  {
+    "index": 1,
+    "name": "cart_luggage_platform",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\01_cart_luggage_platform.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\mixed\\robot_front\\dense_real_preview_40_v4\\shard_00_of_04\\rgb_0007.png",
+    "bbox": [
+      945,
+      349,
+      986,
+      390
+    ]
+  },
+  {
+    "index": 2,
+    "name": "cart_storage_bin",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\02_cart_storage_bin.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\stress\\robot_front\\complex_clutter_preview_20_v1\\shard_01_of_04\\rgb_0003.png",
+    "bbox": [
+      958,
+      316,
+      991,
+      414
+    ]
+  },
+  {
+    "index": 3,
+    "name": "cart_utility_e01",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\03_cart_utility_e01.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_02_of_04\\rgb_0003.png",
+    "bbox": [
+      1064,
+      337,
+      1172,
+      430
+    ]
+  },
+  {
+    "index": 4,
+    "name": "cart_hand_truck_red",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\04_cart_hand_truck_red.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_01_of_04\\rgb_0002.png",
+    "bbox": [
+      922,
+      244,
+      1016,
+      443
+    ]
+  },
+  {
+    "index": 5,
+    "name": "cart_hand_truck_orange",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\05_cart_hand_truck_orange.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\stress\\robot_front\\complex_clutter_preview_20_v1\\shard_02_of_04\\rgb_0002.png",
+    "bbox": [
+      553,
+      189,
+      663,
+      462
+    ]
+  },
+  {
+    "index": 6,
+    "name": "cart_trolley_wheel_base",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\06_cart_trolley_wheel_base.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\mixed\\robot_front\\dense_real_preview_40_v4\\shard_03_of_04\\rgb_0004.png",
+    "bbox": [
+      284,
+      367,
+      412,
+      433
+    ]
+  },
+  {
+    "index": 7,
+    "name": "cart_computer",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\07_cart_computer.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\mixed\\robot_front\\dense_real_preview_40_v4\\shard_00_of_04\\rgb_0006.png",
+    "bbox": [
+      683,
+      309,
+      761,
+      429
+    ]
+  },
+  {
+    "index": 8,
+    "name": "cart_welded_security_a01",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\08_cart_welded_security_a01.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\stress\\robot_front\\complex_clutter_preview_20_v1\\shard_01_of_04\\rgb_0003.png",
+    "bbox": [
+      660,
+      302,
+      713,
+      424
+    ]
+  },
+  {
+    "index": 9,
+    "name": "cart_welded_security_a02",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\09_cart_welded_security_a02.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\stress\\robot_front\\complex_clutter_preview_20_v1\\shard_02_of_04\\rgb_0003.png",
+    "bbox": [
+      705,
+      265,
+      812,
+      434
+    ]
+  },
+  {
+    "index": 10,
+    "name": "cart_stainless_security",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\10_cart_stainless_security.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_03_of_04\\rgb_0003.png",
+    "bbox": [
+      1145,
+      298,
+      1208,
+      420
+    ]
+  },
+  {
+    "index": 11,
+    "name": "cart_welded_steel",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\11_cart_welded_steel.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_00_of_04\\rgb_0005.png",
+    "bbox": [
+      736,
+      72,
+      998,
+      572
+    ]
+  },
+  {
+    "index": 12,
+    "name": "cart_receiving_red",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\12_cart_receiving_red.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\mixed\\robot_front\\dense_real_preview_40_v4\\shard_01_of_04\\rgb_0002.png",
+    "bbox": [
+      657,
+      305,
+      760,
+      429
+    ]
+  },
+  {
+    "index": 13,
+    "name": "cart_receiving_black",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\13_cart_receiving_black.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\mixed\\robot_front\\dense_real_preview_40_v4\\shard_02_of_04\\rgb_0002.png",
+    "bbox": [
+      657,
+      305,
+      760,
+      429
+    ]
+  },
+  {
+    "index": 14,
+    "name": "cart_restocking",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\14_cart_restocking.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_03_of_04\\rgb_0005.png",
+    "bbox": [
+      361,
+      196,
+      599,
+      509
+    ]
+  },
+  {
+    "index": 15,
+    "name": "warehouse_builtin_pushcart",
+    "crop": "reports\\cart_asset_catalog_current\\individual\\15_warehouse_builtin_pushcart.jpg",
+    "source": "data\\raw\\isaac_sdg_v1\\preview\\complex\\robot_front\\complex_v2_preview_24\\shard_00_of_04\\rgb_0005.png",
+    "bbox": [
+      0,
+      395,
+      234,
+      460
+    ]
+  }
+]

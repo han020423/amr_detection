@@ -1,0 +1,36 @@
+{
+  "checked_at_utc": "2026-10-02T05:38:02.613598+00:00",
+  "executable": "/home/rnd-001/amr-hailo/.venv/bin/python",
+  "tensorflow_version": "2.19.1",
+  "protobuf_version": "3.20.3",
+  "engine": "tensorflow-xla",
+  "gpu_operations_passed": true,
+  "sdk_client_passed": true,
+  "toy_gpu_optimization_passed": false,
+  "production_model_quantized": false,
+  "production_model_gpu_inference_passed": false,
+  "build_info": {
+    "cpu_compiler": "/usr/lib/llvm-18/bin/clang",
+    "cuda_compute_capabilities": [
+      "sm_60",
+      "sm_70",
+      "sm_80",
+      "sm_89",
+      "compute_90"
+    ],
+    "cuda_version": "12.5.1",
+    "cudnn_version": "9",
+    "is_cuda_build": true,
+    "is_rocm_build": false,
+    "is_tensorrt_build": false
+  },
+  "gpu_device": "/job:localhost/replica:0/task:0/device:GPU:0",
+  "har": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_quantized.har",
+  "har_sha256": "2eef69a48f6204b50a84cde2d3bbdc0987e860964e8e947e8c5bf65c4695303f",
+  "sdk_version": "5.4.0",
+  "sdk_model_jit_supported": false,
+  "error_type": "AssertionError",
+  "error": "SDK가 이 양자화 모델의 XLA/JIT를 지원하지 않음",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/c/Users/RND-001/prj/amr_detection/scripts/check_hailo_gpu_smoke.py\", line 154, in main\n    check_xla(args, result)\n  File \"/mnt/c/Users/RND-001/prj/amr_detection/scripts/check_hailo_gpu_smoke.py\", line 90, in check_xla\n    assert result[\"sdk_model_jit_supported\"], \"SDK가 이 양자화 모델의 XLA/JIT를 지원하지 않음\"\nAssertionError: SDK가 이 양자화 모델의 XLA/JIT를 지원하지 않음\n",
+  "elapsed_seconds": 20.5
+}

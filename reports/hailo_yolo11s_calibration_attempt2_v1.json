@@ -1,0 +1,67 @@
+{
+  "stage": "calibration",
+  "status": "real_train_calibration_prepared",
+  "checked_at_utc": "2026-10-02T04:04:32.674378+00:00",
+  "hef_created": false,
+  "classes": [
+    "AMR",
+    "cart",
+    "forklift",
+    "palletjack",
+    "person"
+  ],
+  "available_origins": {
+    "addverb": 4183,
+    "aihub": 1054,
+    "loco": 4407
+  },
+  "excluded": {
+    "repeated_origin_name": 11607,
+    "synthetic": 4860
+  },
+  "unique_train": 26111,
+  "holdout_images": 396,
+  "count": 1024,
+  "source_counts": {
+    "loco": 256,
+    "addverb": 512,
+    "aihub": 256
+  },
+  "annotation_counts": {
+    "palletjack": 397,
+    "person": 399,
+    "cart": 276,
+    "forklift": 315,
+    "AMR": 79
+  },
+  "positive_image_counts": {
+    "cart": 125,
+    "palletjack": 319,
+    "person": 297,
+    "forklift": 184,
+    "AMR": 30
+  },
+  "empty_label_images": 341,
+  "shape": [
+    1024,
+    640,
+    640,
+    3
+  ],
+  "dtype": "uint8",
+  "range": [
+    0,
+    255
+  ],
+  "selection": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/calibration_selection.json",
+  "selection_sha256": "a648f8324eed19c49981a3c3ca92b04f2b48953b2f38723e6dd2c268261d88de",
+  "array": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/calibration_dedup_uint8.npy",
+  "array_sha256": "c7ded4b67f996642a52fc9da10d52230d884d7fca1567b877f62045687846ecf",
+  "array_bytes": 1258291328,
+  "calibration_holdout_path_overlap": 0,
+  "calibration_holdout_origin_overlap": 0,
+  "calibration_holdout_exact_file_overlap": 0,
+  "seed": 42,
+  "limitation": "원본명 계보와 파일 SHA 검사이며 모든 연속 장면/시각 유사성의 완전 분리를 의미하지 않음",
+  "elapsed_seconds": 40.35
+}

@@ -1,0 +1,11 @@
+# WSL 전용 환경의 ONNX 검사 도구만 설치한다. 기존 Windows .venv에는 설치하지 않는다.
+# Hailo SDK는 이 파일에 포함하지 않는다. 공식 Linux SDK wheel을 별도로 받아야 한다.
+# 실제 DFC 설치 시 SDK의 의존성 요구가 우선이며, 설치 후 pip check를 다시 실행한다.
+setuptools>=70,<81
+numpy==1.26.4
+onnx==1.17.0
+# 다운로드한 DFC 5.4.0 METADATA의 실제 요구 버전에 맞춘다.
+onnxruntime==1.18.0
+protobuf==3.20.3
+flatbuffers==24.3.25
+PyYAML==6.0.2

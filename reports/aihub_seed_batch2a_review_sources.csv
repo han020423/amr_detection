@@ -1,0 +1,3 @@
+﻿source,candidate_boxes,same_class_accepted,unchanged,box_adjusted,class_changed,deleted,strict_precision
+aihub_seed_yolo,298,231,215,16,1,66,0.775168
+original_aihub_person,12,12,12,0,0,0,1.0

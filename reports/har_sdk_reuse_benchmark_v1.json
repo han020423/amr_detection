@@ -1,0 +1,27 @@
+{
+  "checked_date_kst": "2026-10-07",
+  "backend": "Hailo SDK_QUANTIZED CPU",
+  "cpu_threads": 4,
+  "har_sha256": "2eef69a48f6204b50a84cde2d3bbdc0987e860964e8e947e8c5bf65c4695303f",
+  "source": "data/processed/final_five_no_pallet_addverb_full/seed_v1/images/1d68fe8ee135_006170_1694032806121264219_camera1_png_jpg.rf.673e81250f6c38.jpg",
+  "eager_probe": {
+    "runner_seconds": [16.454913487999875, 12.936803374000192],
+    "get_keras_model_build_seconds": 3.037207581000075,
+    "eager_call_seconds": [1.8309352290002607, 1.7662210319999758, 1.8026209489999019],
+    "six_head_max_absolute_errors": [0, 0, 0, 0, 0, 0]
+  },
+  "persistent_function_probe": {
+    "runner_seconds": [15.678747153000131, 12.042699982999693],
+    "call_seconds": [12.063370731000305, 0.4567970640000567, 0.42056689900027777],
+    "trace_count": 1,
+    "jit_compile": false,
+    "comparisons": [
+      {"input": "original", "six_head_max_absolute_errors": [0, 0, 0, 0, 0, 0], "allclose": true},
+      {"input": "horizontal_flip_in_memory", "six_head_max_absolute_errors": [0, 0, 0, 0, 0, 0], "allclose": true}
+    ]
+  },
+  "note": "Measured locally using the same HAR, CPU thread count and input shape. Two input parity checks are not a complete accuracy evaluation or hardware equivalence proof. Initial trace cost is not removed. Camera, GUI and SDK startup are not included in call times.",
+  "hailo_hardware_test": false,
+  "ground_truth_evaluation": false,
+  "model_or_raw_data_modified": false
+}

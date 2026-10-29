@@ -1,0 +1,4 @@
+﻿dataset_version,dataset,annotated_image_count,bbox_count,class_count,dominant_class,dominant_bbox_count,dominant_bbox_share_pct,minority_class,minority_bbox_count,minority_bbox_share_pct,max_min_bbox_ratio
+loco_raw,LOCO 원본,5097,151428,5,pallet,120445,79.5395,forklift,598,0.3949,201.413
+addverb_raw,Addverb 원본,21392,50636,7,pallet,12722,25.1244,cart,443,0.8749,28.7178
+addverb_processed,Addverb 정제본,21107,49925,7,pallet,12524,25.0856,cart,441,0.8833,28.3991

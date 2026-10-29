@@ -1,0 +1,4 @@
+# 기존 프로젝트의 PyTorch/Ultralytics/OpenCV 환경에 이름 조회만 추가한다.
+# Depth SDK나 Hailo SDK를 설치하거나 기존 모델 라이브러리를 바꾸지 않는다.
+pygrabber==0.2; sys_platform == "win32"
+comtypes==1.4.17; sys_platform == "win32"

@@ -1,0 +1,88 @@
+# 2026-09-15 사용자 결정으로 ladder를 제외한 최종 6-class taxonomy다.
+# 기존 7-class 모델과 processed 데이터는 실험 재현용으로 유지하며, 이후 새로
+# 만드는 데이터셋과 모델에서만 아래 연속 class ID를 사용한다.
+status: approved_final
+approved_at: 2026-09-15
+
+classes:
+  0: AMR
+  1: cart
+  2: forklift
+  3: pallet
+  4: palletjack
+  5: person
+
+# 의미가 정확히 같은 원본 라벨만 자동 변환한다. ladder는 박스를 지우는 대신
+# 해당 영역을 일반 배경으로 학습한다. AI-Hub coarse label은 여러 물체가 섞여
+# 있으므로 자동 매핑하지 않고 사람 검수 라벨만 사용한다.
+source_mapping:
+  loco:
+    forklift: forklift
+    pallet: pallet
+    pallet_truck: palletjack
+    stillage: excluded_background
+    small_load_carrier: excluded_background
+  addverb:
+    AMR: AMR
+    cart: cart
+    forklift: forklift
+    ladder: excluded_background
+    pallet: pallet
+    palletjack: palletjack
+    person: person
+  aihub:
+    person: person
+    door: excluded_background
+    fixed_object: relabel_required
+    moving_object: relabel_required
+
+# 아래 설정은 새 6-class 모델을 만든 뒤 반자동 후보 생성에 사용한다. 기존
+# 7-class weight는 출력 ID가 다르므로 이 설정과 직접 조합하지 않는다.
+addverb_yolo:
+  # 사람 검수 확정 AI-Hub 1,050장으로 갱신한 최종 6-class Seed v2다.
+  # 동일한 확장 Test 130장에서 Seed v1 대비 mAP@50은 0.5116→0.5828,
+  # Recall은 0.4414→0.5434로 개선되어 다음 AI-Hub 후보 생성에 사용한다.
+  # 다만 Addverb 교차 성능은 하락했으므로 현장 배포용 최종 모델로 확정한
+  # 것이 아니라, 사람이 다시 검수할 AI-Hub 후보 생성 전용 모델이다.
+  weight: runs/final_six_seed/yolo11s_final_six_seed_v2/weights/best.pt
+  thresholds:
+    AMR: 0.05
+    cart: 0.05
+    forklift: 0.05
+    pallet: 0.05
+    palletjack: 0.05
+    person: 0.05
+
+# YOLOE-26S visual prompt는 AI-Hub 검수본 450장 3-fold 평가에서 person,
+# forklift, cart 순으로 보완 가능성을 확인했다. 반면 pallet과 palletjack은
+# mAP@50이 각각 0.0948, 0.0505로 낮고 AMR은 양성 정답이 없어 검증하지
+# 못했으므로 자동 후보 출처로 사용하지 않는다. 이 설정은 Ground Truth를
+# 만드는 규칙이 아니라 다음 CVAT 검수 화면에 보조 박스를 추가하는 규칙이다.
+yoloe_visual:
+  enabled: true
+  weight: weights/pretrained/yoloe-26s-seg.pt
+  embedding: data/processed/yoloe_final_six_prompt/yoloe26s_final_six_visual_prompt.npz
+  candidate_classes: [cart, forklift, person]
+  thresholds:
+    cart: 0.25
+    forklift: 0.25
+    person: 0.25
+
+candidate_classes:
+  loco: [AMR, cart, person]
+  aihub: [AMR, cart, forklift, pallet, palletjack, person]
+
+maximum_area_ratio:
+  AMR: 0.50
+  cart: 0.50
+  forklift: 0.60
+  pallet: 0.40
+  palletjack: 0.35
+  person: 0.60
+
+review_policy:
+  output_status: needs_review
+  pseudo_labels_are_ground_truth: false
+  use_sam: false
+  same_class_nms_iou: 0.60
+  cross_class_conflict_iou: 0.75

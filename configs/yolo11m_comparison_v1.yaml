@@ -1,0 +1,16 @@
+# 기존 11s의 실제 args.yaml에서 모델/새 출력 경로만 바꾸는 비교.
+baseline_args: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/args.yaml
+baseline_summary: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/fair_summary.json
+dataset_preflight: runs/mosaic_strength_v1/preflight.json
+initial_weight: weights/pretrained/yolo11m.pt
+output: runs/yolo11m_comparison_v1
+run_name: yolo11m_coco_real_synthetic30
+report_dir: reports/yolo11m_comparison_v1
+artifact_dir: artifacts/yolo11m_comparison_v1
+baseline_int8: artifacts/openvino_int8_v1/epoch22_int8_openvino_model
+calibration_manifest: artifacts/openvino_int8_v1/quantization_manifest.json
+baseline_cpu_accuracy: reports/pt_openvino_int8_cpu_v2/accuracy/summary.json
+speed_samples: reports/openvino_benchmark_v1.json
+ros_source: artifacts/AMR_IPC_INT8_Test/src/amr_vision
+# 사용자 요청: 현재는 PT 비교까지만 실행하고, 재승인 전에는 변환하지 않는다.
+defer_int8: true

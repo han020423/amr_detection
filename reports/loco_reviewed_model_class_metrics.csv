@@ -1,0 +1,17 @@
+﻿model,split,class_id,class_name,precision,recall,map50,map50_95
+baseline,val,1,cart,0.515976,0.008969,0.019937,0.00979
+baseline,val,2,forklift,0.346519,0.412513,0.295636,0.152471
+baseline,val,3,palletjack,0.396847,0.482143,0.38999,0.170624
+baseline,val,4,person,0.787291,0.291667,0.410049,0.270285
+baseline,test,1,cart,0.0,0.0,0.006848,0.002761
+baseline,test,2,forklift,0.260495,0.391304,0.266156,0.123466
+baseline,test,3,palletjack,0.302785,0.314286,0.229878,0.077939
+baseline,test,4,person,0.79868,0.393665,0.511763,0.395254
+loco_reviewed,val,1,cart,0.565806,0.412556,0.485064,0.250077
+loco_reviewed,val,2,forklift,0.566304,0.583333,0.522015,0.315558
+loco_reviewed,val,3,palletjack,0.55652,0.428571,0.452359,0.200491
+loco_reviewed,val,4,person,0.775991,0.529762,0.665227,0.387754
+loco_reviewed,test,1,cart,0.374412,0.219792,0.262193,0.116518
+loco_reviewed,test,2,forklift,0.295459,0.217391,0.274837,0.168208
+loco_reviewed,test,3,palletjack,0.37528,0.278571,0.260801,0.099817
+loco_reviewed,test,4,person,0.733175,0.634105,0.682642,0.465985

@@ -1,0 +1,40 @@
+테스트 PC(192.168.0.14) - 깊이 장애물·등록 물체 검색(RAG) 전달본 실행 방법
+세팅: 2026-10-26, 개발 PC의 AMR_IPC_INT8_WBF_RAG 현재 상태 그대로
+
+설치 위치(~/Desktop/amr)
+  AMR_IPC_INT8_WBF_RAG/            전달본(개발 PC와 같은 내용)
+  amr_vision_int8_wbf_rag_ws/      이 전달본 전용 작업공간(빌드 완료). 이전 WBF_Test 작업공간과 별개
+  rag_test/dinov2_small/           등록 비교 시험용 임베딩 모델(VLM PoC)
+  rag_test/gallery_dinov2_cam_clean/  시험용 갤러리 사본(black_chair, kiosk, our_amr 14장)
+  vlm/                             카메라 설정에 깊이 시간 필터 추가(원본 vlm.launch.py.bak_20261026)
+
+주의
+- 이전 버전(amr_vision_int8_wbf_ws)과 패키지 이름이 같습니다. 한 터미널에서 두 작업공간을 같이 source하지 마세요.
+- 카메라는 VLM camera.launch 하나만 켭니다. amr에 start_camera:=true를 붙이지 마세요.
+- 시간 필터는 카메라를 새로 켤 때부터 적용됩니다(로그에 "Set depth filter TemporalFilter to enabled").
+
+1) 카메라 (새 터미널)
+  ros2 launch vlm_bridge camera.launch.py
+
+2) amr - 장애물만 (새 터미널)
+  source ~/Desktop/amr/amr_vision_int8_wbf_rag_ws/install/setup.bash
+  ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=true
+
+2') amr - 장애물 + 등록 비교(RAG) 시험
+  source ~/Desktop/amr/amr_vision_int8_wbf_rag_ws/install/setup.bash
+  ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=true registry_enable:=true registry_threshold:=0.55 registry_path:=$HOME/Desktop/amr/rag_test/gallery_dinov2_cam_clean embedding_model_path:=$HOME/Desktop/amr/rag_test/dinov2_small
+
+  기록을 남기려면 끝에 record_enable:=true (~/amr_vision_records, 1초 1장)
+  화면 없이 성능만 볼 때는 show_window:=true를 빼세요.
+
+3) 부하 측정(1분, 다른 터미널에서 같은 source 후)
+  ros2 run amr_vision measure_load --seconds 60 --label rag_off --output ~/Desktop/amr/bench/results/rag_off.json
+  (등록 비교를 켠 실행에서는 --label rag_on 등으로)
+
+이번 버전에서 켜져 있는 것(vision.yaml)
+  깊이 장애물 + 벽 구분(발행 안 함, 화면 파랑) + 맞닿은 물체 나누기 + 추적 확정 3프레임 + 12px 미만 미발행
+  바닥 위 최소 높이 5cm, 화면 창에서 바닥 초록 칠
+  등록 비교는 기본 꺼짐(위 2' 실행 인자로만 켬). 기준값 0.55·갤러리는 시험용이며 VLM 쪽 결정 전.
+
+참고: 개발 PC(WSL) 측정 - YOLO(WBF) 약 17Hz, detections 9~10Hz, 장애물 처리 15~25ms.
+테스트 PC 1차 측정(이전 WBF_Test)은 WBF 8.6Hz였으므로 이번 버전은 더 느릴 수 있습니다.

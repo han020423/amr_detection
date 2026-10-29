@@ -1,0 +1,13 @@
+{
+  "stage": "verify",
+  "checked_at_utc": "2026-10-02T02:28:47.394281+00:00",
+  "checkpoint": "/mnt/c/Users/RND-001/prj/amr_detection/runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt",
+  "dataset": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_coco_synthetic_mixed_v1/data.yaml",
+  "hw_arch": "hailo10h",
+  "status": "failed",
+  "quantized": false,
+  "hef_created": false,
+  "error": "",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/c/Users/RND-001/prj/amr_detection/scripts/prepare_hailo_yolo.py\", line 322, in main\n    verify_parsed_model(args, report)\n  File \"/mnt/c/Users/RND-001/prj/amr_detection/scripts/prepare_hailo_yolo.py\", line 266, in verify_parsed_model\n    assert len(predictions) == len(inputs)\nAssertionError\n",
+  "elapsed_seconds": 16.46
+}

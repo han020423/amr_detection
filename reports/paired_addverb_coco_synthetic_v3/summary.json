@@ -1,0 +1,302 @@
+{
+  "0.001": {
+    "cart": {
+      "direct": {
+        "tp": 35,
+        "fp": 228,
+        "fn": 27,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 228
+      },
+      "synthetic": {
+        "tp": 10,
+        "fp": 306,
+        "fn": 52,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 299
+      },
+      "comparison": {
+        "both_tp": 7,
+        "direct_only_tp": 28,
+        "synthetic_only_tp": 3,
+        "both_miss": 24
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 911,
+        "fp": 3625,
+        "fn": 54,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 2127
+      },
+      "synthetic": {
+        "tp": 845,
+        "fp": 3237,
+        "fn": 120,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 2170
+      },
+      "comparison": {
+        "both_tp": 825,
+        "direct_only_tp": 86,
+        "synthetic_only_tp": 20,
+        "both_miss": 34
+      }
+    }
+  },
+  "0.01": {
+    "cart": {
+      "direct": {
+        "tp": 28,
+        "fp": 24,
+        "fn": 34,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 24
+      },
+      "synthetic": {
+        "tp": 3,
+        "fp": 14,
+        "fn": 59,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 14
+      },
+      "comparison": {
+        "both_tp": 1,
+        "direct_only_tp": 27,
+        "synthetic_only_tp": 2,
+        "both_miss": 32
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 869,
+        "fp": 1072,
+        "fn": 96,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 583
+      },
+      "synthetic": {
+        "tp": 760,
+        "fp": 1039,
+        "fn": 205,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 595
+      },
+      "comparison": {
+        "both_tp": 722,
+        "direct_only_tp": 147,
+        "synthetic_only_tp": 38,
+        "both_miss": 58
+      }
+    }
+  },
+  "0.05": {
+    "cart": {
+      "direct": {
+        "tp": 23,
+        "fp": 2,
+        "fn": 39,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 2
+      },
+      "synthetic": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 61,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "comparison": {
+        "both_tp": 0,
+        "direct_only_tp": 23,
+        "synthetic_only_tp": 1,
+        "both_miss": 38
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 829,
+        "fp": 656,
+        "fn": 136,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 375
+      },
+      "synthetic": {
+        "tp": 699,
+        "fp": 611,
+        "fn": 266,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 344
+      },
+      "comparison": {
+        "both_tp": 652,
+        "direct_only_tp": 177,
+        "synthetic_only_tp": 47,
+        "both_miss": 89
+      }
+    }
+  },
+  "0.1": {
+    "cart": {
+      "direct": {
+        "tp": 23,
+        "fp": 0,
+        "fn": 39,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "synthetic": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 62,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "comparison": {
+        "both_tp": 0,
+        "direct_only_tp": 23,
+        "synthetic_only_tp": 0,
+        "both_miss": 39
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 810,
+        "fp": 553,
+        "fn": 155,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 329
+      },
+      "synthetic": {
+        "tp": 664,
+        "fp": 514,
+        "fn": 301,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 290
+      },
+      "comparison": {
+        "both_tp": 615,
+        "direct_only_tp": 195,
+        "synthetic_only_tp": 49,
+        "both_miss": 106
+      }
+    }
+  },
+  "0.25": {
+    "cart": {
+      "direct": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 46,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "synthetic": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 62,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "comparison": {
+        "both_tp": 0,
+        "direct_only_tp": 16,
+        "synthetic_only_tp": 0,
+        "both_miss": 46
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 764,
+        "fp": 451,
+        "fn": 201,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 281
+      },
+      "synthetic": {
+        "tp": 588,
+        "fp": 384,
+        "fn": 377,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 226
+      },
+      "comparison": {
+        "both_tp": 536,
+        "direct_only_tp": 228,
+        "synthetic_only_tp": 52,
+        "both_miss": 149
+      }
+    }
+  },
+  "0.5": {
+    "cart": {
+      "direct": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 56,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "synthetic": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 62,
+        "gt": 62,
+        "positive_images": 62,
+        "fp_on_negative_images": 0
+      },
+      "comparison": {
+        "both_tp": 0,
+        "direct_only_tp": 6,
+        "synthetic_only_tp": 0,
+        "both_miss": 56
+      }
+    },
+    "person": {
+      "direct": {
+        "tp": 672,
+        "fp": 282,
+        "fn": 293,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 187
+      },
+      "synthetic": {
+        "tp": 500,
+        "fp": 245,
+        "fn": 465,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 151
+      },
+      "comparison": {
+        "both_tp": 438,
+        "direct_only_tp": 234,
+        "synthetic_only_tp": 62,
+        "both_miss": 231
+      }
+    }
+  }
+}

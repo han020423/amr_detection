@@ -1,0 +1,47 @@
+{
+  "status": "camera_inference_completed",
+  "started_at_utc": "2026-10-07T00:21:18.357427+00:00",
+  "camera": {
+    "index": 1,
+    "name": "Orbbec Gemini 335L RGB Camera",
+    "backend": "DSHOW",
+    "actual_width": 640,
+    "actual_height": 480,
+    "reported_fps": 30.00003000003
+  },
+  "weight": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\coco_synthetic_mixed_v1\\yolo11s_coco_real_synthetic30\\weights\\epoch22.pt",
+  "weight_sha256": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "classes": {
+    "0": "AMR",
+    "1": "cart",
+    "2": "forklift",
+    "3": "palletjack",
+    "4": "person"
+  },
+  "device": "0",
+  "settings": {
+    "imgsz": 640,
+    "conf": 0.25,
+    "iou": 0.7,
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "headless": true,
+    "max_frames": 30
+  },
+  "frames": 30,
+  "per_class_box_appearances": {
+    "person": 2
+  },
+  "input_dtype": "uint8 BGR",
+  "media_saved": false,
+  "ground_truth_evaluation": false,
+  "hailo_hardware_test": false,
+  "stop_reason": "max_frames",
+  "speed_samples_after_three_warmup_frames": 27,
+  "loop_fps_after_warmup": 30.10619122452386,
+  "mean_model_inference_ms": 6.263707408733252,
+  "speed_note": "PC loop throughput, not sensor-to-screen latency or Hailo FPS; headless excludes GUI display",
+  "weight_unchanged": true,
+  "finished_at_utc": "2026-10-07T00:21:26.188602+00:00"
+}

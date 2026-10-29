@@ -1,0 +1,98 @@
+# Addverb Warehouse의 실제 data.yaml에 정의된 7개 클래스를 기준으로 한
+# 반자동 재라벨링용 taxonomy다. 사용자가 2026-09-14에 이 기준으로
+# LOCO와 AI-Hub의 재라벨링 후보를 만들도록 승인했다.
+status: approved_for_relabel_candidates
+
+classes:
+  0: AMR
+  1: cart
+  2: forklift
+  3: ladder
+  4: pallet
+  5: palletjack
+  6: person
+
+# 원본 annotation 중 의미가 정확히 같은 것만 자동 보존한다.
+# AI-Hub의 fixed_object/moving_object는 여러 의미가 섞인 coarse label이므로
+# 어떤 세부 클래스로도 자동 변환하지 않는다.
+source_mapping:
+  loco:
+    forklift: forklift
+    pallet: pallet
+    pallet_truck: palletjack
+    stillage: excluded_background
+    small_load_carrier: excluded_background
+  aihub:
+    person: person
+    door: excluded_background
+    fixed_object: relabel_required
+    moving_object: relabel_required
+
+grounding_dino:
+  model: IDEA-Research/grounding-dino-tiny
+  # 가장 낮은 임계값으로 모델을 실행한 뒤 클래스별 기준으로 다시 거른다.
+  thresholds:
+    AMR: 0.35
+    cart: 0.35
+    forklift: 0.30
+    ladder: 0.30
+    pallet: 0.30
+    palletjack: 0.35
+    person: 0.30
+  prompts:
+    AMR:
+      - autonomous mobile robot
+      - warehouse mobile robot
+    cart:
+      - warehouse cart
+      - rolling storage cart
+      - material handling cart
+    forklift:
+      - forklift
+    ladder:
+      - ladder
+    pallet:
+      - wooden pallet
+      - plastic pallet
+      - pallet
+    palletjack:
+      - pallet jack
+      - hand pallet truck
+    person:
+      - person
+      - worker
+
+addverb_yolo:
+  weight: runs/e2b_addverb/yolo11s_e2b_addverb/weights/best.pt
+  # cart는 기존 모델 Recall이 매우 낮아 후보 누락을 줄이기 위해 임계값을 낮춘다.
+  thresholds:
+    AMR: 0.15
+    cart: 0.05
+    forklift: 0.15
+    ladder: 0.15
+    pallet: 0.15
+    palletjack: 0.15
+    person: 0.15
+
+# 원본에 같은 의미의 annotation이 있는 클래스는 모델로 중복 생성하지 않는다.
+candidate_classes:
+  loco: [AMR, cart, ladder, person]
+  aihub: [AMR, cart, forklift, ladder, pallet, palletjack, person]
+
+# 파일럿에서 공장 설비나 화면 전체를 운반장비로 잡는 오탐이 확인되어
+# 클래스별 화면 점유율 상한을 적용한다.
+maximum_area_ratio:
+  AMR: 0.50
+  cart: 0.50
+  forklift: 0.60
+  ladder: 0.40
+  pallet: 0.40
+  palletjack: 0.35
+  person: 0.60
+
+review_policy:
+  output_status: needs_review
+  pseudo_labels_are_ground_truth: false
+  use_sam: false
+  same_class_nms_iou: 0.60
+  cross_class_conflict_iou: 0.75

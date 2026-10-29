@@ -1,0 +1,5 @@
+-r requirements-e0.txt
+
+# YOLOE의 text prompt를 MobileCLIP embedding으로 바꾸는 공식 Ultralytics
+# CLIP 구현입니다. 최초 smoke test에서 실제 설치된 commit을 고정합니다.
+git+https://github.com/ultralytics/CLIP.git@a13192f8cb767260d7dfd98c843b0716593169e7

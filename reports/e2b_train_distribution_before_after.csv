@@ -1,0 +1,8 @@
+﻿class_id,class_name,before_bbox_count,before_share_pct,effective_after_bbox_count,effective_after_share_pct
+0,AMR,3900,10.3792,4008,9.8012
+1,cart,321,0.8543,1227,3.0005
+2,forklift,7906,21.0406,8309,20.3189
+3,ladder,1580,4.2049,1674,4.0936
+4,pallet,9134,24.3087,9531,23.3072
+5,palletjack,7315,19.4677,7731,18.9054
+6,person,7419,19.7445,8413,20.5732

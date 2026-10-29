@@ -1,0 +1,33 @@
+{
+  "source_hash_unchanged": true,
+  "preserved_package_parts": 18,
+  "identical_styles_numbering_theme_footer_settings": true,
+  "paragraph_font_color_size_spacing_preserved": 110,
+  "page_geometry_unchanged": true,
+  "captions_above_tables_and_images": true,
+  "images_uncropped_centered_uniform_width": 5,
+  "critical_numeric_tables_checked_against_raw_json": true,
+  "rendered_pages": 16,
+  "visually_reviewed_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "visual_review_result": "All 16 Word-rendered full pages inspected; no clipping, overlap, blank pages, or broken table/figure pagination.",
+  "no_blank_or_orphan_pages": true,
+  "page_fields_correct": true,
+  "final_docx_sha256": "9f301cd3ca71fd884a127eda74e7eadcb70d187a4bb6697df4115d16345d6738"
+}

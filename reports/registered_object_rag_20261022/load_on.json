@@ -1,0 +1,235 @@
+{
+  "label": "on_empty",
+  "seconds": 30.0,
+  "cpu_cores": 10,
+  "vision_pids": [
+    207285
+  ],
+  "system_cpu_percent": 87.64746934299292,
+  "vision_cpu_percent_of_one_core": 870.4393631627374,
+  "objects_hz": 14.882435562031198,
+  "detections_hz": 9.954917747309459,
+  "temperature_peak_c": {},
+  "last_status": {
+    "person_fusion": "wbf",
+    "execution_device": "CPU",
+    "processing_ms": "55.375994999849354",
+    "average_output_fps": "8.451070616459932",
+    "detections_enabled": "True",
+    "scene_ms": "2.4855029996615485",
+    "obstacle_ms": "2.4492849997841404",
+    "embedding_ms": "0.0",
+    "detections_output_fps": "5.6500528932014324",
+    "registry_state": "ok",
+    "embedding_device": "CPU",
+    "dropped_waiting_pairs": "5",
+    "error_frames": "0",
+    "scene_errors": "0",
+    "detections_stale": "0"
+  },
+  "samples": [
+    {
+      "t": 1.03,
+      "system_cpu_percent": 87.65670202507232,
+      "vision_cpu_percent_of_one_core": 874.6106866124504,
+      "objects_hz": 15.53137734272942,
+      "detections_hz": 9.707110839205887
+    },
+    {
+      "t": 2.04,
+      "system_cpu_percent": 88.97560975609757,
+      "vision_cpu_percent_of_one_core": 887.5738964387882,
+      "objects_hz": 15.796643318154185,
+      "detections_hz": 9.872902073846365
+    },
+    {
+      "t": 3.05,
+      "system_cpu_percent": 86.45418326693228,
+      "vision_cpu_percent_of_one_core": 863.8456449795628,
+      "objects_hz": 14.962684381863097,
+      "detections_hz": 9.975122921242065
+    },
+    {
+      "t": 4.09,
+      "system_cpu_percent": 86.08094768015795,
+      "vision_cpu_percent_of_one_core": 862.2699634545343,
+      "objects_hz": 13.368526565186578,
+      "detections_hz": 9.548947546561841
+    },
+    {
+      "t": 5.1,
+      "system_cpu_percent": 88.89990089197225,
+      "vision_cpu_percent_of_one_core": 890.3833675813495,
+      "objects_hz": 14.922626272313119,
+      "detections_hz": 9.948417514875413
+    },
+    {
+      "t": 6.12,
+      "system_cpu_percent": 87.40310077519379,
+      "vision_cpu_percent_of_one_core": 873.1090277436386,
+      "objects_hz": 15.731694193579074,
+      "detections_hz": 9.832308870986921
+    },
+    {
+      "t": 7.12,
+      "system_cpu_percent": 87.45059288537549,
+      "vision_cpu_percent_of_one_core": 875.8220232870741,
+      "objects_hz": 14.928784487847853,
+      "detections_hz": 10.947775291088426
+    },
+    {
+      "t": 8.12,
+      "system_cpu_percent": 87.25099601593625,
+      "vision_cpu_percent_of_one_core": 873.9228175914855,
+      "objects_hz": 14.981534015854036,
+      "detections_hz": 9.98768934390269
+    },
+    {
+      "t": 9.13,
+      "system_cpu_percent": 86.8836291913215,
+      "vision_cpu_percent_of_one_core": 869.5536619413675,
+      "objects_hz": 14.906634204709157,
+      "detections_hz": 9.937756136472771
+    },
+    {
+      "t": 10.14,
+      "system_cpu_percent": 87.1414441147379,
+      "vision_cpu_percent_of_one_core": 873.0969636284025,
+      "objects_hz": 14.882334607302314,
+      "detections_hz": 9.921556404868209
+    },
+    {
+      "t": 11.14,
+      "system_cpu_percent": 87.97216699801193,
+      "vision_cpu_percent_of_one_core": 881.7656616535362,
+      "objects_hz": 13.933091719130369,
+      "detections_hz": 9.952208370807407
+    },
+    {
+      "t": 12.15,
+      "system_cpu_percent": 87.48738647830474,
+      "vision_cpu_percent_of_one_core": 876.6834937035331,
+      "objects_hz": 14.859042266161579,
+      "detections_hz": 9.906028177441053
+    },
+    {
+      "t": 13.15,
+      "system_cpu_percent": 87.20238095238095,
+      "vision_cpu_percent_of_one_core": 872.9201724315377,
+      "objects_hz": 14.981467490243784,
+      "detections_hz": 9.987644993495856
+    },
+    {
+      "t": 14.15,
+      "system_cpu_percent": 87.67395626242545,
+      "vision_cpu_percent_of_one_core": 878.9488392834545,
+      "objects_hz": 14.965076718787534,
+      "detections_hz": 9.976717812525024
+    },
+    {
+      "t": 15.16,
+      "system_cpu_percent": 88.21782178217822,
+      "vision_cpu_percent_of_one_core": 883.6758432806909,
+      "objects_hz": 14.960651974278061,
+      "detections_hz": 8.976391184566836
+    },
+    {
+      "t": 16.16,
+      "system_cpu_percent": 87.68619662363456,
+      "vision_cpu_percent_of_one_core": 880.2339736612245,
+      "objects_hz": 14.902381043925923,
+      "detections_hz": 9.934920695950614
+    },
+    {
+      "t": 17.17,
+      "system_cpu_percent": 87.3015873015873,
+      "vision_cpu_percent_of_one_core": 876.5046508902448,
+      "objects_hz": 14.889659981147986,
+      "detections_hz": 10.91908398617519
+    },
+    {
+      "t": 18.17,
+      "system_cpu_percent": 87.80971258671953,
+      "vision_cpu_percent_of_one_core": 870.2709821644736,
+      "objects_hz": 14.970257720719156,
+      "detections_hz": 9.98017181381277
+    },
+    {
+      "t": 19.17,
+      "system_cpu_percent": 87.81218781218782,
+      "vision_cpu_percent_of_one_core": 848.2160184644148,
+      "objects_hz": 14.95092864508369,
+      "detections_hz": 9.967285763389128
+    },
+    {
+      "t": 20.18,
+      "system_cpu_percent": 87.09349593495935,
+      "vision_cpu_percent_of_one_core": 843.3162403351549,
+      "objects_hz": 13.939111410498429,
+      "detections_hz": 9.95650815035602
+    },
+    {
+      "t": 21.18,
+      "system_cpu_percent": 88.6025768087215,
+      "vision_cpu_percent_of_one_core": 862.849464195298,
+      "objects_hz": 15.960221303034412,
+      "detections_hz": 8.977624482956857
+    },
+    {
+      "t": 22.18,
+      "system_cpu_percent": 88.46918489065607,
+      "vision_cpu_percent_of_one_core": 863.8567067212806,
+      "objects_hz": 13.965350916972204,
+      "detections_hz": 10.972775720478161
+    },
+    {
+      "t": 23.19,
+      "system_cpu_percent": 87.61149653121902,
+      "vision_cpu_percent_of_one_core": 859.036962507883,
+      "objects_hz": 15.87135265603479,
+      "detections_hz": 9.919595410021744
+    },
+    {
+      "t": 24.2,
+      "system_cpu_percent": 87.38828202581927,
+      "vision_cpu_percent_of_one_core": 859.1721401947409,
+      "objects_hz": 14.864569899562992,
+      "detections_hz": 9.909713266375329
+    },
+    {
+      "t": 25.2,
+      "system_cpu_percent": 87.41328047571854,
+      "vision_cpu_percent_of_one_core": 858.3669088637165,
+      "objects_hz": 13.95718550997913,
+      "detections_hz": 9.969418221413665
+    },
+    {
+      "t": 26.21,
+      "system_cpu_percent": 87.64822134387352,
+      "vision_cpu_percent_of_one_core": 865.5629831845521,
+      "objects_hz": 14.957885654110923,
+      "detections_hz": 9.971923769407281
+    },
+    {
+      "t": 27.21,
+      "system_cpu_percent": 87.40079365079364,
+      "vision_cpu_percent_of_one_core": 864.3445408627234,
+      "objects_hz": 14.936829623203746,
+      "detections_hz": 9.957886415469163
+    },
+    {
+      "t": 28.21,
+      "system_cpu_percent": 89.45273631840796,
+      "vision_cpu_percent_of_one_core": 886.1310099606424,
+      "objects_hz": 14.951591844105327,
+      "detections_hz": 9.967727896070217
+    },
+    {
+      "t": 29.22,
+      "system_cpu_percent": 87.25296442687747,
+      "vision_cpu_percent_of_one_core": 864.9301430013365,
+      "objects_hz": 14.929749303820538,
+      "detections_hz": 9.953166202547026
+    }
+  ]
+}

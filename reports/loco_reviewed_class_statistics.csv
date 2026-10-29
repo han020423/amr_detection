@@ -1,0 +1,16 @@
+﻿dataset,split,class_id,class_name,annotation_count,annotation_ratio
+loco_reviewed_v1,train,0,AMR,0,0.0
+loco_reviewed_v1,train,1,cart,834,0.391182
+loco_reviewed_v1,train,2,forklift,136,0.06379
+loco_reviewed_v1,train,3,palletjack,527,0.247186
+loco_reviewed_v1,train,4,person,635,0.297842
+loco_reviewed_v1,valid,0,AMR,0,0.0
+loco_reviewed_v1,valid,1,cart,223,0.37479
+loco_reviewed_v1,valid,2,forklift,36,0.060504
+loco_reviewed_v1,valid,3,palletjack,168,0.282353
+loco_reviewed_v1,valid,4,person,168,0.282353
+loco_reviewed_v1,test,0,AMR,0,0.0
+loco_reviewed_v1,test,1,cart,177,0.315508
+loco_reviewed_v1,test,2,forklift,23,0.040998
+loco_reviewed_v1,test,3,palletjack,140,0.249554
+loco_reviewed_v1,test,4,person,221,0.393939

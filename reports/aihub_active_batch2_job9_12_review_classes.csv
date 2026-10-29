@@ -1,0 +1,7 @@
+﻿candidate_class,candidate_boxes,same_class_accepted,unchanged,box_adjusted,class_changed,deleted,strict_precision,reviewed_final_boxes
+AMR,3,0,0,0,0,3,0.0,0
+cart,255,124,105,19,3,128,0.486275,195
+forklift,90,35,33,2,2,53,0.388889,40
+pallet,1355,922,874,48,0,433,0.680443,1013
+palletjack,86,19,18,1,3,64,0.22093,27
+person,280,155,150,5,1,124,0.553571,158

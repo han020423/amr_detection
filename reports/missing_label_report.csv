@@ -1,0 +1,28 @@
+﻿dataset,common_class_id,common_class_name,mapped_source_classes,label_definition,risk,decision,note
+LOCO,0,person,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+LOCO,1,forklift,forklift,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+LOCO,2,pallet_truck,pallet_truck,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+LOCO,3,cart,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+LOCO,4,amr,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+LOCO,5,pallet,pallet,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+LOCO,6,small_load_carrier,small_load_carrier,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+LOCO,7,stillage,stillage,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+LOCO,8,ladder,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+Addverb Warehouse,0,person,person,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,1,forklift,forklift,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,2,pallet_truck,palletjack,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,3,cart,cart,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,4,amr,AMR,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,5,pallet,pallet,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+Addverb Warehouse,6,small_load_carrier,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+Addverb Warehouse,7,stillage,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+Addverb Warehouse,8,ladder,ladder,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+AI-Hub 로봇 관점 주행 영상,0,person,person,있음,낮음(클래스 정의 기준),유지,클래스 정의는 있으나 개별 객체의 누락 여부는 샘플/후속 후보 검수 없이는 확정할 수 없습니다.
+AI-Hub 로봇 관점 주행 영상,1,forklift,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,2,pallet_truck,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,3,cart,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,4,amr,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,5,pallet,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,6,small_load_carrier,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,7,stillage,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."
+AI-Hub 로봇 관점 주행 영상,8,ladder,,없음,높음(등장 시 background 처리),Missing Annotation 검토 필요,"이 클래스가 이미지에 실제 등장하는지 시각 검수하고, 등장한다면 검수된 bbox만 보완해야 합니다."

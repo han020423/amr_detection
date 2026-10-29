@@ -1,0 +1,46 @@
+Gemini 두 모델 테스트 프로그램 검증 (2026-10-16)
+
+전달 폴더: C:\Users\RND-001\Desktop\AMR_PT_Depth_Hybrid_Test
+소스 보관: artifacts/AMR_PT_Depth_Hybrid_Test
+기존 AMR_PT_Depth_Test 및 IPC/INT8 전달본은 교체하지 않음.
+
+구현
+- 같은 RGB에 기존 epoch22.pt와 COCO yolo11s.pt를 실제 실행.
+- person은 COCO만 채택, AMR/cart/forklift/palletjack은 기존 예측 유지.
+- names에서 person ID를 확인해 COCO0을 프로젝트4로 재매핑.
+- 통합된 현재 검출을 기존 BoT-SORT/정렬 Depth ROI에 한 번 전달.
+- 화면 Hybrid/Single 및 탐지 출처[COCO]/[FT], 저장 JSON에도 모드/출처 기록.
+- --baseline은 기존5종만 사용하며 COCO를 로드하지 않음.
+- 기본 conf0.25, 입력640, rectFalse, IoU0.7, FP32, 깊이0.3~20m 유지.
+- CUDA 자동 선택, CPU/코어/스레드/전력 제한 추가 없음.
+- 재학습/INT8/가중치 병합/ROS 프로그램 변경 없음.
+
+검사
+1. 클래스 충돌/중복 사람 제거/빈 결과/출처/같은 RGB 및 옵션 전달 등 새 검사7개와
+   기존 깊이/동기화/BoT-SORT 검사30개를 새 복사본에 적용: 총37개 통과.
+2. 실제 기존 Gemini 저장 RGB+Depth5쌍으로 GPU 재추론 및 거리/추적/합성 화면 연결 확인.
+   conf0.25 사람 검출 수(기존 단독 → 새 통합):
+   20261008_134348_305885: 0 → 1 (COCO confidence0.955169)
+   20261008_134402_421354: 0 → 1 (0.934841)
+   20261008_134411_864889: 0 → 1 (0.729271)
+   20261008_134632_454003: 2 → 3
+   20261008_134633_887429: 2 → 2
+   5쌍 모두 사람 외4종의 좌표/점수/클래스가 기존 단독과 동일함을 assert 확인.
+   실제 저장 Depth로 ROI 추정값/추적 ID가 연결됨. 일부 가림 사람의 유효Depth 부족은
+   N/A로 유지하며 과거 거리나0m로 채우지 않음. 정답 AP/거리 정확도 평가가 아님.
+3. 실물 Gemini 335L(CP28563000F5, FW1.4.60), RGB MJPG/Depth Y16 640x480@30 수신.
+   headless15프레임, CUDA device0에서 실제 두 모델 실행, 동기화/누락 제외0.
+   마지막 RGB/Depth 장치시각 차0.019ms. 정렬 Depth 화면/JSON/RGB/npy 저장:
+   live_check/20261016_161240_688952_*.
+4. 바탕화면 최종 복사본을 GUI30프레임 실행: 정상 종료코드0, 동기화/누락 제외0.
+   현재 시야에는 사람이 없어 이 실물 검사는 지속적인 사람 검출 성능 검증이 아님.
+   라이브 FPS/사람 오탐·미탐의 정량 비교는 이번 짧은 수신 검사로 산출하지 않음.
+5. 전달5파일 원본/복사본 SHA256 일치. 기존 Desktop AMR_PT_Depth_Test 보존 확인:
+   detect.py: 71cbd190cae1bcf2673ad8c027f364494e573fc262039b7a21106979cc8a2717
+   epoch22.pt: 096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec
+   새 COCO yolo11s.pt: 85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5
+
+다음 사용: 다른 카메라 앱을 끄고 새 폴더의 실행.cmd 더블클릭 후 사람을 시야에 배치.
+S로 같은 거리/가림/자세의 실패 장면을 저장해 확인. 기존 비교는 종료 후 --baseline 실행.
+두 실행의 서로 다른 시점 영상은 정확히 동일 조건의 정량 대조가 아니므로, 최종 판단은
+동일 연속 RGB 녹화에 두 방식을 적용한 미탐/오탐/박스 끊김 및 속도 비교가 필요함.

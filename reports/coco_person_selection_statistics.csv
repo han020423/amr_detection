@@ -1,0 +1,6 @@
+﻿selection_group,images,person_annotations,median_max_person_bbox_area_ratio,source_person_id,final_person_id
+upper_body_candidate,200,458,0.5295902660078533,1,4
+bent_leg_pose_candidate,200,419,0.18731336091892226,1,4
+occluded_keypoints,200,633,0.23889906003457995,1,4
+close_up,200,333,0.43536644335937497,1,4
+general,200,357,0.11013016904022431,1,4

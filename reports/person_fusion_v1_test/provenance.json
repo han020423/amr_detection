@@ -1,0 +1,41 @@
+{
+  "validation": {
+    "aihub": {
+      "yaml": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_coco_synthetic_mixed_v1\\data.yaml",
+      "yaml_sha256": "5998a498f6f28c44fa1c336fafc265615931fba04831031a8b7f52e6bc760732",
+      "val_list": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_addverb_aihub400_loco_full\\seed_v4\\test.txt",
+      "val_list_sha256": "68bf071ccfa15ed9049b867a90dc605a9e34f45b6a30699888296e1fdbee6ba0",
+      "images": 195
+    },
+    "addverb": {
+      "yaml": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_no_pallet\\addverb\\data.yaml",
+      "yaml_sha256": "b9b10ddd0c4724ad226f387cf25385ea465b6ba68a3c42777fc3186223162d3a",
+      "val_list": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_no_pallet\\addverb\\test.txt",
+      "val_list_sha256": "e42568ecf6d89e5a560b4959e6d38ab57e0cbde6e04e2daac5497255736ee0d5",
+      "images": 1992
+    },
+    "loco": {
+      "yaml": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_grouped_split_v3\\data.yaml",
+      "yaml_sha256": "33e788336a091a207daede66514b7e7cd4db18130261ff29f7c0473919fb1abd",
+      "val_list": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_grouped_split_v3\\test.txt",
+      "val_list_sha256": "8d20d7b22c3dbf7e21abfa4c1a772452b6430b1f93d102c3088424312d20feed",
+      "images": 429
+    }
+  },
+  "fine_weight": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\coco_synthetic_mixed_v1\\yolo11s_coco_real_synthetic30\\weights\\epoch22.pt",
+  "fine_sha256": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "coco_weight": "C:\\Users\\RND-001\\prj\\amr_detection\\weights\\pretrained\\yolo11s.pt",
+  "coco_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "fine_person": 4,
+  "coco_person": 0,
+  "model_config": {
+    "imgsz": 640,
+    "rect": false,
+    "nms_iou": 0.7
+  },
+  "ap_conf": 0.001,
+  "device": "cpu",
+  "torch": "2.12.0+cu130",
+  "torch_threads": 8,
+  "created_utc": "2026-10-21T04:13:04.527489+00:00"
+}

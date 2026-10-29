@@ -1,0 +1,27 @@
+# 현재 최고 모델을 두 번 독립적으로 불러오는 추가 학습 파일럿이다.
+# COCO에서 처음부터 다시 학습하거나, 이전 실험 결과를 순서대로 쌓지 않는다.
+initial_weight: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt
+teacher_weight: weights/pretrained/yolo11s.pt
+baseline_args: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/args.yaml
+data: data/processed/final_five_coco_synthetic_mixed_v1/data.yaml
+output: runs/person_distill_pilot_v1
+epochs: 5
+batch: 32
+imgsz: 640
+seed: 44
+lr0: 0.0001
+warmup_epochs: 1.0
+warmup_bias_lr: 0.0
+close_mosaic: 1
+# 교사의 person 점수 및 사람이 검수한 기존 person 박스 안쪽을 동시에 요구한다.
+# 교사가 새로 찾은 박스를 검수 없이 정답으로 추가하지 않는다.
+teacher_person_threshold: 0.25
+response_weight: 0.5
+feature_weight: 0.1
+capture_directory: C:/Users/RND-001/Desktop/AMR_PT_Depth_Test/captures
+capture_stems:
+  - "20261008_134348_305885"
+  - "20261008_134402_421354"
+  - "20261008_134411_864889"
+  - "20261008_134632_454003"
+  - "20261008_134633_887429"

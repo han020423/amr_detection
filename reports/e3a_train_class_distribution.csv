@@ -1,0 +1,10 @@
+﻿class_id,class_name,addverb_effective_bbox_count,loco_bbox_count,combined_bbox_count,combined_bbox_share_pct
+0,AMR,4008,0,4008,3.196
+1,cart,1227,0,1227,0.9784
+2,forklift,8309,276,8585,6.8457
+3,ladder,1674,0,1674,1.3348
+4,pallet,9531,71226,80757,64.3954
+5,palletjack,7731,1424,9155,7.3002
+6,person,8413,0,8413,6.7085
+7,stillage,0,3490,3490,2.7829
+8,small_load_carrier,0,8099,8099,6.4581

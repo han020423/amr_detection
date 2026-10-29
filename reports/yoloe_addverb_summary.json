@@ -1,0 +1,51 @@
+{
+  "summaries": [
+    {
+      "experiment": "E0-YOLOE",
+      "model": "yoloe-11s",
+      "training_performed": false,
+      "dataset": "addverb_v2_grouped/test",
+      "test_images": 1992,
+      "image_size": 640,
+      "batch": 16,
+      "evaluation_method": "custom bbox AP101; P/R conf=0.25, IoU=0.5",
+      "parameter_count": 13710038,
+      "test_precision": 0.251667,
+      "test_recall": 0.278778,
+      "test_map50": 0.274939,
+      "test_map50_95": 0.090637,
+      "avg_preprocess_ms": 0.9716,
+      "avg_inference_ms": 2.351,
+      "avg_postprocess_ms": 5.8696,
+      "prediction_count_conf025": 2666
+    },
+    {
+      "experiment": "E2-reference-fixed",
+      "model": "yolo11s-finetuned",
+      "training_performed": true,
+      "dataset": "addverb_v2_grouped/test",
+      "test_images": 1992,
+      "image_size": 640,
+      "batch": 16,
+      "evaluation_method": "custom bbox AP101; P/R conf=0.25, IoU=0.5",
+      "parameter_count": 9430501,
+      "test_precision": 0.595673,
+      "test_recall": 0.578919,
+      "test_map50": 0.598265,
+      "test_map50_95": 0.269239,
+      "avg_preprocess_ms": 0.9986,
+      "avg_inference_ms": 1.6462,
+      "avg_postprocess_ms": 0.8202,
+      "prediction_count_conf025": 4658
+    }
+  ],
+  "prompts": [
+    "autonomous mobile robot",
+    "warehouse cart",
+    "forklift",
+    "ladder",
+    "wooden pallet",
+    "pallet jack",
+    "person"
+  ]
+}

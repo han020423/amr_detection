@@ -1,0 +1,10 @@
+# Ubuntu24.04 x86_64 / ROS2 Jazzy. CPU 추론용이며 CUDA/NNCF는 설치하지 않는다.
+# ROS cv_bridge와 같은 NumPy1 ABI를 유지하도록 버전을 고정한다.
+ultralytics==8.4.146
+lap==0.5.13
+numpy==1.26.4
+setuptools==68.1.2
+opencv-python==4.11.0.86
+torch==2.9.1+cpu
+torchvision==0.24.1+cpu
+openvino==2026.2.1

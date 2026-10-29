@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-10-02T01:47:18.580584+00:00",
+  "executable": "/home/rnd-001/amr-hailo/gpu-test/bin/python",
+  "tensorflow_version": "2.19.1",
+  "gpu_operations_passed": true,
+  "sdk_client_passed": false,
+  "toy_gpu_optimization_passed": false,
+  "production_model_quantized": false,
+  "build_info": {
+    "cpu_compiler": "/home/conda/feedstock_root/build_artifacts/bld/rattler-build_tensorflow-split_1778108106/build_env/bin/x86_64-conda-linux-gnu-gcc",
+    "cuda_compute_capabilities": [
+      "sm_60",
+      "sm_70",
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_89",
+      "sm_90",
+      "sm_100",
+      "sm_120",
+      "compute_120"
+    ],
+    "cuda_version": "12.8",
+    "cudnn_version": "9",
+    "is_cuda_build": true,
+    "is_rocm_build": false,
+    "is_tensorrt_build": false
+  },
+  "gpu_device": "/job:localhost/replica:0/task:0/device:GPU:0",
+  "elapsed_seconds": 3.98
+}

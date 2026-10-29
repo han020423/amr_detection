@@ -1,0 +1,4 @@
+﻿json,sequence,annotation_id,reason,bbox
+C:\Users\RND-001\Downloads\121.로봇 관점 주행 영상 데이터\01.데이터\1.Training\2.라벨링데이터_230202_add\S(특수상황)\I(산업시설)\TL_S_I_001~024\S_I_010\annotations\S_I_10.json,S_I_010,1036,invalid or out-of-image COCO bbox,"[3840.0, 593.51, 0.0, 721.9]"
+C:\Users\RND-001\Downloads\121.로봇 관점 주행 영상 데이터\01.데이터\1.Training\2.라벨링데이터_230202_add\S(특수상황)\I(산업시설)\TL_S_I_001~024\S_I_010\annotations\S_I_10.json,S_I_010,1897,invalid or out-of-image COCO bbox,"[3840.0, 1098.44, 0.0, 637.7]"
+C:\Users\RND-001\Downloads\121.로봇 관점 주행 영상 데이터\01.데이터\1.Training\2.라벨링데이터_230202_add\S(특수상황)\I(산업시설)\TL_S_I_001~024\S_I_024\annotations\S_I_24.json,S_I_024,1610,invalid or out-of-image COCO bbox,"[0.0, 0.0, 0.0, 1002.53]"

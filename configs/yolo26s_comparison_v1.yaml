@@ -1,0 +1,20 @@
+# 최고 YOLO11s 혼합 모델의 설정을 읽고 모델 종류만 YOLO26s로 바꾼다.
+# 경로는 프로젝트 루트 기준이며 CLI의 --config로 다른 계획을 지정할 수 있다.
+baseline_args: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/args.yaml
+baseline_summary: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/fair_summary.json
+initial_weight: weights/pretrained/yolo26s.pt
+dataset_preflight: runs/mosaic_strength_v1/preflight.json
+output: runs/yolo26s_comparison_v1
+run_name: yolo26s_coco_real_synthetic30
+report: reports/yolo26s_comparison_v1.md
+speed:
+  images_per_domain: 50
+  warmup: 30
+  repeats: 3
+  conf: 0.25
+  iou: 0.7
+  max_det: 300
+  # 정확도 평가는 기존 FP32 설정, 속도 비교는 두 모델 모두 GPU FP16이다.
+  quantize: 16
+  rect: false
+  nms: null

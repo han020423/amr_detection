@@ -1,0 +1,39 @@
+YOLO11m bias warmup 단일 옵션 실험 (0.1 → 0.0, INT8 보류)
+
+상태: pt_comparison_complete / 완료 epoch: 30/30
+COCO YOLO11m부터 새 학습. 기존 11s 가중치·전달본 보존.
+동일 Train27,165회 노출(고유26,111장), 입력640, batch32, AdamW lr0=0.0005,
+30epoch, seed42, Mosaic0.5, close_mosaic5. 실제 11s args.yaml 재사용.
+기존과 같이 세 실사 Validation mAP50 평균으로 epoch 선택. Test로 선택하지 않음.
+사용자 요청으로 INT8 변환 보류. 현재는 원본 PT 정확도·CPU 속도 비교만 수행.
+학습 batch32 유지, 미사용 CUDA 캐시만 batch 종료 후 반환(공유RAM 페이징 완화).
+단일 seed/과거 Test 반복 사용/과거 Python 환경 완전 동일성 미확인 한계.
+
+단일 변경: warmup_bias_lr 0.1 → 0.0. lr0=0.0005 및 나머지 조건 유지.
+동일 COCO11m부터 새 학습. 기존 11m 학습 완료 모델을 이어받지 않음.
+대조군: 기존 11m(warmup0.1) 및 11s. 새 실험 폴더에만 저장.
+기존 11m의 중간 재개 이력으로 난수 경로까지 동일하지는 않음. 단일seed 인과 확정 불가.
+
+원본 PT 고정 Test 비교 (GPU0 / 640 / batch32, 세 Validation으로 epoch 선택):
+도메인 | 11s P / R / AP50 | 11m P / R / AP50 | AP50 차이(%p)
+aihub | 0.86742 / 0.60504 / 0.68179 | 0.83103 / 0.61502 / 0.67139 | -1.040
+addverb | 0.70760 / 0.66809 / 0.66449 | 0.75398 / 0.56798 / 0.56854 | -9.595
+loco | 0.76769 / 0.64998 / 0.70989 | 0.73275 / 0.67108 / 0.70644 | -0.345
+
+튜닝 효과: 도메인 | 기존11m AP50 | warmup0.0 AP50 | 차이(%p)
+aihub | 0.67728 | 0.67139 | -0.589
+addverb | 0.62907 | 0.56854 | -6.053
+loco | 0.70284 | 0.70644 | +0.360
+yolo11s: 선택 epoch 23, C:\Users\RND-001\prj\amr_detection\runs\coco_synthetic_mixed_v1\yolo11s_coco_real_synthetic30\weights\epoch22.pt
+  PT CPU: 48.25ms / P95 50.24ms / 20.73FPS
+yolo11m: 선택 epoch 24, C:\Users\RND-001\prj\amr_detection\runs\yolo11m_warmup0_v1\yolo11m_coco_mixed_warmup0_30\weights\epoch23.pt
+  PT CPU: 131.15ms / P95 137.43ms / 7.62FPS
+yolo11m_control: 선택 epoch 24, C:\Users\RND-001\prj\amr_detection\runs\yolo11m_comparison_v1\yolo11m_coco_real_synthetic30\weights\epoch23.pt
+  PT CPU: 132.57ms / P95 136.91ms / 7.54FPS
+클래스별 P/R/AP50/AP50-95 및 모델 해시: pt_comparison.json.
+P/R은 F1 최대 지점의 값이며 운영 conf0.25에서의 P/R이 아님.
+
+
+속도는 실사150장×3회, 전처리/NMS 포함, 파일 읽기/워밍업/카메라/거리/추적 제외.
+기존 모델을 자동 교체하지 않음. 실제 IPC 속도/발열/장시간 안정성은 별도 확인.
+신규 학습: C:\Users\RND-001\prj\amr_detection\runs\yolo11m_warmup0_v1\yolo11m_coco_mixed_warmup0_30

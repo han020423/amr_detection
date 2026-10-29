@@ -1,0 +1,4 @@
+﻿split,source_entries,unique_images,repeated_entries_removed,cart_images,cart_only_images,cart_with_other_classes,cart_boxes_removed,remaining_boxes,hard_links,copied_images
+train,17696,16790,906,321,57,264,321,60520,16790,0
+valid,2069,2069,0,31,12,19,31,4518,2069,0
+test,1992,1992,0,62,25,37,62,4691,1992,0

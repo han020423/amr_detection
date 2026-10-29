@@ -1,0 +1,8 @@
+﻿experiment,model,split,class_id,class_name,precision,recall,map50,map50_95
+E2B,yolo11s,test,0,AMR,0.543221,0.585047,0.457195,0.150687
+E2B,yolo11s,test,1,cart,0.609288,0.096774,0.190142,0.060403
+E2B,yolo11s,test,2,forklift,0.597345,0.901449,0.873831,0.42219
+E2B,yolo11s,test,3,ladder,0.919268,0.921769,0.853027,0.156004
+E2B,yolo11s,test,4,pallet,0.671895,0.655713,0.629439,0.33363
+E2B,yolo11s,test,5,palletjack,0.852338,0.71445,0.83379,0.68772
+E2B,yolo11s,test,6,person,0.591143,0.665238,0.569496,0.237966

@@ -1,0 +1,956 @@
+"""ROS2 영상→기존 YOLO/깊이/BoT-SORT→IPC 결과 토픽.
+
+카메라를 직접 열지 않는다. 드라이버가 정렬·타임스탬프·원시 깊이를 제공한다.
+ROS callback은 최신 프레임 한 쌍만 보관하고 단일 worker가 순서대로 추론하여
+추적 상태의 동시 접근을 막는다. 처리보다 영상이 빨라도 과거 프레임을 누적하지
+않는다. 안전 제어/최단거리/3D 객체 크기/로봇 기준 좌표를 추정하는 노드는 아니다.
+
+detections_enable이면 YOLO worker가 처리한 프레임을 장면 worker에 넘긴다(최신 하나만).
+장면 worker는 YOLO와 따로 detections_max_rate_hz 이하로 깊이 장애물·등록 물체 검색을
+하고 같은 프레임의 YOLO+등록 물체+미등록 장애물을 /amr/vision/detections로 한 번 발행한다.
+기능을 모두 끄면(기본) 기존 /amr/vision/objects 동작과 같다.
+"""
+from copy import deepcopy
+from datetime import datetime
+import json
+import math
+import os
+import queue
+import signal
+import sys
+from pathlib import Path
+import threading
+import time
+from types import SimpleNamespace
+import uuid
+
+import cv2
+import numpy as np
+import message_filters
+import rclpy
+from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
+from rcl_interfaces.msg import ParameterDescriptor
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
+from sensor_msgs.msg import Image, CameraInfo
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+from amr_vision_msgs.msg import TrackedObject, TrackedObjectArray
+from . import legacy_core as core
+from . import scene
+from . import orientation
+from dataclasses import replace
+from .obstacles import ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
+from .obstacle_tracks import ObstacleTracker, RegistryLabels
+from .validation import depth_in_meters, stamp_ns, validate_pair
+from .inference import load_detector, load_fusion_detector
+
+# 장면(깊이 장애물·등록 검색·기록) 설정. vision.yaml에서 바꾼다. 실행 중 변경은 받지 않는다.
+SCENE_DEFAULTS = dict(
+    detections_enable=False, detections_topic="/amr/vision/detections", detections_max_rate_hz=10.,
+    detections_qos_depth=5, merge_min_overlap=.5,
+    nested_merge_enable=True, nested_merge_min_overlap=.8, nested_merge_depth_margin_m=.3,
+    nested_merge_max_container_area_ratio=.25, nested_merge_max_container_span_m=1.5,
+    obstacle_stride=4, obstacle_min_range_m=.3, obstacle_max_range_m=5., obstacle_min_height_m=.05,
+    obstacle_max_height_m=1.8, obstacle_voxel_m=.07, obstacle_voxel_min_points=2,
+    obstacle_voxel_min_points_far=2, obstacle_far_range_m=2.5,
+    obstacle_cluster_min_voxels=8, obstacle_max_clusters=20, obstacle_floor_mode="ransac",
+    camera_height_m=.55, camera_pitch_deg=0., camera_roll_deg=0., obstacle_ransac_iterations=60,
+    obstacle_ransac_distance_m=.03, obstacle_ransac_max_tilt_deg=6., obstacle_ransac_height_tolerance_m=.15,
+    obstacle_ransac_min_points=300, obstacle_floor_search="band", obstacle_floor_height_min_m=.15,
+    obstacle_floor_height_max_m=1., obstacle_floor_tracking=False, obstacle_floor_track_distance_m=.08,
+    obstacle_floor_track_max_change_deg=3., obstacle_floor_hold_s=1.,
+    # 벽 구분: 바닥에 수직인 큰 평면을 벽으로 표시하고 장애물 박스·detections·등록 비교에서 뺀다(화면·기록에만).
+    obstacle_wall_enable=False, obstacle_wall_distance_m=.05, obstacle_wall_absorb_m=.1, obstacle_wall_max_tilt_deg=10.,
+    obstacle_wall_min_width_m=1., obstacle_wall_min_height_m=.8, obstacle_wall_min_fill=.6,
+    obstacle_wall_max_planes=4, obstacle_wall_iterations=100, obstacle_wall_min_cells=30,
+    obstacle_wall_sample_points=4000,
+    # 맞닿은 물체 나누기: voxel 덩어리 안을 화면 격자 이웃 연결로 다시 나눠 큰 조각이 둘 이상이면 분리(obstacles.split_touching).
+    obstacle_split_enable=False, obstacle_split_a=2., obstacle_split_k=.003, obstacle_split_min_voxels=20,
+    # 시작 시 장착값 자동 추정: camera_height_m/pitch/roll을 탐색 중심으로 넓게 찾아 프레임별 추정이
+    # 일치하면 그 값으로 바꾼다. 바뀌기 전에는 vision.yaml 값을 쓴다.
+    obstacle_auto_mount=True, obstacle_auto_mount_frames=5, obstacle_auto_mount_min_agree=4,
+    obstacle_auto_mount_height_tolerance_m=.35, obstacle_auto_mount_max_tilt_deg=25.,
+    obstacle_auto_mount_max_height_dev_m=.03, obstacle_auto_mount_max_angle_dev_deg=2.,
+    floor_recalibrate_service="/amr/vision/floor/recalibrate",
+    registry_enable=False, registry_path="~/amr_vision_registry", registry_threshold=-1.,
+    registry_max_crops=4, registry_min_box_px=24, registry_crop_padding=.1, registry_top_k=3,
+    # 등록 비교는 장면 발행과 분리된 worker에서 최신 프레임만 이 주기 이하로 한다(느린 임베딩이 장애물 발행을 막지 않게).
+    registry_max_rate_hz=2., registry_label_max_age_s=3., registry_recheck_s=2., registry_switch_confirm=1,
+    # 깊이 장애물 프레임 간 추적(이름 기억용): 박스 IoU 또는 가장 가까운 점 거리로 매칭.
+    obstacle_track_iou=.3, obstacle_track_dist_m=.5, obstacle_track_max_age_s=1.,
+    # 새 장애물은 이 프레임 수 연속 보여야 발행·등록 비교(1이면 바로). 짧은 변이 이보다 작은 장애물 박스는 발행 안 함.
+    obstacle_track_confirm_frames=1, detections_min_box_px=0,
+    registry_info_topic="/amr/vision/registry_info", registry_reload_service="/amr/vision/registry/reload",
+    # 바닥 평면 발행(std_msgs/String JSON, 발행 컬러 영상의 광학 좌표). 0이면 발행 안 함.
+    floor_plane_topic="/amr/vision/floor_plane", floor_plane_max_rate_hz=2.,
+    embedding_model_path="", embedding_device="intel:cpu", embedding_num_threads=2,
+    record_enable=False, record_dir="~/amr_vision_records", record_max_rate_hz=1.)
+
+
+MOUNT_NAMES = {"camera_height_m", "camera_pitch_deg", "camera_roll_deg"}
+
+
+def obstacle_config(s):
+    """vision.yaml의 obstacle_*/camera_* 값 → ObstacleConfig(자동 추정 설정은 노드가 따로 쓴다)."""
+    fields = ObstacleConfig.__dataclass_fields__
+    values = {key if key in MOUNT_NAMES else key[len("obstacle_"):]: s[key]
+              for key in SCENE_DEFAULTS if key.startswith("obstacle_") or key in MOUNT_NAMES}
+    return ObstacleConfig(**{key: value for key, value in values.items() if key in fields}).validate()
+
+
+def config_params(config):
+    """ObstacleConfig → vision.yaml 이름(기록용). 자동 추정으로 바뀐 장착값도 실제 쓴 값으로 남는다."""
+    return {(key if key in MOUNT_NAMES else "obstacle_" + key): value
+            for key, value in vars(config).items() if key != "max_grid_cells"}
+
+
+def default_embedding_path():
+    from ament_index_python.packages import get_package_share_directory
+    return str(Path(get_package_share_directory("amr_vision")) / "models" / "embedding")
+
+
+def finite_or_none(value):
+    return float(value) if value is not None and math.isfinite(value) else None
+
+
+class VisionNode(Node):
+    """추론은 단일 worker, 상태 heartbeat는 executor. ID는 session 내부에서만 유효."""
+    def __init__(self):
+        super().__init__("amr_vision")
+        # person_fusion: wbf=기존 모델+COCO 사람 WBF 결합(이 전달본 기본), off=기존 모델 단독.
+        defaults = dict(model_path="", coco_model_path="", person_fusion="off", backend="pt", ov_precision="auto", device="auto", confidence=.25, min_depth_m=.3, max_depth_m=20.,
+            roi_fraction=.4, sync_slop_ms=15., max_source_age_ms=500., stale_timeout_ms=1000.,
+            depth_16u_scale_m=.001, publish_annotated=True, show_window=False,
+            snapshot_dir="~/amr_vision_ws/captures", color_topic="/camera/color/image_raw",
+            depth_topic="/camera/depth/image_raw", color_info_topic="/camera/color/camera_info",
+            depth_info_topic="/camera/depth/camera_info", objects_topic="/amr/vision/objects",
+            status_topic="/amr/vision/status", annotated_topic="/amr/vision/image_annotated")
+        defaults.update(SCENE_DEFAULTS)
+        # 카메라를 광학축 기준 180° 뒤집어 달면 180. 내부 처리는 정방향, 발행 좌표는 원본 기준(orientation.py).
+        defaults.update(image_rotation_deg=0)
+        # 시작 설정만 지원한다. ros2 param set이 성공했는데 실제 추론에는 반영되지
+        # 않는 상태를 피하기 위해 실행 중 변경은 명시적으로 거부한다.
+        for name, value in defaults.items():
+            self.declare_parameter(name, value, ParameterDescriptor(read_only=True))
+        self.settings = {name: self.get_parameter(name).value for name in defaults}
+        s = self.settings
+        if s["show_window"] and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            raise RuntimeError("로컬 화면 출력에 DISPLAY/Wayland가 필요합니다. 화면 없는 IPC는 show_window:=false 사용")
+        for key in ("confidence", "min_depth_m", "max_depth_m", "roi_fraction", "sync_slop_ms",
+                    "max_source_age_ms", "stale_timeout_ms", "depth_16u_scale_m"):
+            if not math.isfinite(s[key]): raise ValueError("수치 설정은 유한한 값이어야 함")
+        if not (0 < s["confidence"] <= 1 and 0 < s["min_depth_m"] < s["max_depth_m"] and
+                0 < s["roi_fraction"] <= 1 and 0 < s["sync_slop_ms"] < 1000 and
+                min(s["max_source_age_ms"], s["stale_timeout_ms"], s["depth_16u_scale_m"]) > 0):
+            raise ValueError("임계값/시간/거리 범위를 확인하세요")
+        if s["person_fusion"] not in ("wbf", "off"):
+            raise ValueError("person_fusion은 wbf 또는 off만 지원합니다.")
+        self.rotation = orientation.check(s["image_rotation_deg"])
+        # 장면 설정은 YOLO 모델을 열기 전에 검사한다(잘못된 설정으로 긴 모델 준비를 하지 않음).
+        self.obstacle_config = obstacle_config(s) if s["detections_enable"] else None
+        if (s["registry_enable"] or s["record_enable"]) and not s["detections_enable"]:
+            raise ValueError("registry_enable/record_enable은 detections_enable:=true와 함께 사용하세요.")
+        if s["detections_enable"] and not (0 < s["detections_max_rate_hz"] <= 30 and 1 <= s["detections_qos_depth"] <= 10
+                                           and 0 < s["merge_min_overlap"] <= 1):
+            raise ValueError("detections_max_rate_hz(0~30)/detections_qos_depth(1~10)/merge_min_overlap(0~1] 확인")
+        if s["detections_enable"] and not (0 < s["nested_merge_min_overlap"] <= 1 and s["nested_merge_depth_margin_m"] >= 0
+                                           and 0 < s["nested_merge_max_container_area_ratio"] <= 1
+                                           and s["nested_merge_max_container_span_m"] > 0):
+            raise ValueError("nested_merge_* 설정 확인(min_overlap·area_ratio (0~1], depth_margin ≥0, span >0)")
+        if s["registry_enable"] and not (0 < s["registry_threshold"] <= 1):
+            raise ValueError("registry_threshold를 PoC에서 정한 값(0~1]으로 설정하세요. 기본 -1은 미설정입니다.")
+        if s["registry_enable"] and not (s["registry_max_crops"] >= 1 and s["registry_min_box_px"] >= 2 and
+                                         0 <= s["registry_crop_padding"] <= 1 and s["registry_top_k"] >= 1 and
+                                         0 < s["registry_max_rate_hz"] <= 30 and s["registry_label_max_age_s"] > 0 and
+                                         s["registry_recheck_s"] > 0 and s["registry_switch_confirm"] >= 1):
+            raise ValueError("registry_max_crops/min_box_px/crop_padding/top_k/max_rate_hz/label_max_age_s/recheck_s/switch_confirm 확인")
+        if s["detections_enable"] and not (0 <= s["obstacle_track_iou"] <= 1 and s["obstacle_track_dist_m"] >= 0
+                                           and s["obstacle_track_max_age_s"] > 0 and s["obstacle_track_confirm_frames"] >= 1
+                                           and s["detections_min_box_px"] >= 0):
+            raise ValueError("obstacle_track_iou(0~1)/obstacle_track_dist_m(≥0)/obstacle_track_max_age_s(>0)/"
+                             "obstacle_track_confirm_frames(≥1)/detections_min_box_px(≥0) 확인")
+        if s["record_enable"] and not s["record_max_rate_hz"] > 0:
+            raise ValueError("record_max_rate_hz는 양수여야 합니다.")
+        weight = Path(s["model_path"]).expanduser().resolve()
+        if s["person_fusion"] == "wbf":
+            # 사람은 두 모델 결합, 나머지4종은 기존 모델. 결과 메시지 규격은 동일하다.
+            self.model, self.device, self.inference_details = load_fusion_detector(
+                weight, Path(s["coco_model_path"]).expanduser().resolve(),
+                s["backend"], s["device"], s["confidence"], s["ov_precision"])
+        else:
+            self.model, self.device, self.inference_details = load_detector(
+                weight, s["backend"], s["device"], s["confidence"], s["ov_precision"])
+            self.inference_details["person_fusion"] = "off"
+        # 전달본의 상태 토픽에는 긴 레이어 목록 대신 검증된 정수 연산 개수만 싣는다.
+        # 모델 검증 자체는 loader에서 수행하며 객체/거리/추적 결과 규격은 바꾸지 않는다.
+        integer_layers = self.inference_details.pop("integer_compute_layers", None)
+        if integer_layers is not None:
+            self.inference_details["integer_compute_layer_count"] = len(integer_layers)
+        self.args = SimpleNamespace(conf=s["confidence"], min_depth=s["min_depth_m"],
+                                   max_depth=s["max_depth_m"], roi_fraction=s["roi_fraction"])
+        self.tracker, self.track_state = core.create_tracker(self.args), core.new_tracking_state()
+        self.bridge, self.session = CvBridge(), str(uuid.uuid4())
+        # 입력은 센서 QoS, 출력은 짧은 Reliable/Volatile 큐. IPC도 동일 출력 QoS로 구독.
+        sensor_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT,
+                               durability=DurabilityPolicy.VOLATILE)
+        result_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                               durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST)
+        self.objects_pub = self.create_publisher(TrackedObjectArray, s["objects_topic"], result_qos)
+        self.status_pub = self.create_publisher(DiagnosticArray, s["status_topic"], result_qos)
+        self.image_pub = self.create_publisher(Image, s["annotated_topic"], sensor_qos)
+        self.condition = threading.Condition()
+        self.pair = None
+        # 로컬 창은 결과 영상을 큰 ROS 메시지로 다시 받아오지 않는다. 추론 worker가
+        # 같은 프레임의 RGB/Depth/객체를 한 묶음으로 넘기고 GUI 주 스레드가 표시한다.
+        # 최신 묶음 하나만 보관하며 미탐/지연 프레임에 과거 Depth를 결합하지 않는다.
+        self.preview_packet = None
+        self.preview_shown, self.preview_sequence = 0, 0
+        self.preview_overlay, self.preview_stale = False, False
+        self.preview_canvas = None
+        self.preview_times = []
+        self.window_open = False
+        self.window_name = "Gemini 335L | ROS2 YOLO + Depth + BoT-SORT | D:overlay S:save Q:quit"
+        self.infos = {"color": None, "depth": None}
+        self.received, self.processed, self.dropped, self.errors = 0, 0, 0, 0
+        self.last_result_time, self.last_error, self.processing_ms = None, "input_wait", 0.
+        self.started = time.monotonic()
+        self.stop_event = threading.Event()
+        self.setup_scene()
+        self.info_subs =[self.create_subscription(CameraInfo, s[f"{kind}_info_topic"],
+                         lambda msg, key=kind: self.info_received(key, msg), sensor_qos) for kind in ("color", "depth")]
+        self.color_sub = message_filters.Subscriber(self, Image, s["color_topic"], qos_profile=sensor_qos)
+        self.depth_sub = message_filters.Subscriber(self, Image, s["depth_topic"], qos_profile=sensor_qos)
+        self.synchronizer = message_filters.ApproximateTimeSynchronizer(
+            [self.color_sub, self.depth_sub], queue_size=5, slop=s["sync_slop_ms"]/1000., allow_headerless=False)
+        self.synchronizer.registerCallback(self.pair_received)
+        self.status_timer = self.create_timer(1., self.publish_status)
+        self.worker = threading.Thread(target=self.work, name="vision_inference", daemon=True)
+        self.worker.start()
+        self.get_logger().info(f"device={self.device}, model={weight.name}, session={self.session}; show_window={s['show_window']}; Python={sys.executable}, venv={sys.prefix!=sys.base_prefix}; inference={self.inference_details}")
+        if self.rotation:
+            self.get_logger().info(f"카메라 {self.rotation}° 장착: 내부 처리는 정방향, 발행 박스·위치는 원본 영상·광학 좌표 기준")
+        if s["detections_enable"]:
+            self.get_logger().info(f"detections:{s['detections_topic']} <= {s['detections_max_rate_hz']}Hz, "
+                                   f"floor={s['obstacle_floor_mode']}, registry={self.registry_state}, record={s['record_enable']}")
+
+    def setup_scene(self):
+        """장면 worker·등록 갤러리·기록 writer 준비. detections_enable=false면 아무것도 만들지 않는다."""
+        s = self.settings
+        self.scene_condition = threading.Condition()
+        self.scene_packet, self.scene_preview = None, None
+        self.scene_stats = dict(detections_published=0, detections_stale=0, detections_stale_last_age_ms=0., scene_errors=0, scene_ms=0.,
+                                obstacle_ms=0., embedding_ms=0., clusters_last=0, walls_last=0, floor_source_last="",
+                                obstacles_small_last=0, obstacles_tentative_last=0,
+                                record_saved=0, record_dropped=0)
+        self.last_scene_error = ""
+        self.scene_error_log = {}  # 오류 문구 → (마지막 로그 시각, 그 뒤 건너뛴 횟수)
+        self.floor_prior = None
+        self.mount_estimates, self.mount_state, self.mount_result = [], "off", None
+        self.mount_recalibrate, self.mount_pending_since = False, time.monotonic()
+        self.embedder, self.gallery, self.registry_state = None, None, "disabled"
+        self.scene_worker = self.record_worker = self.registry_worker = None
+        # 장애물 추적(장면 worker만 씀)과 추적별 이름 기억(장면·등록 worker가 registry_lock으로 같이 씀).
+        self.obstacle_tracker = ObstacleTracker(s["obstacle_track_iou"], s["obstacle_track_dist_m"],
+                                                s["obstacle_track_max_age_s"], s["obstacle_track_confirm_frames"])
+        self.registry_labels, self.registry_lock = RegistryLabels(s["registry_switch_confirm"]), threading.Lock()
+        self.registry_condition, self.registry_job, self.labels_gallery_version = threading.Condition(), None, None
+        self.registry_stats = dict(registry_queue=0, registry_ms=0., registry_crops=0, registry_runs=0,
+                                   label_age_ms=-1., obstacle_tracks=0)
+        if not s["detections_enable"]:
+            return
+        if s["obstacle_auto_mount"]:
+            if not (1 <= s["obstacle_auto_mount_min_agree"] <= s["obstacle_auto_mount_frames"] <= 50 and
+                    s["obstacle_auto_mount_height_tolerance_m"] > 0 and 0 < s["obstacle_auto_mount_max_tilt_deg"] < 45 and
+                    s["obstacle_auto_mount_max_height_dev_m"] > 0 and s["obstacle_auto_mount_max_angle_dev_deg"] > 0):
+                raise ValueError("obstacle_auto_mount_* 설정을 확인하세요.")
+            self.mount_state = "pending"
+            self.recalibrate_service = self.create_service(Trigger, s["floor_recalibrate_service"], self.request_recalibrate)
+        self.detections_pub = self.create_publisher(Detection2DArray, s["detections_topic"], QoSProfile(
+            depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST))
+        # 바닥 평면(VLM 주행 영역 칠하기용, 2026-10-27 VLM 요청). 늦게 시작한 구독자도 마지막 값을 받게 TRANSIENT_LOCAL.
+        self.floor_plane_pub = self.create_publisher(String, s["floor_plane_topic"], QoSProfile(
+            depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST)) if s["floor_plane_max_rate_hz"] > 0 else None
+        self.floor_plane_next = 0.
+        if s["registry_enable"]:
+            from .embedding import Embedder
+            # 모델은 시작 설정이다. 모델 오류는 시작을 거부하고, 갤러리 오류는 reload로 고칠 수 있게 둔다.
+            model_path = s["embedding_model_path"] or default_embedding_path()
+            self.embedder = Embedder(model_path, s["embedding_device"], s["embedding_num_threads"])
+            self.inference_details.update(self.embedder.details)
+            self.registry_info_pub = self.create_publisher(String, s["registry_info_topic"], QoSProfile(
+                depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                history=HistoryPolicy.KEEP_LAST))
+            self.reload_service = self.create_service(Trigger, s["registry_reload_service"], self.reload_registry)
+            ok, message = self.load_registry()
+            (self.get_logger().info if ok else self.get_logger().warning)(f"등록 갤러리: {message}")
+            self.registry_worker = threading.Thread(target=self.registry_work, name="vision_registry", daemon=True)
+            self.registry_worker.start()
+        if s["record_enable"]:
+            folder = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + self.session[:8]
+            self.record_dir = Path(s["record_dir"]).expanduser().resolve() / folder
+            self.record_dir.mkdir(parents=True, exist_ok=False)
+            self.record_queue, self.record_next = queue.Queue(maxsize=4), 0.
+            self.record_worker = threading.Thread(target=self.record_work, name="vision_record", daemon=True)
+            self.record_worker.start()
+            self.get_logger().info(f"기록 모드: {self.record_dir}")
+        self.scene_worker = threading.Thread(target=self.scene_work, name="vision_scene", daemon=True)
+        self.scene_worker.start()
+
+    def load_registry(self):
+        """갤러리를 읽어 바꾸고 registry_info를 발행한다. 실패 시 기존 갤러리를 유지한다."""
+        from .registry import load_gallery
+        s = self.settings
+        try:
+            gallery = load_gallery(s["registry_path"], self.embedder.identity, s["registry_crop_padding"])
+        except Exception as exc:
+            message = f"{type(exc).__name__}: {exc}"
+            if self.gallery is None:
+                self.registry_state = "error: " + message
+                # 갤러리가 없다는 것도 알린다(VLM 쪽이 오래된 목록을 쓰지 않게).
+                self.publish_registry_info(dict(schema_version=1, gallery_version=None,
+                                                embedding_model=self.embedder.label, objects=[]))
+            return False, message + (" (기존 갤러리 유지)" if self.gallery is not None else "")
+        self.gallery, self.registry_state = gallery, "ok"
+        info = gallery.info(self.embedder.label)
+        self.publish_registry_info(info)
+        return True, f"gallery_version={gallery.version}, objects={len(info['objects'])}, images={len(gallery.index['rows'])}"
+
+    @staticmethod
+    def floor_plane_message(floor, config, rotation, source_ns, frame_id, source_k, width, height):
+        """/amr/vision/floor_plane JSON. 장면 기록의 floor.plane은 장착 pitch/roll을 보정한 수평 좌표라서
+        광학 좌표로 바꾼다: 수평 = R·광학이면 n_광학 = Rᵀ·n_수평, d는 같다. 영상을 노드에서 돌린 경우(image_rotation_deg 180)
+        발행 컬러 영상 좌표로 한 번 더 돌린다(x, y 부호 반전). 법선은 실제 위쪽을 향하고 d = 바닥 위 카메라 높이(m).
+        source: ransac(이번 프레임에서 찾음·이어 찾음) / prior(못 찾아 직전 평면 유지) / mount(장착값 평면, RANSAC 실패·fixed)."""
+        normal_optical, d = floor_plane_optical(floor, config)
+        normal = orientation.point_to_source(list(normal_optical), rotation)
+        source = {"ransac": "ransac", "tracked": "ransac", "held": "prior"}.get(floor["source"], "mount")
+        return dict(schema_version=1, stamp_ns=int(source_ns), frame_id=frame_id,
+                    normal=[float(v) for v in normal], d=d, source=source, amr_floor_source=floor["source"],
+                    camera_k=[float(v) for v in source_k], image_width=int(width), image_height=int(height),
+                    camera_height_m=d)
+
+    def publish_floor_plane(self, header, source_ns, floor, source_k, width, height):
+        if self.floor_plane_pub is None or time.monotonic() < self.floor_plane_next:
+            return
+        self.floor_plane_next = time.monotonic() + 1. / self.settings["floor_plane_max_rate_hz"]
+        data = self.floor_plane_message(floor, self.obstacle_config, self.rotation, source_ns, header.frame_id,
+                                        source_k, width, height)
+        self.floor_plane_pub.publish(String(data=json.dumps(data, allow_nan=False)))
+
+    def publish_registry_info(self, info):
+        self.registry_info_pub.publish(String(data=json.dumps(info, ensure_ascii=False, allow_nan=False)))
+
+    def reload_registry(self, request, response):
+        response.success, response.message = self.load_registry()
+        (self.get_logger().info if response.success else self.get_logger().error)(f"갤러리 다시 읽기: {response.message}")
+        return response
+
+    def info_received(self, kind, msg):
+        with self.condition: self.infos[kind] = msg
+
+    def pair_received(self, color, depth):
+        """오래된 대기 프레임 대신 최신 쌍을 넣는다. 추론은 여기에서 실행하지 않는다."""
+        with self.condition:
+            self.received += 1
+            if self.pair is not None: self.dropped += 1
+            self.pair = (color, depth, self.infos["color"], self.infos["depth"])
+            self.condition.notify()
+
+    def work(self):
+        """원본 박스에서만 현재 Depth를 읽는다. 미탐/lost 트랙의 과거 거리를 발행하지 않음."""
+        while not self.stop_event.is_set():
+            with self.condition:
+                self.condition.wait_for(lambda: self.pair is not None or self.stop_event.is_set(), timeout=.2)
+                if self.stop_event.is_set(): return
+                if self.pair is None: continue
+                color_msg, depth_msg, color_info, depth_info = self.pair
+                self.pair = None
+            try:
+                s = self.settings
+                delta, _ = validate_pair(color_msg, depth_msg, color_info, depth_info,
+                    self.get_clock().now().nanoseconds, s["max_source_age_ms"], s["sync_slop_ms"])
+                # 뒤집어 단 카메라는 여기서 정방향으로 세운다. 이후 내부 좌표는 모두 정방향 영상 기준.
+                color = orientation.rotate_image(self.bridge.imgmsg_to_cv2(color_msg, desired_encoding="bgr8"), self.rotation)
+                raw = orientation.rotate_image(self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding="passthrough"), self.rotation)
+                depth = depth_in_meters(raw, depth_msg.encoding, s["depth_16u_scale_m"])
+                start = time.perf_counter()
+                # 0.1~0.25 후보는 기존 ID 연결에만 사용. 발행은 원본 conf0.25 이상.
+                result = self.model.predict(color, imgsz=640, device=self.device,
+                    conf=min(self.args.conf, self.tracker.args.track_low_thresh), iou=.7,
+                    max_det=300, rect=False, quantize=32, augment=False, verbose=False)[0]
+                items = core.collect_detections(result, color, depth, self.args, self.tracker,
+                                               self.track_state, stamp_ns(color_msg.header.stamp)//1000)
+                self.attach_sources(result, items)
+                elapsed = (time.perf_counter()-start)*1000.
+                # 큐 입력이 최신이어도 CPU 추론이 오래 걸리면 결과 자체가 stale일 수 있다.
+                # 그런 프레임은 IPC에 현재 관측인 것처럼 내보내지 않는다.
+                age = (self.get_clock().now().nanoseconds-stamp_ns(color_msg.header.stamp))/1e6
+                if age > s["max_source_age_ms"]: raise ValueError("추론 완료 시 원본 프레임이 너무 오래됨")
+                if self.stop_event.is_set(): return
+                message = TrackedObjectArray(header=deepcopy(color_msg.header), depth_stamp=deepcopy(depth_msg.header.stamp),
+                    session_id=self.session, frame_sequence=self.processed+1,
+                    image_width=color_msg.width, image_height=color_msg.height,
+                    sync_delta_ms=float(delta), processing_ms=float(elapsed), source_age_ms=float(age))
+                for item in items:
+                    z = item["depth"]
+                    valid = z["z_m"] is not None and math.isfinite(z["z_m"])
+                    message.objects.append(TrackedObject(class_id=int(item["class_id"]), class_name=item["class_name"],
+                        confidence=float(item["confidence"]),
+                        bbox_xyxy=orientation.box_to_source(item["box_xyxy"], color_msg.width, color_msg.height, self.rotation),
+                        track_id=int(item["track_id"]) if item["track_id"] is not None else -1,
+                        track_status=item["track_status"], distance_valid=valid,
+                        depth_z_m=float(z["z_m"]) if valid else float("nan"), depth_status=z["status"],
+                        depth_valid_fraction=float(z["valid_fraction"]), depth_valid_pixels=z["valid_pixels"],
+                        depth_iqr_m=float(z["iqr_m"]) if z["iqr_m"] is not None else float("nan")))
+                self.objects_pub.publish(message)
+                if s["detections_enable"]:
+                    # 장면 worker는 최신 프레임 하나만 받는다. YOLO worker는 기다리지 않는다.
+                    with self.scene_condition:
+                        self.scene_packet = dict(header=deepcopy(color_msg.header), color=color, depth=depth,
+                            raw_depth=raw, depth_encoding=depth_msg.encoding, items=items,
+                            k=orientation.rotate_k(color_info.k, color_msg.width, color_msg.height, self.rotation),
+                            source_k=[float(v) for v in color_info.k], d=[float(v) for v in color_info.d],
+                            yolo_ms=float(elapsed), sequence=message.frame_sequence)
+                        self.scene_condition.notify()
+                if s["show_window"]:
+                    h, w = depth.shape
+                    reference = core.estimate_depth(depth, (w/2-25,h/2-25,w/2+25,h/2+25), self.args)
+                    with self.condition:
+                        self.preview_packet = (color, depth, items, reference, message, time.monotonic())
+                if s["publish_annotated"] and self.image_pub.get_subscription_count():
+                    self.publish_image(color, color_msg.header, items)
+                self.processing_ms, self.last_result_time, self.last_error = elapsed, time.monotonic(), ""
+                self.processed += 1
+            except Exception as exc:
+                self.errors += 1
+                text = f"{type(exc).__name__}: {exc}"
+                if text != self.last_error: self.get_logger().error(text)
+                self.last_error = text
+
+    def scene_work(self):
+        """YOLO와 분리된 장면 처리. 한 번 처리한 뒤 주기(1/max_rate)가 지나야 다음 최신 프레임을 받는다."""
+        period, next_start = 1. / self.settings["detections_max_rate_hz"], 0.
+        while not self.stop_event.is_set():
+            delay = next_start - time.monotonic()
+            if delay > 0 and self.stop_event.wait(delay):
+                return
+            with self.scene_condition:
+                self.scene_condition.wait_for(lambda: self.scene_packet is not None or self.stop_event.is_set(), timeout=.2)
+                if self.stop_event.is_set():
+                    return
+                packet, self.scene_packet = self.scene_packet, None
+            if packet is None:
+                continue
+            next_start = time.monotonic() + period
+            try:
+                self.process_scene(packet)
+                self.last_scene_error = ""
+            except Exception as exc:
+                self.scene_stats["scene_errors"] += 1
+                text = f"{type(exc).__name__}: {exc}"
+                self.log_scene_error(text)
+                self.last_scene_error = text
+
+    def log_scene_error(self, text, interval_s=10.):
+        """같은 장면 오류는 interval_s에 한 번만 로그에 남기고, 그 사이 건너뛴 횟수를 붙인다.
+
+        부하로 오래된 프레임과 정상 프레임이 번갈아 나오면 오류가 초당 여러 번 반복되므로
+        직전 오류와 같은지만 보는 방식으로는 로그가 넘친다. 횟수는 status의 scene_errors에도 있다.
+        """
+        now = time.monotonic()
+        last_time, skipped = self.scene_error_log.get(text, (None, 0))
+        if last_time is not None and now - last_time < interval_s:
+            self.scene_error_log[text] = (last_time, skipped + 1)
+            return
+        suffix = f" (지난 {interval_s:.0f}초 동안 같은 오류 {skipped}회 더)" if skipped else ""
+        self.get_logger().error(f"장면 처리: {text}{suffix}")
+        self.scene_error_log[text] = (now, 0)
+
+    def process_scene(self, packet):
+        s, stats = self.settings, self.scene_stats
+        started = time.perf_counter()
+        header, k = packet["header"], packet["k"]
+        source_ns = stamp_ns(header.stamp)
+        if s["obstacle_auto_mount"]:
+            self.update_mount(packet)
+        # 직전 바닥 이어 쓰기: 장면 worker 한 스레드에서만 읽고 쓴다.
+        prior = self.floor_prior
+        obstacle = detect_obstacles(packet["depth"], k, self.obstacle_config, seed=packet["sequence"],
+                                    prior=prior, time_s=source_ns / 1e9, preview=s["show_window"])
+        obstacle["floor_prior"] = prior
+        if obstacle["floor"]["source"] in ("ransac", "tracked"):
+            self.floor_prior = dict(obstacle["floor"]["plane"], time_s=source_ns / 1e9)
+        self.publish_floor_plane(header, source_ns, obstacle["floor"], packet["source_k"],
+                                 packet["color"].shape[1], packet["color"].shape[0])
+        yolo, obstacles = scene.merge(packet["items"], obstacle["clusters"], k, s["merge_min_overlap"])
+        if s["nested_merge_enable"]:
+            height, width = packet["color"].shape[:2]
+            obstacles = scene.merge_nested(obstacles, s["nested_merge_min_overlap"], s["nested_merge_depth_margin_m"],
+                                           s["nested_merge_max_container_area_ratio"] * width * height,
+                                           s["nested_merge_max_container_span_m"])
+        # 장애물 프레임 간 추적 → 추적별로 기억한 등록 이름을 붙인다. 등록 비교(임베딩)는 별도 worker가
+        # 최신 프레임으로만 하므로 여기서 기다리지 않는다(느린 비교가 장애물 발행을 늦추거나 버리지 않게).
+        now_s, gallery = source_ns / 1e9, self.gallery
+        # 너무 작은 박스(먼 물체 조각)는 VLM이 알아볼 수 없어 발행하지 않는다(기록 clusters에는 남음).
+        min_px = s["detections_min_box_px"]
+        short_side = lambda o: min(o["box_xyxy"][2] - o["box_xyxy"][0], o["box_xyxy"][3] - o["box_xyxy"][1])
+        small = [o for o in obstacles if short_side(o) < min_px]
+        obstacles = [o for o in obstacles if short_side(o) >= min_px]
+        self.obstacle_tracker.update(obstacles, now_s)
+        # 확정 전 추적(나온 지 confirm_frames 프레임 미만)은 발행·등록 비교하지 않는다.
+        tentative = sum(1 for o in obstacles if not o["obstacle_track_confirmed"])
+        obstacles = [o for o in obstacles if o["obstacle_track_confirmed"]]
+        stats.update(obstacles_small_last=len(small), obstacles_tentative_last=tentative)
+        with self.registry_lock:
+            self.registry_labels.drop([t for t in list(self.registry_labels.labels) if t not in self.obstacle_tracker.tracks])
+            ages = self.registry_labels.attach(obstacles, now_s, s["registry_label_max_age_s"])
+        self.registry_stats.update(obstacle_tracks=len(self.obstacle_tracker.tracks),
+                                   label_age_ms=round(max(ages), 1) if ages else -1.)
+        if gallery is not None and gallery.names and obstacles:
+            with self.registry_condition:
+                self.registry_job = dict(color=packet["color"], obstacles=[dict(o) for o in obstacles], time_s=now_s)
+                self.registry_condition.notify()
+        embedding_ms = self.registry_stats["registry_ms"]
+        entries = yolo + obstacles
+        scene_ms = (time.perf_counter() - started) * 1000.
+        age = (self.get_clock().now().nanoseconds - source_ns) / 1e6
+        stats.update(scene_ms=scene_ms, obstacle_ms=obstacle["stats"]["obstacle_ms"], embedding_ms=embedding_ms,
+                     clusters_last=len(obstacle["clusters"]), walls_last=len(obstacle["walls"]),
+                     floor_source_last=obstacle["floor"]["source"])
+        if age > s["max_source_age_ms"]:
+            # objects와 같은 기준: 처리 끝에 오래된 프레임은 현재 관측처럼 내보내지 않는다.
+            # 오류 문구는 고정해 같은 오류가 이어질 때 한 번만 로그에 남긴다. 나이는 status에서 본다.
+            stats["detections_stale"] += 1
+            stats["detections_stale_last_age_ms"] = round(age, 1)
+            raise ValueError("장면 처리 완료 시 원본 프레임이 너무 오래됨(status의 detections_stale_last_age_ms 참고)")
+        if self.stop_event.is_set():
+            return
+        height, width = packet["color"].shape[:2]
+        self.detections_pub.publish(self.detections_message(header, entries, width, height, self.rotation))
+        stats["detections_published"] += 1
+        # 벽은 발행하지 않고 화면·기록에만 남긴다.
+        self.scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
+                              [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
+                              obstacle.get("wall_pixels"), obstacle.get("floor_pixels"))
+        if s["record_enable"]:
+            self.enqueue_record(packet, obstacle, entries, gallery, dict(
+                yolo_ms=packet["yolo_ms"], scene_ms=scene_ms, obstacle_ms=obstacle["stats"]["obstacle_ms"],
+                registry_ms_last=embedding_ms, source_age_ms=age))
+
+    def registry_work(self):
+        """등록 비교 worker. 장면 worker가 넘긴 최신 장애물 목록에서 비교할 추적을 골라 임베딩·검색하고
+        추적별 이름 기억을 갱신한다. registry_max_rate_hz 이하, 밀린 프레임은 쌓지 않고 최신 것만 쓴다.
+
+        비교 순서: 아직 비교 안 한 새 추적 → registry_recheck_s가 지난 추적 중 가장 오래된 것, 같으면 가까운 순.
+        """
+        from .embedding import crop_box
+        s = self.settings
+        period, next_start = 1. / s["registry_max_rate_hz"], 0.
+        while not self.stop_event.is_set():
+            delay = next_start - time.monotonic()
+            if delay > 0 and self.stop_event.wait(delay):
+                return
+            with self.registry_condition:
+                self.registry_condition.wait_for(lambda: self.registry_job is not None or self.stop_event.is_set(), timeout=.2)
+                if self.stop_event.is_set():
+                    return
+                job, self.registry_job = self.registry_job, None
+            gallery = self.gallery
+            if job is None or gallery is None or not gallery.names:
+                continue
+            try:
+                with self.registry_lock:
+                    if self.labels_gallery_version != gallery.version:
+                        # 갤러리가 바뀌면(reload) 예전 이름은 버리고 다시 비교한다.
+                        self.registry_labels.clear()
+                        self.labels_gallery_version = gallery.version
+                    chosen, waiting = self.registry_labels.candidates(
+                        job["obstacles"], job["time_s"], s["registry_recheck_s"], s["registry_max_crops"], s["registry_min_box_px"])
+                self.registry_stats["registry_queue"] = waiting
+                if not chosen:
+                    continue
+                next_start = time.monotonic() + period
+                started = time.perf_counter()
+                crops = [crop_box(job["color"], job["obstacles"][i]["box_xyxy"], s["registry_crop_padding"]) for i in chosen]
+                vectors, _ = self.embedder.embed(crops)
+                results = gallery.search(vectors, s["registry_top_k"])
+                with self.registry_lock:
+                    for i, top in zip(chosen, results):
+                        self.registry_labels.update(job["obstacles"][i]["obstacle_track_id"], top,
+                                                    s["registry_threshold"], job["time_s"])
+                stats = self.registry_stats
+                stats.update(registry_ms=round((time.perf_counter() - started) * 1000., 1),
+                             registry_crops=stats["registry_crops"] + len(chosen), registry_runs=stats["registry_runs"] + 1)
+            except Exception as exc:
+                self.scene_stats["scene_errors"] += 1
+                self.log_scene_error(f"등록 비교: {type(exc).__name__}: {exc}")
+
+    def update_mount(self, packet):
+        """장착값 자동 추정(장면 worker에서만 호출). 최근 auto_mount_frames 프레임의 추정이 일치하면 채택한다.
+
+        탐색 중심은 항상 vision.yaml 값이다. 채택 전에는 그때까지 쓰던 값으로 장애물을 계산한다:
+        시작 직후에는 vision.yaml 값, recalibrate 뒤에는 직전에 채택한 추정값.
+        """
+        s = self.settings
+        if self.mount_recalibrate:
+            self.mount_recalibrate, self.mount_estimates, self.mount_state = False, [], "pending"
+            self.mount_pending_since = time.monotonic()
+        if self.mount_state != "pending":
+            return
+        initial = obstacle_config(s)
+        estimate = estimate_mount(packet["depth"], packet["k"], initial, seed=packet["sequence"],
+                                  height_tolerance_m=s["obstacle_auto_mount_height_tolerance_m"],
+                                  max_tilt_deg=s["obstacle_auto_mount_max_tilt_deg"])
+        if estimate is None:
+            return
+        self.mount_estimates = (self.mount_estimates + [estimate])[-s["obstacle_auto_mount_frames"]:]
+        if len(self.mount_estimates) < s["obstacle_auto_mount_frames"]:
+            return
+        mount = combine_mount(self.mount_estimates, s["obstacle_auto_mount_min_agree"],
+                              s["obstacle_auto_mount_max_height_dev_m"], s["obstacle_auto_mount_max_angle_dev_deg"])
+        if mount is None:
+            return
+        try:
+            config = replace(initial, camera_height_m=mount["camera_height_m"], camera_pitch_deg=mount["camera_pitch_deg"],
+                             camera_roll_deg=mount["camera_roll_deg"]).validate()
+        except ValueError as exc:
+            self.get_logger().warning(f"장착값 추정 결과가 허용 범위 밖이라 쓰지 않음: {mount} ({exc})")
+            self.mount_estimates = []
+            return
+        self.obstacle_config, self.floor_prior, self.mount_result, self.mount_state = config, None, mount, "ok"
+        self.get_logger().info(f"장착값 자동 추정: 높이 {mount['camera_height_m']:.3f}m, pitch {mount['camera_pitch_deg']:.1f}° "
+                               f"(아래 +), roll {mount['camera_roll_deg']:.1f}°, 일치 {mount['frames']}/{len(self.mount_estimates)}프레임")
+
+    def request_recalibrate(self, request, response):
+        """/amr/vision/floor/recalibrate: 카메라를 다시 달았거나 리프트·각도를 바꾼 뒤 장착값을 다시 추정한다."""
+        self.mount_recalibrate = True
+        response.success, response.message = True, "장착값 다시 추정 시작(바닥이 보이게 정지한 상태에서 몇 초 대기)"
+        self.get_logger().info(response.message)
+        return response
+
+    @staticmethod
+    def detections_message(header, entries, width, height, rotation):
+        """/amr/vision/detections 규격. header·bbox는 원본 컬러 영상 기준, 위치는 원본 광학 좌표(m).
+
+        entries는 내부(정방향) 좌표다. 카메라를 뒤집어 달았으면 여기서 원본 좌표로 되돌린다.
+        """
+        message = Detection2DArray(header=deepcopy(header))
+        for entry, identifier in zip(entries, scene.detection_ids(entries)):
+            detection = Detection2D(header=deepcopy(header), id=identifier)
+            x1, y1, x2, y2 = orientation.box_to_source(entry["box_xyxy"], width, height, rotation)
+            detection.bbox.center.position.x, detection.bbox.center.position.y = (x1 + x2) / 2., (y1 + y2) / 2.
+            detection.bbox.size_x, detection.bbox.size_y = x2 - x1, y2 - y1
+            result = ObjectHypothesisWithPose()
+            result.hypothesis.class_id, result.hypothesis.score = entry["class_id"], float(entry["score"])
+            point = result.pose.pose.position
+            point.x, point.y, point.z = orientation.point_to_source(entry["position"], rotation)
+            detection.results.append(result)
+            message.detections.append(detection)
+        return message
+
+    def enqueue_record(self, packet, obstacle, entries, gallery, timing):
+        """평가용 기록: 원본 RGB·깊이와 장애물·검색·발행 결과. 쓰기는 별도 스레드, 밀리면 버린다."""
+        s, now = self.settings, time.monotonic()
+        if now < self.record_next:
+            return
+        self.record_next = now + 1. / s["record_max_rate_hz"]
+        header = packet["header"]
+        clean = lambda values: [finite_or_none(v) for v in values]
+        # 기록의 영상·박스·점·camera_k는 모두 내부(정방향) 기준이다. 임베딩 PoC crop도 정방향이어야 한다.
+        # 발행 토픽 좌표 = 기록 좌표를 image_rotation_deg만큼 되돌린 값(orientation.py).
+        record = dict(
+            record="amr_vision_scene", schema_version=1, session_id=self.session, frame_sequence=packet["sequence"],
+            stamp_ns=stamp_ns(header.stamp), frame_id=header.frame_id, image_width=packet["color"].shape[1],
+            image_height=packet["color"].shape[0], image_rotation_deg=self.rotation,
+            coordinates="upright_internal" if self.rotation else "source",
+            camera_k=packet["k"], camera_k_source=packet["source_k"], camera_d=packet["d"],
+            depth_encoding=packet["depth_encoding"], depth_16u_scale_m=s["depth_16u_scale_m"],
+            # 실제로 쓴 설정(자동 추정된 장착값 포함). 기록으로 같은 결과를 다시 계산할 때 쓴다.
+            obstacle_config=config_params(self.obstacle_config),
+            mount=dict(state=self.mount_state, result=self.mount_result,
+                       yaml=dict(camera_height_m=s["camera_height_m"], camera_pitch_deg=s["camera_pitch_deg"],
+                                 camera_roll_deg=s["camera_roll_deg"])),
+            merge_min_overlap=s["merge_min_overlap"],
+            nested_merge=dict(enable=s["nested_merge_enable"], min_overlap=s["nested_merge_min_overlap"],
+                              depth_margin_m=s["nested_merge_depth_margin_m"],
+                              max_container_area_ratio=s["nested_merge_max_container_area_ratio"],
+                              max_container_span_m=s["nested_merge_max_container_span_m"]),
+            floor=obstacle["floor"], floor_prior=obstacle["floor_prior"],
+            obstacle_stats=obstacle["stats"],
+            clusters=obstacle["clusters"],
+            walls=obstacle["walls"],  # 발행하지 않은 벽(박스·폭·높이·법선)
+            yolo=[dict(class_name=i["class_name"], confidence=i["confidence"], box_xyxy=i["box_xyxy"],
+                       track_id=i["track_id"], depth_z_m=i["depth"]["z_m"], depth_status=i["depth"]["status"])
+                  for i in packet["items"]],
+            registry=dict(enabled=s["registry_enable"], state=self.registry_state,
+                          gallery_version=gallery.version if gallery is not None else None,
+                          embedding_model=self.embedder.label if self.embedder is not None else None,
+                          threshold=s["registry_threshold"], crop_padding=s["registry_crop_padding"],
+                          max_rate_hz=s["registry_max_rate_hz"], label_max_age_s=s["registry_label_max_age_s"],
+                          recheck_s=s["registry_recheck_s"], switch_confirm=s["registry_switch_confirm"],
+                          comparisons_total=self.registry_stats["registry_crops"],
+                          queue=self.registry_stats["registry_queue"]),
+            obstacle_tracking=dict(iou=s["obstacle_track_iou"], dist_m=s["obstacle_track_dist_m"],
+                                   max_age_s=s["obstacle_track_max_age_s"], confirm_frames=s["obstacle_track_confirm_frames"],
+                                   detections_min_box_px=s["detections_min_box_px"],
+                                   small_dropped=self.scene_stats["obstacles_small_last"],
+                                   tentative=self.scene_stats["obstacles_tentative_last"],
+                                   active=self.registry_stats["obstacle_tracks"]),
+            detections=[dict(id=identifier, class_id=e["class_id"], score=e["score"], box_xyxy=e["box_xyxy"],
+                             position_xyz=clean(e["position"]), position_source=e["position_source"],
+                             obstacle_track_id=e.get("obstacle_track_id"), label_age_ms=e.get("label_age_ms"),
+                             search_top=e.get("search_top"))
+                        for e, identifier in zip(entries, scene.detection_ids(entries))],
+            timing_ms=timing)
+        try:
+            self.record_queue.put_nowait((packet["color"], packet["raw_depth"], record))
+        except queue.Full:
+            self.scene_stats["record_dropped"] += 1
+
+    def record_work(self):
+        while not self.stop_event.is_set():
+            try:
+                color, raw_depth, record = self.record_queue.get(timeout=.2)
+            except queue.Empty:
+                continue
+            prefix = self.record_dir / str(record["stamp_ns"])
+            try:
+                if not cv2.imwrite(str(prefix) + "_rgb.png", color):
+                    raise OSError("RGB 저장 실패")
+                if raw_depth.dtype == np.uint16:
+                    # 드라이버가 보낸 16UC1 원본 값 그대로(무손실). 단위는 depth_16u_scale_m.
+                    if not cv2.imwrite(str(prefix) + "_depth.png", raw_depth):
+                        raise OSError("깊이 저장 실패")
+                    record["depth_file"] = prefix.name + "_depth.png"
+                else:
+                    np.save(str(prefix) + "_depth_m.npy", raw_depth, allow_pickle=False)
+                    record["depth_file"] = prefix.name + "_depth_m.npy"
+                record["rgb_file"] = prefix.name + "_rgb.png"
+                with open(str(prefix) + "_scene.json", "x", encoding="utf-8") as stream:
+                    json.dump(record, stream, ensure_ascii=False, indent=1, allow_nan=False)
+                self.scene_stats["record_saved"] += 1
+            except Exception as exc:
+                self.scene_stats["record_dropped"] += 1
+                self.get_logger().error(f"기록 저장 실패: {type(exc).__name__}: {exc}")
+
+    def draw_scene(self, canvas, frame_stamp_ns, width):
+        """로컬 창에 최근 장면 결과(바닥·미등록 장애물·등록 물체·발행 안 하는 벽)를 겹친다. 0.3초보다 다른 프레임이면 그리지 않는다."""
+        if self.scene_preview is None:
+            return
+        stamp, entries, wall_pixels, floor_pixels = self.scene_preview
+        if abs(stamp - frame_stamp_ns) > 300_000_000:
+            return
+        # 바닥은 반투명 초록, 벽은 반투명 파랑으로 칠한다(stride 간격 점을 칸으로 채움).
+        for pixels, tint in ((floor_pixels, (0, 100, 0)), (wall_pixels, (127, 60, 0))):
+            if pixels is None:
+                continue
+            pu, pv, step = pixels
+            for du in range(step):
+                for dv in range(step):
+                    vv = np.clip(pv + dv, 0, canvas.shape[0] - 1)
+                    for offset in (0, width):
+                        uu = np.clip(pu + du + offset, 0, canvas.shape[1] - 1)
+                        canvas[vv, uu] = (canvas[vv, uu] // 2 + np.array(tint, np.uint8))
+        for entry in entries:
+            x1, y1, x2, y2 = (int(round(v)) for v in entry["box_xyxy"])
+            if entry["kind"] == "wall":
+                for offset in (0, width):
+                    cv2.rectangle(canvas, (x1 + offset, y1), (x2 + offset, y2), (255, 160, 0), 2)
+                    cv2.putText(canvas, f"WALL {entry['width_m']:.1f}m", (x1 + offset + 4, min(canvas.shape[0] - 6, y2 - 6)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 255), 2, cv2.LINE_AA)
+                continue
+            tint = (255, 0, 255) if entry["kind"] == "registered" else (0, 165, 255)
+            distance = math.sqrt(sum(v * v for v in entry["position"]))
+            label = (f"{entry['class_id']} {entry['score']:.2f}" if entry["kind"] == "registered" else "obstacle") + \
+                (f" {distance:.2f}m" if math.isfinite(distance) else "")
+            for offset in (0, width):
+                cv2.rectangle(canvas, (x1 + offset, y1), (x2 + offset, y2), tint, 2)
+                cv2.putText(canvas, label, (x1 + offset + 2, min(canvas.shape[0] - 4, y2 - 4)),
+                            cv2.FONT_HERSHEY_SIMPLEX, .45, tint, 1, cv2.LINE_AA)
+
+    def attach_sources(self, result, items):
+        """WBF 결합 시 각 사람 박스를 어느 모델이 찾았는지 표시/캡처 기록용으로 붙인다.
+
+        legacy_core.collect_detections는 결과 박스 순서대로 conf 이상만 항목으로 만든다.
+        같은 순서·같은 기준으로 출처를 맞추며, 개수가 다르면 잘못 붙이지 않고 오류로 처리한다.
+        결과 메시지(TrackedObject) 규격에는 넣지 않는다.
+        """
+        sources = getattr(result, "detector_sources", None)
+        if sources is None:
+            return
+        rows = result.boxes.data.cpu().numpy()
+        kept = [s for s, row in zip(sources, rows) if float(row[4]) >= self.args.conf]
+        if len(kept) != len(items):
+            raise RuntimeError("검출 출처와 표시 항목 수가 다릅니다.")
+        for item, source in zip(items, kept):
+            item["detector_source"] = source
+
+    @staticmethod
+    def labeled(items):
+        """화면용 복사본에만 사람 출처를 붙인다. 예: person[FT+COCO], person[COCO]."""
+        return [dict(item, class_name=f"{item['class_name']}[{item['detector_source']}]")
+                if item.get("detector_source") and item["class_name"] == "person" else item
+                for item in items]
+
+    def publish_image(self, color, header, items):
+        """화면 창 대신 확인용 영상 토픽. 구독자가 있을 때만 그림을 만들어 비용 절감.
+
+        사람이 보는 영상이므로 image_rotation_deg 적용 후 정방향 영상에 그린다(원본과 방향이 다를 수 있음).
+        """
+        canvas = color.copy()
+        for item in self.labeled(items):
+            points = [entry["center_xy"] for entry in item["observed_history"]]
+            if len(points) > 1:
+                cv2.polylines(canvas, [np.asarray(points, dtype=np.int32).reshape(-1,1,2)], False, (0,220,0), 1)
+            x1,y1,x2,y2 = [round(v) for v in item["box_xyxy"]]
+            cv2.rectangle(canvas, (x1,y1), (x2,y2), (0,220,0), 2)
+            z = item["depth"]["z_m"]
+            text = f"{item['class_name']} ID:{item['track_id']} {item['confidence']:.2f} Z:" + (f"{z:.2f}m" if z is not None else "N/A")
+            cv2.putText(canvas, text, (x1,max(16,y1-4)), cv2.FONT_HERSHEY_SIMPLEX,.45,(0,220,0),1)
+        msg = self.bridge.cv2_to_imgmsg(canvas, encoding="bgr8")
+        msg.header = deepcopy(header)
+        self.image_pub.publish(msg)
+
+    def update_preview(self):
+        """원본과 같은 RGB+컬러Depth 창. GUI 호출은 반드시 ROS 주 스레드에서 수행.
+
+        영상 토픽을 구독하는 외부 rqt를 우회하므로 표시용 큰 DDS 영상의 수신 손실이
+        이 창에는 추가되지 않는다. 카메라→노드의 ROS 수신 문제까지 해결한 것은 아니다.
+        창이 갱신되지 않으면 마지막 그림에 STALE을 표시해 현재 관측으로 오해하지 않게 한다.
+        D:Depth 중첩, S:현재 동기화 묶음 저장, Q/Esc/창닫기:노드 종료.
+        """
+        with self.condition: packet = self.preview_packet
+        if packet is None: return True
+        color, depth, items, reference, message, received_at = packet
+        now = time.monotonic()
+        stale = (now-received_at)*1000 > self.settings["stale_timeout_ms"]
+        new_frame = message.frame_sequence != self.preview_sequence
+        if not self.window_open:
+            cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(self.window_name, color.shape[1]*2, color.shape[0])
+            self.window_open = True
+            self.get_logger().info("RGB+Depth 로컬 창 열림. D:중첩 S:캡처 Q:종료")
+        if new_frame or stale != self.preview_stale or self.preview_canvas is None:
+            if new_frame:
+                self.preview_shown += 1
+                self.preview_times = (self.preview_times+[now])[-30:]
+            fps = (len(self.preview_times)-1)/(self.preview_times[-1]-self.preview_times[0]) if len(self.preview_times)>1 else 0.
+            canvas = core.draw_frame(color, depth, self.labeled(items), reference, self.args, self.preview_overlay)
+            if self.settings["detections_enable"]:
+                self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1])
+            mode ="person WBF" if self.settings["person_fusion"] == "wbf" else "single"
+            status = f"{mode} | Device:{self.device} | viewFPS:{fps:.1f} | infer+track+Z:{message.processing_ms:.1f}ms | BoT-SORT"
+            cv2.putText(canvas, status, (8,23), cv2.FONT_HERSHEY_SIMPLEX,.5,(0,255,255),1)
+            if stale:
+                cv2.putText(canvas,"STALE - no fresh result",(8,70),cv2.FONT_HERSHEY_SIMPLEX,.7,(0,0,255),2)
+            self.preview_canvas, self.preview_sequence, self.preview_stale = canvas, message.frame_sequence, stale
+            cv2.imshow(self.window_name, canvas)
+        key = cv2.waitKey(1) & 0xFF
+        if key in (ord("d"),ord("D")):
+            self.preview_overlay = not self.preview_overlay
+            self.preview_canvas = None  # 같은 프레임이어도 다음 화면 갱신 때 중첩을 반영.
+        elif key in (ord("s"),ord("S")):
+            if stale or self.last_error:
+                self.get_logger().warning("오래되거나 오류 상태인 결과는 현재 관측으로 저장하지 않습니다")
+            elif self.preview_canvas is not None:
+                # 원본 SDK device timestamp가 아니라 실제 ROS 촬영 header를 기록.
+                record = dict(source="ROS2 real synchronized RGB-D",session_id=self.session,
+                    frame_sequence=message.frame_sequence,frame_id=message.header.frame_id,
+                    color_ros_stamp_ns=stamp_ns(message.header.stamp),depth_ros_stamp_ns=stamp_ns(message.depth_stamp),
+                    depth_unit="meters",alignment="ROS Orbbec SW D2C with color undistortion",
+                    distance_kind="camera_optical_axis_Z_ROI_estimate",processing_ms=float(message.processing_ms),
+                    confidence_threshold=self.args.conf,device=self.device,model_input=640,
+                    center_reference_not_object=reference,detections=items,
+                    image_rotation_deg=self.rotation,
+                    coordinates="upright_internal (토픽은 원본 기준)" if self.rotation else "source",
+                    warning="ROI는 배경/가림을 포함할 수 있음. 안전 판정이 아님.")
+                try: core.save_snapshot(Path(self.settings["snapshot_dir"]),self.preview_canvas,color,depth,record)
+                except Exception as exc: self.get_logger().error(f"캡처 저장 실패: {exc}")
+        try: closed = cv2.getWindowProperty(self.window_name,cv2.WND_PROP_VISIBLE)<1
+        except cv2.error: closed = True
+        return not (closed or key in (ord("q"),ord("Q"),27))
+
+    def publish_status(self):
+        """별도1Hz heartbeat. 결과가 없다는 것과 카메라/추론 실패를 IPC가 구분한다."""
+        now = time.monotonic()
+        age = (now-self.last_result_time)*1000. if self.last_result_time is not None else float("inf")
+        healthy = age <= self.settings["stale_timeout_ms"] and not self.last_error
+        scene_problem = ""
+        if self.settings["detections_enable"]:
+            scene_problem = self.last_scene_error or (self.registry_state if self.registry_state.startswith("error") else "")
+            if not scene_problem and self.mount_state == "pending" and now - self.mount_pending_since > 15.:
+                # 15초 넘게 추정이 안 되면 지금 어떤 장착값으로 계산 중인지 알린다(바닥이 안 보이거나 흔들림).
+                c = self.obstacle_config
+                using = "직전 추정값" if self.mount_result is not None else "vision.yaml 값"
+                scene_problem = (f"auto_mount pending: {using} 사용 중(높이 {c.camera_height_m:.2f}m, "
+                                 f"pitch {c.camera_pitch_deg:.1f}°). 바닥이 보이게 정지 필요")
+        state = DiagnosticStatus(name="amr_vision", hardware_id=self.session,
+            level=DiagnosticStatus.OK if healthy and not scene_problem else DiagnosticStatus.WARN,
+            message="processing" if healthy and not scene_problem else
+                    (self.last_error or ("result_stale" if not healthy else "scene: " + scene_problem)))
+        fields = dict(session_id=self.session, device=self.device, received_pairs=self.received,
+            published_frames=self.processed, dropped_waiting_pairs=self.dropped, error_frames=self.errors,
+            last_result_age_ms=age, processing_ms=self.processing_ms,
+            average_output_fps=self.processed/max(now-self.started,.001), tracking_resets=self.track_state["resets"])
+        fields.update(show_window=self.settings["show_window"],preview_shown_frames=self.preview_shown,
+                      preview_sequence=self.preview_sequence,python_executable=sys.executable,
+                      virtual_environment=sys.prefix!=sys.base_prefix)
+        fields.update(self.inference_details)
+        fields.update(detections_enabled=self.settings["detections_enable"], image_rotation_deg=self.rotation)
+        if self.settings["detections_enable"]:
+            fields.update(self.scene_stats, detections_output_fps=self.scene_stats["detections_published"]/max(now-self.started,.001),
+                          registry_state=self.registry_state,
+                          gallery_version=self.gallery.version if self.gallery is not None else "",
+                          last_scene_error=self.last_scene_error, mount_state=self.mount_state,
+                          mount_height_m=self.obstacle_config.camera_height_m,
+                          mount_pitch_deg=self.obstacle_config.camera_pitch_deg,
+                          mount_roll_deg=self.obstacle_config.camera_roll_deg)
+            # 등록 비교: 대기 수, 마지막 비교 시간, 최근 1초 비교(crop) 수/초, 활성 장애물 추적 수, 붙인 이름 나이.
+            crops, (last_t, last_crops) = self.registry_stats["registry_crops"], getattr(self, "registry_rate_prev", (now, 0))
+            fields.update(self.registry_stats, registry_rate=round((crops - last_crops) / max(now - last_t, .001), 2))
+            self.registry_rate_prev = (now, crops)
+        state.values =[KeyValue(key=key, value=str(value)) for key,value in fields.items()]
+        msg = DiagnosticArray(status=[state])
+        msg.header.stamp = self.get_clock().now().to_msg()
+        self.status_pub.publish(msg)
+
+    def close(self):
+        self.stop_event.set()
+        with self.condition: self.condition.notify_all()
+        with self.scene_condition: self.scene_condition.notify_all()
+        with self.registry_condition: self.registry_condition.notify_all()
+        self.worker.join(timeout=5.)
+        for thread in (self.scene_worker, self.record_worker, self.registry_worker):
+            if thread is not None: thread.join(timeout=5.)
+        if self.window_open: cv2.destroyAllWindows()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = VisionNode()
+        if node.settings["show_window"]:
+            # GUI 이벤트 루프와 ROS 콜백을 주 스레드에서 번갈아 처리. 추론 worker와는 분리.
+            while rclpy.ok() and not node.stop_event.is_set():
+                rclpy.spin_once(node,timeout_sec=.005)
+                if not node.update_preview(): break
+        else:
+            rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        # 터미널의 Ctrl+C와 launch의 자식 SIGINT 전달이 겹칠 수 있다. 종료를 이미
+        # 시작한 뒤에는 두 번째 SIGINT가 subscription 정리를 중단하지 않게 한다.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if node is not None:
+            node.close()
+            node.destroy_node()
+        if rclpy.ok(): rclpy.shutdown()

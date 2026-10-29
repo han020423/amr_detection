@@ -1,0 +1,4 @@
+﻿source,candidate_boxes,same_class_accepted,unchanged,box_adjusted,class_changed,deleted,strict_precision
+addverb_yolo,13,1,1,0,0,12,0.076923
+grounding_dino,20,5,3,2,1,14,0.25
+original_aihub_person,4,4,3,1,0,0,1.0

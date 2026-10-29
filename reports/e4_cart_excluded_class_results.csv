@@ -1,0 +1,7 @@
+﻿experiment,model,evaluation_domain,class_id,class_name,precision,recall,map50,map50_95
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,0,AMR,0.515564,0.54108,0.421258,0.128204
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,1,forklift,0.63965,0.887923,0.883929,0.383384
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,2,ladder,0.997322,1.0,0.995,0.123724
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,3,pallet,0.635346,0.391919,0.438177,0.231624
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,4,palletjack,0.912746,0.61181,0.788816,0.620131
+e4_cart_excluded,yolo11s,addverb_fixed_test_cart_excluded,5,person,0.534901,0.655959,0.487172,0.19847

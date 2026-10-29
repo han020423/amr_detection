@@ -1,0 +1,1756 @@
+{
+  "scope": "fixed Test conversion comparison; no training or model selection",
+  "settings": {
+    "split": "test",
+    "imgsz": 640,
+    "batch": 1,
+    "rect": false,
+    "conf": 0.001,
+    "iou": 0.7,
+    "quantize": 32
+  },
+  "results": {
+    "pt_cpu": {
+      "execution": {
+        "backend": "pt",
+        "execution_device": "cpu"
+      },
+      "domains": {
+        "aihub": {
+          "precision": 0.8791427082009166,
+          "recall": 0.6121420772795381,
+          "map50": 0.6714528842917923,
+          "map50_95": 0.40045456444031335,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.6611231248115333,
+              "recall": 0.4304154775753295,
+              "ap50": 0.5228652048538711,
+              "ap50_95": 0.3223076652141317
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.9648446230421522,
+              "recall": 0.75,
+              "ap50": 0.8185111989459816,
+              "ap50_95": 0.6099116142737626
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 1.0,
+              "recall": 0.6320641257726356,
+              "ap50": 0.6391142857142857,
+              "ap50_95": 0.30868736842105265
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.8906030849499805,
+              "recall": 0.6360887057701871,
+              "ap50": 0.7053208476530307,
+              "ap50_95": 0.3609116098523065
+            }
+          },
+          "elapsed_s": 16.51885759999277
+        },
+        "addverb": {
+          "precision": 0.7188491041671357,
+          "recall": 0.6596206195321865,
+          "map50": 0.6566900462928339,
+          "map50_95": 0.3117514460396147,
+          "classes": {
+            "0": {
+              "name": "AMR",
+              "precision": 0.6536561609333006,
+              "recall": 0.6808411869162309,
+              "ap50": 0.5371143634422837,
+              "ap50_95": 0.1780055960849311
+            },
+            "1": {
+              "name": "cart",
+              "precision": 0.8046692662067798,
+              "recall": 0.1995732467184255,
+              "ap50": 0.3931949942156354,
+              "ap50_95": 0.13018524440357404
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.675862324640999,
+              "recall": 0.9062801932367149,
+              "ap50": 0.8730882845839991,
+              "ap50_95": 0.30348543548731116
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.8758209465397505,
+              "recall": 0.8119266055045872,
+              "ap50": 0.8720444497305206,
+              "ap50_95": 0.7033521006096122
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.5842368225148481,
+              "recall": 0.6994818652849741,
+              "ap50": 0.6080081394917304,
+              "ap50_95": 0.24372885361264504
+            }
+          },
+          "elapsed_s": 105.11699469998712
+        },
+        "loco": {
+          "precision": 0.72886365124649,
+          "recall": 0.671671388760797,
+          "map50": 0.711742271447676,
+          "map50_95": 0.4079229534213013,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.656656250044914,
+              "recall": 0.6964856230031949,
+              "ap50": 0.695685571918749,
+              "ap50_95": 0.4351090552919218
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.7220214545240694,
+              "recall": 0.6926491170180286,
+              "ap50": 0.7064093345146222,
+              "ap50_95": 0.41892774285397555
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.7108650498790099,
+              "recall": 0.5493562937692266,
+              "ap50": 0.6127864066547413,
+              "ap50_95": 0.25969133221787216
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.8259118505379669,
+              "recall": 0.7481945212527383,
+              "ap50": 0.8320877727025915,
+              "ap50_95": 0.5179636833214358
+            }
+          },
+          "elapsed_s": 27.297955199959688
+        }
+      }
+    },
+    "ov_int8_cpu": {
+      "execution": {
+        "backend": "openvino",
+        "openvino_version": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+        "model_quantization": 8,
+        "fake_quantize_nodes": 101,
+        "requested_precision": "auto",
+        "execution_device": "CPU",
+        "device_name": "Intel(R) Core(TM) Ultra 5 225",
+        "inference_precision": "<Type: 'float32'>",
+        "performance_hint": "LATENCY",
+        "runtime_precision_counts": {
+          "f32": 219,
+          "i32": 124,
+          "u8": 127,
+          "i8": 97
+        },
+        "integer_compute_layers": [
+          {
+            "name": "__module.model.23.cv3.2.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.21/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.ffn.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.proj.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.pe.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "i8"
+          },
+          {
+            "name": "Subtract_17599",
+            "layer": "Subgraph",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::reshape/Reshape",
+            "layer": "Reshape",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::view/Reshape",
+            "layer": "Reshape",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.qkv.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool_2",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool_1",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.7.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.5.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::view/Reshape_1",
+            "layer": "Reshape",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.qkv.conv/aten::_convolution/Add/fq_output_0/DequantizationMultiply",
+            "layer": "Subgraph",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::mul/Multiply_1/fq_output_0",
+            "layer": "Subgraph",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.qkv.conv/aten::_convolution/Add/fq_output_0/DequantizationMultiply",
+            "layer": "Subgraph",
+            "precision": "i8"
+          },
+          {
+            "name": "__module.model.10.m.0.ffn.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.20.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.18/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.12/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.11/aten::upsample_nearest2d/Interpolate",
+            "layer": "Interpolate",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.17.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.m.0/aten::add/Add",
+            "layer": "Eltwise",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16/aten::split_with_sizes/VariadicSplit",
+            "layer": "Split",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.15/aten::cat/Concat",
+            "layer": "Concatenation",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.14/aten::upsample_nearest2d/Interpolate",
+            "layer": "Interpolate",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          }
+        ]
+      },
+      "domains": {
+        "aihub": {
+          "precision": 0.8046268478193552,
+          "recall": 0.6291586805068319,
+          "map50": 0.6655694446818616,
+          "map50_95": 0.40055155823383126,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.6416477681773953,
+              "recall": 0.4740210856636912,
+              "ap50": 0.5120410711099861,
+              "ap50_95": 0.32060040401176615
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.9293096715456585,
+              "recall": 0.75,
+              "ap50": 0.8213680250783699,
+              "ap50_95": 0.6077847522502289
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.8521731273584197,
+              "recall": 0.6363636363636364,
+              "ap50": 0.6277949438202246,
+              "ap50_95": 0.30007178243105204
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.7953768241959472,
+              "recall": 0.65625,
+              "ap50": 0.7010737387188657,
+              "ap50_95": 0.3737492942422778
+            }
+          },
+          "elapsed_s": 8.780690999992657
+        },
+        "addverb": {
+          "precision": 0.7060369203727441,
+          "recall": 0.6660362325927807,
+          "map50": 0.6584867905311272,
+          "map50_95": 0.3158687602273878,
+          "classes": {
+            "0": {
+              "name": "AMR",
+              "precision": 0.6498274159940238,
+              "recall": 0.6555779824874705,
+              "ap50": 0.5193538139397507,
+              "ap50_95": 0.16669395185098224
+            },
+            "1": {
+              "name": "cart",
+              "precision": 0.7864657583594872,
+              "recall": 0.20967741935483872,
+              "ap50": 0.3871861608841336,
+              "ap50_95": 0.12782019851110663
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.6531376241403857,
+              "recall": 0.9091787439613527,
+              "ap50": 0.8693673262586423,
+              "ap50_95": 0.31536980375113743
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.8503106501997557,
+              "recall": 0.8096330275229358,
+              "ap50": 0.875572518809024,
+              "ap50_95": 0.7049756717640333
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.5904431531700682,
+              "recall": 0.7461139896373057,
+              "ap50": 0.6409541327640855,
+              "ap50_95": 0.26448417525967977
+            }
+          },
+          "elapsed_s": 39.27436859998852
+        },
+        "loco": {
+          "precision": 0.7155279676083923,
+          "recall": 0.6734908276853885,
+          "map50": 0.7076788140608354,
+          "map50_95": 0.40258345290042136,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.6266575884400107,
+              "recall": 0.7028753993610224,
+              "ap50": 0.6925393172775465,
+              "ap50_95": 0.4277285074166546
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.711020298494217,
+              "recall": 0.68,
+              "ap50": 0.699093479115807,
+              "ap50_95": 0.406796058272698
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.7016857671046225,
+              "recall": 0.5457875457875457,
+              "ap50": 0.6041069429832118,
+              "ap50_95": 0.2572400870433923
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.8227482163947191,
+              "recall": 0.7653003655929859,
+              "ap50": 0.8349755168667765,
+              "ap50_95": 0.5185691588689406
+            }
+          },
+          "elapsed_s": 10.670517599966843
+        }
+      }
+    },
+    "ov_int8_gpu": {
+      "execution": {
+        "backend": "openvino",
+        "openvino_version": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+        "model_quantization": 8,
+        "fake_quantize_nodes": 101,
+        "requested_precision": "auto",
+        "execution_device": "GPU.0",
+        "device_name": "Intel(R) Graphics (iGPU)",
+        "inference_precision": "<Type: 'float16'>",
+        "performance_hint": "PerformanceMode.LATENCY",
+        "runtime_precision_counts": {
+          "f32": 7,
+          "f16": 34,
+          "u8": 137
+        },
+        "integer_compute_layers": [
+          {
+            "name": "__module.model.23.cv3.2.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.2.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.21/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.ffn.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.proj.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool_2",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool_1",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.m/aten::max_pool2d/MaxPool",
+            "layer": "Pooling",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.9.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.7.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.5.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.3.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "x.1/fq_output_0",
+            "layer": "Quantize",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.2/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.4/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.6/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.8/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.pe.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::view/Reshape_1",
+            "layer": "Reshape",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::view/Reshape",
+            "layer": "Reshape",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn.qkv.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::split_with_sizes/VariadicSplit.out2",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.attn/aten::reshape/Reshape",
+            "layer": "Reshape",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10.m.0.ffn.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.10/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.20.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.18/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.12/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.11/aten::upsample_nearest2d/Interpolate",
+            "layer": "Resample",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.13/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.17.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16/aten::split_with_sizes/VariadicSplit.out1",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.15/aten::cat/Concat",
+            "layer": "Concat",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.14/aten::upsample_nearest2d/Interpolate",
+            "layer": "Resample",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.16/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.19/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.1.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.0.cv2.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.0.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22.m.0.m.1.cv1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.22/aten::split_with_sizes/VariadicSplit.out0",
+            "layer": "Crop",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.1.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.1.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv3.0.0.0.conv/aten::_convolution/GroupConvolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.2.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.1.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.2/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.1.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          },
+          {
+            "name": "__module.model.23.cv2.0.0.conv/aten::_convolution/Convolution",
+            "layer": "Convolution",
+            "precision": "u8"
+          }
+        ]
+      },
+      "domains": {
+        "aihub": {
+          "precision": 0.854003354614625,
+          "recall": 0.6163940654435043,
+          "map50": 0.670782982505555,
+          "map50_95": 0.4077853331459731,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.6396411887188919,
+              "recall": 0.443798029195346,
+              "ap50": 0.5142364110408034,
+              "ap50_95": 0.3278422504405134
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.9397734022110753,
+              "recall": 0.75,
+              "ap50": 0.8237269407691943,
+              "ap50_95": 0.6216850124092668
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 1.0,
+              "recall": 0.6317773686194739,
+              "ap50": 0.6387696335078534,
+              "ap50_95": 0.30843320187665735
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.8365988275285328,
+              "recall": 0.6400008639591972,
+              "ap50": 0.7063989447043688,
+              "ap50_95": 0.37318086785745463
+            }
+          },
+          "elapsed_s": 11.967758199956734
+        },
+        "addverb": {
+          "precision": 0.7048307536157331,
+          "recall": 0.6753976787355859,
+          "map50": 0.6616615568264327,
+          "map50_95": 0.3166658156029542,
+          "classes": {
+            "0": {
+              "name": "AMR",
+              "precision": 0.646798017722078,
+              "recall": 0.6571939257297513,
+              "ap50": 0.5143964440571389,
+              "ap50_95": 0.16542423964611397
+            },
+            "1": {
+              "name": "cart",
+              "precision": 0.787121104210123,
+              "recall": 0.23869120016073425,
+              "ap50": 0.40537262854757383,
+              "ap50_95": 0.13414986718370764
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.6500357191126142,
+              "recall": 0.9111111111111111,
+              "ap50": 0.8700001784149809,
+              "ap50_95": 0.31321452897151764
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.8518625394843719,
+              "recall": 0.8176605504587156,
+              "ap50": 0.8750243939341757,
+              "ap50_95": 0.706501332016097
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.5883363875494781,
+              "recall": 0.7523316062176166,
+              "ap50": 0.6435141391782939,
+              "ap50_95": 0.2640391101973348
+            }
+          },
+          "elapsed_s": 40.639658299973235
+        },
+        "loco": {
+          "precision": 0.7267694550005674,
+          "recall": 0.6632296117489964,
+          "map50": 0.706898168202678,
+          "map50_95": 0.404133714162956,
+          "classes": {
+            "1": {
+              "name": "cart",
+              "precision": 0.6448890509223817,
+              "recall": 0.6964856230031949,
+              "ap50": 0.6894068395915975,
+              "ap50_95": 0.42907667244972786
+            },
+            "2": {
+              "name": "forklift",
+              "precision": 0.7114164500139708,
+              "recall": 0.68,
+              "ap50": 0.7002752356907038,
+              "ap50_95": 0.41242951606824424
+            },
+            "3": {
+              "name": "palletjack",
+              "precision": 0.7185677945030262,
+              "recall": 0.5237446519497801,
+              "ap50": 0.6036537727110387,
+              "ap50_95": 0.25836081958367674
+            },
+            "4": {
+              "name": "person",
+              "precision": 0.8322045245628908,
+              "recall": 0.7526881720430108,
+              "ap50": 0.8342568248173718,
+              "ap50_95": 0.5166678485501753
+            }
+          },
+          "elapsed_s": 11.549964700010605
+        }
+      }
+    }
+  }
+}

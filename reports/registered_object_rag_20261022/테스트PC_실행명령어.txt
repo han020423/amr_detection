@@ -1,0 +1,77 @@
+테스트 PC(192.168.0.14) + 젯슨(192.168.0.26) 실행 명령어
+객체탐지(깊이 장애물 + 등록 물체 RAG) + VLM v2 통합 / 2026-10-28
+(이전 판: 실행명령어.txt.bak_20261028)
+
+주소
+  젯슨      192.168.0.26  (계정 hana)
+  테스트 PC 192.168.0.14  (계정 hana-amr-02)
+
+2026-10-28부터 개발 PC·노트북·테스트 PC 모두 같은 프로그램, 같은 명령입니다.
+  - 카메라: ros2 launch amr_vision camera.launch.py
+    (VLM이 설치된 이 PC에서는 VLM 카메라 launch를 그대로 실행 = 예전 ros2 launch vlm_bridge camera.launch.py와 같음)
+  - 등록 물체 검색(RAG) 기본 켬: ~/rag_test(DINOv2 + 갤러리 our_amr·black_chair·kiosk), 기준 0.55
+
+
+[0] 처음 한 번만 - amr 작업공간을 터미널에 자동 등록
+echo 'source ~/Desktop/amr/amr_vision_int8_wbf_rag_ws/install/setup.bash' >> ~/.bashrc
+
+  - 넣은 뒤 터미널을 새로 열면 적용. 이미 넣었으면 다시 하지 말 것
+  - 안 넣었으면 [2]·[3] 명령 앞에 아래를 먼저 실행
+    source ~/Desktop/amr/amr_vision_int8_wbf_rag_ws/install/setup.bash
+
+
+순서: 젯슨 → 카메라 → amr → VLM (터미널을 각각 새로 열어서 실행)
+
+
+[1] 젯슨 터미널
+cd /home/hana/Desktop/vlm && source /opt/ros/jazzy/setup.bash && source ros2_install/setup.bash && ros2 launch vlm_bridge jetson.launch.py peer:=192.168.0.14 query_set:=vlm_amr_v2
+
+  - MODEL_READY가 나오면 준비 완료
+  - 젯슨 VLM은 한 번에 하나만 실행됨. 이미 켜져 있으면 Ctrl+C로 끄고 다시 실행
+  - peer:=192.168.0.14는 꼭 붙일 것(젯슨 설정 파일에는 예전 PC 주소가 들어 있음)
+  - vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 사용). 예전 질의는 vlm_amr_v1
+
+
+[2] 테스트 PC 터미널 1 - 카메라
+ros2 launch amr_vision camera.launch.py
+
+  - 로그 첫 줄 "카메라: VLM 카메라 launch 사용"이 나오면 정상
+  - Initialize device cost가 나오면 준비 완료
+
+
+[3] 테스트 PC 터미널 2 - amr (깊이 장애물 + RAG, 화면 표시)
+ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=true
+
+  - 화면: 바닥 초록, 벽 파랑, 장애물 주황, 등록 물체 보라(registered:our_amr 등), 사람 등 YOLO 초록 박스
+  - 화면 없이: show_window:=true 빼기
+  - RAG 끄기: 끝에 registry_enable:=false
+  - 기록 남기기: 끝에 record_enable:=true (~/amr_vision_records, 1초 1장)
+  - 화면 키: D 깊이 겹쳐 보기 / S 캡처 / Q amr 종료
+  - start_camera:=true는 붙이지 말 것(카메라를 두 번 열게 됨)
+  - 이전 버전 작업공간(amr_vision_int8_wbf_ws)과 같은 터미널에서 함께 source하지 말 것
+
+
+[4] 테스트 PC 터미널 3 - VLM (amr 결과를 젯슨에 함께 전달, 화면 표시)
+ros2 launch vlm_bridge ipc.launch.py camera_source:=ros detections_enable:=true
+
+  - 화면 없이: 끝에 headless:=true 붙이기
+
+
+[5] (선택) 테스트 PC 터미널 4 - 부하 측정 60초
+ros2 run amr_vision measure_load --seconds 60 --label test --output ~/Desktop/amr/bench/results/test.json
+
+
+종료
+  각 터미널에서 VLM → amr → 카메라 순서로 Ctrl+C, 젯슨도 Ctrl+C
+  (카메라 종료 시 exit code 139가 나와도 정상)
+
+
+카메라를 다시 켰는데 멈춰 있을 때
+  카메라·amr·VLM을 모두 끈 뒤 아래 실행 후 다시 켜기
+rm -f /dev/shm/orbbec_device_lock
+
+  - 그래도 안 되면 카메라를 USB 3 포트에 직접 다시 꽂기(연장선·USB 2 안 됨)
+
+
+참고: 이전 버전(WBF_Test, 깊이 장애물 없음) amr - [0]을 넣었다면 새 터미널에서 섞이므로 쓰지 않는 것을 권장
+source ~/Desktop/amr/amr_vision_int8_wbf_ws/install/setup.bash && ros2 launch amr_vision vision.launch.py show_window:=true

@@ -1,0 +1,23 @@
+# 재학습/가중치 병합이 아닌, 두 원본 PT의 클래스별 결과 선택 실험이다.
+fine_weight: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt
+coco_weight: weights/pretrained/yolo11s.pt
+baseline_summary: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/fair_summary.json
+output: reports/person_hybrid_v1
+datasets:
+  aihub: data/processed/final_five_coco_synthetic_mixed_v1/data.yaml
+  addverb: data/processed/final_five_no_pallet/addverb/data.yaml
+  loco: data/processed/final_five_class/loco_grouped_split_v3/data.yaml
+expected_images:
+  aihub: 195
+  addverb: 1992
+  loco: 429
+accuracy_device: '0'
+imgsz: 640
+rect: false
+ap_conf: 0.001
+operating_conf: 0.25
+nms_iou: 0.7
+speed_samples: reports/openvino_benchmark_v1.json
+speed_count: 150
+speed_repeats: 3
+speed_warmup: 15

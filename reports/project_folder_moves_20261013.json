@@ -1,0 +1,83 @@
+{
+  "organized_on": "2026-10-13",
+  "scope": "실행 스크립트·데이터·모델·실험 결과 경로 유지. 삭제 없이 문서/추가 설치 목록/로그/이전 런처만 이동.",
+  "moves": [
+    {
+      "old_path": "requirements-camera.txt",
+      "new_path": "configs/requirements/requirements-camera.txt",
+      "size": 273,
+      "sha256_before_move": "BE8E3CFD77101D0FD0B7E63FED4CF61D3B70413E7BE4E98489E313555EAAD4F4",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "requirements-e0.txt",
+      "new_path": "configs/requirements/requirements-e0.txt",
+      "size": 443,
+      "sha256_before_move": "00F4E57E8EA32EDF30C3156D7D1A210666D16C09619F949E76633844A9E4C9EE",
+      "edited_after_move": "포함하는 기본 설치 목록 경로를 ../../requirements.txt로 수정"
+    },
+    {
+      "old_path": "requirements-hailo-env.txt",
+      "new_path": "configs/requirements/requirements-hailo-env.txt",
+      "size": 520,
+      "sha256_before_move": "6CC04A258DB6529A228DCD8542CC8927079E67ECC25A41C9B66A4F4FBC1C1BB6",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "requirements-relabel.txt",
+      "new_path": "configs/requirements/requirements-relabel.txt",
+      "size": 127,
+      "sha256_before_move": "519E56C62AA149E917C7F60ED55E8B262377DE76069DE63AB7F33CB1087167BA",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "requirements-yoloe.txt",
+      "new_path": "configs/requirements/requirements-yoloe.txt",
+      "size": 283,
+      "sha256_before_move": "822069C1FCD484255786AAF0E979AAAE8A186B8ECF0C0EF8A48049643CBE3272",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "SYNTHETIC_DATASET_PLAN.md",
+      "new_path": "docs/plans/SYNTHETIC_DATASET_PLAN.md",
+      "size": 18519,
+      "sha256_before_move": "66CDBBD135F076D933EED90AFF0DC3EDF059F65ED560CAB07225244C204EF963",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "HAR_Camera.desktop",
+      "new_path": "artifacts/legacy_har/HAR_Camera.desktop",
+      "size": 345,
+      "sha256_before_move": "E00FAB4DC4C2929DB8C474CB9CD0F00D29B0787756F3185A8369B26BFB17B8F0",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "acceleras.log",
+      "new_path": "logs/archive_20261013/acceleras.log",
+      "size": 4562,
+      "sha256_before_move": "995A9950256FC121D21415987D8F922AB48EC2EA66320400F9B9566E9D136BB3",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "hailo_examples.log",
+      "new_path": "logs/archive_20261013/hailo_examples.log",
+      "size": 650,
+      "sha256_before_move": "67284A93D075D538E3E2EDC96D234B123ED0B251607FDA12D996E286D222FE53",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "hailo_sdk.client.log",
+      "new_path": "logs/archive_20261013/hailo_sdk.client.log",
+      "size": 33417,
+      "sha256_before_move": "2274B11A752BFFD227138FB4242EA538DB202A2AE8AE86A4F2E4A0929CDCB6B7",
+      "edited_after_move": null
+    },
+    {
+      "old_path": "Log/OrbbecSDK.log.txt",
+      "new_path": "logs/archive_20261013/orbbec/OrbbecSDK.log.txt",
+      "size": 491992,
+      "sha256_before_move": "461423467B561C7A66782F0839C0094D82CCAC22859B48CE0E70F5A074388953",
+      "edited_after_move": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>amr_vision</name><version>0.2.0</version>
+  <description>Gemini ROS 영상 구독과 기존 YOLO·Depth·BoT-SORT 결과 발행, 깊이 장애물·등록 물체 검색(선택)</description>
+  <maintainer email="dev@example.com">AMR Development Team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend><exec_depend>cv_bridge</exec_depend>
+  <exec_depend>message_filters</exec_depend><exec_depend>amr_vision_msgs</exec_depend>
+  <exec_depend>ament_index_python</exec_depend><exec_depend>launch_ros</exec_depend>
+  <exec_depend>std_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
+  <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend><exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>orbbec_camera</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

@@ -1,0 +1,12 @@
+{
+  "pages": 12,
+  "removed_experiment_topics": true,
+  "middle_dots_remaining": 0,
+  "attachment_images_byte_identical": 5,
+  "uniform_uncropped_images": 6,
+  "preserved_original_package_parts": 18,
+  "paragraph_formats_verified": 71,
+  "numeric_tables_match_raw_records": true,
+  "reference_unchanged": true,
+  "output_sha256": "3f10be9cde7f06d8a211c8433e5d1eb5f32ffbf5d9f88cdf50c8d54b3f81f048"
+}

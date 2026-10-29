@@ -1,0 +1,9 @@
+-r ../../requirements.txt
+
+# PROJECT_PLAN.md의 E0(YOLO11n/YOLO11s pretrained inference)에만 필요한 패키지입니다.
+# 데이터 Audit만 실행할 때는 대용량 PyTorch 설치가 필요하지 않도록 별도 파일로 둡니다.
+# RTX 5070 Ti가 인식되도록 PyTorch 공식 CUDA 13.0 wheel을 명시합니다.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.12.0+cu130
+torchvision==0.27.0+cu130
+ultralytics>=8.3,<9

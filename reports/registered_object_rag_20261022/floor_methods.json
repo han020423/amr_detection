@@ -1,0 +1,462 @@
+{
+  "20261022_132738_d22ba148": {
+    "설정 0.55m·0°(기록 당시) | A band ±6° (현재)": {
+      "ok": 88,
+      "held": 0,
+      "fallback": 44,
+      "floor_obs": 55,
+      "erased": 7,
+      "frames": 132,
+      "ms": 2.2
+    },
+    "설정 0.55m·0°(기록 당시) | B all ±6°": {
+      "ok": 50,
+      "held": 0,
+      "fallback": 82,
+      "floor_obs": 63,
+      "erased": 11,
+      "frames": 132,
+      "ms": 1.9
+    },
+    "설정 0.55m·0°(기록 당시) | C all ±20°": {
+      "ok": 99,
+      "held": 0,
+      "fallback": 33,
+      "floor_obs": 46,
+      "erased": 37,
+      "frames": 132,
+      "ms": 2.2
+    },
+    "설정 0.55m·0°(기록 당시) | D band ±6° + 이어쓰기": {
+      "ok": 69,
+      "held": 29,
+      "fallback": 34,
+      "floor_obs": 61,
+      "erased": 13,
+      "frames": 132,
+      "ms": 2.2
+    },
+    "설정 0.55m·0°(기록 당시) | E all ±20° + 이어쓰기": {
+      "ok": 98,
+      "held": 22,
+      "fallback": 12,
+      "floor_obs": 34,
+      "erased": 96,
+      "frames": 132,
+      "ms": 1.9
+    },
+    "명목 0.35m·위5° | A band ±6° (현재)": {
+      "ok": 65,
+      "held": 0,
+      "fallback": 67,
+      "floor_obs": 42,
+      "erased": 31,
+      "frames": 132,
+      "ms": 2.1
+    },
+    "명목 0.35m·위5° | B all ±6°": {
+      "ok": 38,
+      "held": 0,
+      "fallback": 94,
+      "floor_obs": 47,
+      "erased": 25,
+      "frames": 132,
+      "ms": 1.8
+    },
+    "명목 0.35m·위5° | C all ±20°": {
+      "ok": 91,
+      "held": 0,
+      "fallback": 41,
+      "floor_obs": 41,
+      "erased": 32,
+      "frames": 132,
+      "ms": 2.3
+    },
+    "명목 0.35m·위5° | D band ±6° + 이어쓰기": {
+      "ok": 65,
+      "held": 34,
+      "fallback": 33,
+      "floor_obs": 44,
+      "erased": 42,
+      "frames": 132,
+      "ms": 2.2
+    },
+    "명목 0.35m·위5° | E all ±20° + 이어쓰기": {
+      "ok": 92,
+      "held": 27,
+      "fallback": 13,
+      "floor_obs": 48,
+      "erased": 82,
+      "frames": 132,
+      "ms": 2.1
+    }
+  },
+  "20261022_134503_68585192": {
+    "설정 0.55m·0°(기록 당시) | A band ±6° (현재)": {
+      "ok": 104,
+      "held": 0,
+      "fallback": 71,
+      "floor_obs": 30,
+      "erased": 43,
+      "frames": 175,
+      "ms": 2.2
+    },
+    "설정 0.55m·0°(기록 당시) | B all ±6°": {
+      "ok": 86,
+      "held": 0,
+      "fallback": 89,
+      "floor_obs": 24,
+      "erased": 44,
+      "frames": 175,
+      "ms": 1.9
+    },
+    "설정 0.55m·0°(기록 당시) | C all ±20°": {
+      "ok": 130,
+      "held": 0,
+      "fallback": 45,
+      "floor_obs": 20,
+      "erased": 45,
+      "frames": 175,
+      "ms": 2.2
+    },
+    "설정 0.55m·0°(기록 당시) | D band ±6° + 이어쓰기": {
+      "ok": 103,
+      "held": 26,
+      "fallback": 46,
+      "floor_obs": 20,
+      "erased": 48,
+      "frames": 175,
+      "ms": 2.0
+    },
+    "설정 0.55m·0°(기록 당시) | E all ±20° + 이어쓰기": {
+      "ok": 117,
+      "held": 27,
+      "fallback": 31,
+      "floor_obs": 16,
+      "erased": 94,
+      "frames": 175,
+      "ms": 1.6
+    },
+    "명목 0.35m·위5° | A band ±6° (현재)": {
+      "ok": 74,
+      "held": 0,
+      "fallback": 101,
+      "floor_obs": 43,
+      "erased": 52,
+      "frames": 175,
+      "ms": 2.0
+    },
+    "명목 0.35m·위5° | B all ±6°": {
+      "ok": 60,
+      "held": 0,
+      "fallback": 115,
+      "floor_obs": 42,
+      "erased": 43,
+      "frames": 175,
+      "ms": 1.8
+    },
+    "명목 0.35m·위5° | C all ±20°": {
+      "ok": 121,
+      "held": 0,
+      "fallback": 54,
+      "floor_obs": 24,
+      "erased": 44,
+      "frames": 175,
+      "ms": 2.2
+    },
+    "명목 0.35m·위5° | D band ±6° + 이어쓰기": {
+      "ok": 71,
+      "held": 43,
+      "fallback": 61,
+      "floor_obs": 37,
+      "erased": 64,
+      "frames": 175,
+      "ms": 1.9
+    },
+    "명목 0.35m·위5° | E all ±20° + 이어쓰기": {
+      "ok": 112,
+      "held": 29,
+      "fallback": 34,
+      "floor_obs": 18,
+      "erased": 89,
+      "frames": 175,
+      "ms": 1.8
+    }
+  },
+  "20261022_142143_098d0a39": {
+    "설정 0.55m·0°(기록 당시) | A band ±6° (현재)": {
+      "ok": 20,
+      "held": 0,
+      "fallback": 13,
+      "floor_obs": 11,
+      "erased": 6,
+      "frames": 33,
+      "ms": 2.4
+    },
+    "설정 0.55m·0°(기록 당시) | B all ±6°": {
+      "ok": 16,
+      "held": 0,
+      "fallback": 17,
+      "floor_obs": 13,
+      "erased": 9,
+      "frames": 33,
+      "ms": 2.1
+    },
+    "설정 0.55m·0°(기록 당시) | C all ±20°": {
+      "ok": 29,
+      "held": 0,
+      "fallback": 4,
+      "floor_obs": 6,
+      "erased": 8,
+      "frames": 33,
+      "ms": 2.4
+    },
+    "설정 0.55m·0°(기록 당시) | D band ±6° + 이어쓰기": {
+      "ok": 21,
+      "held": 9,
+      "fallback": 3,
+      "floor_obs": 12,
+      "erased": 5,
+      "frames": 33,
+      "ms": 2.3
+    },
+    "설정 0.55m·0°(기록 당시) | E all ±20° + 이어쓰기": {
+      "ok": 25,
+      "held": 8,
+      "fallback": 0,
+      "floor_obs": 5,
+      "erased": 13,
+      "frames": 33,
+      "ms": 2.3
+    },
+    "명목 0.35m·위5° | A band ±6° (현재)": {
+      "ok": 21,
+      "held": 0,
+      "fallback": 12,
+      "floor_obs": 20,
+      "erased": 7,
+      "frames": 33,
+      "ms": 2.5
+    },
+    "명목 0.35m·위5° | B all ±6°": {
+      "ok": 8,
+      "held": 0,
+      "fallback": 25,
+      "floor_obs": 20,
+      "erased": 8,
+      "frames": 33,
+      "ms": 2.0
+    },
+    "명목 0.35m·위5° | C all ±20°": {
+      "ok": 27,
+      "held": 0,
+      "fallback": 6,
+      "floor_obs": 6,
+      "erased": 8,
+      "frames": 33,
+      "ms": 2.5
+    },
+    "명목 0.35m·위5° | D band ±6° + 이어쓰기": {
+      "ok": 18,
+      "held": 11,
+      "fallback": 4,
+      "floor_obs": 17,
+      "erased": 12,
+      "frames": 33,
+      "ms": 2.5
+    },
+    "명목 0.35m·위5° | E all ±20° + 이어쓰기": {
+      "ok": 25,
+      "held": 8,
+      "fallback": 0,
+      "floor_obs": 5,
+      "erased": 13,
+      "frames": 33,
+      "ms": 2.4
+    }
+  },
+  "20261022_143444_91abd989": {
+    "설정 0.55m·0°(기록 당시) | A band ±6° (현재)": {
+      "ok": 23,
+      "held": 0,
+      "fallback": 12,
+      "floor_obs": 11,
+      "erased": 22,
+      "frames": 35,
+      "ms": 1.9
+    },
+    "설정 0.55m·0°(기록 당시) | B all ±6°": {
+      "ok": 4,
+      "held": 0,
+      "fallback": 31,
+      "floor_obs": 13,
+      "erased": 23,
+      "frames": 35,
+      "ms": 1.7
+    },
+    "설정 0.55m·0°(기록 당시) | C all ±20°": {
+      "ok": 24,
+      "held": 0,
+      "fallback": 11,
+      "floor_obs": 16,
+      "erased": 19,
+      "frames": 35,
+      "ms": 2.4
+    },
+    "설정 0.55m·0°(기록 당시) | D band ±6° + 이어쓰기": {
+      "ok": 25,
+      "held": 7,
+      "fallback": 3,
+      "floor_obs": 10,
+      "erased": 22,
+      "frames": 35,
+      "ms": 2.1
+    },
+    "설정 0.55m·0°(기록 당시) | E all ±20° + 이어쓰기": {
+      "ok": 30,
+      "held": 4,
+      "fallback": 1,
+      "floor_obs": 4,
+      "erased": 13,
+      "frames": 35,
+      "ms": 2.2
+    },
+    "명목 0.35m·위5° | A band ±6° (현재)": {
+      "ok": 22,
+      "held": 0,
+      "fallback": 13,
+      "floor_obs": 8,
+      "erased": 24,
+      "frames": 35,
+      "ms": 1.9
+    },
+    "명목 0.35m·위5° | B all ±6°": {
+      "ok": 6,
+      "held": 0,
+      "fallback": 29,
+      "floor_obs": 11,
+      "erased": 20,
+      "frames": 35,
+      "ms": 1.9
+    },
+    "명목 0.35m·위5° | C all ±20°": {
+      "ok": 22,
+      "held": 0,
+      "fallback": 13,
+      "floor_obs": 12,
+      "erased": 16,
+      "frames": 35,
+      "ms": 2.4
+    },
+    "명목 0.35m·위5° | D band ±6° + 이어쓰기": {
+      "ok": 20,
+      "held": 6,
+      "fallback": 9,
+      "floor_obs": 6,
+      "erased": 25,
+      "frames": 35,
+      "ms": 2.3
+    },
+    "명목 0.35m·위5° | E all ±20° + 이어쓰기": {
+      "ok": 23,
+      "held": 7,
+      "fallback": 5,
+      "floor_obs": 10,
+      "erased": 4,
+      "frames": 35,
+      "ms": 2.3
+    }
+  },
+  "20261022_143554_944ec9a4": {
+    "설정 0.55m·0°(기록 당시) | A band ±6° (현재)": {
+      "ok": 12,
+      "held": 0,
+      "fallback": 1,
+      "floor_obs": 7,
+      "erased": 10,
+      "frames": 13,
+      "ms": 2.3
+    },
+    "설정 0.55m·0°(기록 당시) | B all ±6°": {
+      "ok": 2,
+      "held": 0,
+      "fallback": 11,
+      "floor_obs": 7,
+      "erased": 10,
+      "frames": 13,
+      "ms": 1.9
+    },
+    "설정 0.55m·0°(기록 당시) | C all ±20°": {
+      "ok": 7,
+      "held": 0,
+      "fallback": 6,
+      "floor_obs": 6,
+      "erased": 8,
+      "frames": 13,
+      "ms": 2.0
+    },
+    "설정 0.55m·0°(기록 당시) | D band ±6° + 이어쓰기": {
+      "ok": 12,
+      "held": 1,
+      "fallback": 0,
+      "floor_obs": 7,
+      "erased": 10,
+      "frames": 13,
+      "ms": 2.4
+    },
+    "설정 0.55m·0°(기록 당시) | E all ±20° + 이어쓰기": {
+      "ok": 9,
+      "held": 2,
+      "fallback": 2,
+      "floor_obs": 8,
+      "erased": 11,
+      "frames": 13,
+      "ms": 2.0
+    },
+    "명목 0.35m·위5° | A band ±6° (현재)": {
+      "ok": 11,
+      "held": 0,
+      "fallback": 2,
+      "floor_obs": 4,
+      "erased": 12,
+      "frames": 13,
+      "ms": 2.0
+    },
+    "명목 0.35m·위5° | B all ±6°": {
+      "ok": 1,
+      "held": 0,
+      "fallback": 12,
+      "floor_obs": 7,
+      "erased": 11,
+      "frames": 13,
+      "ms": 1.9
+    },
+    "명목 0.35m·위5° | C all ±20°": {
+      "ok": 8,
+      "held": 0,
+      "fallback": 5,
+      "floor_obs": 5,
+      "erased": 9,
+      "frames": 13,
+      "ms": 2.2
+    },
+    "명목 0.35m·위5° | D band ±6° + 이어쓰기": {
+      "ok": 6,
+      "held": 5,
+      "fallback": 2,
+      "floor_obs": 4,
+      "erased": 11,
+      "frames": 13,
+      "ms": 2.0
+    },
+    "명목 0.35m·위5° | E all ±20° + 이어쓰기": {
+      "ok": 9,
+      "held": 3,
+      "fallback": 1,
+      "floor_obs": 3,
+      "erased": 12,
+      "frames": 13,
+      "ms": 2.6
+    }
+  }
+}

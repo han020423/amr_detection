@@ -1,0 +1,77 @@
+{
+  "checked_at": "2026-09-14T09:00:01+09:00",
+  "splits": {
+    "train": {
+      "images": 3384,
+      "bboxes": 15749,
+      "class_bboxes": {
+        "AMR": 423,
+        "forklift": 1754,
+        "ladder": 168,
+        "pallet": 6198,
+        "palletjack": 2032,
+        "person": 1607,
+        "stillage": 627,
+        "small_load_carrier": 2940
+      }
+    },
+    "addverb_valid": {
+      "images": 479,
+      "bboxes": 1167,
+      "class_bboxes": {
+        "AMR": 34,
+        "forklift": 281,
+        "ladder": 77,
+        "pallet": 271,
+        "palletjack": 276,
+        "person": 228,
+        "stillage": 0,
+        "small_load_carrier": 0
+      }
+    },
+    "addverb_test": {
+      "images": 521,
+      "bboxes": 859,
+      "class_bboxes": {
+        "AMR": 192,
+        "forklift": 82,
+        "ladder": 58,
+        "pallet": 179,
+        "palletjack": 206,
+        "person": 142,
+        "stillage": 0,
+        "small_load_carrier": 0
+      }
+    },
+    "loco_valid": {
+      "images": 483,
+      "bboxes": 12485,
+      "class_bboxes": {
+        "AMR": 0,
+        "forklift": 40,
+        "ladder": 0,
+        "pallet": 10864,
+        "palletjack": 299,
+        "person": 0,
+        "stillage": 135,
+        "small_load_carrier": 1147
+      }
+    },
+    "loco_test": {
+      "images": 423,
+      "bboxes": 15550,
+      "class_bboxes": {
+        "AMR": 0,
+        "forklift": 48,
+        "ladder": 0,
+        "pallet": 12327,
+        "palletjack": 92,
+        "person": 0,
+        "stillage": 1355,
+        "small_load_carrier": 1728
+      }
+    }
+  },
+  "cross_split_path_duplicates": 0,
+  "cross_split_sha256_duplicates": 0
+}

@@ -1,0 +1,1730 @@
+{
+  "received_frames": 60,
+  "requested_frames": 60,
+  "completed": true,
+  "actual_ros_messages_only": true,
+  "saved_image": [
+    {
+      "path": "/mnt/c/Users/RND-001/prj/amr_detection/reports/ipc_int8_wbf_wsl_check_v1/live_frame.png",
+      "frame_id": "camera_color_optical_frame",
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 572609000,
+      "width": 640,
+      "height": 480
+    }
+  ],
+  "frames": [
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 1,
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 450620000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 107.82205963134766,
+      "source_age_ms": 152.980712890625,
+      "sync_delta_ms": 1.246000051498413,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9232801198959351,
+          "box_xyxy": [
+            7.722197532653809,
+            107.80460357666016,
+            359.6434326171875,
+            477.8453063964844
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6110000014305115,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 2,
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 572609000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 67.22369384765625,
+      "source_age_ms": 107.40401458740234,
+      "sync_delta_ms": 1.1039999723434448,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9177528619766235,
+          "box_xyxy": [
+            0.7648060917854309,
+            106.40715789794922,
+            362.6643371582031,
+            477.8089904785156
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6110000014305115,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 3,
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 633608000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 89.10802459716797,
+      "source_age_ms": 137.9126739501953,
+      "sync_delta_ms": 1.062000036239624,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9251372218132019,
+          "box_xyxy": [
+            0.7763632535934448,
+            109.03263854980469,
+            364.25494384765625,
+            478.3106994628906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6040000319480896,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 4,
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 725074000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 63.25837326049805,
+      "source_age_ms": 111.91969299316406,
+      "sync_delta_ms": 1.25,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9212853908538818,
+          "box_xyxy": [
+            1.3538779020309448,
+            111.28815460205078,
+            364.3710021972656,
+            478.2146911621094
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.5890000462532043,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 5,
+      "stamp_sec": 1792557883,
+      "stamp_nanosec": 912160000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 65.7503890991211,
+      "source_age_ms": 102.90982818603516,
+      "sync_delta_ms": 1.2170000076293945,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9184125661849976,
+          "box_xyxy": [
+            15.720609664916992,
+            114.50262451171875,
+            366.55194091796875,
+            478.0928649902344
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.625,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 6,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 3764000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 96.38838958740234,
+      "source_age_ms": 137.7190704345703,
+      "sync_delta_ms": 1.3990000486373901,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9017977118492126,
+          "box_xyxy": [
+            9.191915512084961,
+            114.28309631347656,
+            366.3903503417969,
+            477.9199523925781
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.581000030040741,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 7,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 95754000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 98.63713073730469,
+      "source_age_ms": 147.99130249023438,
+      "sync_delta_ms": 1.2009999752044678,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.8725617527961731,
+          "box_xyxy": [
+            0.4639548361301422,
+            114.41556549072266,
+            360.4169006347656,
+            478.1773986816406
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.5750000476837158,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 8,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 401729000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 116.48052978515625,
+      "source_age_ms": 153.38137817382812,
+      "sync_delta_ms": 1.2209999561309814,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.8843603730201721,
+          "box_xyxy": [
+            10.204930305480957,
+            114.78500366210938,
+            356.2779846191406,
+            478.33282470703125
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.5910000205039978,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 9,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 584449000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 105.10736846923828,
+      "source_age_ms": 151.9506378173828,
+      "sync_delta_ms": 1.3040000200271606,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9053712487220764,
+          "box_xyxy": [
+            20.192445755004883,
+            113.72140502929688,
+            354.564697265625,
+            478.4062194824219
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6050000190734863,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 10,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 707703000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 74.42367553710938,
+      "source_age_ms": 111.43816375732422,
+      "sync_delta_ms": 1.215999960899353,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9074754118919373,
+          "box_xyxy": [
+            5.20559549331665,
+            111.66157531738281,
+            355.6557922363281,
+            478.508544921875
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6010000109672546,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 11,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 921124000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 66.28520202636719,
+      "source_age_ms": 103.27775573730469,
+      "sync_delta_ms": 1.2029999494552612,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9311867952346802,
+          "box_xyxy": [
+            23.163501739501953,
+            109.96054077148438,
+            361.4128723144531,
+            477.9209289550781
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.5960000157356262,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 12,
+      "stamp_sec": 1792557884,
+      "stamp_nanosec": 982304000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 68.31482696533203,
+      "source_age_ms": 111.97830200195312,
+      "sync_delta_ms": 1.2070000171661377,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9331779479980469,
+          "box_xyxy": [
+            25.5321102142334,
+            110.6707992553711,
+            360.9248352050781,
+            478.049560546875
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.597000002861023,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 13,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 104661000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 85.6423110961914,
+      "source_age_ms": 123.10934448242188,
+      "sync_delta_ms": 1.215000033378601,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9215729832649231,
+          "box_xyxy": [
+            26.927417755126953,
+            113.40502166748047,
+            362.63128662109375,
+            478.2501525878906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.5975000262260437,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 14,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 165831000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 232.83584594726562,
+      "source_age_ms": 296.0770568847656,
+      "sync_delta_ms": 1.2130000591278076,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.923526406288147,
+          "box_xyxy": [
+            26.564424514770508,
+            114.64569091796875,
+            373.8067932128906,
+            478.16888427734375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6010000109672546,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 15,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 379952000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 95.13736724853516,
+      "source_age_ms": 179.8490447998047,
+      "sync_delta_ms": 1.190999984741211,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9271414875984192,
+          "box_xyxy": [
+            21.215085983276367,
+            116.8777847290039,
+            383.9693908691406,
+            478.1206970214844
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6140000224113464,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 16,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 563470000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 69.60150909423828,
+      "source_age_ms": 108.2722396850586,
+      "sync_delta_ms": 1.0290000438690186,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9164599776268005,
+          "box_xyxy": [
+            16.26424217224121,
+            115.39049530029297,
+            387.8551940917969,
+            478.20965576171875
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6210000514984131,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 17,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 746990000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 61.06698989868164,
+      "source_age_ms": 98.3288345336914,
+      "sync_delta_ms": 1.2089999914169312,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9152078628540039,
+          "box_xyxy": [
+            13.388555526733398,
+            110.72444152832031,
+            387.64947509765625,
+            478.0826721191406
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6310000419616699,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 18,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 808707000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 74.11878204345703,
+      "source_age_ms": 112.26905822753906,
+      "sync_delta_ms": 0.6499999761581421,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9288091063499451,
+          "box_xyxy": [
+            13.700830459594727,
+            109.537109375,
+            392.0419921875,
+            478.2569274902344
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6320000290870667,
+          "depth_status": "roi_estimate"
+        },
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.36295831203460693,
+          "box_xyxy": [
+            118.81087493896484,
+            90.50604248046875,
+            640.0,
+            480.0
+          ],
+          "track_id": -1,
+          "track_status": "pending",
+          "distance_valid": false,
+          "depth_z_m": null,
+          "depth_status": "mixed_depth"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 19,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 900478000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 75.48324584960938,
+      "source_age_ms": 112.61967468261719,
+      "sync_delta_ms": 1.222000002861023,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9306952953338623,
+          "box_xyxy": [
+            13.190678596496582,
+            106.81473541259766,
+            393.55474853515625,
+            478.27081298828125
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6340000033378601,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 20,
+      "stamp_sec": 1792557885,
+      "stamp_nanosec": 992257000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 60.34982681274414,
+      "source_age_ms": 97.52110290527344,
+      "sync_delta_ms": 1.2170000076293945,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9230831861495972,
+          "box_xyxy": [
+            14.267175674438477,
+            106.94796752929688,
+            397.63128662109375,
+            478.3692321777344
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6350000500679016,
+          "depth_status": "roi_estimate"
+        },
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.3610993027687073,
+          "box_xyxy": [
+            103.37675476074219,
+            92.12600708007812,
+            640.0,
+            480.0
+          ],
+          "track_id": -1,
+          "track_status": "pending",
+          "distance_valid": false,
+          "depth_z_m": null,
+          "depth_status": "mixed_depth"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 21,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 298184000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 77.683837890625,
+      "source_age_ms": 115.21703338623047,
+      "sync_delta_ms": 1.2089999914169312,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9323716759681702,
+          "box_xyxy": [
+            17.238082885742188,
+            111.13518524169922,
+            405.42529296875,
+            478.3669128417969
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.625,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 22,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 512323000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 56.647037506103516,
+      "source_age_ms": 92.45886993408203,
+      "sync_delta_ms": 1.2120000123977661,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9281536936759949,
+          "box_xyxy": [
+            20.860036849975586,
+            110.36380767822266,
+            415.0755310058594,
+            478.2106018066406
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.628000020980835,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 23,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 677359000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 59.91481399536133,
+      "source_age_ms": 96.33468627929688,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9402441382408142,
+          "box_xyxy": [
+            21.777746200561523,
+            109.53534698486328,
+            414.2392272949219,
+            478.1373291015625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6240000128746033,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 24,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 744104000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 79.45282745361328,
+      "source_age_ms": 117.08622741699219,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.6508443355560303,
+          "box_xyxy": [
+            21.07181167602539,
+            104.84807586669922,
+            410.6895446777344,
+            478.10162353515625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.628000020980835,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 25,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 844932000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 76.21569061279297,
+      "source_age_ms": 113.27313995361328,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9389504790306091,
+          "box_xyxy": [
+            21.863943099975586,
+            107.71399688720703,
+            415.204833984375,
+            478.0925598144531
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6290000081062317,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 26,
+      "stamp_sec": 1792557886,
+      "stamp_nanosec": 978445000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 64.96674346923828,
+      "source_age_ms": 102.59091186523438,
+      "sync_delta_ms": 0.017999999225139618,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9299759864807129,
+          "box_xyxy": [
+            21.360122680664062,
+            107.84734344482422,
+            418.21795654296875,
+            478.0948181152344
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6310000419616699,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 27,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 178711000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 104.74481201171875,
+      "source_age_ms": 140.60598754882812,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9390453100204468,
+          "box_xyxy": [
+            21.293684005737305,
+            106.75096130371094,
+            419.213623046875,
+            478.2077941894531
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6370000243186951,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 28,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 278845000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 175.94091796875,
+      "source_age_ms": 218.9237060546875,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9389368295669556,
+          "box_xyxy": [
+            20.994455337524414,
+            106.58123779296875,
+            419.8086853027344,
+            478.23443603515625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6430000066757202,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 29,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 445735000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 109.67794036865234,
+      "source_age_ms": 164.05104064941406,
+      "sync_delta_ms": 0.020999999716877937,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9386706352233887,
+          "box_xyxy": [
+            20.834598541259766,
+            106.66693115234375,
+            416.9897155761719,
+            478.1781005859375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6430000066757202,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 30,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 579247000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 94.0959701538086,
+      "source_age_ms": 131.7446746826172,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9369857311248779,
+          "box_xyxy": [
+            20.51700782775879,
+            106.26513671875,
+            415.9021301269531,
+            478.1896057128906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6420000195503235,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 31,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 612625000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 62.658180236816406,
+      "source_age_ms": 162.44680786132812,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9372242093086243,
+          "box_xyxy": [
+            21.103986740112305,
+            108.94327545166016,
+            416.46630859375,
+            478.1854248046875
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6390000581741333,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 32,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 846245000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 67.82615661621094,
+      "source_age_ms": 103.5168228149414,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9357904195785522,
+          "box_xyxy": [
+            20.337087631225586,
+            106.81014251708984,
+            415.1955871582031,
+            478.20806884765625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6390000581741333,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 33,
+      "stamp_sec": 1792557887,
+      "stamp_nanosec": 912993000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 101.29227447509766,
+      "source_age_ms": 139.65875244140625,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9331726431846619,
+          "box_xyxy": [
+            20.345958709716797,
+            107.11505126953125,
+            415.3656921386719,
+            478.2058410644531
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6380000114440918,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 34,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 13116000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 86.38005828857422,
+      "source_age_ms": 134.49205017089844,
+      "sync_delta_ms": 0.017999999225139618,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9385255575180054,
+          "box_xyxy": [
+            20.059423446655273,
+            108.03701782226562,
+            414.9516906738281,
+            478.16937255859375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6350000500679016,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 35,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 79863000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 109.5550308227539,
+      "source_age_ms": 178.9253692626953,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9380872249603271,
+          "box_xyxy": [
+            20.132097244262695,
+            107.76348876953125,
+            415.67987060546875,
+            478.1976013183594
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6360000371932983,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 36,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 113238000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 82.32199096679688,
+      "source_age_ms": 229.48292541503906,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9363350868225098,
+          "box_xyxy": [
+            20.40190315246582,
+            106.94532012939453,
+            416.2212219238281,
+            478.0832824707031
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6370000243186951,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 37,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 313483000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 84.4196548461914,
+      "source_age_ms": 124.04534149169922,
+      "sync_delta_ms": 0.017999999225139618,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9387847781181335,
+          "box_xyxy": [
+            20.344728469848633,
+            107.39463806152344,
+            415.5093078613281,
+            478.2311706542969
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6390000581741333,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 38,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 346856000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 65.08735656738281,
+      "source_age_ms": 157.0613555908203,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9380752444267273,
+          "box_xyxy": [
+            20.392696380615234,
+            107.08660888671875,
+            415.9324951171875,
+            478.16693115234375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6390000581741333,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 39,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 480354000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 57.344482421875,
+      "source_age_ms": 94.57234954833984,
+      "sync_delta_ms": 0.017999999225139618,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9346802234649658,
+          "box_xyxy": [
+            20.15522003173828,
+            107.71823120117188,
+            415.2037048339844,
+            478.150390625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6380000114440918,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 40,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 547101000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 56.81073760986328,
+      "source_age_ms": 93.07898712158203,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9369004964828491,
+          "box_xyxy": [
+            20.67240333557129,
+            107.21707916259766,
+            416.64984130859375,
+            478.161865234375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6430000066757202,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 42,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 680598000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 54.12321472167969,
+      "source_age_ms": 118.15774536132812,
+      "sync_delta_ms": 0.017999999225139618,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9260064959526062,
+          "box_xyxy": [
+            20.416973114013672,
+            108.57042694091797,
+            415.1639709472656,
+            478.2513122558594
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6440000534057617,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 43,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 846197000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 61.795345306396484,
+      "source_age_ms": 98.71456909179688,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9268091917037964,
+          "box_xyxy": [
+            19.734952926635742,
+            107.45753479003906,
+            414.40283203125,
+            478.17926025390625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.656000018119812,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 44,
+      "stamp_sec": 1792557888,
+      "stamp_nanosec": 946312000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 57.25066375732422,
+      "source_age_ms": 95.21846008300781,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9235323071479797,
+          "box_xyxy": [
+            19.945266723632812,
+            105.47328186035156,
+            415.4812927246094,
+            478.2433166503906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6580000519752502,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 45,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 13055000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 55.032257080078125,
+      "source_age_ms": 92.36089324951172,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9184346199035645,
+          "box_xyxy": [
+            20.048009872436523,
+            103.87406158447266,
+            414.9298095703125,
+            478.3126525878906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6630000472068787,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 46,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 79799000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 51.62869644165039,
+      "source_age_ms": 90.90800476074219,
+      "sync_delta_ms": 0.01899999938905239,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9128808379173279,
+          "box_xyxy": [
+            65.00882720947266,
+            103.98533630371094,
+            414.776123046875,
+            478.1266784667969
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.656000018119812,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 47,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 179914000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 89.88599395751953,
+      "source_age_ms": 130.4421844482422,
+      "sync_delta_ms": 0.019999999552965164,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.6593744158744812,
+          "box_xyxy": [
+            60.02494812011719,
+            103.5362548828125,
+            412.6670227050781,
+            478.2881774902344
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6580000519752502,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 48,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 276163000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 79.81340789794922,
+      "source_age_ms": 118.02339935302734,
+      "sync_delta_ms": 1.2059999704360962,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9102790355682373,
+          "box_xyxy": [
+            19.96756935119629,
+            102.96174621582031,
+            416.66888427734375,
+            478.1370849609375
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6670000553131104,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 49,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 367896000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 70.12057495117188,
+      "source_age_ms": 108.9783935546875,
+      "sync_delta_ms": 1.2510000467300415,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.6487191319465637,
+          "box_xyxy": [
+            60.32970428466797,
+            101.94920349121094,
+            413.32965087890625,
+            478.20489501953125
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6570000052452087,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 50,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 643269000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 70.75284576416016,
+      "source_age_ms": 108.93817138671875,
+      "sync_delta_ms": 1.2000000476837158,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.722324788570404,
+          "box_xyxy": [
+            47.05772399902344,
+            104.72762298583984,
+            403.0657043457031,
+            478.4939880371094
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6550000309944153,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 51,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 673832000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 70.82296752929688,
+      "source_age_ms": 151.0113525390625,
+      "sync_delta_ms": 1.2000000476837158,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.6308186054229736,
+          "box_xyxy": [
+            34.64198684692383,
+            99.00567626953125,
+            410.7518310546875,
+            478.2096862792969
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6640000343322754,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 52,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 735019000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 96.89762115478516,
+      "source_age_ms": 189.70553588867188,
+      "sync_delta_ms": 1.2209999561309814,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9066696763038635,
+          "box_xyxy": [
+            18.752458572387695,
+            101.93409729003906,
+            415.7557678222656,
+            478.1524658203125
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6610000133514404,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 53,
+      "stamp_sec": 1792557889,
+      "stamp_nanosec": 827340000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 85.92791748046875,
+      "source_age_ms": 185.6732635498047,
+      "sync_delta_ms": 1.1330000162124634,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.6792898178100586,
+          "box_xyxy": [
+            48.91817855834961,
+            101.30831146240234,
+            406.5958557128906,
+            478.30438232421875
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6570000052452087,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 54,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 102663000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 115.8168716430664,
+      "source_age_ms": 152.54473876953125,
+      "sync_delta_ms": 1.2089999914169312,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.7568746209144592,
+          "box_xyxy": [
+            14.072844505310059,
+            94.0335464477539,
+            395.3364562988281,
+            478.5470275878906
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": false,
+          "depth_z_m": null,
+          "depth_status": "mixed_depth"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 55,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 194397000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 160.04776000976562,
+      "source_age_ms": 233.10482788085938,
+      "sync_delta_ms": 1.1959999799728394,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9225063920021057,
+          "box_xyxy": [
+            17.77885627746582,
+            106.61080169677734,
+            410.9923095703125,
+            478.2690124511719
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6660000085830688,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 56,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 286155000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 94.9143295288086,
+      "source_age_ms": 240.3885955810547,
+      "sync_delta_ms": 1.034000039100647,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9056891798973083,
+          "box_xyxy": [
+            17.006732940673828,
+            106.86631774902344,
+            407.81854248046875,
+            478.168212890625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6680000424385071,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 57,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 500285000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 74.60799407958984,
+      "source_age_ms": 112.1197509765625,
+      "sync_delta_ms": 1.2489999532699585,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.8062731623649597,
+          "box_xyxy": [
+            12.739439010620117,
+            90.07141876220703,
+            385.500732421875,
+            478.5400695800781
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": false,
+          "depth_z_m": null,
+          "depth_status": "mixed_depth"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 58,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 653288000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 60.2234992980957,
+      "source_age_ms": 97.24555206298828,
+      "sync_delta_ms": 1.2130000591278076,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.7654516100883484,
+          "box_xyxy": [
+            13.061301231384277,
+            99.26270294189453,
+            382.4684753417969,
+            478.6921691894531
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6830000281333923,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 59,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 714462000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 72.55440521240234,
+      "source_age_ms": 111.68902587890625,
+      "sync_delta_ms": 1.190000057220459,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.8155611753463745,
+          "box_xyxy": [
+            12.908907890319824,
+            101.59495544433594,
+            375.41693115234375,
+            478.38238525390625
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6820000410079956,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 60,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 745009000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 64.92341613769531,
+      "source_age_ms": 147.43972778320312,
+      "sync_delta_ms": 1.2589999437332153,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9297037720680237,
+          "box_xyxy": [
+            15.678592681884766,
+            113.95336151123047,
+            396.216796875,
+            478.3963928222656
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6720000505447388,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    },
+    {
+      "session_id": "cbcf9b22-e883-4d43-821c-b9fe581981f1",
+      "sequence": 61,
+      "stamp_sec": 1792557890,
+      "stamp_nanosec": 924462000,
+      "frame_id": "camera_color_optical_frame",
+      "processing_ms": 84.5875244140625,
+      "source_age_ms": 165.7698211669922,
+      "sync_delta_ms": 0.027000000700354576,
+      "objects": [
+        {
+          "class_id": 4,
+          "class_name": "person",
+          "confidence": 0.9273765683174133,
+          "box_xyxy": [
+            14.469700813293457,
+            114.85438537597656,
+            392.6327819824219,
+            478.3444519042969
+          ],
+          "track_id": 1,
+          "track_status": "tracked",
+          "distance_valid": true,
+          "depth_z_m": 0.6740000247955322,
+          "depth_status": "roi_estimate"
+        }
+      ]
+    }
+  ]
+}

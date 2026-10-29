@@ -1,0 +1,12 @@
+﻿row_type,split_or_class_id,class_name,source_image_count,processed_image_count,removed_image_count,source_bbox_count,processed_bbox_count,removed_bbox_count
+split,train,,19795,19510,285,46925,46214,711
+split,valid,,1185,1185,0,2783,2783,0
+split,test,,412,412,0,928,928,0
+split,total,,21392,21107,285,50636,49925,711
+class,0,AMR,,,,5194,5144,50
+class,1,cart,,,,443,441,2
+class,2,forklift,,,,10555,10406,149
+class,3,ladder,,,,2217,2180,37
+class,4,pallet,,,,12722,12524,198
+class,5,palletjack,,,,9513,9387,126
+class,6,person,,,,9992,9843,149

@@ -1,0 +1,99 @@
+{
+  "stage": "parse",
+  "checked_at_utc": "2026-10-02T02:25:01.180173+00:00",
+  "checkpoint": "/mnt/c/Users/RND-001/prj/amr_detection/runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt",
+  "dataset": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_coco_synthetic_mixed_v1/data.yaml",
+  "hw_arch": "hailo10h",
+  "status": "hailo10h_parse_passed",
+  "quantized": false,
+  "hef_created": false,
+  "sdk_version": "5.4.0",
+  "onnx": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s.onnx",
+  "onnx_sha256": "4f21ef588b8e35bc889236d87d46585b1f22e94aaeb96401b6f4ea9e42f6a0f3",
+  "classes": [
+    "AMR",
+    "cart",
+    "forklift",
+    "palletjack",
+    "person"
+  ],
+  "heads": [
+    {
+      "node_name": "/model.23/cv2.0/cv2.0.2/Conv",
+      "tensor_name": "/model.23/cv2.0/cv2.0.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        80,
+        80
+      ],
+      "kind": "box_distribution",
+      "stride": 8
+    },
+    {
+      "node_name": "/model.23/cv3.0/cv3.0.2/Conv",
+      "tensor_name": "/model.23/cv3.0/cv3.0.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        80,
+        80
+      ],
+      "kind": "class_logits",
+      "stride": 8
+    },
+    {
+      "node_name": "/model.23/cv2.1/cv2.1.2/Conv",
+      "tensor_name": "/model.23/cv2.1/cv2.1.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        40,
+        40
+      ],
+      "kind": "box_distribution",
+      "stride": 16
+    },
+    {
+      "node_name": "/model.23/cv3.1/cv3.1.2/Conv",
+      "tensor_name": "/model.23/cv3.1/cv3.1.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        40,
+        40
+      ],
+      "kind": "class_logits",
+      "stride": 16
+    },
+    {
+      "node_name": "/model.23/cv2.2/cv2.2.2/Conv",
+      "tensor_name": "/model.23/cv2.2/cv2.2.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        20,
+        20
+      ],
+      "kind": "box_distribution",
+      "stride": 32
+    },
+    {
+      "node_name": "/model.23/cv3.2/cv3.2.2/Conv",
+      "tensor_name": "/model.23/cv3.2/cv3.2.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        20,
+        20
+      ],
+      "kind": "class_logits",
+      "stride": 32
+    }
+  ],
+  "parsed_har": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_parsed.har",
+  "parsed_har_sha256": "f3ac046eb24d458a6f5520daecd83bc5b5bbc3514b9e365234c1abe10060a81a",
+  "hn": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_hn.json",
+  "runner_state": "hailo_model",
+  "elapsed_seconds": 14.03
+}

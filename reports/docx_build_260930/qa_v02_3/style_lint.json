@@ -1,0 +1,168 @@
+{
+  "input": "C:\\Users\\RND-001\\prj\\amr_detection\\reports\\[260930]AMR_\uac1d\uccb4\ud0d0\uc9c0_AI_\ubaa8\ub378_\uac1c\ubc1c_\ubcf4\uace0\uc11c_v0.2.docx",
+  "fonts_by_char_count": {},
+  "direct_run_formatting_runs": 356,
+  "direct_paragraph_formatting_paragraphs": 390,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 2,
+      "text": "AMR \uac1d\uccb4\ud0d0\uc9c0 AI \ubaa8\ub378 \uac1c\ubc1c \ubcf4\uace0\uc11c",
+      "style": "Normal"
+    },
+    {
+      "para_index": 3,
+      "text": "\ub370\uc774\ud130 \uac10\uc0ac\u00b7\ud569\uc131 \ub370\uc774\ud130\u00b7\uc2e4\uc81c \ub9e4\uccb4 \uac80\uc99d",
+      "style": "Normal"
+    },
+    {
+      "para_index": 5,
+      "text": "\ud558\ub098AI (HANA AI)",
+      "style": "Normal"
+    },
+    {
+      "para_index": 16,
+      "text": "[\ud45c 2-1] \uac1c\ubc1c \ubc94\uc704\uc640 \uc0b0\ucd9c\ubb3c",
+      "style": "Normal"
+    },
+    {
+      "para_index": 18,
+      "text": "[\uadf8\ub9bc 2-1] AMR \uac1d\uccb4\ud0d0\uc9c0 \ubaa8\ub378 \uac1c\ubc1c \ud750\ub984",
+      "style": "Normal"
+    },
+    {
+      "para_index": 24,
+      "text": "[\ud45c 3-1] \uc6d0\ucc9c \ub370\uc774\ud130 \uac10\uc0ac \uacb0\uacfc",
+      "style": "Normal"
+    },
+    {
+      "para_index": 25,
+      "text": "[\uadf8\ub9bc 3-1] \ub370\uc774\ud130\uc14b\ubcc4 \ub300\ud45c \ucd2c\uc601 \ud658\uacbd",
+      "style": "Normal"
+    },
+    {
+      "para_index": 26,
+      "text": "[\uadf8\ub9bc 3-2] \uc6d0\ucc9c \ub370\uc774\ud130 \uc774\ubbf8\uc9c0 \uaddc\ubaa8",
+      "style": "Normal"
+    },
+    {
+      "para_index": 29,
+      "text": "[\ud45c 3-2] \ucd5c\uc885 5\uac1c \ud0d0\uc9c0 \ud074\ub798\uc2a4",
+      "style": "Normal"
+    },
+    {
+      "para_index": 33,
+      "text": "[\ud45c 3-3] \ud604\uc7ac LOCO \ucd2c\uc601 \uc138\uc158 \ubd84\ud560 v3",
+      "style": "Normal"
+    },
+    {
+      "para_index": 38,
+      "text": "[\ud45c 4-1] Addverb \ub2e8\uc77c \ub370\uc774\ud130\uc14b \ucd08\uae30 \ubaa8\ub378 \ube44\uad50",
+      "style": "Normal"
+    },
+    {
+      "para_index": 42,
+      "text": "[\ud45c 4-2] \uacfc\uac70 \ub2e8\uc77c \ub370\uc774\ud130\uc14b \ud559\uc2b5\uacfc \ud1b5\ud569 \ud559\uc2b5\uc758 \ucc28\uc774",
+      "style": "Normal"
+    },
+    {
+      "para_index": 44,
+      "text": "[\uadf8\ub9bc 4-1] \ud559\uc2b5 \ub370\uc774\ud130 \uad6c\uc131\uc5d0 \ub530\ub978 \uc131\ub2a5 \ucc28\uc774",
+      "style": "Normal"
+    },
+    {
+      "para_index": 47,
+      "text": "[\ud45c 4-3] \uc8fc\uc694 \ud559\uc2b5 \uacbd\ub85c\uc758 \uace0\uc815 Test mAP@50",
+      "style": "Normal"
+    },
+    {
+      "para_index": 51,
+      "text": "[\ud45c 4-4] \ub9c8\uc9c0\ub9c9 \ud559\uc2b5\uacfc \uc9c1\uc804 \uc7a5\uba74 \uade0\ud615 \ubaa8\ub378\uc758 \uace0\uc815 Test \ube44\uad50",
+      "style": "Normal"
+    },
+    {
+      "para_index": 55,
+      "text": "[\ud45c 4-5] \ubb3c\ub958\u00b7AGV \uac1d\uccb4\ud0d0\uc9c0 \uc5f0\uad6c\uc640\uc758 \ucc38\uace0 \ube44\uad50",
+      "style": "Normal"
+    },
+    {
+      "para_index": 59,
+      "text": "[\ud45c 4-6] \uc785\ub825 \ud574\uc0c1\ub3c4 \ube44\uad50",
+      "style": "Normal"
+    },
+    {
+      "para_index": 64,
+      "text": "[\ud45c 5-1] \ud569\uc131 \ub370\uc774\ud130 \uac1c\ubc1c \ub2e8\uacc4",
+      "style": "Normal"
+    },
+    {
+      "para_index": 65,
+      "text": "[\uadf8\ub9bc 5-1] Ultra \ubcf5\uc7a1\ub3c4 \ud569\uc131 \ub370\uc774\ud130 \uc608\uc2dc",
+      "style": "Normal"
+    },
+    {
+      "para_index": 75,
+      "text": "[\uadf8\ub9bc 6-1] \ucc3d\uace0 \uc0ac\uc9c4 \uac1d\uccb4\ud0d0\uc9c0 \uc815\uc131 \uacb0\uacfc",
+      "style": "Normal"
+    }
+  ],
+  "examples": {
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 1,
+        "text": "",
+        "style": "Normal"
+      },
+      {
+        "para_index": 2,
+        "text": "AMR \uac1d\uccb4\ud0d0\uc9c0 AI \ubaa8\ub378 \uac1c\ubc1c \ubcf4\uace0\uc11c",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "text": "\ub370\uc774\ud130 \uac10\uc0ac\u00b7\ud569\uc131 \ub370\uc774\ud130\u00b7\uc2e4\uc81c \ub9e4\uccb4 \uac80\uc99d",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "text": "Version 0.2",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "text": "\ud558\ub098AI (HANA AI)",
+        "style": "Normal"
+      }
+    ],
+    "direct_run_formatting": [
+      {
+        "para_index": 2,
+        "run_text": "AMR \uac1d\uccb4\ud0d0\uc9c0 AI \ubaa8\ub378 \uac1c\ubc1c \ubcf4\uace0\uc11c",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": "\ub370\uc774\ud130 \uac10\uc0ac\u00b7\ud569\uc131 \ub370\uc774\ud130\u00b7\uc2e4\uc81c \ub9e4\uccb4 \uac80\uc99d",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "run_text": "Version 0.2",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "run_text": "\ud558\ub098AI (HANA AI)",
+        "style": "Normal"
+      },
+      {
+        "para_index": 7,
+        "run_text": "\uac1c\uc815 \uc774\ub825",
+        "style": "Heading 1"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}

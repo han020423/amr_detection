@@ -1,0 +1,7 @@
+﻿dataset,split,image_count,bbox_count,empty_label_images
+LOCO,loco_test,423,15550,0
+LOCO,loco_valid,483,12485,0
+Addverb,test,521,859,12
+Addverb,train,2884,6605,8
+LOCO,train,500,9144,0
+Addverb,valid,479,1167,0

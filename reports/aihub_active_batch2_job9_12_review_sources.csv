@@ -1,0 +1,4 @@
+﻿source,candidate_boxes,same_class_accepted,unchanged,box_adjusted,class_changed,deleted,strict_precision
+final_six_seed_v2,1909,1148,1077,71,8,753,0.601362
+original_aihub_person,80,74,72,2,1,5,0.925
+yoloe26s_visual_prompt,80,33,31,2,0,47,0.4125

@@ -1,0 +1,43 @@
+{
+  "source_cvat_export": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\cvat_exports\\loco_person_cart_reviewed_raw.json",
+  "source_loco_annotation": "C:\\Users\\RND-001\\prj\\amr_detection\\loco\\loco-all-v1.json",
+  "images_by_split": {
+    "test": 230,
+    "train": 858,
+    "valid": 207
+  },
+  "annotations_by_split_and_class": {
+    "train": {
+      "AMR": 0,
+      "cart": 834,
+      "forklift": 135,
+      "palletjack": 528,
+      "person": 635
+    },
+    "valid": {
+      "AMR": 0,
+      "cart": 223,
+      "forklift": 36,
+      "palletjack": 168,
+      "person": 168
+    },
+    "test": {
+      "AMR": 0,
+      "cart": 177,
+      "forklift": 23,
+      "palletjack": 140,
+      "person": 221
+    }
+  },
+  "total_annotations": 3288,
+  "palletjack_annotations": 836,
+  "palletjack_audit_status": {
+    "confirmed_pallet_truck": 833,
+    "new_or_changed_box": 3
+  },
+  "preview_images": 3,
+  "rule": {
+    "likely_pallet_error": "original pallet IoU >= 0.50 and original pallet_truck IoU < 0.20",
+    "manual_review": "original pallet IoU >= 0.30 and pallet IoU > pallet_truck IoU"
+  }
+}

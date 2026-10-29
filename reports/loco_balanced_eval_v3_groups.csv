@@ -1,0 +1,14 @@
+﻿split,group,original_images,selected_images,selection
+valid,subset-2/2019-11-25_5/Kinect/color,14,14,all
+valid,subset-3/2019-12-17_10/Cam3,36,24,evenly_spaced
+valid,subset-3/2019-12-17_9/Kinect/color,14,14,all
+valid,subset-4/2020-01-16_16/RealSense/color/0,24,24,all
+valid,subset-4/2020-01-16_17/cam2,47,24,evenly_spaced
+valid,subset-5/2020-03-05_1/Kinect/color,63,24,evenly_spaced
+valid,subset-5/2020-03-05_1/RealSense/color/0,9,9,all
+test,subset-2/2019-11-25_1/RealSense/color/0,7,7,all
+test,subset-2/2019-11-25_3/Kinect/color,13,13,all
+test,subset-2/2019-11-25_6/microsoft,10,10,all
+test,subset-2/2019-11-25_6/sjcam,105,25,evenly_spaced
+test,subset-4/2020-01-16_16/Kinect/color,25,25,all
+test,subset-5/2020-03-05_2/Kinect/color,70,25,evenly_spaced

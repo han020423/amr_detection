@@ -1,0 +1,222 @@
+{
+  "stage": "export",
+  "checked_at_utc": "2026-10-02T02:22:42.413187+00:00",
+  "checkpoint": "/mnt/c/Users/RND-001/prj/amr_detection/runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt",
+  "dataset": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_coco_synthetic_mixed_v1/data.yaml",
+  "hw_arch": "hailo10h",
+  "status": "onnx_export_and_parity_passed",
+  "quantized": false,
+  "hef_created": false,
+  "classes": [
+    "AMR",
+    "cart",
+    "forklift",
+    "palletjack",
+    "person"
+  ],
+  "reg_max": 16,
+  "checkpoint_sha256_before": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "packages": {
+    "torch": "2.9.1",
+    "ultralytics": "8.4.146",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.18.0"
+  },
+  "onnx": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s.onnx",
+  "onnx_sha256": "4f21ef588b8e35bc889236d87d46585b1f22e94aaeb96401b6f4ea9e42f6a0f3",
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "export_settings": {
+    "precision": "FP32",
+    "opset": 13,
+    "dynamic": false,
+    "nms": false,
+    "simplify": false
+  },
+  "heads": [
+    {
+      "node_name": "/model.23/cv2.0/cv2.0.2/Conv",
+      "tensor_name": "/model.23/cv2.0/cv2.0.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        80,
+        80
+      ],
+      "kind": "box_distribution",
+      "stride": 8
+    },
+    {
+      "node_name": "/model.23/cv3.0/cv3.0.2/Conv",
+      "tensor_name": "/model.23/cv3.0/cv3.0.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        80,
+        80
+      ],
+      "kind": "class_logits",
+      "stride": 8
+    },
+    {
+      "node_name": "/model.23/cv2.1/cv2.1.2/Conv",
+      "tensor_name": "/model.23/cv2.1/cv2.1.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        40,
+        40
+      ],
+      "kind": "box_distribution",
+      "stride": 16
+    },
+    {
+      "node_name": "/model.23/cv3.1/cv3.1.2/Conv",
+      "tensor_name": "/model.23/cv3.1/cv3.1.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        40,
+        40
+      ],
+      "kind": "class_logits",
+      "stride": 16
+    },
+    {
+      "node_name": "/model.23/cv2.2/cv2.2.2/Conv",
+      "tensor_name": "/model.23/cv2.2/cv2.2.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        64,
+        20,
+        20
+      ],
+      "kind": "box_distribution",
+      "stride": 32
+    },
+    {
+      "node_name": "/model.23/cv3.2/cv3.2.2/Conv",
+      "tensor_name": "/model.23/cv3.2/cv3.2.2/Conv_output_0",
+      "shape_nchw": [
+        1,
+        5,
+        20,
+        20
+      ],
+      "kind": "class_logits",
+      "stride": 32
+    }
+  ],
+  "official_parser_config": {
+    "path": "/home/rnd-001/amr-hailo/model_zoo/hailo_model_zoo/cfg/networks/yolov11s.yaml",
+    "sha256": "5c17b549fe458f52adcb365f01f8c9dc5fb26804651052f9fe671e21e3490900"
+  },
+  "output_comparisons": [
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/1d68fe8ee135_006170_1694032806121264219_camera1_png_jpg.rf.673e81250f6c38.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.0015716552734375,
+      "score_max_abs_error": 3.516674041748047e-06,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/b20ceaa0f99a_010313_1694033177613983870_camera4_png_jpg.rf.256759402bd606.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.001617431640625,
+      "score_max_abs_error": 1.349834519714932e-07,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/56bd20b6b45b_006444_1694032822665749788_camera3_png_jpg.rf.5e814ba36df365.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.00146484375,
+      "score_max_abs_error": 9.149312973022461e-06,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/5a325903fb9d_015258_1694032825751554012_camera3_png_jpg.rf.9f24ec43a83af9.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.00146484375,
+      "score_max_abs_error": 3.159046173095703e-06,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/2b2704a3a6c0_008331_1694033028996346712_camera2_png_jpg.rf.69ff754a5f3f68.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.00341796875,
+      "score_max_abs_error": 1.3670113219177438e-07,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/3486eb9471da_011958_1694033320349292040_camera4_png_jpg.rf.7dab395228835c.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.0013427734375,
+      "score_max_abs_error": 1.1098889274308021e-07,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/002829.jpg",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.001495361328125,
+      "score_max_abs_error": 1.378281382358182e-07,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/isaac_sdg_v1_5000/images/train/shard09_rgb_0103.png",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.00225830078125,
+      "score_max_abs_error": 1.9073486328125e-06,
+      "passed": true
+    },
+    {
+      "image": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/isaac_sdg_v1_5000/images/audit/shard27_rgb_0149.png",
+      "shape": [
+        1,
+        9,
+        8400
+      ],
+      "bbox_max_abs_error_px": 0.00262451171875,
+      "score_max_abs_error": 4.76837158203125e-07,
+      "passed": true
+    }
+  ],
+  "output_parity_passed": true,
+  "checkpoint_sha256_after": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "elapsed_seconds": 5.76
+}

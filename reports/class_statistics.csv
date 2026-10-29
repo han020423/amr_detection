@@ -1,0 +1,17 @@
+﻿dataset,source_class_id,source_class_name,bbox_count,image_count
+LOCO,3,small_load_carrier,22151,1102
+LOCO,5,forklift,598,449
+LOCO,7,pallet,120445,4727
+LOCO,10,stillage,5407,1111
+LOCO,11,pallet_truck,2827,1502
+Addverb Warehouse,0,AMR,5194,2362
+Addverb Warehouse,1,cart,443,443
+Addverb Warehouse,2,forklift,10555,6583
+Addverb Warehouse,3,ladder,2217,2217
+Addverb Warehouse,4,pallet,12722,5713
+Addverb Warehouse,5,palletjack,9513,8477
+Addverb Warehouse,6,person,9992,7436
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",door,6729,5255
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",fixed object,148564,30959
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",moving object,528,521
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",person,5670,4966

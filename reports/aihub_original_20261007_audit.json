@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "source": "C:\\Users\\RND-001\\Downloads\\121.로봇 관점 주행 영상 데이터",
+  "dataset": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1",
+  "original_classes": {
+    "door": 0,
+    "fixed_object": 1,
+    "moving_object": 2,
+    "person": 3
+  },
+  "sequence_json_files": 54,
+  "all_labels_compared_to_original_json": true,
+  "sampled_image_sha256_checks": 54,
+  "split_counts": {
+    "train": {
+      "images": 25158,
+      "bboxes": 122084,
+      "empty_images": 525
+    },
+    "valid": {
+      "images": 3606,
+      "bboxes": 17859,
+      "empty_images": 10
+    },
+    "test": {
+      "images": 3656,
+      "bboxes": 21548,
+      "empty_images": 63
+    }
+  },
+  "class_counts": {
+    "train": {
+      "door": 5031,
+      "fixed_object": 112718,
+      "person": 3953,
+      "moving_object": 382
+    },
+    "valid": {
+      "fixed_object": 16095,
+      "door": 759,
+      "person": 905,
+      "moving_object": 100
+    },
+    "test": {
+      "fixed_object": 19751,
+      "person": 812,
+      "moving_object": 46,
+      "door": 939
+    }
+  },
+  "invalid_original_annotations_skipped": [
+    {
+      "sequence": "S_I_010",
+      "annotation_id": 1036
+    },
+    {
+      "sequence": "S_I_010",
+      "annotation_id": 1897
+    },
+    {
+      "sequence": "S_I_024",
+      "annotation_id": 1610
+    }
+  ],
+  "errors": []
+}

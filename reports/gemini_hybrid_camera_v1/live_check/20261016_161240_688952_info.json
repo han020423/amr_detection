@@ -1,0 +1,71 @@
+{
+  "camera": "Orbbec Gemini 335L",
+  "serial": "CP28563000F5",
+  "firmware": "1.4.60",
+  "device": "0",
+  "model": "epoch22.pt",
+  "confidence_threshold": 0.25,
+  "model_input": 640,
+  "detector_mode": "Hybrid",
+  "person_weight": "yolo11s.pt",
+  "other_objects_weight": "epoch22.pt",
+  "frame": 15,
+  "rgb_shape": [
+    480,
+    640,
+    3
+  ],
+  "alignment": "SDK software DepthToColor",
+  "depth_unit": "meters",
+  "raw_depth_scale_mm": 1.0,
+  "distance_kind": "camera_optical_axis_Z_ROI_estimate",
+  "color_device_timestamp_us": 100398185017,
+  "depth_device_timestamp_us": 100398185036,
+  "timestamp_delta_ms": 0.019,
+  "max_timestamp_delta_ms": 15.0,
+  "rejected_framesets": 0,
+  "inference_ms": 13.887299999623792,
+  "recent_loop_fps": 35.38839080539969,
+  "tracking_depth_ms": 2.933100000518607,
+  "detector_candidate_threshold": 0.1,
+  "tracker": {
+    "type": "BoT-SORT",
+    "settings": {
+      "tracker_type": "botsort",
+      "track_high_thresh": 0.25,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.25,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true,
+      "gmc_method": "sparseOptFlow",
+      "proximity_thresh": 0.5,
+      "appearance_thresh": 0.8,
+      "with_reid": false,
+      "model": "auto"
+    },
+    "resets_after_timestamp_gap": 0,
+    "distance_source": "current_YOLO_detection_box_only"
+  },
+  "depth_valid_fraction": 0.3307291666666667,
+  "center_reference_not_object": {
+    "z_m": 0.42500001192092896,
+    "status": "roi_estimate",
+    "roi_xyxy": [
+      310,
+      230,
+      330,
+      250
+    ],
+    "valid_fraction": 1.0,
+    "valid_pixels": 400,
+    "iqr_m": 0.006000012159347534
+  },
+  "depth_settings": {
+    "min_m": 0.3,
+    "max_m": 20.0,
+    "roi_fraction": 0.4
+  },
+  "detections": [],
+  "warning": "ROI는 배경/가림을 포함할 수 있음. 직선거리/로봇 기준 거리/안전 판정 아님."
+}

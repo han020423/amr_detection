@@ -1,0 +1,159 @@
+amr_vision:
+  ros__parameters:
+    color_topic: /camera/color/image_raw
+    depth_topic: /camera/depth/image_raw
+    color_info_topic: /camera/color/camera_info
+    depth_info_topic: /camera/depth/camera_info
+    objects_topic: /amr/vision/objects
+    status_topic: /amr/vision/status
+    annotated_topic: /amr/vision/image_annotated
+    device: intel:cpu
+    confidence: 0.25
+    min_depth_m: 0.3
+    max_depth_m: 20.0
+    roi_fraction: 0.4
+    sync_slop_ms: 15.0
+    max_source_age_ms: 500.0
+    stale_timeout_ms: 1000.0
+    publish_annotated: true
+    # 화면 없는 IPC는 기본 false. 사람이 직접 확인할 때 launch show_window:=true 사용.
+    show_window: false
+    snapshot_dir: ~/amr_vision_int8_wbf_rag_ws/captures
+    # 공식 Orbbec ROS 드라이버는 SDK scale을 적용한 mm의16UC1을 발행한다.
+    # 다른 드라이버를 쓰면 실제 단위 확인 후 수정. 컬러화 Depth는 거부한다.
+    depth_16u_scale_m: 0.001
+    # 카메라 영상 회전. AMR에는 카메라를 광학축 기준 180° 뒤집어 단다(2026-10-22 사용자 확인).
+    # 2026-10-23부터 카메라 드라이버가 돌려서 정방향 영상·맞는 K를 발행한다(VLM CAMERA_ARGS와
+    # amr start_camera에 color_format RGB, color_rotation/depth_rotation 180). 그래서 여기는 0이다.
+    # 카메라가 뒤집힌 영상을 그대로 발행하는 경우(드라이버 회전을 끈 경우)에만 180으로 바꾼다.
+    # 180이면 노드 안에서 돌려 처리하고 발행 좌표는 받은 영상 기준으로 되돌린다. 허용값 0 / 180.
+    image_rotation_deg: 0
+
+    # ---- 장면: 깊이 장애물 + 등록 물체 검색 → /amr/vision/detections (기본 off) ----
+    # 소수 항목은 반드시 소수점으로 쓴다(0 대신 0.0). ROS 파라미터 형식이 다르면 시작이 거부된다.
+    detections_enable: false
+    detections_topic: /amr/vision/detections
+    detections_max_rate_hz: 10.0        # YOLO와 분리. 이 주기 이하로 최신 YOLO 프레임만 처리
+    detections_qos_depth: 5             # RELIABLE, VOLATILE
+    merge_min_overlap: 0.5              # 장애물 박스 면적 중 YOLO 박스와 겹친 비율 ≥ 이 값이면 YOLO 항목으로 합침
+    # 겹친 장애물 박스 합치기(YOLO와 합친 뒤 남은 장애물끼리): 작은 박스의 min_overlap 이상이 큰 박스 안이고
+    # 앞 거리 범위가 depth_margin 안에서 겹치면 하나로 합친다.
+    nested_merge_enable: true
+    nested_merge_min_overlap: 0.8
+    nested_merge_depth_margin_m: 0.3
+    # 벽처럼 큰(화면 25%↑) 또는 앞뒤로 긴(1.5m↑) 박스는 다른 박스를 흡수하지 않음(복도 벽이 앞 물체를 삼키는 것 방지)
+    nested_merge_max_container_area_ratio: 0.25
+    nested_merge_max_container_span_m: 1.5
+
+    # 깊이 장애물. 앞 거리는 기울기 보정한 수평 거리, 높이는 바닥 위 높이.
+    obstacle_stride: 2                  # 깊이 픽셀 간격(1=전체). 2026-10-22 4→2: 먼 거리 점 손실 감소(처리 2.5→6~7ms)
+    obstacle_min_range_m: 0.3
+    obstacle_max_range_m: 5.0           # Pires et al. 2022: 1.5~5m
+    # 바닥 잡음 제거. 2026-10-26 오전 0.05→0.10(먼 바닥 점이 책상·AMR을 이어 붙임) 후, 같은 날 오후 0.05로 되돌림:
+    # 맞닿은 물체 나누기(obstacle_split_enable)가 붙음을 맡고, 10cm는 낮은 물체(AMR 약 40cm) 박스 아래를 잘라
+    # 등록 비교가 안 됨(14:01 기록: AMR 박스 높이 26→32px, our_amr 점수 0.285→0.349, 책상+AMR 붙음 6→7장).
+    obstacle_min_height_m: 0.05
+    # 바닥 위 높이 상한. 2026-10-28 1.8→1.0(사용자 결정, 노트북 기록 비교): 벽 높은 곳 액자·화분 윗잎·선반 윗부분처럼
+    # AMR과 안 닿는 높이 박스 제거(박스/프레임 중앙 9→7). 임시값 — AMR 최대 높이(리프트·짐 포함)+여유로 다시 맞출 것
+    # (Nav2 max_obstacle_height와 같은 방식). 벽 판정에 쓰는 점도 이 높이에서 잘린다.
+    obstacle_max_height_m: 1.0
+    obstacle_voxel_m: 0.07              # Pires et al. 2022: 7cm. 클러스터 거리 허용치도 약 한 칸
+    obstacle_voxel_min_points: 2
+    obstacle_voxel_min_points_far: 1    # far_range_m보다 먼 voxel의 최소 점 수(먼 거리는 점 간격이 넓음). 2026-10-22 2→1
+    obstacle_far_range_m: 2.5
+    obstacle_cluster_min_voxels: 8      # 최소 덩어리 크기
+    obstacle_max_clusters: 20
+    obstacle_floor_mode: ransac         # ransac: 수평면 추정(실패 시 장착값) / fixed: 장착값만
+    # 아래 장착값은 image_rotation_deg 적용 후 정방향 카메라 기준이다(뒤집힘은 위 설정이 처리).
+    # obstacle_auto_mount: true면 이 값은 "탐색 중심(초기값)"이고, 시작 후 바닥이 보이는 몇 프레임으로
+    # 실제 높이·각도를 추정해 바꾼다(status의 mount_* 항목). 추정 전·실패 시에는 이 값을 그대로 쓴다.
+    camera_height_m: 0.35               # 바닥~카메라. 사용자 확인 30~40cm(리프트로 변동)
+    camera_pitch_deg: -5.0              # 아래로 숙이면 양수. 사용자 확인 수평~약간 위
+    camera_roll_deg: 0.0
+    obstacle_auto_mount: true
+    obstacle_auto_mount_frames: 5       # 최근 이 프레임 수의 추정을 모아
+    obstacle_auto_mount_min_agree: 4    # 이만큼 일치(아래 허용차)하면 채택
+    obstacle_auto_mount_height_tolerance_m: 0.35  # 탐색 범위: 높이 ±0.35m
+    obstacle_auto_mount_max_tilt_deg: 25.0        # 탐색 범위: 각도 ±25°
+    obstacle_auto_mount_max_height_dev_m: 0.03
+    obstacle_auto_mount_max_angle_dev_deg: 2.0
+    floor_recalibrate_service: /amr/vision/floor/recalibrate  # 카메라 각도를 바꾼 뒤 다시 추정
+    obstacle_ransac_iterations: 60
+    obstacle_ransac_distance_m: 0.03
+    obstacle_ransac_max_tilt_deg: 6.0   # Pires et al. 2022: ±6°
+    obstacle_ransac_height_tolerance_m: 0.15
+    obstacle_ransac_min_points: 300
+    # 바닥 찾기 옵션(2026-10-22 기록 비교 결과 둘 다 기본 off. reports/registered_object_rag_20261022 참고)
+    # band: 장착 높이 ±tolerance 점만 후보 / all: 모든 점(Pires식). all은 벽이 많은 장면에서 다른 면을 잡아 채택하지 않음
+    obstacle_floor_search: band
+    obstacle_floor_height_min_m: 0.15   # all일 때 받는 바닥 높이 범위
+    obstacle_floor_height_max_m: 1.0
+    # 직전 바닥 이어 쓰기. 장착값이 맞을 때만 약간 도움(대체 3→0장), 틀리면 잘못된 면을 계속 따라감
+    obstacle_floor_tracking: false
+    obstacle_floor_track_distance_m: 0.08
+    obstacle_floor_track_max_change_deg: 3.0
+    obstacle_floor_hold_s: 1.0
+    # 벽 구분(2026-10-23 사용자 결정: 표시만, 발행 안 함). 바닥에 수직인 평면에서 폭·높이 폭이 아래 이상이고
+    # 빈틈이 적은 부분을 벽으로 표시. 장애물 박스·detections·등록 비교에서 빠지고 화면(회색)·기록(walls)에만 남음.
+    # 1m보다 좁게 보이는 가까운 칸막이·캐비닛 옆면은 벽이 아니라 장애물로 남음(큰 물체와 구분 못 함).
+    obstacle_wall_enable: true
+    obstacle_wall_distance_m: 0.05      # 벽 평면 거리(voxel 중심 기준)
+    obstacle_wall_absorb_m: 0.10        # 벽 범위 안 이 거리까지 튀어나온 부분(틀·걸레받이)도 벽
+    obstacle_wall_max_tilt_deg: 10.0
+    obstacle_wall_min_width_m: 1.0
+    obstacle_wall_min_height_m: 0.8
+    # 벽 사각형 안 채움 비율. 2026-10-28 0.6→0.5(사용자 결정): 액자·유리로 빈틈 많은 계단 옆 벽도 벽으로 → 거대 박스 48→12(높이 1.0과 함께).
+    # 알려진 부작용: 평평한 상자 더미가 벽으로 바뀌어 detections에서 빠질 수 있음(벽은 발행 안 함, 노트북 #387 0.5m 상자).
+    obstacle_wall_min_fill: 0.5
+    obstacle_wall_max_planes: 4
+    obstacle_wall_iterations: 100
+    obstacle_wall_min_cells: 30
+    obstacle_wall_sample_points: 4000
+    # 맞닿은 물체 나누기(2026-10-26 사용자 결정 적용). 7cm voxel 덩어리 안을 화면 격자 이웃 연결(organized
+    # segmentation 계열)로 다시 나눠, 7cm 칸 split_min_voxels개 이상 큰 조각이 둘 이상일 때만 분리하고 작은 조각은
+    # 가까운 큰 조각에 다시 붙인다. 기록 4세션: 책상+AMR 한 박스 42→9(09:40), 박스 손실 거의 없음, 대신 복잡한
+    # 장면에서 박스 +2~3개/프레임(의자·모니터가 각자 박스). experiments/depth_seg/README.md 참고.
+    obstacle_split_enable: true
+    obstacle_split_a: 2.0               # 이웃 허용 거리 = a × 점 간격(z·stride/fx) + k × z²
+    obstacle_split_k: 0.003
+    obstacle_split_min_voxels: 20       # 이 칸 수 이상 조각만 따로 물체로 인정(약 0.1m² 정면)
+
+    # 바닥 평면 발행(2026-10-27 VLM 요청: 주행 영역을 사진에 칠해 "경로에 사람이 있나" 질문). detections_enable일 때만.
+    # std_msgs/String JSON, RELIABLE+TRANSIENT_LOCAL depth 1. 좌표: 발행 컬러 영상의 광학 좌표, normal·p + d = 바닥 위 높이(m).
+    floor_plane_topic: /amr/vision/floor_plane
+    floor_plane_max_rate_hz: 2.0        # 0이면 발행 안 함
+
+    # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
+    # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.
+    # 시험값: DINOv2 + 이 카메라 사진 갤러리, 기준 0.55(노트북 실측 재현율 85%·정밀도 67%). 각 PC ~/rag_test에 둔다.
+    # 끄려면 실행 명령 끝에 registry_enable:=false.
+    registry_enable: true
+    registry_path: ~/rag_test/gallery_dinov2_cam_clean  # 이 폴더만 복사하면 다른 IPC로 이동 가능
+    registry_threshold: 0.55            # PoC 최종 기준값이 오면 바꾼다
+    registry_max_crops: 4               # 프레임당 검색할 장애물 수(가까운 순)
+    registry_min_box_px: 24             # 이보다 짧은 변의 박스는 검색하지 않음
+    registry_crop_padding: 0.1          # 등록 사진과 실시간 crop에 같이 쓰임. 바꾸면 reindex 필요
+    registry_top_k: 3                   # 기록용 상위 후보 수
+    # 등록 비교는 장애물 발행과 분리된 worker에서 한다(느린 임베딩이 장애물 결과를 늦추거나 버리지 않게).
+    registry_max_rate_hz: 2.0           # 비교 주기 상한. 최신 프레임만, 밀린 프레임은 쌓지 않음
+    registry_label_max_age_s: 3.0       # 마지막 비교가 이보다 오래되면 이름을 버리고 obstacle로 냄
+    registry_recheck_s: 2.0             # 이름(또는 비교 결과)이 있는 추적을 다시 비교하는 간격
+    registry_switch_confirm: 1          # 이름이 바뀌려면 같은 새 결과가 이 횟수만큼 연속(1=바로)
+    # 깊이 장애물 프레임 간 추적(이름 기억·Detection2D.id "o<번호>")
+    obstacle_track_iou: 0.3             # 이전 박스와 IoU가 이 이상이면 같은 장애물 후보
+    obstacle_track_dist_m: 0.5          # 또는 가장 가까운 점 거리가 이 이하이면 후보
+    obstacle_track_max_age_s: 1.0       # 이 시간 동안 다시 안 보이면 추적 끝(이름도 버림)
+    # 2026-10-26: 같은 프레임 반복에서도 바닥 추정이 3~7cm 흔들려 한두 프레임만 나왔다 사라지는 박스가 있음.
+    # 새 장애물은 이 프레임 수 연속 보여야 발행(SORT min_hits·DeepSORT n_init=3과 같은 방식, 10Hz면 약 0.3초 늦음)
+    obstacle_track_confirm_frames: 3
+    detections_min_box_px: 12           # 짧은 변이 이보다 작은 장애물 박스(4~5m 먼 물체 조각)는 발행 안 함
+    registry_info_topic: /amr/vision/registry_info
+    registry_reload_service: /amr/vision/registry/reload
+    embedding_model_path: ~/rag_test/dinov2_small  # 비우면 설치 경로 models/embedding
+    embedding_device: intel:cpu         # intel:cpu / intel:gpu / intel:gpu.0
+    embedding_num_threads: 2            # CPU일 때 스레드 상한(0=OpenVINO 기본)
+
+    # 평가 기록: 원본 RGB·16비트 깊이·장애물·검색·발행 결과 JSON
+    record_enable: false
+    record_dir: ~/amr_vision_records
+    record_max_rate_hz: 1.0

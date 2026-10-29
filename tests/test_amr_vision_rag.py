@@ -1,0 +1,603 @@
+"""AMR_IPC_INT8_WBF_RAG 장면 기능의 ROS 없는 단위 검사.
+
+합성 깊이(바닥·상자·천장)는 처리 규칙 검사에만 쓴다. 실제 카메라 장애물 검출률은
+이 테스트로 확인하지 않으며 기록 모드 자료로 따로 평가한다.
+MobileCLIP2-S0 검사는 VLM 프로젝트의 ONNX와 검증 입력·임베딩이 있을 때만 실행한다.
+"""
+from dataclasses import replace
+import json
+import math
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+
+import cv2
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "artifacts/AMR_IPC_INT8_WBF_RAG/src/amr_vision"))
+from amr_vision import obstacles, orientation, registry, scene  # noqa: E402
+from amr_vision.obstacle_tracks import ObstacleTracker, RegistryLabels  # noqa: E402
+from amr_vision.embedding import crop_box  # noqa: E402
+
+K = [380.0, 0.0, 320.0, 0.0, 380.0, 240.0, 0.0, 0.0, 1.0]
+MOBILECLIP = Path(r"C:\Users\RND-001\prj\vlm\models\mobileclip2_s0_onnx_20261013_v3")
+if not MOBILECLIP.exists():
+    MOBILECLIP = Path("/mnt/c/Users/RND-001/prj/vlm/models/mobileclip2_s0_onnx_20261013_v3")
+
+
+def render(camera_height=0.55, pitch_deg=0.0, box=(-0.2, 0.2, 2.0, 0.5), ceiling=2.5, size=(480, 640), roll_deg=0.0,
+           wall_x=None, extra_boxes=()):
+    """수평 바닥 + 바닥에 놓인 상자 앞면(x1,x2,앞거리,높이) + 천장을 광선 교차로 그린 깊이(m).
+    wall_x: 주면 x=wall_x(m) 위치에 앞으로 뻗은 옆벽(바닥~천장)을 더한다. extra_boxes: 상자 앞면을 더 그린다."""
+    h, w = size
+    v, u = np.mgrid[0:h, 0:w].astype(np.float64)
+    rays = np.stack([(u - K[2]) / K[0], (v - K[5]) / K[4], np.ones_like(u)], -1)
+    level = rays @ obstacles.level_rotation(pitch_deg, roll_deg).T  # 수평 좌표의 광선 방향
+    depth = np.full((h, w), np.inf)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t_floor = np.where(level[..., 1] > 0, camera_height / level[..., 1], np.inf)
+        t_ceiling = np.where(level[..., 1] < 0, -(ceiling - camera_height) / level[..., 1], np.inf)
+        t_box = np.full((h, w), np.inf)
+        for x1, x2, forward, top in (box,) + tuple(extra_boxes):
+            t = np.where(level[..., 2] > 0, forward / level[..., 2], np.inf)
+            hit_x, hit_y = level[..., 0] * t, level[..., 1] * t
+            t = np.where((hit_x >= x1) & (hit_x <= x2) & (hit_y >= camera_height - top) &
+                         (hit_y <= camera_height), t, np.inf)
+            t_box = np.minimum(t_box, t)
+    t = np.minimum(np.minimum(t_floor, t_ceiling), t_box)  # 광선 길이 단위(z=1 정규화)
+    if wall_x is not None:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t_wall = np.where(level[..., 0] * wall_x > 0, wall_x / level[..., 0], np.inf)
+            t_wall = np.where(level[..., 1] * t_wall <= camera_height, t_wall, np.inf)  # 바닥 위만
+        t = np.minimum(t, t_wall)
+    depth = np.where(np.isfinite(t) & (t < 20), t, 0.0).astype(np.float32)  # 광학 z = t
+    return depth
+
+
+class ObstacleTests(unittest.TestCase):
+    def test_box_on_level_floor(self):
+        result = obstacles.detect_obstacles(render(), K, obstacles.ObstacleConfig().validate())
+        self.assertEqual(result["floor"]["source"], "ransac")
+        self.assertAlmostEqual(result["floor"]["camera_height_m"], 0.55, delta=0.01)
+        self.assertEqual(len(result["clusters"]), 1, result["clusters"])
+        cluster = result["clusters"][0]
+        # 상자 앞면: u 282~358, v 바닥 위 5cm까지 → 약 250~335. stride 4 오차 허용.
+        x1, y1, x2, y2 = cluster["box_xyxy"]
+        self.assertTrue(abs(x1 - 282) <= 5 and abs(x2 - 358) <= 5, cluster["box_xyxy"])
+        self.assertTrue(abs(y1 - 250) <= 5 and abs(y2 - 335) <= 6, cluster["box_xyxy"])
+        self.assertAlmostEqual(cluster["nearest_xyz"][2], 2.0, delta=0.01)
+        self.assertLessEqual(cluster["height_range_m"][1], 0.5 + 0.01)
+
+    def test_ceiling_removed_by_height_limit_and_kept_without(self):
+        config = obstacles.ObstacleConfig(max_range_m=6.0)
+        clusters = obstacles.detect_obstacles(render(ceiling=1.6), K, config.validate())["clusters"]
+        # 천장 1.6m < 상한 1.8m → 장애물로 남음(먼 천장은 stride 간격 때문에 여러 덩어리로 나뉨)
+        self.assertGreaterEqual(len(clusters), 2)
+        self.assertTrue(any(c["height_range_m"][1] > 1.0 for c in clusters))
+        clusters = obstacles.detect_obstacles(render(ceiling=2.5), K, config.validate())["clusters"]
+        self.assertEqual(len(clusters), 1)
+
+    def test_ransac_absorbs_small_unknown_pitch(self):
+        # 실제 3° 숙였지만 설정은 0°: RANSAC 바닥이면 상자만, 고정 높이면 먼 바닥이 장애물로 남는다.
+        depth = render(pitch_deg=3.0)
+        ransac = obstacles.detect_obstacles(depth, K, obstacles.ObstacleConfig().validate())
+        self.assertEqual(ransac["floor"]["source"], "ransac")
+        self.assertAlmostEqual(ransac["floor"]["tilt_deg"], 3.0, delta=0.3)
+        self.assertEqual(len(ransac["clusters"]), 1)
+        fixed = obstacles.detect_obstacles(depth, K, obstacles.ObstacleConfig(floor_mode="fixed").validate())
+        self.assertGreater(len(fixed["clusters"]), 1)
+
+    def test_wall_marked_and_box_kept(self):
+        # 오른쪽 0.8m 옆벽 + 앞 2m 상자: 벽 구분을 켜면 벽 1개로 표시되고 장애물은 상자만 남는다.
+        depth = render(wall_x=0.8)
+        config = obstacles.ObstacleConfig(stride=2)
+        plain = obstacles.detect_obstacles(depth, K, config.validate())
+        self.assertGreaterEqual(len(plain["clusters"]), 2)
+        self.assertEqual(plain["walls"], [])
+        found = obstacles.detect_obstacles(depth, K, replace(config, wall_enable=True).validate())
+        self.assertEqual(len(found["walls"]), 1, found["walls"])
+        wall = found["walls"][0]
+        self.assertGreater(wall["box_xyxy"][0], 320)  # 화면 오른쪽
+        self.assertLess(abs(wall["normal"][0]), 1.01)
+        self.assertGreater(abs(wall["normal"][0]), 0.98)  # 법선이 옆(x) 방향
+        self.assertEqual(len(found["clusters"]), 1, found["clusters"])
+        self.assertAlmostEqual(found["clusters"][0]["nearest_xyz"][2], 2.0, delta=0.02)
+
+    def test_wide_low_box_is_not_wall(self):
+        # 폭 1.6m·높이 0.5m 상자 앞면: 넓어도 높이 폭 0.8m 미만이라 벽이 아니다.
+        depth = render(box=(-0.8, 0.8, 2.0, 0.5))
+        found = obstacles.detect_obstacles(depth, K, obstacles.ObstacleConfig(stride=2, wall_enable=True).validate())
+        self.assertEqual(found["walls"], [])
+        self.assertEqual(len(found["clusters"]), 1)
+
+    def test_split_touching_boxes(self):
+        # 4m 앞에 6cm 틈을 두고 나란히 선 두 상자(폭 0.42m·높이 0.4m): 7cm voxel은 한 덩어리로 잇지만
+        # 화면에서는 틈(바닥)이 있어 격자 연결로 갈라진다. 나누기를 켜면 두 덩어리.
+        # 오른쪽 멀리 크기 미달(덩어리 기준 미만) 작은 물체도 둔다: 나눈 조각 번호가 그 덩어리 번호와 겹치면
+        # 작은 물체 점이 섞여 박스가 늘어나는 버그가 있었다(2026-10-26).
+        depth = render(box=(-0.45, -0.03, 4.0, 0.4), extra_boxes=[(0.03, 0.45, 4.0, 0.4), (1.0, 1.04, 4.0, 0.12)])
+        config = obstacles.ObstacleConfig(stride=2, voxel_min_points_far=1)
+        merged = obstacles.detect_obstacles(depth, K, config.validate())
+        self.assertEqual(len(merged["clusters"]), 1, merged["clusters"])
+        split = obstacles.detect_obstacles(depth, K, replace(config, split_enable=True).validate())
+        self.assertEqual(len(split["clusters"]), 2, split["clusters"])
+        left, right = sorted(split["clusters"], key=lambda c: c["box_xyxy"][0])
+        self.assertLess(left["box_xyxy"][2], 320)
+        self.assertGreater(right["box_xyxy"][0], 320)
+        self.assertLess(right["box_xyxy"][2], 380)  # 작은 물체(u≈415)가 섞이지 않음
+        self.assertEqual(split["stats"]["split_clusters"], 1)
+        # 점을 잃지 않음: 나눈 두 덩어리 점 수 합 = 원래 덩어리 점 수
+        self.assertEqual(left["points"] + right["points"], merged["clusters"][0]["points"])
+
+    def test_split_keeps_single_object(self):
+        # 한 물체는 나누지 않는다(기존 상자 장면, 나누기 켬).
+        config = obstacles.ObstacleConfig(stride=2, split_enable=True).validate()
+        result = obstacles.detect_obstacles(render(), K, config)
+        self.assertEqual(len(result["clusters"]), 1)
+        self.assertEqual(result["stats"]["split_clusters"], 0)
+
+    def test_floor_plane_optical(self):
+        # 실제 6° 숙임·설정 pitch 2°: 수평 좌표 평면을 광학 좌표로 바꾸면 광학 좌표 바닥 점이 평면 위에 있어야 한다.
+        depth = render(pitch_deg=6.0)
+        config = obstacles.ObstacleConfig(camera_pitch_deg=2.0).validate()
+        result = obstacles.detect_obstacles(depth, K, config, debug=True)
+        self.assertEqual(result["floor"]["source"], "ransac")
+        normal, d = obstacles.floor_plane_optical(result["floor"], config)
+        self.assertAlmostEqual(d, 0.55, delta=0.01)
+        expected = obstacles.level_rotation(6.0, 0.0).T @ obstacles.UP  # 실제 위쪽 방향(광학 좌표)
+        self.assertGreater(float(normal @ expected), 0.9995)
+        points, _, _ = obstacles.back_project(depth, K, 4)
+        floor_points = points[np.abs(result["debug"]["above"]) < 0.01]
+        self.assertLess(float(np.abs(floor_points @ normal + d).max()), 0.02)
+        # 평면이 없으면 장착값 평면
+        normal, d = obstacles.floor_plane_optical(dict(plane=None, camera_height_m=0.4), config)
+        self.assertAlmostEqual(d, 0.4)
+        self.assertGreater(float(normal @ (obstacles.level_rotation(2.0, 0.0).T @ obstacles.UP)), 0.9999)
+
+    def test_no_floor_falls_back_to_fixed(self):
+        depth = render()
+        depth[240:] = 0  # 바닥이 안 보임
+        result = obstacles.detect_obstacles(depth, K, obstacles.ObstacleConfig().validate())
+        self.assertEqual(result["floor"]["source"], "fixed_fallback")
+
+    def test_all_search_finds_floor_outside_height_band(self):
+        # 실제 높이 0.37m, 설정 0.55m: band(±0.15m)는 0.40m 밑을 후보로 못 쓰지만 all은 높이 조건 없이 찾는다.
+        depth = render(camera_height=0.37, box=(-0.2, 0.2, 2.0, 0.3))
+        config = obstacles.ObstacleConfig(camera_height_m=0.55, ransac_height_tolerance_m=0.15)
+        band = obstacles.detect_obstacles(depth, K, config.validate())
+        self.assertEqual(band["floor"]["source"], "fixed_fallback")
+        found = obstacles.detect_obstacles(depth, K, replace(config, floor_search="all").validate())
+        self.assertEqual(found["floor"]["source"], "ransac")
+        self.assertAlmostEqual(found["floor"]["camera_height_m"], 0.37, delta=0.01)
+        self.assertEqual(len(found["clusters"]), 1)
+
+    def test_tracking_follows_lift_and_holds(self):
+        # 리프트처럼 높이가 0.30 → 0.40m로 2cm씩 바뀌는 프레임을 이어 쓰기로 따라간다.
+        config = obstacles.ObstacleConfig(camera_height_m=0.35, floor_tracking=True).validate()
+        prior, sources = None, []
+        for i, h in enumerate(np.arange(0.30, 0.401, 0.02)):
+            res = obstacles.detect_obstacles(render(camera_height=float(h)), K, config, seed=i, prior=prior, time_s=i * 0.1)
+            sources.append(res["floor"]["source"])
+            self.assertAlmostEqual(res["floor"]["camera_height_m"], float(h), delta=0.01)
+            prior = dict(res["floor"]["plane"], time_s=i * 0.1)
+        self.assertEqual(sources[0], "ransac")
+        self.assertTrue(all(s == "tracked" for s in sources[1:]), sources)
+        blind = render(camera_height=0.40)
+        blind[240:] = 0  # 바닥이 가려짐 → 직전 평면 유지
+        held = obstacles.detect_obstacles(blind, K, config, prior=prior, time_s=prior["time_s"] + 0.5)
+        self.assertEqual(held["floor"]["source"], "held")
+        expired = obstacles.detect_obstacles(blind, K, config, prior=prior, time_s=prior["time_s"] + 1.5)
+        self.assertEqual(expired["floor"]["source"], "fixed_fallback")
+
+    def test_estimate_mount_from_wrong_initial(self):
+        # 실제: 0.37m, 위 14°, roll 3° / 설정(탐색 중심): 0.35m, 위 5°, roll 0 → 추정 후 상자만 장애물.
+        depth = render(camera_height=0.37, pitch_deg=-14.0, roll_deg=3.0, box=(-0.2, 0.2, 2.0, 0.3))
+        initial = obstacles.ObstacleConfig(camera_height_m=0.35, camera_pitch_deg=-5.0).validate()
+        estimate = obstacles.estimate_mount(depth, K, initial)
+        self.assertAlmostEqual(estimate["camera_height_m"], 0.37, delta=0.01)
+        self.assertAlmostEqual(estimate["camera_pitch_deg"], -14.0, delta=0.3)
+        self.assertAlmostEqual(estimate["camera_roll_deg"], 3.0, delta=0.3)
+        fixed = replace(initial, **{k: estimate[k] for k in ("camera_height_m", "camera_pitch_deg", "camera_roll_deg")})
+        result = obstacles.detect_obstacles(depth, K, fixed.validate())
+        self.assertEqual(result["floor"]["source"], "ransac")
+        self.assertEqual(len(result["clusters"]), 1)
+
+    def test_combine_mount_requires_agreement(self):
+        base = dict(camera_height_m=0.37, camera_pitch_deg=-14.0, camera_roll_deg=0.0)
+        steady = [dict(base, camera_height_m=0.37 + 0.005 * i) for i in range(5)]
+        self.assertAlmostEqual(obstacles.combine_mount(steady, 4, 0.03, 2.0)["camera_height_m"], 0.38, delta=0.001)
+        moving = [dict(base, camera_pitch_deg=-14.0 + 4 * i) for i in range(5)]
+        self.assertIsNone(obstacles.combine_mount(moving, 4, 0.03, 2.0))
+        self.assertIsNone(obstacles.combine_mount(steady[:3], 4, 0.03, 2.0))
+
+    def test_invalid_config_rejected(self):
+        with self.assertRaises(ValueError):
+            obstacles.ObstacleConfig(min_height_m=2.0, max_height_m=1.0).validate()
+        with self.assertRaises(ValueError):
+            obstacles.ObstacleConfig(floor_mode="plane").validate()
+
+
+class OrientationTests(unittest.TestCase):
+    """카메라 180° 뒤집힘: 내부(정방향) 처리 결과를 원본 영상·광학 좌표로 정확히 되돌리는지."""
+
+    def test_projection_consistency(self):
+        source_k = [380.0, 0.0, 330.5, 0.0, 381.0, 250.25, 0.0, 0.0, 1.0]
+        internal_k = orientation.rotate_k(source_k, 640, 480, 180)
+        rng = np.random.default_rng(0)
+        for _ in range(20):
+            p = [rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.5, 5)]
+            u, v = source_k[0] * p[0] / p[2] + source_k[2], source_k[4] * p[1] / p[2] + source_k[5]
+            q = orientation.point_to_source(p, 180)  # 원본 → 내부도 같은 변환(자기 역변환)
+            ui, vi = internal_k[0] * q[0] / q[2] + internal_k[2], internal_k[4] * q[1] / q[2] + internal_k[5]
+            self.assertAlmostEqual(ui, 639 - u, places=6)
+            self.assertAlmostEqual(vi, 479 - v, places=6)
+            self.assertEqual(orientation.point_to_source(q, 180), [float(x) for x in p])
+
+    def test_box_and_image(self):
+        image = np.zeros((480, 640), np.uint16)
+        image[10:20, 30:50] = 7  # 원본 박스 [30,10,50,20]
+        rotated = orientation.rotate_image(image, 180)
+        ys, xs = np.nonzero(rotated)
+        internal_box = [xs.min(), ys.min(), xs.max() + 1, ys.max() + 1]
+        self.assertEqual(orientation.box_to_source(internal_box, 640, 480, 180), [30, 10, 50, 20])
+        self.assertEqual(orientation.box_to_source([1, 2, 3, 4], 640, 480, 0), [1, 2, 3, 4])
+        with self.assertRaises(ValueError):
+            orientation.check(90)
+
+    def test_obstacle_from_upside_down_camera(self):
+        # 정방향 장면을 뒤집힌 카메라가 찍은 원본으로 만들고, 노드와 같은 순서로 처리한다.
+        source_k = orientation.rotate_k(K, 640, 480, 180)
+        source_depth = orientation.rotate_image(render(), 180)
+        internal_depth = orientation.rotate_image(source_depth, 180)
+        internal_k = orientation.rotate_k(source_k, 640, 480, 180)
+        result = obstacles.detect_obstacles(internal_depth, internal_k, obstacles.ObstacleConfig().validate())
+        self.assertEqual(result["floor"]["source"], "ransac")
+        self.assertEqual(len(result["clusters"]), 1)
+        cluster = result["clusters"][0]
+        x1, y1, x2, y2 = orientation.box_to_source(cluster["box_xyxy"], 640, 480, 180)
+        self.assertLess(y2, 240)  # 뒤집힌 원본에서는 상자가 영상 위쪽에 있다
+        self.assertAlmostEqual(float(source_depth[int((y1 + y2) / 2), int((x1 + x2) / 2)]), 2.0, delta=0.01)
+        p = orientation.point_to_source(cluster["nearest_xyz"], 180)
+        u, v = source_k[0] * p[0] / p[2] + source_k[2], source_k[4] * p[1] / p[2] + source_k[5]
+        self.assertTrue(x1 - 1 <= u <= x2 + 1 and y1 - 1 <= v <= y2 + 1, (u, v, (x1, y1, x2, y2)))
+        self.assertLess(p[1], 0.0)  # 뒤집힌 카메라의 광학 y는 위를 향하므로 카메라보다 낮은 점은 음수
+
+
+def yolo_item(box,name="cart", conf=0.9, track=7, z=None):
+    return dict(class_name=name, confidence=conf, box_xyxy=box, track_id=track,
+                depth=dict(z_m=z, status="roi_estimate" if z else "insufficient_depth"))
+
+
+class SceneTests(unittest.TestCase):
+    def setUp(self):
+        self.clusters = [
+            dict(box_xyxy=[100, 100, 200, 300], nearest_xyz=[0.1, 0.2, 1.5], nearest_m=1.52, forward_range_m=[1.5, 1.9]),
+            dict(box_xyxy=[400, 200, 450, 260], nearest_xyz=[0.5, 0.1, 3.0], nearest_m=3.04, forward_range_m=[3.0, 3.2])]
+
+    def test_merge_into_overlapping_yolo(self):
+        items = [yolo_item([90, 90, 210, 310]), yolo_item([500, 50, 600, 100], name="person", track=None, z=4.0)]
+        yolo, rest = scene.merge(items, self.clusters, K, 0.5)
+        self.assertEqual(yolo[0]["position"], [0.1, 0.2, 1.5])
+        self.assertEqual(yolo[0]["position_source"], "obstacle_nearest")
+        self.assertEqual(yolo[1]["position_source"], "roi_median")
+        self.assertAlmostEqual(yolo[1]["position"][2], 4.0)
+        self.assertEqual(len(rest), 1)
+        self.assertEqual(rest[0]["class_id"], "obstacle")
+        self.assertEqual(rest[0]["score"], 1.0)
+        ids = scene.detection_ids(yolo + rest)
+        self.assertEqual(ids, ["t7", "f1", "f2"])
+        # 추적 ID와 배열 위치가 같은 숫자여도 겹치지 않는다
+        same = scene.detection_ids([dict(track_id=1), dict(track_id=None)])
+        self.assertEqual(same, ["t1", "f1"])
+        self.assertEqual(len(set(same)), 2)
+
+    def test_small_overlap_not_merged_and_no_depth_is_nan(self):
+        items = [yolo_item([190, 290, 260, 330], z=None)]
+        yolo, rest = scene.merge(items, self.clusters, K, 0.5)
+        self.assertEqual(len(rest), 2)
+        self.assertTrue(all(math.isnan(v) for v in yolo[0]["position"]))
+
+    def test_merge_nested_boxes(self):
+        def ob_entry(box, near, rng):
+            return dict(kind="obstacle", class_id="obstacle", score=1.0, box_xyxy=box, track_id=None,
+                        position=[0, 0, near], position_source="obstacle_nearest", nearest_m=near,
+                        forward_range_m=rng, merged_obstacles=1)
+        table = ob_entry([100, 100, 300, 200], 3.5, [3.4, 4.1])
+        chair = ob_entry([150, 150, 200, 200], 3.3, [3.3, 3.6])      # 안에 있고 거리 비슷 → 합침
+        wall = ob_entry([0, 0, 640, 480], 0.6, [0.6, 0.9])            # 다른 박스를 다 덮지만 거리가 다름
+        far_box = ob_entry([110, 110, 140, 140], 6.0, [6.0, 6.3])     # 테이블 안이지만 거리 차 큼 → 안 합침
+        side = ob_entry([400, 100, 450, 200], 3.5, [3.5, 3.7])        # 겹치지 않음
+        merged = scene.merge_nested([table, chair, wall, far_box, side], 0.8, 0.3)
+        self.assertEqual(len(merged), 4)
+        group = next(o for o in merged if o["merged_obstacles"] == 2)
+        self.assertEqual(group["box_xyxy"], [100, 100, 300, 200])
+        self.assertEqual(group["nearest_m"], 3.3)
+        self.assertEqual(group["forward_range_m"], [3.3, 4.1])
+        self.assertEqual([o["nearest_m"] for o in merged], sorted(o["nearest_m"] for o in merged))
+        # 입력 목록은 바꾸지 않는다
+        self.assertEqual(table["merged_obstacles"], 1)
+        # 복도 벽: 앞뒤로 길게(0.5~3.5m) 뻗어 그 앞 2.5m 물체와 거리 범위가 겹쳐도, 제한을 두면 흡수하지 않는다.
+        corridor_wall = ob_entry([300, 0, 640, 480], 0.5, [0.5, 3.5])
+        shelf_item = ob_entry([500, 200, 540, 260], 2.5, [2.5, 2.6])
+        self.assertEqual(len(scene.merge_nested([corridor_wall, shelf_item], 0.8, 0.3)), 1)
+        limited = scene.merge_nested([corridor_wall, shelf_item, table, chair], 0.8, 0.3, 0.25 * 640 * 480, 1.5)
+        self.assertEqual(len(limited), 3)  # 벽·선반 물체는 따로, 책상+의자는 합침
+
+    def test_candidates_and_threshold(self):
+        _, rest = scene.merge([], self.clusters, K, 0.5)
+        chosen = scene.search_candidates(rest, max_crops=4, min_box_px=55)
+        self.assertEqual(chosen, [0])  # 두 번째는 짧은 변 50px
+        scene.apply_matches(rest, chosen, [[("blue_tugger", 0.81), ("rack", 0.4)]], threshold=0.8)
+        self.assertEqual(rest[0]["class_id"], "registered:blue_tugger")
+        self.assertAlmostEqual(rest[0]["score"], 0.81)
+        _, rest = scene.merge([], self.clusters, K, 0.5)
+        scene.apply_matches(rest, [0], [[("blue_tugger", 0.79)]], threshold=0.8)
+        self.assertEqual(rest[0]["class_id"], "obstacle")
+
+
+def obstacle(box, near, x=0.0):
+    return dict(kind="obstacle", class_id="obstacle", score=1.0, box_xyxy=list(box), track_id=None,
+                position=[x, 0.0, near], position_source="obstacle_nearest", nearest_m=near,
+                forward_range_m=[near, near + 0.3], merged_obstacles=1)
+
+
+class ObstacleTrackTests(unittest.TestCase):
+    def test_tracks_link_new_and_expire(self):
+        tracker = ObstacleTracker(iou_min=0.3, dist_max_m=0.5, max_age_s=1.0)
+        a = [obstacle([100, 100, 200, 200], 2.0), obstacle([400, 100, 450, 180], 3.5, x=1.0)]
+        tracker.update(a, 0.0)
+        first = [o["obstacle_track_id"] for o in a]
+        self.assertEqual(len(set(first)), 2)
+        # 조금 움직임(IoU 큼) + 새 물체 하나: 기존 ID 유지, 새 ID 추가
+        b = [obstacle([110, 105, 210, 205], 1.9), obstacle([402, 98, 452, 182], 3.45, x=1.0), obstacle([0, 300, 60, 360], 1.0, x=-1.0)]
+        tracker.update(b, 0.1)
+        self.assertEqual([o["obstacle_track_id"] for o in b[:2]], first)
+        self.assertNotIn(b[2]["obstacle_track_id"], first)
+        # 박스가 크게 바뀌어도 가장 가까운 점이 가까우면 같은 추적
+        c = [obstacle([60, 60, 260, 260], 1.95)]
+        ended = tracker.update(c, 0.2)
+        self.assertEqual(c[0]["obstacle_track_id"], first[0])
+        self.assertEqual(ended, [])
+        # max_age 지나면 끝남
+        ended = tracker.update([], 1.5)
+        self.assertEqual(len(ended), 3)  # 처음 둘 + 새로 생긴 하나
+        self.assertEqual(tracker.tracks, {})
+
+    def test_confirm_after_consecutive_frames(self):
+        tracker = ObstacleTracker(max_age_s=1.0, confirm_frames=3)
+        box = lambda: [obstacle([100, 100, 200, 200], 2.0)]
+        states = []
+        for t in (0.0, 0.1, 0.2):
+            frame = box()
+            tracker.update(frame, t)
+            states.append(frame[0]["obstacle_track_confirmed"])
+        self.assertEqual(states, [False, False, True])
+        track_id = frame[0]["obstacle_track_id"]
+        # 확정된 추적은 잠깐 안 보여도(max_age 안) 같은 ID로 이어진다
+        tracker.update([], 0.3)
+        again = box()
+        tracker.update(again, 0.4)
+        self.assertEqual(again[0]["obstacle_track_id"], track_id)
+        self.assertTrue(again[0]["obstacle_track_confirmed"])
+
+    def test_tentative_dropped_when_missed(self):
+        # 한 프레임 나왔다 사라지는 덩어리: 확정 전 놓치면 바로 지우고, 다시 나오면 처음부터 센다
+        tracker = ObstacleTracker(max_age_s=1.0, confirm_frames=3)
+        first = [obstacle([100, 100, 200, 200], 2.0)]
+        tracker.update(first, 0.0)
+        ended = tracker.update([], 0.1)
+        self.assertEqual(ended, [first[0]["obstacle_track_id"]])
+        back = [obstacle([100, 100, 200, 200], 2.0)]
+        tracker.update(back, 0.2)
+        self.assertFalse(back[0]["obstacle_track_confirmed"])
+        self.assertNotEqual(back[0]["obstacle_track_id"], first[0]["obstacle_track_id"])
+
+    def test_time_going_back_resets(self):
+        tracker = ObstacleTracker()
+        a = [obstacle([100, 100, 200, 200], 2.0)]
+        tracker.update(a, 10.0)
+        b = [obstacle([100, 100, 200, 200], 2.0)]
+        ended = tracker.update(b, 5.0)
+        self.assertEqual(ended, [a[0]["obstacle_track_id"]])
+        self.assertNotEqual(b[0]["obstacle_track_id"], a[0]["obstacle_track_id"])
+
+    def test_detection_ids_with_obstacle_tracks(self):
+        entries = [dict(track_id=1), dict(track_id=None, obstacle_track_id=1), dict(track_id=None)]
+        self.assertEqual(scene.detection_ids(entries), ["t1", "o1", "f2"])
+
+
+class RegistryLabelTests(unittest.TestCase):
+    def test_remember_expire_and_switch(self):
+        labels = RegistryLabels(switch_confirm=2)
+        obs = [obstacle([0, 0, 100, 100], 2.0)]
+        obs[0]["obstacle_track_id"] = 7
+        labels.update(7, [("chair", 0.8), ("kiosk", 0.3)], threshold=0.5, checked_s=10.0)
+        ages = labels.attach(obs, now_s=11.0, max_age_s=3.0)
+        self.assertEqual(obs[0]["class_id"], "registered:chair")
+        self.assertAlmostEqual(obs[0]["score"], 0.8)
+        self.assertEqual(obs[0]["search_top"][0], dict(name="chair", score=0.8))
+        self.assertAlmostEqual(ages[0], 1000.0)
+        # 오래되면 이름을 쓰지 않음(obstacle 그대로)
+        stale = [obstacle([0, 0, 100, 100], 2.0)]
+        stale[0]["obstacle_track_id"] = 7
+        self.assertEqual(labels.attach(stale, now_s=13.5, max_age_s=3.0), [])
+        self.assertEqual(stale[0]["class_id"], "obstacle")
+        # 다른 이름 한 번은 무시, 두 번 연속이면 바뀜(switch_confirm=2)
+        labels.update(7, [("kiosk", 0.7)], 0.5, 12.0)
+        self.assertEqual(labels.labels[7]["name"], "chair")
+        labels.update(7, [("kiosk", 0.72)], 0.5, 12.5)
+        self.assertEqual(labels.labels[7]["name"], "kiosk")
+        # 기준값 미만이면 이름 없음(None)도 같은 규칙
+        labels.update(7, [("kiosk", 0.2)], 0.5, 13.0)
+        labels.update(7, [("kiosk", 0.2)], 0.5, 13.5)
+        self.assertIsNone(labels.labels[7]["name"])
+        labels.drop([7])
+        self.assertEqual(labels.labels, {})
+
+    def test_candidate_order(self):
+        labels = RegistryLabels()
+        obs = [obstacle([0, 0, 100, 100], 3.0), obstacle([200, 0, 300, 100], 1.0), obstacle([400, 0, 500, 100], 2.0),
+               obstacle([0, 200, 100, 300], 1.5), obstacle([300, 300, 310, 310], 0.5)]  # 마지막은 너무 작음
+        for i, o in enumerate(obs):
+            o["obstacle_track_id"] = i + 1
+        labels.update(3, [("a", 0.9)], 0.5, checked_s=8.0)   # 재확인 시각 지남(가장 오래됨)
+        labels.update(4, [("a", 0.9)], 0.5, checked_s=9.0)   # 재확인 시각 지남
+        labels.update(1, [("a", 0.9)], 0.5, checked_s=11.5)  # 아직 재확인 전
+        chosen, waiting = labels.candidates(obs, now_s=12.0, recheck_s=2.0, max_crops=3, min_box_px=24)
+        # 새 추적(2) → 오래된 재확인(3, 4) 순, 작은 박스(5) 제외, 최근 비교(1) 제외
+        self.assertEqual(chosen, [1, 2, 3])
+        self.assertEqual(waiting, 3)
+
+
+class ColorEmbedder:
+    """색 평균을 벡터로 쓰는 시험용 임베더(검색·색인 규칙 검사용, 실제 모델 아님)."""
+    dimension = 3
+    identity = dict(name="color-mean", version="test", sha256="0" * 64, dimension=3, preprocess={})
+    label = "color-mean@test"
+
+    def embed(self, crops):
+        vectors = np.array([c.reshape(-1, 3).mean(0) + 1.0 for c in crops], np.float32)
+        return vectors / np.linalg.norm(vectors, axis=1, keepdims=True), 0.0
+
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.root = self.tmp / "registry"
+        self.photos = self.tmp / "photos"
+        self.photos.mkdir()
+        for name, color in (("red", (0, 0, 250)), ("blue", (250, 0, 0))):
+            for i in range(2):
+                image = np.zeros((120, 160, 3), np.uint8)
+                image[20:100, 30:130] = color
+                cv2.imwrite(str(self.photos / f"{name}_{i}.png"), image)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def add(self, name, files, box=(30, 20, 130, 100)):
+        return registry.add_object(self.root, name, "obstacle", f"a {name} plastic box on the floor",
+                                   [(self.photos / f, list(box)) for f in files])
+
+    def test_register_index_search_and_info(self):
+        self.add("red_box", ["red_0.png", "red_1.png"])
+        self.add("blue_box", ["blue_0.png", "blue_1.png"])
+        meta = json.loads((self.root / "objects/red_box/meta.json").read_text(encoding="utf-8"))
+        self.assertEqual([i["file"] for i in meta["images"]], ["001.jpg", "002.jpg"])
+        index = registry.build_index(self.root, ColorEmbedder(), 0.1)
+        self.assertEqual(len(index["rows"]), 4)
+        gallery = registry.load_gallery(self.root, ColorEmbedder.identity, 0.1)
+        query = np.zeros((50, 50, 3), np.uint8)
+        query[:] = (240, 5, 5)
+        top = gallery.search(ColorEmbedder().embed([query])[0], top_k=2)[0]
+        self.assertEqual(top[0][0], "blue_box")
+        self.assertGreater(top[0][1], top[1][1])
+        info = gallery.info("color-mean@test")
+        self.assertEqual(info["schema_version"], 1)
+        self.assertEqual([o["name"] for o in info["objects"]], ["blue_box", "red_box"])
+        self.assertEqual(info["objects"][0]["images"], 2)
+        json.dumps(info, allow_nan=False)
+
+    def test_stale_index_model_and_padding_rejected(self):
+        self.add("red_box", ["red_0.png"])
+        registry.build_index(self.root, ColorEmbedder(), 0.1)
+        self.add("blue_box", ["blue_0.png"])
+        with self.assertRaisesRegex(ValueError, "reindex"):
+            registry.load_gallery(self.root, ColorEmbedder.identity, 0.1)
+        registry.build_index(self.root, ColorEmbedder(), 0.1)
+        with self.assertRaisesRegex(ValueError, "모델"):
+            registry.load_gallery(self.root, dict(ColorEmbedder.identity, sha256="1" * 64), 0.1)
+        with self.assertRaisesRegex(ValueError, "crop"):
+            registry.load_gallery(self.root, ColorEmbedder.identity, 0.2)
+
+    def test_copy_folder_is_portable_and_empty_gallery(self):
+        self.add("red_box", ["red_0.png"])
+        registry.build_index(self.root, ColorEmbedder(), 0.1)
+        moved = self.tmp / "other_ipc" / "registry"
+        shutil.copytree(self.root, moved)
+        self.assertEqual(registry.load_gallery(moved, ColorEmbedder.identity, 0.1).names, ["red_box"])
+        registry.remove_object(moved, "red_box")
+        empty = registry.load_gallery(moved, ColorEmbedder.identity, 0.1)
+        self.assertEqual(empty.names, [])
+        self.assertEqual(empty.info("x")["objects"], [])
+
+    def test_leftover_staging_folder_ignored(self):
+        # 등록 도중 중단돼 임시 폴더가 남아도 갤러리를 계속 읽을 수 있어야 한다.
+        self.add("red_box", ["red_0.png"])
+        registry.build_index(self.root, ColorEmbedder(), 0.1)
+        staging = self.root / "objects" / ".blue_box.staging"
+        (staging / "images").mkdir(parents=True)
+        (staging / "meta.json").write_text(json.dumps(dict(schema_version=1, name="blue_box")), encoding="utf-8")
+        self.assertEqual([m["name"] for m in registry.load_objects(self.root)], ["red_box"])
+        self.assertEqual(registry.load_gallery(self.root, ColorEmbedder.identity, 0.1).names, ["red_box"])
+        # 같은 이름으로 다시 등록하면 남은 임시 폴더를 지우고 정상 등록된다.
+        self.add("blue_box", ["blue_0.png"])
+        self.assertFalse(staging.exists())
+
+    def test_validation(self):
+        with self.assertRaises(ValueError):
+            self.add("Red Box", ["red_0.png"])
+        with self.assertRaises(ValueError):
+            registry.add_object(self.root, "red", "vehicle", "a red box", [(self.photos / "red_0.png", None)])
+        with self.assertRaises(ValueError):
+            registry.add_object(self.root, "red", "obstacle", "빨간 상자", [(self.photos / "red_0.png", None)])
+        with self.assertRaises(ValueError):
+            self.add("red", ["red_0.png"], box=(0, 0, 500, 100))
+        self.add("red", ["red_0.png"])
+        with self.assertRaises(FileExistsError):
+            self.add("red", ["red_1.png"])
+        self.add_replace = registry.add_object(self.root, "red", "obstacle", "a red box",
+                                               [(self.photos / "red_1.png", None)], replace=True)
+        self.assertEqual(len(self.add_replace["images"]), 1)
+
+    def test_crop_padding_clipped(self):
+        image = np.zeros((100, 100, 3), np.uint8)
+        self.assertEqual(crop_box(image, [10, 10, 50, 30], 0.1).shape, (24, 48, 3))
+        self.assertEqual(crop_box(image, [0, 0, 100, 100], 0.5).shape, (100, 100, 3))
+        self.assertEqual(crop_box(image, None, 0.1).shape, (100, 100, 3))
+
+
+@unittest.skipUnless((MOBILECLIP / "image_encoder.onnx").exists(), "MobileCLIP2-S0 ONNX 없음")
+class MobileClipOpenVinoTests(unittest.TestCase):
+    """OpenVINO 경로가 VLM 프로젝트 내보내기 검증 임베딩과 같은지(전처리 제외)."""
+
+    def test_matches_export_validation_embeddings(self):
+        from amr_vision.embedding import Embedder
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            shutil.copy(MOBILECLIP / "image_encoder.onnx", folder / "image_encoder.onnx")
+            (folder / "embedding.json").write_text(json.dumps(dict(
+                schema_version=1, name="MobileCLIP2-S0", version="test-onnx", model_file="image_encoder.onnx",
+                input_size=256, resize="shortest_side_center_crop", interpolation="area", color_order="RGB",
+                scale=255.0, mean=[0, 0, 0], std=[1, 1, 1])), encoding="utf-8")
+            embedder = Embedder(folder, "intel:cpu", 2)
+            inputs = np.load(MOBILECLIP / "validation_inputs.npy")
+            expected = np.load(MOBILECLIP / "validation_embeddings.npy")
+            for i in range(len(inputs)):
+                vector = embedder.embed_tensor(inputs[i:i + 1].astype(np.float32))
+                reference = expected[i] / np.linalg.norm(expected[i])
+                self.assertGreater(float(vector @ reference), 0.999, i)
+            self.assertEqual(embedder.dimension, 512)
+            crop = np.zeros((90, 300, 3), np.uint8)
+            self.assertEqual(embedder.preprocess(crop).shape, (1, 3, 256, 256))
+
+
+VLM_LAUNCH = Path(r"C:\Users\RND-001\prj\vlm\launch\vlm.launch.py")
+if not VLM_LAUNCH.exists():
+    VLM_LAUNCH = Path("/mnt/c/Users/RND-001/prj/vlm/launch/vlm.launch.py")
+
+
+@unittest.skipUnless(VLM_LAUNCH.exists(), "VLM 프로젝트 없음")
+class CameraConfigTests(unittest.TestCase):
+    """VLM이 없는 PC용 카메라 설정 복사본이 VLM 원본 CAMERA_ARGS와 같은지."""
+
+    def test_fallback_matches_vlm(self):
+        from amr_vision.camera_config import FALLBACK, read_camera_args
+        self.assertEqual(FALLBACK, read_camera_args(VLM_LAUNCH))
+
+
+if __name__ == "__main__":
+    unittest.main()

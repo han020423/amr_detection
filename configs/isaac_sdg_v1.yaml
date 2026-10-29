@@ -1,0 +1,286 @@
+# Isaac Sim 6.1 Replicator 합성 데이터 v1 설정.
+# 사용자 확정: 5-class, Orbbec Gemini 335L 전면 중앙 저상 RGB 카메라,
+# iw.hub/Nova Carter AMR, 좌승식만 forklift, 전동 스태커는 palletjack.
+version: 1
+name: isaac_sdg_v1
+seed: 42
+asset_root: https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1
+
+classes:
+  0: AMR
+  1: cart
+  2: forklift
+  3: palletjack
+  4: person
+
+profiles:
+  preview: {frames: 20}
+  dry_run: {frames: 100}
+  qa_cart_complex_200: {frames: 200}
+  pilot: {frames: 500}
+  v1: {frames: 5000}
+
+output:
+  replicator_raw: data/raw/isaac_sdg_v1
+  yolo: data/processed/isaac_sdg_v1
+  image_format: png
+  write_depth: false
+  audit_fraction: 0.10
+  split_group_size: 10
+
+render:
+  # 배포 카메라 원본 종횡비를 보존한다. 학습 시 letterbox한다.
+  width: 1280
+  height: 800
+  rt_subframes: 4
+
+camera_profiles:
+  robot_front:
+    manufacturer: Orbbec
+    model: Gemini 335L
+    mount: front_center
+    height_m: 0.30
+    horizontal_fov_degrees: 94.0
+    vertical_fov_degrees: 68.0
+    focal_length_mm: 9.77
+    horizontal_aperture_mm: 20.955
+    vertical_aperture_mm: 13.18
+    pitch_jitter_degrees: 2.0
+    roll_jitter_degrees: 1.5
+    height_jitter_m: 0.01
+    look_ahead_m: 2.0
+    route:
+      - [-12.5, 2.6]
+      - [4.0, 2.6]
+      - [5.5, 1.0]
+      - [6.7, 1.0]
+      - [6.7, -1.0]
+      - [5.5, -1.0]
+      - [4.0, -2.6]
+      - [-12.5, -2.6]
+      - [-13.2, 0.0]
+      - [-12.5, 2.6]
+
+scenarios:
+  baseline:
+    visibility_multiplier: 0.70
+    # production QA v2: 파일럿보다 cart 노출을 소폭 높인다.
+    class_visibility_multiplier: {AMR: 1.10, cart: 1.00, forklift: 0.90, palletjack: 0.90, person: 0.90}
+    position_jitter_m: 0.05
+    hard_negative_fraction: 0.05
+    camera_clearance_m: 1.50
+    class_camera_clearance_m: {AMR: 2.5, cart: 2.5, forklift: 4.0, palletjack: 2.5, person: 4.0}
+    target_max_distance_m: 10.0
+    horizontal_fov_fraction: 0.70
+    inter_object_clearance_m: 0.25
+    maximum_targets_per_frame: 3
+    maximum_projected_overlap_fraction: 0.15
+    minimum_screen_separation_degrees: 3.0
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed]
+  mixed:
+    visibility_multiplier: 1.00
+    class_visibility_multiplier: {AMR: 1.35, cart: 0.95, forklift: 1.00, palletjack: 0.90, person: 0.95}
+    position_jitter_m: 0.15
+    hard_negative_fraction: 0.05
+    camera_clearance_m: 1.20
+    class_camera_clearance_m: {AMR: 2.0, cart: 2.5, forklift: 3.5, palletjack: 2.0, person: 4.0}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 9.0, cart: 9.0}
+    horizontal_fov_fraction: 0.75
+    inter_object_clearance_m: 0.15
+    maximum_targets_per_frame: 4
+    maximum_projected_overlap_fraction: 0.25
+    minimum_screen_separation_degrees: 2.0
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal]
+  stress:
+    visibility_multiplier: 1.25
+    # 파일럿 실측 분포를 기준으로 AMR은 보강하고 cart는 35% 이상을 목표로 한다.
+    class_visibility_multiplier: {AMR: 1.70, cart: 0.95, forklift: 1.10, palletjack: 0.90, person: 1.00}
+    position_jitter_m: 0.25
+    hard_negative_fraction: 0.05
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 14.0
+    class_target_max_distance_m: {AMR: 9.0, cart: 9.0}
+    horizontal_fov_fraction: 0.95
+    inter_object_clearance_m: 0.05
+    maximum_targets_per_frame: 5
+    maximum_projected_overlap_fraction: 0.45
+    minimum_screen_separation_degrees: 1.0
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress]
+  complex:
+    visibility_multiplier: 1.30
+    class_visibility_multiplier: {AMR: 1.80, cart: 0.95, forklift: 1.10, palletjack: 0.90, person: 1.00}
+    position_jitter_m: 0.30
+    hard_negative_fraction: 0.05
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 14.0
+    class_target_max_distance_m: {AMR: 9.0, cart: 9.0}
+    horizontal_fov_fraction: 0.95
+    inter_object_clearance_m: 0.05
+    maximum_targets_per_frame: 7
+    maximum_projected_overlap_fraction: 0.50
+    minimum_screen_separation_degrees: 0.8
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+  extreme:
+    # 전체 QA의 10%만 사용한다. 실제로 가능한 강한 가림/혼잡을 만들되
+    # 차체 충돌 방지와 bbox frame-drop gate는 그대로 유지한다.
+    visibility_multiplier: 1.40
+    class_visibility_multiplier: {AMR: 1.90, cart: 1.00, forklift: 1.10, palletjack: 0.90, person: 1.00}
+    position_jitter_m: 0.35
+    hard_negative_fraction: 0.05
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 14.0
+    class_target_max_distance_m: {AMR: 9.0, cart: 9.0}
+    horizontal_fov_fraction: 0.98
+    inter_object_clearance_m: 0.03
+    maximum_targets_per_frame: 8
+    maximum_projected_overlap_fraction: 0.60
+    minimum_screen_separation_degrees: 0.5
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+  catalog:
+    visibility_multiplier: 1.0
+    class_visibility_multiplier: {cart: 1.0}
+    position_jitter_m: 0.05
+    hard_negative_fraction: 0.0
+    camera_clearance_m: 1.5
+    class_camera_clearance_m: {cart: 1.5}
+    target_max_distance_m: 5.0
+    horizontal_fov_fraction: 0.75
+    inter_object_clearance_m: 0.0
+    maximum_targets_per_frame: 1
+    maximum_projected_overlap_fraction: 0.0
+    minimum_screen_separation_degrees: 0.0
+    class_collision_radius_m: {cart: 0.75}
+    structures: [fixed]
+
+site:
+  name: jeongsu_showroom_v1
+  width_m: 29.0
+  depth_m: 12.122
+  wall_height_m: 4.0
+  # NVIDIA 공식 문서에 등록된 다중 선반 창고를 사용한다. 내장 지게차가 포함된
+  # full_warehouse/warehouse_with_forklifts는 미라벨 객체가 생기므로 사용하지 않는다.
+  # 정확한 실물 USD를 확보하지 못한 설비는 임의 형상으로 만들지 않는다.
+  environment:
+    usd: /Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd
+    position: [0.0, 0.0, 0.0]
+    rotation: [0.0, 0.0, 90.0]
+    scale: [1.0, 1.0, 1.0]
+  # NVIDIA 공식 Simple Warehouse/Isaac Props USD만 사용한다. normal은 mixed와
+  # stress에, stress는 stress 시나리오에만 추가되어 주변 복잡도를 단계화한다.
+  # 통로 중심은 비우고 랙/작업 구역 가장자리에 배치해 현실적인 부분 가림을 만든다.
+  structures:
+    - {name: pallets_north_a, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_01.usd, count: 4, origin: [-10.0, 4.35, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: pallets_south_b, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_02.usd, count: 4, origin: [-8.0, -4.35, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: cartons_north_b, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxB_01.usd, count: 4, origin: [-10.0, 4.35, 0.18], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: cartons_south_c, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxC_01.usd, count: 4, origin: [-8.0, -4.35, 0.18], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: klt_bins_north, group: normal, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 5, origin: [-11.0, 3.75, 0.0], spacing: [4.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: klt_bins_south, group: normal, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 5, origin: [-9.0, -3.75, 0.0], spacing: [4.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: loose_cartons_north_a, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01.usd, count: 3, origin: [-7.5, 3.55, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 20.0]}
+    - {name: loose_cartons_south_d, group: normal, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd, count: 3, origin: [-5.5, -3.55, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, -15.0]}
+    - {name: upper_cartons_north_d, group: stress, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd, count: 4, origin: [-10.0, 4.35, 0.72], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, -8.0]}
+    - {name: upper_cartons_south_a, group: stress, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01.usd, count: 4, origin: [-8.0, -4.35, 0.72], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 12.0]}
+    - {name: edge_pallets_a, group: stress, kind: usd_array, usd: /Isaac/Props/Pallet/pallet.usd, count: 3, origin: [-6.0, 3.25, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: conveyor_a35, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Conveyor_Belt_A35/sm_conveyor_belt_a35_01.usd, count: 2, origin: [7.8, 3.9, 0.0], spacing: [3.2, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: packing_table_deluxe, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Deluxe_Packing_Table_A01/sm_table_deluxe_packing_a01_01.usd, count: 2, origin: [-5.5, 4.75, 0.0], spacing: [6.0, 0.0, 0.0], rotation: [0.0, 0.0, 180.0]}
+    - {name: extinguisher_stands, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Fire_Extinguisher_Stand_A01/sm_fireExtinguisher_stand_a01_01.usd, count: 2, origin: [-2.5, -4.85, 0.0], spacing: [7.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: oily_waste_cans, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Metal_Oily_Waste_Can_A01/sm_wasteManagement_oilyWasteCan_metal_a01_01.usd, count: 2, origin: [-9.0, -4.75, 0.0], spacing: [5.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: recycling_station, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Multi_Stream_Recycling_Bin_A01/sm_wasteManagement_recyclingBin_multiStream_a01_01.usd, count: 1, origin: [4.0, 4.75, 0.0], spacing: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 180.0]}
+    - {name: rolling_ladder, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Ladder_Rolling_Yellow_A02/sm_ladder_rolling_yellow_a02_01.usd, count: 1, origin: [9.0, -4.2, 0.0], spacing: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: rolling_scaffold, group: complex, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Rolling_Steel_Scaffold_A01/sm_scaffold_rolling_steel_a01_01.usd, count: 1, origin: [11.0, 4.4, 0.0], spacing: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    # 검증된 실제 USD만 재배치해 통로 가장자리의 적치 밀도를 높인다.
+    - {name: dense_pallets_north, group: dense, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_01.usd, count: 5, origin: [-11.5, 3.45, 0.0], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: dense_pallets_south, group: dense, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_02.usd, count: 5, origin: [-9.5, -3.45, 0.0], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: dense_cartons_north, group: dense, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxC_01.usd, count: 5, origin: [-11.5, 3.45, 0.18], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, 8.0]}
+    - {name: dense_cartons_south, group: dense, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd, count: 5, origin: [-9.5, -3.45, 0.18], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, -10.0]}
+    - {name: dense_klt_north, group: dense, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 4, origin: [-8.8, 3.75, 0.0], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: dense_klt_south, group: dense, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 4, origin: [-6.8, -3.75, 0.0], spacing: [4.2, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+
+spawn_zones:
+  upper_lane: {x: [-13.2, 4.2], y: [1.25, 3.0]}
+  lower_lane: {x: [-13.2, 4.2], y: [-3.0, -1.25]}
+  center_crossing: {x: [-1.2, 2.0], y: [-2.8, 2.8]}
+  east_test: {x: [6.8, 12.2], y: [-4.7, 4.7]}
+  work_edge: {x: [-13.2, 3.5], y: [-5.2, 5.2]}
+
+class_additional_spawn_zones:
+  cart: [upper_lane, lower_lane]
+  palletjack: [east_test]
+
+# visibility_probability는 동일 클래스 내부에서 동일하게 유지하여 후보 비율을 맞춘다.
+assets:
+  # AMR: 사용자 확정 2종, 50:50.
+  - {name: idealworks_iwhub, class: AMR, usd: /Isaac/Robots/Idealworks/iwhub/iw_hub.usd, approval: approved, visibility_probability: 0.55, zones: [upper_lane, lower_lane, east_test], z: 0.0, dimensions_m: [0.846, 0.696, 0.350], ground_offset_m: 0.0}
+  - {name: nvidia_nova_carter, class: AMR, usd: /Isaac/Robots/NVIDIA/NovaCarter/nova_carter.usd, approval: approved, visibility_probability: 0.55, zones: [upper_lane, lower_lane, east_test], z: 0.0, keep_physics: true, dimensions_m: [0.98, 0.69, 0.48], ground_offset_m: 0.0}
+
+  # 좌승식만 forklift.
+  - {name: isaac_forklift, class: forklift, usd: /Isaac/Props/Forklift/forklift.usd, approval: approved, visibility_probability: 0.50, zones: [upper_lane, lower_lane, east_test], z: 0.0}
+  - {name: forklift_blue_c01, class: forklift, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Vehicle_Forklift_Blue_C01/sm_vehicle_forklift_blue_c01_01.usd, approval: approved, visibility_probability: 0.50, zones: [upper_lane, lower_lane, east_test], z: 0.0}
+  - {name: forklift_red_c01, class: forklift, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Vehicle_Forklift_Red_C01/sm_vehicle_forklift_red_c01_01.usd, approval: approved, visibility_probability: 0.50, zones: [upper_lane, lower_lane, east_test], z: 0.0}
+
+  # 수동 팔레트잭 + 전동 보행식 스태커.
+  - {name: palletjack_heavy_duty, class: palletjack, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Heavy_Duty_Pallet_Jack_A01/sm_palletJack_heavyDuty_a01_01.usd, approval: approved, visibility_probability: 0.40, zones: [upper_lane, lower_lane, center_crossing, work_edge], z: 0.0}
+  - {name: palletjack_low_profile, class: palletjack, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Low_Profile_Pallet_Jack_A01/sm_palletJack_lowProfile_a01_01.usd, approval: approved, visibility_probability: 0.40, zones: [upper_lane, lower_lane, center_crossing, work_edge], z: 0.0}
+  - {name: palletjack_scale, class: palletjack, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Scale_Pallet_Jack_A01/sm_palletJack_scale_a01_01.usd, approval: approved, visibility_probability: 0.40, zones: [upper_lane, lower_lane, center_crossing, work_edge], z: 0.0}
+  - {name: electric_stacker_blue_a01, class: palletjack, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Vehicle_Forklift_Blue_A01/sm_vehicle_forklift_blue_a01_01.usd, approval: approved, visibility_probability: 0.40, zones: [upper_lane, lower_lane, east_test], z: 0.0}
+  - {name: electric_stacker_red_b01, class: palletjack, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Vehicle_Forklift_Red_B01/sm_vehicle_forklift_red_b01_01.usd, approval: approved, visibility_probability: 0.40, zones: [upper_lane, lower_lane, east_test], z: 0.0}
+
+  # 기본 자세가 자연스러운 작업자는 즉시 사용. T-pose 썸네일 자산은 검수 전 제외.
+  - {name: reallusion_worker, class: person, usd: /Isaac/People/Characters/Reallusion/Worker/Worker.usd, approval: approved, visibility_probability: 0.55, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: construction_worker_01, class: person, usd: /Isaac/People/Characters/male_adult_construction_01_new/male_adult_construction_01_new.usd, approval: pending_pose_validation, visibility_probability: 0.55, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: construction_worker_03, class: person, usd: /Isaac/People/Characters/male_adult_construction_03/male_adult_construction_03.usd, approval: pending_pose_validation, visibility_probability: 0.55, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: construction_worker_05, class: person, usd: /Isaac/People/Characters/male_adult_construction_05_new/male_adult_construction_05_new.usd, approval: pending_pose_validation, visibility_probability: 0.55, zones: [center_crossing, east_test, work_edge], z: 0.0}
+
+  # 비자율 카트 후보. Robot Trolley B/C는 제외한다.
+  # NVIDIA 공식 썸네일로 수동 운반 카트 외형을 확인해 최종 승인했다.
+  - {name: cart_luggage_platform, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Cart_Luggage_Platform_A01_01/sm_cart_luggage_platform_a01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_storage_bin, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Storage_Bin_Cart_B01/sm_equipment_storage_bin_cart_b01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_utility_e01, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Utility_Cart_E01/sm_equipment_utility_cart_e01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_hand_truck_red, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Hand_Truck_Convertible_Steel_Red_A01/sm_handTruck_convertible_steel_red_a01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_hand_truck_orange, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Hand_Truck_Convertible_Steel_Orange_A01/sm_handTruck_convertible_steel_orange_a01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_trolley_wheel_base, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Trolley_Wheel_Base_A01/sm_trolley_wheelBase_a01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_computer, class: cart, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Cart_Computer_A01_01/sm_cart_computer_a01_01.usd, approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0}
+  - {name: cart_welded_security_a01, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/WeldedSecurityCart_A/WeldedSecurityCart_A01_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_welded_security_a02, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/WeldedSecurityCart_A/WeldedSecurityCart_A02_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_stainless_security, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/StainlessSteelSecurityCart_A/StainlessSteelSecurityCart_A01_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_welded_steel, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/WeldedSteelCart_A/WeldedSteelCart_A01_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_receiving_red, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/ReceivingCart_A/ReceivingCart_A01_Red_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_receiving_black, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/ReceivingCart_A/ReceivingCart_A01_Black_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+  - {name: cart_restocking, class: cart, usd: "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/DigitalTwin/Assets/Warehouse/Equipment/Carts/RestockingCart_A/RestockingCart_A01_01.usd", approval: approved, visibility_probability: 0.13, zones: [center_crossing, east_test, work_edge], z: 0.0, scale: 0.01}
+
+lighting:
+  count: 8
+  position_min: [-13.0, -5.5, 3.0]
+  position_max: [13.0, 5.5, 5.5]
+  intensity: [800.0, 10000.0]
+  temperature: [3200.0, 7500.0]
+
+conversion:
+  minimum_bbox_pixels: 4
+  # 공식 배경에 고정된 원거리 pushcart는 학습 가능한 크기부터만 라벨로 쓴다.
+  # 생성 target은 위 거리 제한으로 크게 배치하고 기존 4px 안전 gate를 유지한다.
+  background_minimum_bbox_pixels: 16
+  maximum_occlusion_ratio: 0.95
+  ignore_unmapped_semantics: true
+  # 공식 창고 자체에 class semantic이 있더라도 우리가 부여한 target instance만 학습한다.
+  require_asset_instance: true
+  # 다중 선반 창고에 포함된 실제 운반 카트는 공식 class semantic을 그대로 쓴다.
+  # 동일 semantic ID 아래 여러 카트가 있으므로 bbox 행별 객체로 보존한다.
+  allow_missing_instance_classes: [cart]
+  # 작은/과가림 대상만 무라벨로 남기지 않고 해당 프레임 전체를 제외한다.
+  drop_frames_with_rejected_target_bbox: true
+  drop_frames_with_excessive_overlap: true
+  drop_frames_with_implausible_top_crop: true
+  top_crop_edge_tolerance: 0.002
+  top_crop_minimum_width: 0.60
+  top_crop_minimum_height: 0.75
+  maximum_bbox_intersection_over_smaller: 0.75
+  maximum_bbox_count: 8

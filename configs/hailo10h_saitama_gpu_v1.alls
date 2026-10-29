@@ -1,0 +1,6 @@
+model_optimization_config(globals, multiproc_policy=disabled)
+model_optimization_flavor(optimization_level=0, compression_level=0)
+model_optimization_config(calibration, batch_size=1, calibset_size=1024, use_saitama=True, device=cuda, num_threads=4)
+post_quantization_optimization(bias_correction, policy=enabled, use_saitama=True, device=cuda, batch_size=1, calibset_size=128, num_threads=4)
+post_quantization_optimization(finetune, policy=disabled)
+post_quantization_optimization(adaround, policy=disabled)

@@ -1,0 +1,11 @@
+{
+  "annotation_path": "C:\\Users\\RND-001\\prj\\amr_detection\\loco\\loco-all-v1.json",
+  "annotation_size": 103523578,
+  "annotation_mtime_ns": 1788930471378027400,
+  "record_count": 5097,
+  "model_path": "C:\\Users\\RND-001\\prj\\amr_detection\\weights\\pretrained\\yolo11s.pt",
+  "model_size": 19313732,
+  "model_mtime_ns": 1789003272021229500,
+  "confidence": 0.1,
+  "image_size": 640
+}

@@ -1,0 +1,15 @@
+YOLO11s / YOLO26m 원본 PT 비교 (INT8 보류)
+
+상태: training / 완료 epoch: 19/30
+COCO YOLO26m부터 새 학습. 기존 11s 가중치·전달본 보존.
+동일 Train27,165회 노출(고유26,111장), 입력640, batch32, AdamW lr0=0.0005,
+30epoch, seed42, Mosaic0.5, close_mosaic5. 실제 11s args.yaml 재사용.
+기존과 같이 세 실사 Validation mAP50 평균으로 epoch 선택. Test로 선택하지 않음.
+사용자 요청으로 INT8 변환 보류. 현재는 원본 PT 정확도·CPU 속도 비교만 수행.
+학습 batch32 유지, 미사용 CUDA 캐시만 batch 종료 후 반환(공유RAM 페이징 완화).
+단일 seed/과거 Test 반복 사용/과거 Python 환경 완전 동일성 미확인 한계.
+
+
+속도는 실사150장×3회, 전처리/NMS 포함, 파일 읽기/워밍업/카메라/거리/추적 제외.
+기존 모델을 자동 교체하지 않음. 실제 IPC 속도/발열/장시간 안정성은 별도 확인.
+신규 학습: C:\Users\RND-001\prj\amr_detection\runs\yolo26m_comparison_v1\yolo26m_coco_real_synthetic30

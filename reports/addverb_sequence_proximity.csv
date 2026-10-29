@@ -1,0 +1,13 @@
+﻿compared_image_count,distance_unit,family,heldout_image_count,heldout_split,median_nearest_distance,same_index,same_timestamp,sequence_group,within_0.1s,within_10_frames,within_1_frame,within_1s,within_5_frames,within_5s
+234,seconds,timestamp,234,valid,0.611984,,0,camera1,0,,,183,,234
+105,seconds,timestamp,105,test,0.60062,,0,camera1,0,,,88,,105
+221,seconds,timestamp,221,valid,0.600438,,0,camera2,0,,,180,,221
+103,seconds,timestamp,103,test,0.617177,,0,camera2,0,,,82,,102
+104,seconds,timestamp,104,valid,0.599961,,0,camera3,0,,,84,,104
+57,seconds,timestamp,57,test,0.584114,,0,camera3,0,,,47,,57
+380,seconds,timestamp,380,valid,0.0,,264,camera4,264,,,375,,380
+34,seconds,timestamp,34,test,0.589319,,0,camera4,0,,,32,,34
+108,frames,frame,108,valid,1.0,0,,frame,,108,96,,108,
+44,frames,frame,44,test,1.0,0,,frame,,44,37,,44,
+61,frames,pframe,61,valid,1.0,0,,pframe,,61,56,,61,
+25,frames,pframe,25,test,1.0,0,,pframe,,25,25,,25,

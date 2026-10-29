@@ -1,0 +1,148 @@
+# 기존 v1의 검증된 NVIDIA USD 자산과 실제 창고 구성을 그대로 쓰는 hard-case 증분 설정.
+# 목표는 3,300장을 렌더해 품질 gate 통과 3,000장 이상을 확보하는 것이다.
+extends: isaac_sdg_v1.yaml
+version: 1
+name: isaac_sdg_hard_v2
+seed: 52
+
+profiles:
+  pilot_hard_v2: {frames: 200}
+  production_hard_v2: {frames: 3300}
+
+output:
+  replicator_raw: data/raw/isaac_sdg_hard_v2
+  yolo: data/processed/isaac_sdg_hard_v2
+  audit_fraction: 0.10
+  split_group_size: 10
+
+camera_profiles:
+  robot_front:
+    # 실 장착 조건은 유지하고 작은 조립 오차만 반영한다.
+    height_m: 0.30
+    height_jitter_m: 0.015
+    pitch_jitter_degrees: 2.5
+    roll_jitter_degrees: 1.5
+
+scenarios:
+  # 900/3000: 작업자·카트·AMR이 서로 일부 가리는 혼잡 통로.
+  hard_occlusion:
+    visibility_multiplier: 1.45
+    class_visibility_multiplier: {AMR: 2.10, cart: 1.25, forklift: 0.95, palletjack: 1.00, person: 1.10}
+    position_jitter_m: 0.35
+    hard_negative_fraction: 0.02
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0}
+    horizontal_fov_fraction: 0.98
+    inter_object_clearance_m: 0.02
+    maximum_targets_per_frame: 8
+    maximum_projected_overlap_fraction: 0.68
+    minimum_screen_separation_degrees: 0.25
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+
+  # 600/3000: 저상 카메라에서 작은 원거리 객체. 5~13m 범위를 강제한다.
+  hard_small:
+    visibility_multiplier: 1.25
+    class_visibility_multiplier: {AMR: 2.00, cart: 1.20, forklift: 0.90, palletjack: 0.95, person: 1.00}
+    position_jitter_m: 0.25
+    hard_negative_fraction: 0.03
+    camera_clearance_m: 5.0
+    class_camera_clearance_m: {AMR: 5.0, cart: 5.0, forklift: 6.0, palletjack: 5.0, person: 6.0}
+    target_max_distance_m: 14.0
+    class_target_max_distance_m: {AMR: 12.0, cart: 12.0}
+    horizontal_fov_fraction: 0.92
+    inter_object_clearance_m: 0.10
+    maximum_targets_per_frame: 6
+    maximum_projected_overlap_fraction: 0.45
+    minimum_screen_separation_degrees: 0.8
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+
+  # 450/3000: 실제 창고의 어두운 구간·역광·색온도 변화.
+  hard_lowlight:
+    visibility_multiplier: 1.30
+    class_visibility_multiplier: {AMR: 2.00, cart: 1.20, forklift: 0.95, palletjack: 1.00, person: 1.00}
+    position_jitter_m: 0.30
+    hard_negative_fraction: 0.04
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0}
+    horizontal_fov_fraction: 0.96
+    inter_object_clearance_m: 0.04
+    maximum_targets_per_frame: 7
+    maximum_projected_overlap_fraction: 0.55
+    minimum_screen_separation_degrees: 0.5
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+    lighting:
+      count: 5
+      dome_intensity: 180.0
+      dome_temperature: 5800.0
+      intensity: [180.0, 3200.0]
+      temperature: [2800.0, 8500.0]
+
+  # 450/3000: 좌우 화면 경계에서 0~40% 일부 잘림이 가능한 근접 객체.
+  hard_edge:
+    visibility_multiplier: 1.35
+    class_visibility_multiplier: {AMR: 2.10, cart: 1.25, forklift: 0.85, palletjack: 1.00, person: 1.00}
+    position_jitter_m: 0.35
+    hard_negative_fraction: 0.03
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 0.9, forklift: 2.0, palletjack: 0.9, person: 1.4}
+    target_max_distance_m: 9.0
+    class_target_max_distance_m: {AMR: 7.0, cart: 7.0}
+    horizontal_fov_fraction: 1.0
+    minimum_fov_radius_fraction: 0.58
+    edge_crop_fraction: 0.40
+    inter_object_clearance_m: 0.04
+    maximum_targets_per_frame: 6
+    maximum_projected_overlap_fraction: 0.55
+    minimum_screen_separation_degrees: 0.5
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+
+  # 300/3000: 정상 기하 장면을 렌더한 뒤 경미한 센서/영상 열화를 적용한다.
+  hard_sensor:
+    visibility_multiplier: 1.30
+    class_visibility_multiplier: {AMR: 2.00, cart: 1.20, forklift: 0.95, palletjack: 1.00, person: 1.00}
+    position_jitter_m: 0.30
+    hard_negative_fraction: 0.03
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0}
+    horizontal_fov_fraction: 0.96
+    inter_object_clearance_m: 0.04
+    maximum_targets_per_frame: 7
+    maximum_projected_overlap_fraction: 0.55
+    minimum_screen_separation_degrees: 0.5
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+
+  # 300/3000: 팔레트·박스·선반·설비가 있지만 목표 객체가 없는 오탐 억제 장면.
+  hard_negative:
+    visibility_multiplier: 1.0
+    class_visibility_multiplier: {AMR: 1.0, cart: 1.0, forklift: 1.0, palletjack: 1.0, person: 1.0}
+    position_jitter_m: 0.30
+    hard_negative_fraction: 0.90
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.8, cart: 1.0, forklift: 2.0, palletjack: 1.0, person: 1.5}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0}
+    horizontal_fov_fraction: 0.96
+    inter_object_clearance_m: 0.05
+    maximum_targets_per_frame: 5
+    maximum_projected_overlap_fraction: 0.45
+    minimum_screen_separation_degrees: 0.8
+    class_collision_radius_m: {AMR: 0.55, cart: 0.75, forklift: 1.80, palletjack: 0.90, person: 0.35}
+    structures: [fixed, normal, stress, complex, dense]
+
+conversion:
+  # hard case는 작은 객체를 허용하되 자동 라벨이 불신뢰한 프레임은 통째로 제외한다.
+  minimum_bbox_pixels: 6
+  maximum_occlusion_ratio: 0.90
+  maximum_bbox_intersection_over_smaller: 0.82
+  maximum_bbox_count: 10

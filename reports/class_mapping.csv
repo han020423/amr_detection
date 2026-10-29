@@ -1,0 +1,17 @@
+﻿dataset,source_class_id,source_class_name,proposed_common_class,decision,approval_status,reason
+LOCO,3,small_load_carrier,small_load_carrier,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+LOCO,5,forklift,forklift,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+LOCO,7,pallet,pallet,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+LOCO,10,stillage,stillage,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+LOCO,11,pallet_truck,pallet_truck,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,0,AMR,amr,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,1,cart,cart,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,2,forklift,forklift,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,3,ladder,ladder,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,4,pallet,pallet,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+Addverb Warehouse,5,palletjack,pallet_truck,통합,사용자 승인 대기,원본 palletjack을 공통 의미의 pallet_truck으로 통합하는 계획서 초안
+Addverb Warehouse,6,person,person,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",door,,재라벨링 필요,사용자 승인 대기,초기 mapping에 없는 실제 클래스이므로 샘플 검수 후 결정 필요
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",fixed object,,재라벨링 필요,사용자 승인 대기,초기 mapping에 없는 실제 클래스이므로 샘플 검수 후 결정 필요
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",moving object,,재라벨링 필요,사용자 승인 대기,초기 mapping에 없는 실제 클래스이므로 샘플 검수 후 결정 필요
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",person,person,유지,사용자 승인 대기,원본 의미와 초기 공통 taxonomy의 클래스 의미가 일치

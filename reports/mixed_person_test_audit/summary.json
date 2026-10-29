@@ -1,0 +1,177 @@
+{
+  "images": 1992,
+  "person_gt_boxes": 965,
+  "positive_scenes": 115,
+  "weights": {
+    "direct": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\coco_synthetic_real_v3\\direct_real30\\weights\\epoch24.pt",
+    "mixed": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\coco_synthetic_mixed_v1\\yolo11s_coco_real_synthetic30\\weights\\epoch22.pt"
+  },
+  "official_validation_person": {
+    "direct": {
+      "precision": 0.5995053232443999,
+      "recall": 0.7854922279792746,
+      "map50": 0.6792293177782459,
+      "map50_95": 0.27521077422545864
+    },
+    "mixed": {
+      "precision": 0.5693515174972537,
+      "recall": 0.7110459647838788,
+      "map50": 0.5634612726612283,
+      "map50_95": 0.21461011848514672
+    }
+  },
+  "threshold_counts": {
+    "0.001": {
+      "direct": {
+        "tp": 911,
+        "fp": 3625,
+        "fn": 54,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 2127
+      },
+      "mixed": {
+        "tp": 880,
+        "fp": 4462,
+        "fn": 85,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 2624
+      }
+    },
+    "0.01": {
+      "direct": {
+        "tp": 869,
+        "fp": 1072,
+        "fn": 96,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 583
+      },
+      "mixed": {
+        "tp": 810,
+        "fp": 1354,
+        "fn": 155,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 793
+      }
+    },
+    "0.05": {
+      "direct": {
+        "tp": 829,
+        "fp": 656,
+        "fn": 136,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 375
+      },
+      "mixed": {
+        "tp": 726,
+        "fp": 641,
+        "fn": 239,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 384
+      }
+    },
+    "0.1": {
+      "direct": {
+        "tp": 810,
+        "fp": 553,
+        "fn": 155,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 329
+      },
+      "mixed": {
+        "tp": 687,
+        "fp": 508,
+        "fn": 278,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 311
+      }
+    },
+    "0.25": {
+      "direct": {
+        "tp": 764,
+        "fp": 451,
+        "fn": 201,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 281
+      },
+      "mixed": {
+        "tp": 624,
+        "fp": 345,
+        "fn": 341,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 235
+      }
+    },
+    "0.5": {
+      "direct": {
+        "tp": 672,
+        "fp": 282,
+        "fn": 293,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 187
+      },
+      "mixed": {
+        "tp": 538,
+        "fp": 202,
+        "fn": 427,
+        "gt": 965,
+        "positive_images": 494,
+        "fp_on_negative_images": 131
+      }
+    }
+  },
+  "paired_at_0.25": {
+    "both_tp": 571,
+    "both_miss": 148,
+    "direct_only_tp": 193,
+    "mixed_only_tp": 53
+  },
+  "direct_only_reasons": {
+    "no_useful_prediction": 13,
+    "same_class_low_confidence": 159,
+    "person_localization": 21
+  },
+  "category_scenes": {
+    "both_tp": 81,
+    "both_miss": 49,
+    "direct_only_tp": 54,
+    "mixed_only_tp": 22
+  },
+  "reason_scenes": {
+    "no_useful_prediction": 9,
+    "same_class_low_confidence": 42,
+    "person_localization": 8
+  },
+  "size_categories": {
+    "both_tp": {
+      "medium_1-5%": 290,
+      "small_<1%": 150,
+      "large_>=5%": 131
+    },
+    "both_miss": {
+      "small_<1%": 55,
+      "medium_1-5%": 82,
+      "large_>=5%": 11
+    },
+    "direct_only_tp": {
+      "medium_1-5%": 129,
+      "small_<1%": 60,
+      "large_>=5%": 4
+    },
+    "mixed_only_tp": {
+      "medium_1-5%": 25,
+      "small_<1%": 24,
+      "large_>=5%": 4
+    }
+  }
+}

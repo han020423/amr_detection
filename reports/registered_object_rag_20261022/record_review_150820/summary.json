@@ -1,0 +1,99 @@
+{
+  "20261022_150820_bbe455f9": {
+    "frames": 51,
+    "seconds": 52.7,
+    "image_rotation_deg": {
+      "180": 51
+    },
+    "floor_source": {
+      "ransac": 47,
+      "fixed_fallback": 4
+    },
+    "floor_height_m": {
+      "n": 47,
+      "min": 0.295,
+      "median": 0.377,
+      "p90": 0.401,
+      "max": 0.43
+    },
+    "floor_tilt_deg": {
+      "n": 47,
+      "min": 0.144,
+      "median": 0.86,
+      "p90": 2.212,
+      "max": 5.864
+    },
+    "floor_inliers": {
+      "n": 47,
+      "min": 477.0,
+      "median": 1342.0,
+      "p90": 1557.8,
+      "max": 2401.0
+    },
+    "clusters_per_frame": {
+      "n": 51,
+      "min": 4.0,
+      "median": 5.0,
+      "p90": 10.0,
+      "max": 13.0
+    },
+    "merged_into_yolo": 21,
+    "detections_by_class": {
+      "obstacle": 288,
+      "person": 16
+    },
+    "obstacle_nearest_m": {
+      "n": 288,
+      "min": 0.307,
+      "median": 2.068,
+      "p90": 4.226,
+      "max": 5.788
+    },
+    "obstacle_height_top_m": {
+      "n": 309,
+      "min": 0.13,
+      "median": 1.033,
+      "p90": 1.328,
+      "max": 1.8
+    },
+    "kept_points": {
+      "n": 51,
+      "min": 3251.0,
+      "median": 7595.0,
+      "p90": 10409.0,
+      "max": 11718.0
+    },
+    "valid_points": {
+      "n": 51,
+      "min": 12426.0,
+      "median": 14926.0,
+      "p90": 15084.0,
+      "max": 15972.0
+    },
+    "obstacle_ms": {
+      "n": 51,
+      "min": 2.216,
+      "median": 3.659,
+      "p90": 6.522,
+      "max": 8.736
+    },
+    "yolo_ms": {
+      "n": 51,
+      "min": 51.066,
+      "median": 64.151,
+      "p90": 79.603,
+      "max": 103.384
+    },
+    "source_age_ms": {
+      "n": 51,
+      "min": 117.983,
+      "median": 165.932,
+      "p90": 188.507,
+      "max": 195.966
+    },
+    "reproduced": {
+      "same": 51,
+      "frames": 51
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "status": "hailo10h_hef_compiled",
+  "hef_created": true,
+  "requested_hw_arch": "hailo10h",
+  "started_at_utc": "2026-10-06T23:46:13.625526+00:00",
+  "input_har": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_quantized.har",
+  "input_har_sha256": "2eef69a48f6204b50a84cde2d3bbdc0987e860964e8e947e8c5bf65c4695303f",
+  "checkpoint": "/mnt/c/Users/RND-001/prj/amr_detection/runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/weights/epoch22.pt",
+  "checkpoint_sha256": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "dataset": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_coco_synthetic_mixed_v1/data.yaml",
+  "classes": [
+    "AMR",
+    "cart",
+    "forklift",
+    "palletjack",
+    "person"
+  ],
+  "sdk_version": "5.4.0",
+  "input": "640x640 RGB, 0..255; /255 normalization is inside the model",
+  "host_postprocessing": "DFL/grid decoding, sigmoid, NMS, original-image coordinate restoration",
+  "test_images": 2616,
+  "hardware_execution_verified": false,
+  "hardware_fps_measured": false,
+  "actual_hw_arch": "hailo10h",
+  "state_before": "quantized_model",
+  "heads": [
+    {
+      "name": "amr_yolo11s/conv51",
+      "shape_nhwc": [
+        -1,
+        80,
+        80,
+        64
+      ],
+      "stride": 8,
+      "kind": "box_distribution"
+    },
+    {
+      "name": "amr_yolo11s/conv54",
+      "shape_nhwc": [
+        -1,
+        80,
+        80,
+        5
+      ],
+      "stride": 8,
+      "kind": "class_logits"
+    },
+    {
+      "name": "amr_yolo11s/conv62",
+      "shape_nhwc": [
+        -1,
+        40,
+        40,
+        64
+      ],
+      "stride": 16,
+      "kind": "box_distribution"
+    },
+    {
+      "name": "amr_yolo11s/conv65",
+      "shape_nhwc": [
+        -1,
+        40,
+        40,
+        5
+      ],
+      "stride": 16,
+      "kind": "class_logits"
+    },
+    {
+      "name": "amr_yolo11s/conv77",
+      "shape_nhwc": [
+        -1,
+        20,
+        20,
+        64
+      ],
+      "stride": 32,
+      "kind": "box_distribution"
+    },
+    {
+      "name": "amr_yolo11s/conv80",
+      "shape_nhwc": [
+        -1,
+        20,
+        20,
+        5
+      ],
+      "stride": 32,
+      "kind": "class_logits"
+    }
+  ],
+  "pid": 395,
+  "compile_started_at_utc": "2026-10-06T23:46:28.304904+00:00",
+  "hef": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_hailo10h.hef",
+  "hef_bytes": 12652544,
+  "hef_sha256": "0eaf48bb966d358c75a3c4a7b9b04dcff1383737509b2f651a15cb373ddd46a5",
+  "compile_seconds": 565.1,
+  "state_after": "compiled_model",
+  "input_har_unchanged": true,
+  "checkpoint_unchanged": true,
+  "elapsed_seconds": 579.79,
+  "finished_at_utc": "2026-10-06T23:55:53.411974+00:00",
+  "hef_file_verified": true,
+  "hef_verification": {
+    "method": "SDK HefWrapper, SHA-256, payload xxhash3 and protobuf signature",
+    "hef_version": 3,
+    "protobuf_hw_arch": "PROTO__HW_ARCH__HAILO1XH",
+    "network_groups": [
+      {
+        "name": "amr_yolo11s",
+        "contexts": 5,
+        "outputs_order": [
+          "amr_yolo11s/conv51",
+          "amr_yolo11s/conv54",
+          "amr_yolo11s/conv62",
+          "amr_yolo11s/conv65",
+          "amr_yolo11s/conv77",
+          "amr_yolo11s/conv80"
+        ],
+        "compiler_estimated_bottleneck_fps_not_measured": 1080.2110732437118
+      }
+    ],
+    "hardware_execution_verified": false
+  },
+  "verified_at_utc": "2026-10-06T23:56:35.020682+00:00"
+}

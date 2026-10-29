@@ -1,0 +1,17 @@
+dataset,source_class_id,source_class_name,final_class_id,final_class_name,decision,approval_status,reason
+LOCO,3,small_load_carrier,,,배경 처리,사용자 승인 완료 (2026-09-15),최종 탐지 대상이 아니므로 박스를 제거하고 이미지는 다른 객체 학습에 유지
+LOCO,5,forklift,2,forklift,유지,사용자 승인 완료 (2026-09-15),동일 의미
+LOCO,7,pallet,3,pallet,유지,사용자 승인 완료 (2026-09-15),동일 의미
+LOCO,10,stillage,,,배경 처리,사용자 승인 완료 (2026-09-15),cart와 형태·용도가 달라 통합하지 않고 최종 탐지 대상에서 제외
+LOCO,11,pallet_truck,4,palletjack,통합,사용자 승인 완료 (2026-09-15),Addverb palletjack과 동일한 팔레트 운반차 의미
+Addverb Warehouse,0,AMR,0,AMR,유지,사용자 승인 완료 (2026-09-15),최종 탐지 대상
+Addverb Warehouse,1,cart,1,cart,유지,사용자 승인 완료 (2026-09-15),최종 탐지 대상
+Addverb Warehouse,2,forklift,2,forklift,유지,사용자 승인 완료 (2026-09-15),동일 의미
+Addverb Warehouse,3,ladder,,,배경 처리,사용자 승인 완료 (2026-09-15),현장 핵심 탐지 대상이 아니므로 최종 클래스에서 제외
+Addverb Warehouse,4,pallet,3,pallet,유지,사용자 승인 완료 (2026-09-15),동일 의미
+Addverb Warehouse,5,palletjack,4,palletjack,유지,사용자 승인 완료 (2026-09-15),최종 탐지 대상
+Addverb Warehouse,6,person,5,person,유지,사용자 승인 완료 (2026-09-15),최종 탐지 대상
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",door,,,배경 처리,사용자 승인 완료 (2026-09-15),최종 탐지 대상이 아님
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",fixed_object,,,재라벨링 필요,사용자 승인 완료 (2026-09-15),여러 물체 의미가 섞여 있어 자동 매핑 금지
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",moving_object,,,재라벨링 필요,사용자 승인 완료 (2026-09-15),여러 물체 의미가 섞여 있어 자동 매핑 금지
+AI-Hub 로봇 관점 주행 영상,"파일별 상이(1,2,3,4)",person,5,person,유지,사용자 승인 완료 (2026-09-15),동일 의미

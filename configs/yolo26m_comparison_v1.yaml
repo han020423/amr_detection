@@ -1,0 +1,26 @@
+# 최고11s의 실제 학습 args를 재사용하되 YOLO26m COCO부터 별도로 신규 학습.
+# 두 모델 실시간 통합 프로그램과는 별개인5클래스 단일 모델 실험이다.
+baseline_args: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/args.yaml
+baseline_summary: runs/coco_synthetic_mixed_v1/yolo11s_coco_real_synthetic30/fair_summary.json
+dataset_preflight: runs/mosaic_strength_v1/preflight.json
+initial_weight: weights/pretrained/yolo26m.pt
+official_asset: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt
+model_name: yolo26m
+model_family: yolo26
+output: runs/yolo26m_comparison_v1
+run_name: yolo26m_coco_real_synthetic30
+report_dir: reports/yolo26m_comparison_v1
+report_marker: YOLO26M_COMPARISON_V1
+artifact_dir: artifacts/yolo26m_comparison_v1
+baseline_int8: artifacts/openvino_int8_v1/epoch22_int8_openvino_model
+calibration_manifest: artifacts/openvino_int8_v1/quantization_manifest.json
+baseline_cpu_accuracy: reports/pt_openvino_int8_cpu_v2/accuracy/summary.json
+speed_samples: reports/openvino_benchmark_v1.json
+ros_source: artifacts/AMR_IPC_INT8_Test/src/amr_vision
+# 기존 비교처럼 변환 없이 PT 평가까지만 진행. 재승인 전에 INT8을 만들지 않는다.
+defer_int8: true
+preserve_summaries:
+  - runs/yolo11m_comparison_v1/yolo11m_coco_real_synthetic30/fair_summary.json
+  - runs/yolo11m_warmup0_v1/yolo11m_coco_mixed_warmup0_30/fair_summary.json
+preserve_folders:
+  - artifacts/AMR_PT_Depth_Hybrid_Test

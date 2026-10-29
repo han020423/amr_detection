@@ -1,0 +1,178 @@
+# hard-v2보다 장면 밀도를 크게 높인 200장 검증용 설정.
+# 모든 배경/설비/대상은 기존에 검증한 NVIDIA 실제 USD만 사용한다.
+extends: isaac_sdg_hard_v2.yaml
+version: 1
+name: isaac_sdg_ultra_complex
+seed: 73
+
+profiles:
+  pilot_ultra_complex: {frames: 200}
+  production_ultra_complex: {frames: 4200}
+
+output:
+  replicator_raw: data/raw/isaac_sdg_ultra_complex
+  yolo: data/processed/isaac_sdg_ultra_complex
+  audit_fraction: 0.20
+  split_group_size: 5
+  # 복합 메시의 -1 occlusionRatio를 대신해 tight/loose 투영 면적을 비교한다.
+  write_visibility_annotations: true
+
+camera_profiles:
+  robot_front:
+    # 회전 구간의 기둥 뒤를 바라보는 구도를 제외하고 긴 실제 통로만 주행한다.
+    route:
+      - [-11.5, 2.6]
+      - [3.2, 2.6]
+
+scenarios:
+  ultra_cross_traffic:
+    visibility_multiplier: 2.0
+    class_visibility_multiplier: {AMR: 1.0, cart: 1.0, forklift: 1.0, palletjack: 1.0, person: 1.0}
+    class_instance_pool_size: {AMR: 3, cart: 8, forklift: 3, palletjack: 4, person: 5}
+    target_distance_bands_m: [[3.5, 6.5], [6.0, 9.5], [9.0, 13.0]]
+    placement_retry_count: 8
+    camera_relative_packing: true
+    packing_depths_m: [4.5, 5.8, 7.2, 8.8, 10.5, 12.0]
+    packing_bearings_degrees: [-40, -32, -24, -16, -8, 0, 8, 16, 24, 32, 40]
+    minimum_targets_per_frame: 11
+    maximum_targets_per_frame: 14
+    minimum_class_targets_per_frame: {AMR: 1, cart: 3, forklift: 1, palletjack: 1, person: 2}
+    maximum_class_targets_per_frame: {AMR: 2, cart: 5, forklift: 2, palletjack: 3, person: 4}
+    position_jitter_m: 0.45
+    hard_negative_fraction: 0.0
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.7, cart: 0.8, forklift: 1.7, palletjack: 0.8, person: 1.0}
+    target_max_distance_m: 13.0
+    class_target_max_distance_m: {AMR: 11.0, cart: 11.0, forklift: 13.0, palletjack: 11.0, person: 12.0}
+    horizontal_fov_fraction: 1.0
+    inter_object_clearance_m: 0.01
+    maximum_projected_overlap_fraction: 0.88
+    minimum_screen_separation_degrees: 0.05
+    class_collision_radius_m: {AMR: 0.50, cart: 0.55, forklift: 1.40, palletjack: 0.72, person: 0.30}
+    structures: [fixed, normal, stress, complex, dense, clutter_edge]
+
+  ultra_loading_bay:
+    visibility_multiplier: 2.0
+    class_visibility_multiplier: {AMR: 1.0, cart: 1.0, forklift: 1.0, palletjack: 1.0, person: 1.0}
+    class_instance_pool_size: {AMR: 3, cart: 8, forklift: 4, palletjack: 5, person: 5}
+    target_distance_bands_m: [[3.5, 6.5], [6.0, 9.5], [9.0, 13.0]]
+    placement_retry_count: 8
+    camera_relative_packing: true
+    packing_depths_m: [4.5, 5.8, 7.2, 8.8, 10.5, 12.0]
+    packing_bearings_degrees: [-40, -32, -24, -16, -8, 0, 8, 16, 24, 32, 40]
+    minimum_targets_per_frame: 10
+    maximum_targets_per_frame: 14
+    minimum_class_targets_per_frame: {AMR: 1, cart: 3, forklift: 1, palletjack: 2, person: 2}
+    maximum_class_targets_per_frame: {AMR: 2, cart: 5, forklift: 3, palletjack: 4, person: 4}
+    position_jitter_m: 0.50
+    hard_negative_fraction: 0.0
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.7, cart: 0.8, forklift: 1.7, palletjack: 0.8, person: 1.0}
+    target_max_distance_m: 13.0
+    class_target_max_distance_m: {AMR: 11.0, cart: 11.0, forklift: 13.0, palletjack: 11.0, person: 12.0}
+    horizontal_fov_fraction: 1.0
+    inter_object_clearance_m: 0.01
+    maximum_projected_overlap_fraction: 0.90
+    minimum_screen_separation_degrees: 0.05
+    class_collision_radius_m: {AMR: 0.50, cart: 0.55, forklift: 1.40, palletjack: 0.72, person: 0.30}
+    structures: [fixed, normal, stress, complex, dense, ultra_workcell, ultra_loading, clutter_edge, clutter_staging]
+
+  ultra_bottleneck:
+    visibility_multiplier: 2.0
+    class_visibility_multiplier: {AMR: 1.0, cart: 1.0, forklift: 1.0, palletjack: 1.0, person: 1.0}
+    class_instance_pool_size: {AMR: 3, cart: 9, forklift: 3, palletjack: 4, person: 5}
+    target_distance_bands_m: [[3.5, 6.5], [6.0, 9.5], [9.0, 12.0]]
+    placement_retry_count: 8
+    camera_relative_packing: true
+    packing_depths_m: [4.5, 5.8, 7.2, 8.8, 10.5, 11.5]
+    packing_bearings_degrees: [-40, -32, -24, -16, -8, 0, 8, 16, 24, 32, 40]
+    minimum_targets_per_frame: 11
+    maximum_targets_per_frame: 14
+    minimum_class_targets_per_frame: {AMR: 1, cart: 4, forklift: 1, palletjack: 1, person: 2}
+    maximum_class_targets_per_frame: {AMR: 2, cart: 6, forklift: 2, palletjack: 3, person: 4}
+    position_jitter_m: 0.55
+    hard_negative_fraction: 0.0
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.7, cart: 0.8, forklift: 1.7, palletjack: 0.8, person: 1.0}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0, forklift: 12.0, palletjack: 10.0, person: 11.0}
+    horizontal_fov_fraction: 1.0
+    inter_object_clearance_m: 0.0
+    maximum_projected_overlap_fraction: 0.92
+    minimum_screen_separation_degrees: 0.0
+    class_collision_radius_m: {AMR: 0.50, cart: 0.52, forklift: 1.35, palletjack: 0.68, person: 0.28}
+    structures: [fixed, normal, stress, complex, dense, ultra_workcell, ultra_bottleneck, clutter_edge, clutter_staging, clutter_maintenance]
+
+  ultra_lowlight_crowd:
+    visibility_multiplier: 2.0
+    class_visibility_multiplier: {AMR: 1.0, cart: 1.0, forklift: 1.0, palletjack: 1.0, person: 1.0}
+    class_instance_pool_size: {AMR: 3, cart: 8, forklift: 3, palletjack: 4, person: 5}
+    target_distance_bands_m: [[3.5, 6.5], [6.0, 9.5], [9.0, 12.0]]
+    placement_retry_count: 8
+    camera_relative_packing: true
+    packing_depths_m: [4.5, 5.8, 7.2, 8.8, 10.5, 11.5]
+    packing_bearings_degrees: [-40, -32, -24, -16, -8, 0, 8, 16, 24, 32, 40]
+    minimum_targets_per_frame: 10
+    maximum_targets_per_frame: 13
+    minimum_class_targets_per_frame: {AMR: 1, cart: 3, forklift: 1, palletjack: 1, person: 2}
+    maximum_class_targets_per_frame: {AMR: 2, cart: 5, forklift: 2, palletjack: 3, person: 4}
+    position_jitter_m: 0.45
+    hard_negative_fraction: 0.0
+    camera_clearance_m: 0.20
+    class_camera_clearance_m: {AMR: 0.7, cart: 0.8, forklift: 1.7, palletjack: 0.8, person: 1.0}
+    target_max_distance_m: 12.0
+    class_target_max_distance_m: {AMR: 10.0, cart: 10.0, forklift: 12.0, palletjack: 10.0, person: 11.0}
+    horizontal_fov_fraction: 1.0
+    inter_object_clearance_m: 0.01
+    maximum_projected_overlap_fraction: 0.90
+    minimum_screen_separation_degrees: 0.0
+    class_collision_radius_m: {AMR: 0.50, cart: 0.55, forklift: 1.40, palletjack: 0.72, person: 0.30}
+    structures: [fixed, normal, stress, complex, dense, ultra_workcell, ultra_loading, ultra_bottleneck, clutter_edge, clutter_staging, clutter_maintenance]
+    lighting:
+      count: 6
+      dome_intensity: 260.0
+      dome_temperature: 5200.0
+      intensity: [250.0, 4200.0]
+      temperature: [2600.0, 9000.0]
+
+site:
+  # 통로 가장자리뿐 아니라 중앙 적치섬·작업셀·상하차 병목을 실제 USD로 구성한다.
+  additional_structures:
+    - {name: ultra_work_tables_north, group: ultra_workcell, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Deluxe_Packing_Table_A01/sm_table_deluxe_packing_a01_01.usd, count: 3, origin: [-9.0, 4.45, 0.0], spacing: [6.0, 0.0, 0.0], rotation: [0.0, 0.0, 180.0]}
+    - {name: ultra_work_tables_south, group: ultra_workcell, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Deluxe_Packing_Table_A01/sm_table_deluxe_packing_a01_01.usd, count: 3, origin: [-6.0, -3.15, 0.0], spacing: [6.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: ultra_work_cartons_a, group: ultra_workcell, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01.usd, count: 7, origin: [-12.0, 0.65, 0.0], spacing: [3.7, 0.0, 0.0], rotation: [0.0, 0.0, -18.0]}
+    - {name: ultra_work_cartons_d, group: ultra_workcell, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd, count: 7, origin: [-10.5, -2.05, 0.0], spacing: [3.7, 0.0, 0.0], rotation: [0.0, 0.0, 21.0]}
+    - {name: ultra_loading_conveyors, group: ultra_loading, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Conveyor_Belt_A35/sm_conveyor_belt_a35_01.usd, count: 3, origin: [7.8, -3.0, 0.0], spacing: [1.8, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: ultra_loading_pallets, group: ultra_loading, kind: usd_array, usd: /Isaac/Props/Pallet/pallet.usd, count: 5, origin: [7.5, 2.3, 0.0], spacing: [1.1, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: ultra_loading_cartons, group: ultra_loading, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxC_01.usd, count: 5, origin: [7.5, 2.3, 0.18], spacing: [1.1, 0.0, 0.0], rotation: [0.0, 0.0, 6.0]}
+    - {name: ultra_bottleneck_ladders, group: ultra_bottleneck, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Ladder_Rolling_Yellow_A02/sm_ladder_rolling_yellow_a02_01.usd, count: 2, origin: [-3.0, -0.15, 0.0], spacing: [8.0, -2.9, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: ultra_bottleneck_scaffolds, group: ultra_bottleneck, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Rolling_Steel_Scaffold_A01/sm_scaffold_rolling_steel_a01_01.usd, count: 2, origin: [-7.0, -3.45, 0.0], spacing: [8.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: ultra_bottleneck_bins, group: ultra_bottleneck, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Multi_Stream_Recycling_Bin_A01/sm_wasteManagement_recyclingBin_multiStream_a01_01.usd, count: 3, origin: [-11.0, 0.45, 0.0], spacing: [7.0, -0.1, 0.0], rotation: [0.0, 0.0, 180.0]}
+    # 카메라 주행선(y=2.6) 주변 1.5 m 전방 통로는 비우고, 외곽 적치 구역을 실제 USD로 조밀하게 채운다.
+    - {name: clutter_edge_pallets, group: clutter_edge, kind: usd_array, usd: /Isaac/Props/Pallet/pallet.usd, count: 6, origin: [-11.8, 0.55, 0.0], spacing: [4.4, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: clutter_edge_cartons_low, group: clutter_edge, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxB_01.usd, count: 6, origin: [-11.8, 0.55, 0.18], spacing: [4.4, 0.0, 0.0], rotation: [0.0, 0.0, 13.0]}
+    - {name: clutter_edge_cartons_high, group: clutter_edge, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01.usd, count: 5, origin: [-10.95, 0.45, 0.72], spacing: [4.8, 0.0, 0.0], rotation: [0.0, 0.0, -11.0]}
+    - {name: clutter_edge_klt, group: clutter_edge, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 10, origin: [-12.2, -0.25, 0.0], spacing: [2.7, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: clutter_edge_waste_cans, group: clutter_edge, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Metal_Oily_Waste_Can_A01/sm_wasteManagement_oilyWasteCan_metal_a01_01.usd, count: 4, origin: [-12.0, -1.55, 0.0], spacing: [6.2, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: clutter_edge_extinguishers, group: clutter_edge, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Fire_Extinguisher_Stand_A01/sm_fireExtinguisher_stand_a01_01.usd, count: 4, origin: [-9.5, 4.55, 0.0], spacing: [6.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: clutter_staging_pallets, group: clutter_staging, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_02.usd, count: 6, origin: [-10.8, -1.25, 0.0], spacing: [4.1, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: clutter_staging_cartons_low, group: clutter_staging, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxC_01.usd, count: 6, origin: [-10.8, -1.25, 0.18], spacing: [4.1, 0.0, 0.0], rotation: [0.0, 0.0, -17.0]}
+    - {name: clutter_staging_cartons_high, group: clutter_staging, kind: usd_array, usd: /Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd, count: 6, origin: [-10.55, -1.20, 0.72], spacing: [4.1, 0.0, 0.0], rotation: [0.0, 0.0, 9.0]}
+    - {name: clutter_staging_tables, group: clutter_staging, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Deluxe_Packing_Table_A01/sm_table_deluxe_packing_a01_01.usd, count: 3, origin: [-8.5, -2.65, 0.0], spacing: [7.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0]}
+    - {name: clutter_staging_recycling, group: clutter_staging, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Multi_Stream_Recycling_Bin_A01/sm_wasteManagement_recyclingBin_multiStream_a01_01.usd, count: 3, origin: [-12.2, -3.75, 0.0], spacing: [8.0, 0.0, 0.0], rotation: [0.0, 0.0, 180.0]}
+    - {name: clutter_maintenance_ladders, group: clutter_maintenance, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Ladder_Rolling_Yellow_A02/sm_ladder_rolling_yellow_a02_01.usd, count: 3, origin: [-9.0, -0.65, 0.0], spacing: [7.0, -0.15, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: clutter_maintenance_scaffolds, group: clutter_maintenance, kind: usd_array, usd: /Isaac/SimReady/Industrial/Warehouse/Equipment/Rolling_Steel_Scaffold_A01/sm_scaffold_rolling_steel_a01_01.usd, count: 2, origin: [-5.0, -3.65, 0.0], spacing: [8.0, 0.0, 0.0], rotation: [0.0, 0.0, 90.0]}
+    - {name: clutter_maintenance_klt, group: clutter_maintenance, kind: usd_array, usd: /Isaac/Props/KLT_Bin/small_KLT_visual.usd, count: 10, origin: [-12.5, -0.55, 0.0], spacing: [2.8, 0.0, 0.0], rotation: [0.0, 0.0, 22.0]}
+
+conversion:
+  # 한 변 12px 미만이거나, visible tight bbox가 전체 loose bbox의 30% 미만인
+  # 객체는 작은 조각만 보이는 것으로 판단해 학습 라벨에서 제거한다.
+  minimum_bbox_pixels: 12
+  maximum_occlusion_ratio: 0.70
+  minimum_projected_visibility_ratio: 0.30
+  # 심하게 가려진 객체 라벨만 제외하고, 나머지 객체가 충분한 프레임은 유지한다.
+  drop_frames_with_rejected_target_bbox: false
+  maximum_bbox_intersection_over_smaller: 0.94
+  minimum_bbox_count: 8
+  maximum_bbox_count: 16
+  drop_frames_with_excessive_overlap: false

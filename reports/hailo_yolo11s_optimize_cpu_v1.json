@@ -1,0 +1,29 @@
+{
+  "stage": "optimize",
+  "status": "actual_yolo_cpu_quantization_passed",
+  "checked_at_utc": "2026-10-02T04:13:19.476656+00:00",
+  "hef_created": false,
+  "final_calibration_holdout_audit": "passed",
+  "final_holdout_images": 6019,
+  "final_holdout_yaml": [
+    "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet/addverb/data.yaml",
+    "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet/addverb_validation/data.yaml",
+    "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_reviewed_v1/data.yaml",
+    "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_balanced_eval_v3/data.yaml",
+    "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_grouped_split_v3/data.yaml"
+  ],
+  "engine": "cpu",
+  "gpu": null,
+  "sdk_version": "5.4.0",
+  "tf_visible_gpus": [],
+  "model_script": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_quantization.alls",
+  "config_sha256": "9d2b04c90ec9d9bae3693ab721788780e8bb0a1af564fa372b2f70f4365bb969",
+  "calibration_sha256": "49cc256c7ac81f49f47881896b94ca88f3b4936f76750ee03bea0730e0b4102c",
+  "cuda_operations_during_sdk_optimize": {},
+  "quantized_har": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/hailo_yolo11s_v1/amr_yolo11s_quantized.har",
+  "quantized_sha256": "2eef69a48f6204b50a84cde2d3bbdc0987e860964e8e947e8c5bf65c4695303f",
+  "bytes": 190545920,
+  "runner_state": "quantized_model",
+  "quantized": true,
+  "elapsed_seconds": 1876.08
+}

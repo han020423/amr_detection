@@ -1,0 +1,16 @@
+﻿split,class,annotations,images,images_with_any_annotation
+train,AMR,0,3962,1952
+train,cart,3017,3962,1952
+train,forklift,370,3962,1952
+train,palletjack,1952,3962,1952
+train,person,1221,3962,1952
+valid,AMR,0,207,168
+valid,cart,223,207,168
+valid,forklift,36,207,168
+valid,palletjack,168,207,168
+valid,person,168,207,168
+test,AMR,0,230,164
+test,cart,177,230,164
+test,forklift,23,230,164
+test,palletjack,140,230,164
+test,person,221,230,164

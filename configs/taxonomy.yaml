@@ -1,0 +1,34 @@
+# PROJECT_PLAN.md의 초기 9-class 초안을 실제 데이터 검토와 사용자 결정에 따라
+# 2026-09-15 확정한 프로젝트 공통 taxonomy다. 기존 실험의 class ID는 바꾸지
+# 않으며, 이후 새 데이터셋을 만들 때만 이 6-class 순서를 사용한다.
+status: approved_final
+approved_at: 2026-09-15
+
+categories:
+  human:
+    - person
+  mobile_equipment:
+    - forklift
+    - palletjack
+    - cart
+    - AMR
+  logistics_object:
+    - pallet
+
+classes:
+  0: AMR
+  1: cart
+  2: forklift
+  3: pallet
+  4: palletjack
+  5: person
+
+excluded_source_classes:
+  - ladder
+  - small_load_carrier
+  - stillage
+  - door
+
+relabel_required_source_classes:
+  - fixed_object
+  - moving_object

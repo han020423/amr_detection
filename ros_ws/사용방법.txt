@@ -1,0 +1,115 @@
+AMR 객체 인식 - INT8 CPU + 사람 WBF + 깊이 장애물·등록 물체 검색 사용방법
+대상: Ubuntu 24.04 x86_64 / ROS2 Jazzy / Gemini 335L
+
+AMR_IPC_INT8_WBF_Test와 차이
+- 새 기능(모두 기본 off): 깊이 장애물 박스, 등록 물체 검색, /amr/vision/detections 발행, 평가 기록
+- 기능을 켜지 않으면 기존 WBF 전달본과 같은 동작(/amr/vision/objects 그대로)
+- 별도 워크스페이스(~/amr_vision_int8_wbf_rag_ws). 기존 전달본과 동시에 실행하지 마세요.
+
+1. 폴더 놓기 / 2. 최초 설치 (한 번만)
+  홈에 AMR_IPC_INT8_WBF_RAG 폴더 전체 복사 후
+  cd ~/AMR_IPC_INT8_WBF_RAG
+  bash install.sh
+ROS2 Jazzy, 인터넷, sudo 비밀번호 필요. ros-jazzy-vision-msgs, std-srvs, python3-scipy를 추가로 설치합니다.
+
+3. 실행 (모든 PC 같은 명령, 2026-10-28)
+~/.bashrc에 작업공간 source가 있어야 합니다(한 번만, 4번 참고). 각각 새 터미널:
+  (1) 카메라:  ros2 launch amr_vision camera.launch.py
+  (2) amr:     ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=true
+  (3) VLM(설치된 PC만): ros2 launch vlm_bridge ipc.launch.py camera_source:=ros detections_enable:=true
+(1)은 VLM이 설치돼 있으면 VLM 카메라 launch를 그대로 실행하고(ros2 launch vlm_bridge camera.launch.py와 같음),
+VLM이 없으면 같은 값(amr_vision/camera_config.py 복사본)으로 드라이버를 직접 엽니다. 로그 첫 줄에 어느 쪽인지 나옵니다.
+amr에는 start_camera:=true를 붙이지 마세요(카메라를 두 번 열게 됨).
+카메라 해상도·정렬은 VLM 프로젝트 launch/vlm.launch.py의 CAMERA_ARGS에서만 바꿉니다(VLM 쪽과 상의).
+등록 물체 검색(RAG)은 vision.yaml에서 켜져 있습니다(~/rag_test의 DINOv2·갤러리, 기준 0.55). 끄려면 registry_enable:=false.
+
+4. 작업공간 source 등록 (PC마다 한 번)
+  echo 'source <작업공간>/install/setup.bash' >> ~/.bashrc
+  VLM 환경(setup_ipc.sh가 넣은 줄)보다 뒤에 있어야 합니다.
+
+실행 인자(비우면 config/vision.yaml 값)
+  detections_enable:=true     깊이 장애물 + /amr/vision/detections
+  registry_enable:=true       등록 물체 검색(임베딩 모델·registry_threshold 필요)
+  registry_threshold:=0.xx    PoC 기준값. 미설정이면 registry_enable 시작이 거부됩니다
+  registry_max_crops:=4       한 번 비교할 때 자를 장애물 수(기본 vision.yaml)
+  registry_max_rate_hz:=2.0   등록 비교 주기 상한(장애물 발행과 별개)
+  record_enable:=true         평가 기록(~/amr_vision_records)
+  embedding_device:=intel:gpu Intel GPU 임베딩(드라이버 필요). 기본 intel:cpu
+  show_window:=true           화면 확인(주황=미등록 장애물, 보라=등록 물체, 회색=벽)
+범위·voxel·바닥·카메라 높이·주기 등 나머지는 config/vision.yaml에서 바꿉니다.
+
+카메라 방향 (AMR에 카메라를 180° 뒤집어 장착)
+- 카메라 드라이버가 영상을 180° 돌려 정방향으로 발행합니다(컬러·깊이·camera_info 모두).
+  설정: VLM launch/vlm.launch.py의 CAMERA_ARGS와 이 패키지 start_camera에
+  color_format: RGB, color_rotation: 180, depth_rotation: 180. 그래서 vision.yaml은 image_rotation_deg: 0입니다.
+- 컬러가 MJPG면 드라이버가 회전을 조용히 무시합니다(로그에는 "rotation: 180"이 나옴). 반드시 RGB.
+  RGB는 USB 전송량이 많아(약 46MB/s) 카메라를 USB 3에 직접 연결해야 합니다(연장선·USB 2 안 됨).
+- 확인: ros2 topic echo /camera/color/camera_info 의 k에서 cx≈317.6, cy≈239.9면 회전 적용(안 되면 321.4, 239.1).
+- 드라이버 회전을 끄고 뒤집힌 영상을 그대로 받는 경우에만 vision.yaml image_rotation_deg: 180으로 바꿉니다.
+  두 설정을 한쪽만 바꾸면 영상이 두 번 돌거나 안 돌아 바닥·장애물이 틀어집니다.
+카메라 장착값(바닥 높이·각도)은 시작 후 자동으로 추정합니다(obstacle_auto_mount: true).
+- 노드를 켠 뒤 몇 초 동안 앞에 바닥이 보이게 정지해 두세요. 5프레임 중 4프레임 이상 같은 값이 나오면 채택합니다.
+- vision.yaml의 camera_height_m(0.35), camera_pitch_deg(-5.0, 아래로 숙이면 양수)는 탐색 중심이자
+  추정 전·실패 시 쓰는 값입니다. 탐색 범위는 높이 ±0.35m, 각도 ±25°입니다.
+- 확인: ros2 topic echo /amr/vision/status 의 mount_state(ok/pending), mount_height_m, mount_pitch_deg
+- 카메라 각도를 바꾸거나 다시 달았으면(노드 재시작 없이):
+    ros2 service call /amr/vision/floor/recalibrate std_srvs/srv/Trigger
+- 15초 넘게 pending이면 status가 경고(WARN)로 바뀝니다(바닥이 안 보이거나 흔들리는 경우).
+- 리프트로 높이가 바뀌는 것(약 ±15cm 이내)은 매 프레임 바닥 찾기가 따라갑니다(기록으로 확인 필요).
+
+4. 결과 토픽
+  /amr/vision/objects        기존과 같음
+  /amr/vision/detections     vision_msgs/Detection2DArray, RELIABLE depth 5, 최대 10Hz
+    - 같은 프레임의 YOLO + 등록 물체 + 미등록 장애물을 한 번에 발행(없으면 빈 배열)
+    - header = 원본 컬러 영상 header, bbox = 640x480 컬러 픽셀
+    - class_id: person/AMR/cart/forklift/palletjack, registered:<이름>, obstacle
+    - score: YOLO 신뢰도 / 등록 유사도 / 장애물 1.0
+    - pose.position: 카메라 광학 좌표 가장 가까운 점(m), 깊이 없으면 NaN
+    - id: YOLO 추적이면 "t<번호>"(예: t3), 깊이 장애물·등록 물체 추적이면 "o<번호>"(예: o12),
+      둘 다 없으면 "f<프레임 안 번호>"(예: f0). 한 메시지 안에서 겹치지 않음
+    - 등록 물체 이름은 별도 비교 worker(최대 registry_max_rate_hz, 기본 2Hz)가 장애물 추적별로 붙여 기억합니다.
+      장애물 결과는 비교를 기다리지 않고 나가며, 새 장애물은 이름이 붙기까지 비교 1회(약 0.5초+)가 걸립니다.
+      마지막 비교가 registry_label_max_age_s(기본 3초)보다 오래되면 obstacle로 돌아갑니다.
+    - 새 장애물은 3프레임(약 0.3초) 연속 보여야 발행합니다(obstacle_track_confirm_frames). 한두 프레임 잡음 박스 제거.
+      짧은 변 12px 미만 장애물 박스(먼 물체 조각)는 발행하지 않습니다(detections_min_box_px).
+    - 맞닿은 물체(책상 옆 AMR 등)는 화면에서 떨어져 보이면 따로 박스로 나눕니다(obstacle_split_enable).
+      복잡한 장면에서는 의자·모니터가 각자 박스가 되어 박스 수가 늘 수 있습니다. 끄려면 vision.yaml에서 false.
+    - 벽(바닥에 수직인 넓은 평면, 폭 1m·높이 0.8m 이상)은 발행하지 않습니다(화면 회색·기록 walls에만).
+      큰 캐비닛처럼 넓고 평평한 가구도 벽으로 빠질 수 있습니다. 끄려면 vision.yaml obstacle_wall_enable: false
+  /amr/vision/floor_plane    std_msgs/String(JSON), RELIABLE + TRANSIENT_LOCAL, 최대 2Hz (detections_enable일 때)
+    - 바닥 평면: 발행 컬러 영상의 광학 좌표에서 normal·p + d = 바닥 위 높이(m), normal은 위쪽, d = 카메라 높이
+    - camera_k(같은 영상의 K), stamp_ns(평면을 찾은 프레임), source: ransac / prior(직전 유지) / mount(장착값)
+  /amr/vision/registry_info  std_msgs/String(JSON), RELIABLE + TRANSIENT_LOCAL, 갤러리 바뀔 때
+  /amr/vision/status         처리 시간·Hz·장면 오류·갤러리 상태
+확인(같은 환경 터미널): ros2 topic echo /amr/vision/detections
+
+5. 물체 등록 (노드 실행 중이면 자동 반영)
+  source ~/amr_vision_int8_wbf_rag_ws/install/setup.bash
+  ros2 run amr_vision registry_tool add --name blue_tugger --category transport_equipment \
+      --description "blue electric tugger with a driver seat" --images ~/사진폴더/
+  - 이름: 소문자·숫자·_·- (VLM에 registered:<이름>으로 전달)
+  - 분류: transport_equipment / obstacle / fixed_equipment
+  - 설명: VLM 입력용 영어 한 문장
+  - 박스: 생략하면 사진 전체. --box x1,y1,x2,y2(모든 사진) 또는 --boxes 파일.json({"파일명": [x1,y1,x2,y2]})
+  목록: registry_tool list / 삭제: registry_tool remove --name 이름
+  모델 교체 후: registry_tool reindex / 재적용만: registry_tool reload
+갤러리 위치: ~/amr_vision_registry (이 폴더만 복사하면 다른 IPC로 옮길 수 있음)
+  registry_tool은 실행 중인 노드의 갤러리 경로·모델·장치를 먼저 읽어 씁니다(노드가 없으면 vision.yaml).
+  실행할 때 "설정: 실행 중 노드 /amr_vision 기준 / 갤러리 ..." 줄로 어느 갤러리를 고치는지 확인하세요.
+
+6. 부하 기록 (넣기 전후)
+  기능 off로 실행 → ros2 run amr_vision measure_load --seconds 60 --label before --output ~/load_before.json
+  기능 on으로 실행 → ros2 run amr_vision measure_load --seconds 60 --label after --output ~/load_after.json
+  CPU 사용률, YOLO(/objects)·detections Hz, 처리 시간, 온도를 기록합니다.
+
+7. 임베딩 모델
+src/amr_vision/models/embedding/README.txt 형식으로 VLM 프로젝트가 전달한 파일을 넣고 bash install.sh를 다시 실행.
+현재는 비어 있어 registry_enable은 쓸 수 없습니다(detections_enable만 가능).
+
+화면이 안 뜰 때 / 알려진 증상: 기존 WBF 전달본 사용방법과 같음
+  카메라 잠금: rm -f /dev/shm/orbbec_device_lock (카메라 프로그램 모두 끈 뒤)
+
+주의
+- 깊이 장애물은 안전 판정용으로 검증하지 않았습니다. 검정·반사·얇은 물체는 깊이가 없을 수 있습니다.
+- WSL 시험에서 CPU 임베딩을 켜면 YOLO Hz가 떨어졌습니다. IPC에서는 measure_load로 꼭 확인하세요.
+- 실제 IPC 속도·발열·장시간 안정성은 미확인입니다. 주행을 멈춘 상태에서 시험하세요.

@@ -1,0 +1,38 @@
+{
+  "data": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\data.yaml",
+  "initial_weight": "C:\\Users\\RND-001\\prj\\amr_detection\\weights\\pretrained\\yolo11s.pt",
+  "initial_weight_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "classes": [
+    "door",
+    "fixed_object",
+    "moving_object",
+    "person"
+  ],
+  "split_counts": {
+    "train": {
+      "images": 25158,
+      "bboxes": 122084,
+      "empty_images": 525
+    },
+    "valid": {
+      "images": 3606,
+      "bboxes": 17859,
+      "empty_images": 10
+    },
+    "test": {
+      "images": 3656,
+      "bboxes": 21548,
+      "empty_images": 63
+    }
+  },
+  "epochs": 30,
+  "imgsz": 640,
+  "batch": 32,
+  "patience": 30,
+  "workers": 4,
+  "seed": 42,
+  "original_label_audit": "C:\\Users\\RND-001\\prj\\amr_detection\\reports\\aihub_original_20261007_audit.json",
+  "selection": "best Validation mAP@50-95; Test evaluated only after training",
+  "save_period": -1,
+  "run_dir": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\e5_aihub\\yolo11s_aihub_original_20261007_30"
+}

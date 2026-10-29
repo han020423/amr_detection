@@ -1,0 +1,32 @@
+{
+  "dolly": {
+    "images": 34907,
+    "boxes": 137767,
+    "selected": 10
+  },
+  "trolley": {
+    "images": 0,
+    "boxes": 0,
+    "selected": 0
+  },
+  "tugger_cart": {
+    "images": 0,
+    "boxes": 0,
+    "selected": 0
+  },
+  "jack": {
+    "images": 23650,
+    "boxes": 30152,
+    "selected": 10
+  },
+  "electrical_jack": {
+    "images": 11297,
+    "boxes": 11569,
+    "selected": 10
+  },
+  "forklift": {
+    "images": 23913,
+    "boxes": 24805,
+    "selected": 10
+  }
+}
