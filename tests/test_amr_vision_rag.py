@@ -17,7 +17,8 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "artifacts/AMR_IPC_INT8_WBF_RAG/src/amr_vision"))
+# 2026-10-29 Git 전환 후 코드 원본은 ros_ws(artifacts 전달본은 Git 제외).
+sys.path.insert(0, str(ROOT / "ros_ws/src/amr_vision"))
 from amr_vision import obstacles, orientation, registry, scene  # noqa: E402
 from amr_vision.obstacle_tracks import ObstacleTracker, RegistryLabels  # noqa: E402
 from amr_vision.embedding import crop_box  # noqa: E402
@@ -271,6 +272,47 @@ def yolo_item(box,name="cart", conf=0.9, track=7, z=None):
                 depth=dict(z_m=z, status="roi_estimate" if z else "insufficient_depth"))
 
 
+class DepthEstimateTests(unittest.TestCase):
+    """YOLO 박스 거리(legacy_core.estimate_depth): 섞임→가까운 층, 작은 먼 박스, 카메라 최소 거리 이내."""
+
+    def setUp(self):
+        from types import SimpleNamespace
+        from amr_vision import legacy_core
+        self.core = legacy_core
+        self.args = SimpleNamespace(min_depth=0.3, max_depth=20.0, roi_fraction=0.4)
+
+    def test_mixed_depth_uses_near_layer(self):
+        depth = np.full((480, 640), 3.0, np.float32)
+        depth[100:400, 200:440:2] = 0.6  # 사람 몸(0.6m) 사이로 배경(3m)이 줄무늬로 보임
+        result = self.core.estimate_depth(depth, (200, 100, 440, 400), self.args)
+        self.assertEqual(result["status"], "roi_near")
+        self.assertAlmostEqual(result["z_m"], 0.6, places=3)
+
+    def test_small_far_box_measured(self):
+        depth = np.zeros((480, 640), np.float32)
+        depth[50:67, 300:310] = 7.4  # 10×17px 먼 사람: ROI 4×6 = 24칸 미만이어도 유효 비율로 잰다
+        result = self.core.estimate_depth(depth, (300, 50, 310, 67), self.args)
+        self.assertEqual(result["status"], "roi_estimate")
+        self.assertAlmostEqual(result["z_m"], 7.4, places=3)
+
+    def test_too_close_reports_min_depth(self):
+        depth = np.full((480, 640), 2.0, np.float32)
+        depth[40:470, 150:560] = 0.0          # 렌즈 바로 앞 물체: 깊이 없음
+        depth[300:305, 300:305] = 0.25        # 최소 거리 안쪽 값 몇 개
+        result = self.core.estimate_depth(depth, (150, 40, 560, 470), self.args)
+        self.assertEqual(result["status"], "too_close")
+        self.assertEqual(result["z_m"], 0.3)
+        self.assertEqual(self.core.z_label(result), "Z<0.3m")
+
+    def test_far_dark_object_not_too_close(self):
+        depth = np.zeros((480, 640), np.float32)
+        depth[60:80, 300:320] = 1.6           # 검은 옷 사람(1.6m): 얼굴 일부만 깊이
+        result = self.core.estimate_depth(depth, (150, 40, 560, 470), self.args)
+        self.assertEqual(result["status"], "insufficient_depth")
+        self.assertIsNone(result["z_m"])
+        self.assertEqual(self.core.z_label(result), "Z:N/A")
+
+
 class SceneTests(unittest.TestCase):
     def setUp(self):
         self.clusters = [
@@ -293,6 +335,15 @@ class SceneTests(unittest.TestCase):
         same = scene.detection_ids([dict(track_id=1), dict(track_id=None)])
         self.assertEqual(same, ["t1", "f1"])
         self.assertEqual(len(set(same)), 2)
+
+    def test_too_close_wins_over_obstacle_behind(self):
+        item = yolo_item([90, 90, 210, 310])
+        item["depth"] = dict(z_m=0.3, status="too_close")
+        near = dict(item, depth=dict(z_m=0.62, status="roi_near"), box_xyxy=[395, 195, 455, 265])
+        yolo, _ = scene.merge([item, dict(near, box_xyxy=[500, 50, 600, 100])], self.clusters, K, 0.5)
+        self.assertEqual(yolo[0]["position_source"], "too_close")
+        self.assertAlmostEqual(yolo[0]["position"][2], 0.3)
+        self.assertEqual(yolo[1]["position_source"], "roi_near")
 
     def test_small_overlap_not_merged_and_no_depth_is_nan(self):
         items = [yolo_item([190, 290, 260, 330], z=None)]

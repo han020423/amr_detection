@@ -23,6 +23,16 @@ def depth_colormap(depth_m, args):
     return colored, valid
 
 
+def z_label(depth):
+    """화면 거리 글자. near: 앞뒤 섞여 가까운 층 값, obs: 겹친 깊이 장애물의 가장 가까운 점, Z<0.3m: 카메라 최소 거리 이내."""
+    z, status = depth["z_m"], depth.get("status")
+    if z is None:
+        return "Z:N/A"
+    if status == "too_close":
+        return f"Z<{z:.1f}m"
+    return f"Z~{z:.2f}m" + {"roi_near": " near", "obstacle_nearest": " obs"}.get(status, "")
+
+
 def draw_frame(color, depth_m, detections, reference, args, overlay=False):
     """표본 ROI를 RGB/Depth 양쪽에 그려 실제 측정 위치를 확인할 수 있게 한다."""
     colored, valid = depth_colormap(depth_m, args)
@@ -35,7 +45,7 @@ def draw_frame(color, depth_m, detections, reference, args, overlay=False):
         roi, z = item["depth"]["roi_xyxy"], item["depth"]["z_m"]
         identity = f" ID:{item['track_id']}" if item.get("track_id") is not None else (
             " ID:pending" if item.get("track_status") == "pending" else "")
-        label = f"{item['class_name']}{identity} {item['confidence']:.2f} | " + (f"Z~{z:.2f}m" if z is not None else "Z:N/A")
+        label = f"{item['class_name']}{identity} {item['confidence']:.2f} | " + z_label(item["depth"])
         tint = (0, 230, 0) if z is not None else (0, 180, 255)
         for canvas in (left, colored):
             # 관측된 현재 객체에만 이전 중심점 선을 그린다. 예측 위치/미탐 박스는 표시하지 않는다.
@@ -190,9 +200,12 @@ def estimate_depth(depth_m, box, args):
     """박스 중앙 ROI의 유효 깊이 중앙값. 객체 표면임을 보장하는 값은 아니다.
 
     최소값은 단일 노이즈/앞쪽 가림에 끌리고 전체 박스 중앙값은 배경/바닥이 섞인다.
-    중앙40%를 사용하고 표본20개·유효40%를 요구한다. IQR(중앙50% 깊이 폭)이
-    max(15cm, 중앙값10%)보다 크면 혼합 깊이로 보류한다. 모두 PoC 휴리스틱이다.
-    이는 검증된 센서 정확도/신뢰도 기준이 아니며 배경만 일관되면 구분할 수 없다.
+    중앙40%를 사용하고 유효40%(표본 4개 이상)를 요구한다. 모두 PoC 휴리스틱이다.
+    status: roi_estimate(중앙값) / roi_near(IQR이 max(15cm, 중앙값10%)보다 커서 앞뒤가 섞임 →
+    가까운 층인 하위 25% 값, 사람 팔·다리 사이로 배경이 보이는 경우) / too_close(큰 박스인데 깊이가 거의 없거나
+    최소 거리 근처 → 카메라 최소 거리(min_depth, 0.3m) 이내로 보고 z=min_depth) /
+    insufficient_depth·too_small(거리 없음).
+    2026-10-29 노트북 기록 YOLO 700개: 거리 없음 56 → 섞임 16·작은 먼 박스 2·너무 가까움 27 채움.
     """
     height, width = depth_m.shape
     x1, y1, x2, y2 = map(float, box)
@@ -211,17 +224,40 @@ def estimate_depth(depth_m, box, args):
     roi = depth_m[ry1:ry2, rx1:rx2]
     valid = roi[np.isfinite(roi) & (roi >= args.min_depth) & (roi <= args.max_depth)]
     record.update(valid_fraction=float(valid.size / roi.size), valid_pixels=int(valid.size))
-    if valid.size < 20 or record["valid_fraction"] < 0.4:
-        record["status"] = "insufficient_depth"
+    if valid.size < 4 or record["valid_fraction"] < 0.4:
+        record["status"] = "too_close" if too_close(depth_m, (x1, y1, x2, y2), args) else "insufficient_depth"
+        if record["status"] == "too_close":
+            record["z_m"] = float(args.min_depth)
         return record
     q25, median, q75 = np.percentile(valid, [25, 50, 75])
     iqr = float(q75 - q25)
     record["iqr_m"] = iqr
     if iqr > max(0.15, float(median) * 0.1):
-        record["status"] = "mixed_depth"
+        record.update(z_m=float(q25), status="roi_near")
         return record
     record.update(z_m=float(median), status="roi_estimate")
     return record
+
+
+def too_close(depth_m, box, args):
+    """카메라 바로 앞이라 깊이가 안 나오는 경우: 화면 25% 이상 큰 박스, 박스 80% 영역에 유효 깊이 20% 미만,
+    박스 전체에 남은 깊이(0 초과)가 아예 없거나 하위 25%가 0.4m 이하(최소 거리 근처 값이 많음).
+    가장자리 배경 때문에 중앙값은 멀게 나오므로 하위 25%를 본다. 멀리 있는 검은 물체는 최소 거리 근처 값이 없어 제외된다."""
+    height, width = depth_m.shape
+    x1, y1, x2, y2 = box
+    if (x2 - x1) * (y2 - y1) < 0.25 * width * height:
+        return False
+    cx, cy, hw, hh = (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) * 0.4, (y2 - y1) * 0.4
+    region = depth_m[max(0, int(cy - hh)):min(height, int(cy + hh)), max(0, int(cx - hw)):min(width, int(cx + hw))]
+    if region.size == 0:
+        return False
+    finite = region[np.isfinite(region)]
+    usable = finite[(finite >= args.min_depth) & (finite <= args.max_depth)]
+    if usable.size / region.size >= 0.2:
+        return False
+    whole = depth_m[max(0, int(y1)):min(height, int(y2)), max(0, int(x1)):min(width, int(x2))]
+    positive = whole[np.isfinite(whole) & (whole > 0)]
+    return positive.size == 0 or float(np.percentile(positive, 25)) <= 0.4
 
 
 

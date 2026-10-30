@@ -46,12 +46,15 @@ def merge(items, clusters, k, merge_min_overlap):
             merged[best].append(cluster)
     yolo, obstacles = [], []
     for index, item in enumerate(items):
-        if merged[index]:
+        # 카메라 최소 거리 이내(too_close)면 겹친 장애물(가린 물체 뒤 배경일 수 있음)보다 0.3m를 쓴다.
+        if merged[index] and item["depth"].get("status") != "too_close":
             nearest = min(merged[index], key=lambda c: c["nearest_m"])
             position, source = list(nearest["nearest_xyz"]), "obstacle_nearest"
         else:
             point = roi_point(item, k)
-            position, source = (point, "roi_median") if point is not None else (list(NAN3), "none")
+            # roi_median: 중앙값 / roi_near: 앞뒤 섞여 가까운 층 / too_close: 카메라 최소 거리(0.3m) 이내
+            kind = {"roi_near": "roi_near", "too_close": "too_close"}.get(item["depth"].get("status"), "roi_median")
+            position, source = (point, kind) if point is not None else (list(NAN3), "none")
         yolo.append(dict(kind="yolo", class_id=item["class_name"], score=float(item["confidence"]),
                          box_xyxy=[float(v) for v in item["box_xyxy"]], track_id=item["track_id"],
                          position=position, position_source=source, merged_clusters=len(merged[index])))

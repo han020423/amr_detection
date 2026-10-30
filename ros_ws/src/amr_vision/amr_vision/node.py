@@ -242,7 +242,7 @@ class VisionNode(Node):
         """장면 worker·등록 갤러리·기록 writer 준비. detections_enable=false면 아무것도 만들지 않는다."""
         s = self.settings
         self.scene_condition = threading.Condition()
-        self.scene_packet, self.scene_preview = None, None
+        self.scene_packet, self.scene_preview, self.scene_yolo = None, None, None
         self.scene_stats = dict(detections_published=0, detections_stale=0, detections_stale_last_age_ms=0., scene_errors=0, scene_ms=0.,
                                 obstacle_ms=0., embedding_ms=0., clusters_last=0, walls_last=0, floor_source_last="",
                                 obstacles_small_last=0, obstacles_tentative_last=0,
@@ -536,6 +536,9 @@ class VisionNode(Node):
         self.detections_pub.publish(self.detections_message(header, entries, width, height, self.rotation))
         stats["detections_published"] += 1
         # 벽은 발행하지 않고 화면·기록에만 남긴다.
+        # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
+        self.scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
+                                       for e in entries if e["kind"] == "yolo"])
         self.scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
                               [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
                               obstacle.get("wall_pixels"), obstacle.get("floor_pixels"))
@@ -792,6 +795,23 @@ class VisionNode(Node):
         for item, source in zip(items, kept):
             item["detector_source"] = source
 
+    def with_scene_distance(self, items, frame_stamp_ns):
+        """화면용 복사본: YOLO 박스 거리를 장면 처리에서 발행한 거리(Z 성분·출처)로 바꾼다(화면 = 발행).
+        장면 결과가 0.3초 안 프레임일 때만, 같은 추적 ID(없으면 같은 박스)로 맞춘다. 못 맞추면 ROI 값 그대로."""
+        scene = self.scene_yolo
+        if scene is None or abs(scene[0] - frame_stamp_ns) > 300_000_000:
+            return items
+        shown = []
+        for item in items:
+            match = None
+            for track_id, box, position, source in scene[1]:
+                same = track_id == item["track_id"] if item["track_id"] is not None else                     all(abs(a - b) < 0.5 for a, b in zip(box, item["box_xyxy"]))
+                if same and position[2] is not None and math.isfinite(position[2]):
+                    match = (position[2], source)
+                    break
+            shown.append(dict(item, depth=dict(item["depth"], z_m=match[0], status=match[1])) if match else item)
+        return shown
+
     @staticmethod
     def labeled(items):
         """화면용 복사본에만 사람 출처를 붙인다. 예: person[FT+COCO], person[COCO]."""
@@ -811,8 +831,7 @@ class VisionNode(Node):
                 cv2.polylines(canvas, [np.asarray(points, dtype=np.int32).reshape(-1,1,2)], False, (0,220,0), 1)
             x1,y1,x2,y2 = [round(v) for v in item["box_xyxy"]]
             cv2.rectangle(canvas, (x1,y1), (x2,y2), (0,220,0), 2)
-            z = item["depth"]["z_m"]
-            text = f"{item['class_name']} ID:{item['track_id']} {item['confidence']:.2f} Z:" + (f"{z:.2f}m" if z is not None else "N/A")
+            text = f"{item['class_name']} ID:{item['track_id']} {item['confidence']:.2f} " + core.z_label(item["depth"])
             cv2.putText(canvas, text, (x1,max(16,y1-4)), cv2.FONT_HERSHEY_SIMPLEX,.45,(0,220,0),1)
         msg = self.bridge.cv2_to_imgmsg(canvas, encoding="bgr8")
         msg.header = deepcopy(header)
@@ -842,7 +861,8 @@ class VisionNode(Node):
                 self.preview_shown += 1
                 self.preview_times = (self.preview_times+[now])[-30:]
             fps = (len(self.preview_times)-1)/(self.preview_times[-1]-self.preview_times[0]) if len(self.preview_times)>1 else 0.
-            canvas = core.draw_frame(color, depth, self.labeled(items), reference, self.args, self.preview_overlay)
+            shown = self.with_scene_distance(items, stamp_ns(message.header.stamp)) if self.settings["detections_enable"] else items
+            canvas = core.draw_frame(color, depth, self.labeled(shown), reference, self.args, self.preview_overlay)
             if self.settings["detections_enable"]:
                 self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1])
             mode ="person WBF" if self.settings["person_fusion"] == "wbf" else "single"
