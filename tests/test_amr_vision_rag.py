@@ -107,6 +107,31 @@ class ObstacleTests(unittest.TestCase):
         self.assertEqual(len(found["clusters"]), 1, found["clusters"])
         self.assertAlmostEqual(found["clusters"][0]["nearest_xyz"][2], 2.0, delta=0.02)
 
+    def test_wall_box_for_topic(self):
+        # /amr/vision/walls용 벽 방향 3D 상자: 벽 점은 상자 안, 앞 상자(장애물)는 밖, 축은 직교·법선은 옆(x).
+        depth = render(wall_x=0.8, pitch_deg=5.0)
+        config = obstacles.ObstacleConfig(stride=2, camera_pitch_deg=5.0, wall_enable=True).validate()
+        found = obstacles.detect_obstacles(depth, K, config, debug=True)
+        box = found["walls"][0]["box_optical"]
+        axes, center, half = np.array(box["axes"]), np.array(box["center"]), np.array(box["size"]) / 2
+        np.testing.assert_allclose(axes @ axes.T, np.eye(3), atol=1e-9)
+        self.assertGreater(abs(axes[2][0]), 0.98)          # 법선 = 광학 x
+        self.assertGreater(box["size"][1], 0.8)             # 높이
+        points, _, _ = obstacles.back_project(depth, K, config.stride)
+        inside = lambda p: np.all(np.abs((p - center) @ axes.T) <= half + 1e-6, axis=-1)
+        wall_points = points[found["debug"]["wall"] >= 0]
+        self.assertTrue(inside(wall_points).all())
+        self.assertFalse(inside(np.array(found["clusters"][0]["nearest_xyz"])))  # 앞 2m 상자는 벽 아님
+        # 쿼터니언: 상자 좌표 → 광학 좌표 회전이 axes와 같아야 한다(180° 원본 변환 포함)
+        for rotation in (0, 180):
+            rot_axes = np.array(orientation.axes_to_source(box["axes"], rotation))
+            x, y, z, w = orientation.quaternion_from_axes(rot_axes)
+            m = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                          [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                          [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+            np.testing.assert_allclose(m, rot_axes.T, atol=1e-9)
+            self.assertAlmostEqual(x * x + y * y + z * z + w * w, 1.0, places=9)
+
     def test_wide_low_box_is_not_wall(self):
         # 폭 1.6m·높이 0.5m 상자 앞면: 넓어도 높이 폭 0.8m 미만이라 벽이 아니다.
         depth = render(box=(-0.8, 0.8, 2.0, 0.5))

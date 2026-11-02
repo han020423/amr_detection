@@ -354,6 +354,27 @@ def find_walls(centers, above, up, config, rng):
     return wall_id, walls
 
 
+def wall_box(points, normal, up, min_thickness_m=0.02):
+    """벽 점들(광학 좌표)을 감싸는 벽 방향 3D 상자. 축: x = 벽 가로, y = 위쪽, z = 벽 법선(모두 광학 좌표 단위벡터).
+
+    반환 dict(center=[3], axes=[[3]×3](행 = 상자 x·y·z축), size=[가로, 높이, 두께]).
+    광학 좌표 점 p가 벽 상자 안: |axes·(p - center)| ≤ size/2. 두께는 벽 평면에서 흡수한 범위(wall_absorb_m)만큼.
+    """
+    n = np.asarray(normal, float); n /= np.linalg.norm(n)
+    y = np.asarray(up, float) - float(np.dot(up, n)) * n
+    y /= np.linalg.norm(y)
+    x = np.cross(y, n)
+    axes = np.stack([x, y, n])
+    pts = np.asarray(points, float)
+    coords = pts @ axes.T
+    low, high = coords.min(0), coords.max(0)
+    size = high - low
+    size[2] = max(size[2], min_thickness_m)
+    center = axes.T @ ((low + high) / 2)
+    return dict(center=[float(c) for c in center], axes=[[float(c) for c in row] for row in axes],
+                size=[float(c) for c in size])
+
+
 def split_touching(points, u, v, cell, group, shape, config, fx, first_new_id):
     """voxel 덩어리(group, 1부터; 0 = 덩어리 아님)를 맞닿은 물체 단위로 나눈다. 반환: (새 무리 번호, 나눈 덩어리 수).
     first_new_id: 나눈 조각에 붙일 첫 번호. 기존 덩어리 번호(크기 미달로 버린 것 포함)와 겹치지 않아야 한다.
@@ -505,11 +526,12 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
             kept_index = np.nonzero(keep)[0]
             point_wall[kept_index] = voxel_wall[linear]
             distances_all = np.linalg.norm(points, axis=1)
+            up_optical = rotation.T @ np.asarray(up, float)
             for number, wall in enumerate(found):
                 index = np.nonzero(point_wall == number)[0]
                 wu, wv = u[index], v[index]
                 nearest = index[int(np.argmin(distances_all[index]))]
-                walls.append(dict(
+                walls.append(dict(box_optical=wall_box(points[index], rotation.T @ np.asarray(wall["normal"], float), up_optical),
                     box_xyxy=[float(wu.min()), float(wv.min()),
                               float(min(width, wu.max() + config.stride)), float(min(height, wv.max() + config.stride))],
                     nearest_xyz=[float(x) for x in points[nearest]], nearest_m=float(distances_all[nearest]),

@@ -123,6 +123,11 @@ amr_vision:
     floor_plane_topic: /amr/vision/floor_plane
     floor_plane_max_rate_hz: 2.0        # 0이면 발행 안 함
 
+    # 벽 발행(2026-11-02 VLM 요청: Jetson 물체 나누기에서 벽 조각 거르기). detections_enable·obstacle_wall_enable일 때만.
+    # vision_msgs/Detection3DArray, header = detections와 같음, 벽마다 원본 광학 좌표 벽 방향 3D 상자(class_id wall). 벽이 없으면 빈 배열.
+    walls_enable: true
+    walls_topic: /amr/vision/walls
+
     # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
     # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.
     # 시험값: DINOv2 + 이 카메라 사진 갤러리, 기준 0.55(노트북 실측 재현율 85%·정밀도 67%). 각 PC ~/rag_test에 둔다.

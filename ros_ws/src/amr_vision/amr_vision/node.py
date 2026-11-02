@@ -36,7 +36,7 @@ from sensor_msgs.msg import Image, CameraInfo
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
-from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
+from vision_msgs.msg import Detection2D, Detection2DArray, Detection3D, Detection3DArray, ObjectHypothesisWithPose
 from cv_bridge import CvBridge
 from ultralytics import YOLO
 from amr_vision_msgs.msg import TrackedObject, TrackedObjectArray
@@ -88,6 +88,7 @@ SCENE_DEFAULTS = dict(
     registry_info_topic="/amr/vision/registry_info", registry_reload_service="/amr/vision/registry/reload",
     # 바닥 평면 발행(std_msgs/String JSON, 발행 컬러 영상의 광학 좌표). 0이면 발행 안 함.
     floor_plane_topic="/amr/vision/floor_plane", floor_plane_max_rate_hz=2.,
+    walls_enable=True, walls_topic="/amr/vision/walls",
     embedding_model_path="", embedding_device="intel:cpu", embedding_num_threads=2,
     record_enable=False, record_dir="~/amr_vision_records", record_max_rate_hz=1.)
 
@@ -273,6 +274,10 @@ class VisionNode(Node):
         self.detections_pub = self.create_publisher(Detection2DArray, s["detections_topic"], QoSProfile(
             depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST))
+        # 벽(2026-11-02 VLM 요청: Jetson 물체 나누기에서 벽 조각 거르기). detections와 같은 header·QoS, 벽이 없어도 빈 배열.
+        self.walls_pub = self.create_publisher(Detection3DArray, s["walls_topic"], QoSProfile(
+            depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST)) if s["walls_enable"] else None
         # 바닥 평면(VLM 주행 영역 칠하기용, 2026-10-27 VLM 요청). 늦게 시작한 구독자도 마지막 값을 받게 TRANSIENT_LOCAL.
         self.floor_plane_pub = self.create_publisher(String, s["floor_plane_topic"], QoSProfile(
             depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -535,6 +540,8 @@ class VisionNode(Node):
         height, width = packet["color"].shape[:2]
         self.detections_pub.publish(self.detections_message(header, entries, width, height, self.rotation))
         stats["detections_published"] += 1
+        if self.walls_pub is not None:
+            self.walls_pub.publish(self.walls_message(header, obstacle["walls"], self.rotation))
         # 벽은 발행하지 않고 화면·기록에만 남긴다.
         # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
         self.scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
@@ -639,6 +646,30 @@ class VisionNode(Node):
         return response
 
     @staticmethod
+    def walls_message(header, walls, rotation):
+        """/amr/vision/walls 규격(vision_msgs/Detection3DArray). header는 원본 컬러 영상(= detections와 같은 stamp).
+
+        벽마다 Detection3D: id "w<번호>", class_id "wall", score = 채움 비율, bbox = 원본 광학 좌표(m)의 벽 방향 상자
+        (center.orientation: 상자 x = 벽 가로, y = 위쪽, z = 벽 법선). 광학 좌표 점 p가 벽:
+        상자 좌표 q = Rᵀ·(p - center)에서 |q| ≤ size/2. 두께(size.z)는 벽 평면 ±wall_absorb_m 안 점까지.
+        """
+        message = Detection3DArray(header=deepcopy(header))
+        for number, wall in enumerate(walls):
+            box = wall["box_optical"]
+            detection = Detection3D(header=deepcopy(header), id=f"w{number}")
+            center = orientation.point_to_source(box["center"], rotation)
+            qx, qy, qz, qw = orientation.quaternion_from_axes(orientation.axes_to_source(box["axes"], rotation))
+            pose = detection.bbox.center
+            pose.position.x, pose.position.y, pose.position.z = center
+            pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = qx, qy, qz, qw
+            detection.bbox.size.x, detection.bbox.size.y, detection.bbox.size.z = box["size"]
+            result = ObjectHypothesisWithPose()
+            result.hypothesis.class_id, result.hypothesis.score = "wall", float(wall["fill"])
+            detection.results.append(result)
+            message.detections.append(detection)
+        return message
+
+    @staticmethod
     def detections_message(header, entries, width, height, rotation):
         """/amr/vision/detections 규격. header·bbox는 원본 컬러 영상 기준, 위치는 원본 광학 좌표(m).
 
@@ -688,7 +719,7 @@ class VisionNode(Node):
             floor=obstacle["floor"], floor_prior=obstacle["floor_prior"],
             obstacle_stats=obstacle["stats"],
             clusters=obstacle["clusters"],
-            walls=obstacle["walls"],  # 발행하지 않은 벽(박스·폭·높이·법선)
+            walls=obstacle["walls"],  # 벽(박스·폭·높이·법선·광학 3D 상자). /amr/vision/walls로도 발행(walls_enable)
             yolo=[dict(class_name=i["class_name"], confidence=i["confidence"], box_xyxy=i["box_xyxy"],
                        track_id=i["track_id"], depth_z_m=i["depth"]["z_m"], depth_status=i["depth"]["status"])
                   for i in packet["items"]],

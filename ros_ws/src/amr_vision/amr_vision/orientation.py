@@ -43,3 +43,23 @@ def point_to_source(point, rotation):
     """내부 광학 좌표 점 → 원본 광학 좌표 점(NaN은 그대로)."""
     x, y, z = (float(v) for v in point)
     return [-x, -y, z] if rotation == 180 else [x, y, z]
+
+
+def axes_to_source(axes, rotation):
+    """내부 광학 좌표 단위벡터 목록(행) → 원본 광학 좌표. 점과 같은 변환(180°: x·y 부호 반전)."""
+    return [point_to_source(axis, rotation) for axis in axes]
+
+
+def quaternion_from_axes(axes):
+    """상자 축(행 = 상자 x·y·z축의 광학 좌표 단위벡터) → 상자 좌표→광학 좌표 회전 쿼터니언 (x, y, z, w)."""
+    m = [[axes[col][row] for col in range(3)] for row in range(3)]  # 열 = 상자 축
+    trace = m[0][0] + m[1][1] + m[2][2]
+    if trace > 0:
+        s = 2.0 * (trace + 1.0) ** 0.5
+        return ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, 0.25 * s)
+    i = max(range(3), key=lambda k: m[k][k])
+    j, k = (i + 1) % 3, (i + 2) % 3
+    s = 2.0 * (1.0 + m[i][i] - m[j][j] - m[k][k]) ** 0.5
+    q = [0.0, 0.0, 0.0, (m[k][j] - m[j][k]) / s]
+    q[i], q[j], q[k] = 0.25 * s, (m[j][i] + m[i][j]) / s, (m[k][i] + m[i][k]) / s
+    return tuple(q)
