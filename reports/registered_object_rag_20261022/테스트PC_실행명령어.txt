@@ -1,5 +1,5 @@
 테스트 PC(192.168.0.14) + 젯슨(192.168.0.26) 실행 명령어
-객체탐지(깊이 장애물 + 등록 물체 RAG) + VLM v2 통합 / 2026-10-28
+객체탐지(깊이 장애물 + 등록 물체 RAG) + VLM v2 통합 / 2026-10-30
 (이전 판: 실행명령어.txt.bak_20261028)
 
 주소
@@ -10,6 +10,12 @@
   - 카메라: ros2 launch amr_vision camera.launch.py
     (VLM이 설치된 이 PC에서는 VLM 카메라 launch를 그대로 실행 = 예전 ros2 launch vlm_bridge camera.launch.py와 같음)
   - 등록 물체 검색(RAG) 기본 켬: ~/rag_test(DINOv2 + 갤러리 our_amr·black_chair·kiosk), 기준 0.55
+
+
+코드 위치(2026-10-30부터 Git으로 통일): ~/Desktop/amr/amr_detection/ros_ws
+  작업공간 ~/Desktop/amr/amr_vision_int8_wbf_rag_ws/src가 이 폴더를 가리킵니다(예전 AMR_IPC_INT8_WBF_RAG는 안 씀).
+  새 버전 받기(amr 끈 상태에서):
+cd ~/Desktop/amr/amr_detection && git pull && cd ~/Desktop/amr/amr_vision_int8_wbf_rag_ws && python3 -m colcon build --symlink-install --packages-select amr_vision_msgs amr_vision
 
 
 [0] 처음 한 번만 - amr 작업공간을 터미널에 자동 등록
@@ -42,7 +48,8 @@ ros2 launch amr_vision camera.launch.py
 [3] 테스트 PC 터미널 2 - amr (깊이 장애물 + RAG, 화면 표시)
 ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=true
 
-  - 화면: 바닥 초록, 벽 파랑, 장애물 주황, 등록 물체 보라(registered:our_amr 등), 사람 등 YOLO 초록 박스
+  - 화면: 바닥 초록, 벽 파랑, 장애물 주황, 등록 물체 보라(registered:our_amr 등), 사람 등 YOLO 박스
+  - YOLO 거리: Z~1.23m(가운데 깊이) / Z~1.23m obs(겹친 장애물) / Z~0.62m near(앞뒤 섞여 가까운 쪽) / Z<0.3m(카메라 바로 앞) / Z:N/A(못 잼, 주황)
   - 화면 없이: show_window:=true 빼기
   - RAG 끄기: 끝에 registry_enable:=false
   - 기록 남기기: 끝에 record_enable:=true (~/amr_vision_records, 1초 1장)

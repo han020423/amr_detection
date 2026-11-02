@@ -1,5 +1,13 @@
-노트북(192.168.0.11, Windows + WSL Ubuntu 24.04, 사용자 amr) - 객체탐지·장애물·바닥 성능 확인
+노트북(192.168.0.6 — 10-30 바뀜, 예전 0.11, Windows + WSL Ubuntu 24.04, 사용자 amr) - 객체탐지·장애물·바닥 성능 확인
 세팅: 2026-10-28, 개발 PC의 AMR_IPC_INT8_WBF_RAG 현재 상태(바닥 평면 토픽 포함)
+
+2026-10-30부터 코드는 Git 저장소 ~/amr_detection/ros_ws (개발 PC·테스트 PC와 같은 버전, 커밋 c8790d2)
+  작업공간 ~/amr_vision_int8_wbf_rag_ws/src → ~/amr_detection/ros_ws/src, ~/rag_test 항목 → ~/amr_detection/rag
+  예전 ~/AMR_IPC_INT8_WBF_RAG는 실행에 안 씀(남겨 둠). GitHub 연결됨(읽기 전용 키 ~/.ssh/amr_detection_github_deploy).
+  새 버전 받기(amr 끈 상태에서): cd ~/amr_detection && git pull && cd ~/amr_vision_int8_wbf_rag_ws && python3 -m colcon build --symlink-install --packages-select amr_vision_msgs amr_vision
+  (git-lfs 미설치라 모델·갤러리 파일은 skip-worktree 표시. sudo apt install git-lfs 후 정상 관리 가능)
+VLM 함께 시험할 때(VLM 세션 안내): 터미널마다 VLM ipc_env.bash를 먼저 source한 뒤 amr setup.bash를 source(ROS domain 61 통일).
+  그 상태에서 ros2 launch amr_vision camera.launch.py는 VLM 카메라 launch를 그대로 실행한다.
 
 설치 위치(WSL ~)
   AMR_IPC_INT8_WBF_RAG/              전달본
