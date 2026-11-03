@@ -77,6 +77,8 @@ def generate_launch_description():
         DeclareLaunchArgument("ov_precision", default_value="auto"),
         DeclareLaunchArgument("params_file", default_value=str(share / "config/vision.yaml")),
         DeclareLaunchArgument("start_camera", default_value="false"),
+        DeclareLaunchArgument("camera_rotation", default_value="180",
+                              description="start_camera일 때 카메라 장착 방향: 180 = 뒤집어 닮(기본) / 0 = 바로 닮"),
         DeclareLaunchArgument("show_window", default_value="false"),
         *[DeclareLaunchArgument(name, default_value="", description="비우면 vision.yaml 값")
           for name in SCENE_OVERRIDES],
@@ -85,5 +87,6 @@ def generate_launch_description():
         # 카메라 설정은 camera.launch.py → amr_vision.camera_config(원본은 VLM CAMERA_ARGS).
         IncludeLaunchDescription(PythonLaunchDescriptionSource(PathJoinSubstitution([
             FindPackageShare("amr_vision"), "launch", "camera.launch.py"])),
+            launch_arguments={"camera_rotation": LaunchConfiguration("camera_rotation")}.items(),
             condition=IfCondition(LaunchConfiguration("start_camera"))),
         OpaqueFunction(function=vision_node)])

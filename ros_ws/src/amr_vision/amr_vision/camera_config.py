@@ -41,9 +41,15 @@ def vlm_launch_path():
     return path if path.exists() else None
 
 
-def camera_args():
-    """반환: (설정 dict, 출처 문자열)."""
+ROTATIONS = ("0", "180")  # 카메라 장착 방향: 0 = 바로 닮, 180 = 뒤집어 닮(드라이버가 컬러·깊이를 같이 돌림)
+
+
+def camera_args(rotation=None):
+    """반환: (설정 dict, 출처 문자열). rotation("0"/"180")을 주면 컬러·깊이 회전만 그 값으로 바꾼다."""
     path = vlm_launch_path()
-    if path is None:
-        return dict(FALLBACK), "amr_vision 복사본(VLM 미설치)"
-    return read_camera_args(path), str(path)
+    args, source = (dict(FALLBACK), "amr_vision 복사본(VLM 미설치)") if path is None else (read_camera_args(path), str(path))
+    if rotation is not None:
+        if str(rotation) not in ROTATIONS:
+            raise ValueError(f"카메라 회전은 {ROTATIONS} 중 하나여야 합니다: {rotation!r}")
+        args.update(color_rotation=str(rotation), depth_rotation=str(rotation))
+    return args, source

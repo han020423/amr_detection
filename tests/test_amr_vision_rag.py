@@ -674,6 +674,15 @@ class CameraConfigTests(unittest.TestCase):
         from amr_vision.camera_config import FALLBACK, read_camera_args
         self.assertEqual(FALLBACK, read_camera_args(VLM_LAUNCH))
 
+    def test_rotation_option(self):
+        from amr_vision import camera_config
+        for rotation in ("0", "180"):
+            args, _ = camera_config.camera_args(rotation)
+            self.assertEqual((args["color_rotation"], args["depth_rotation"]), (rotation, rotation))
+            self.assertEqual(args["color_format"], "RGB")  # MJPG면 드라이버가 회전을 무시
+        with self.assertRaises(ValueError):
+            camera_config.camera_args("90")
+
 
 if __name__ == "__main__":
     unittest.main()
