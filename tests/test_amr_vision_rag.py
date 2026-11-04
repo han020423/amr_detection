@@ -132,6 +132,18 @@ class ObstacleTests(unittest.TestCase):
             np.testing.assert_allclose(m, rot_axes.T, atol=1e-9)
             self.assertAlmostEqual(x * x + y * y + z * z + w * w, 1.0, places=9)
 
+    def test_boxes_off_keeps_floor_and_walls(self):
+        # obstacle_boxes_enable false: 장애물 덩어리만 없고 바닥·벽(토픽 상자 포함)은 그대로.
+        depth = render(wall_x=0.8)
+        config = obstacles.ObstacleConfig(stride=2, wall_enable=True, split_enable=True).validate()
+        on = obstacles.detect_obstacles(depth, K, config, debug=True)
+        off = obstacles.detect_obstacles(depth, K, replace(config, boxes_enable=False).validate(), debug=True)
+        self.assertGreaterEqual(len(on["clusters"]), 1)
+        self.assertEqual(off["clusters"], [])
+        self.assertEqual(off["floor"], on["floor"])
+        self.assertEqual([w["box_optical"] for w in off["walls"]], [w["box_optical"] for w in on["walls"]])
+        self.assertTrue((off["debug"]["cluster"] == -1).all())
+
     def test_wide_low_box_is_not_wall(self):
         # 폭 1.6m·높이 0.5m 상자 앞면: 넓어도 높이 폭 0.8m 미만이라 벽이 아니다.
         depth = render(box=(-0.8, 0.8, 2.0, 0.5))

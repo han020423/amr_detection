@@ -55,7 +55,7 @@ SCENE_DEFAULTS = dict(
     detections_qos_depth=5, merge_min_overlap=.5,
     nested_merge_enable=True, nested_merge_min_overlap=.8, nested_merge_depth_margin_m=.3,
     nested_merge_max_container_area_ratio=.25, nested_merge_max_container_span_m=1.5,
-    obstacle_stride=4, obstacle_min_range_m=.3, obstacle_max_range_m=5., obstacle_min_height_m=.05,
+    obstacle_boxes_enable=True, obstacle_stride=4, obstacle_min_range_m=.3, obstacle_max_range_m=5., obstacle_min_height_m=.05,
     obstacle_max_height_m=1.8, obstacle_voxel_m=.07, obstacle_voxel_min_points=2,
     obstacle_voxel_min_points_far=2, obstacle_far_range_m=2.5,
     obstacle_cluster_min_voxels=8, obstacle_max_clusters=20, obstacle_floor_mode="ransac",
@@ -156,6 +156,8 @@ class VisionNode(Node):
         self.obstacle_config = obstacle_config(s) if s["detections_enable"] else None
         if (s["registry_enable"] or s["record_enable"]) and not s["detections_enable"]:
             raise ValueError("registry_enable/record_enable은 detections_enable:=true와 함께 사용하세요.")
+        if s["registry_enable"] and not s["obstacle_boxes_enable"]:
+            raise ValueError("등록 비교는 장애물 박스가 필요합니다. registry_enable:=false로 하거나 obstacle_boxes_enable을 켜세요.")
         if s["detections_enable"] and not (0 < s["detections_max_rate_hz"] <= 30 and 1 <= s["detections_qos_depth"] <= 10
                                            and 0 < s["merge_min_overlap"] <= 1):
             raise ValueError("detections_max_rate_hz(0~30)/detections_qos_depth(1~10)/merge_min_overlap(0~1] 확인")

@@ -46,6 +46,9 @@ amr_vision:
     nested_merge_max_container_span_m: 1.5
 
     # 깊이 장애물. 앞 거리는 기울기 보정한 수평 거리, 높이는 바닥 위 높이.
+    # 장애물 박스 만들기. false면 바닥·벽만 계산하고 detections에는 YOLO 박스만 나감(Jetson이 물체를 직접 묶을 때, 2026-11-04 VLM 요청).
+    # false면 YOLO 거리는 박스 가운데 깊이만 쓰고(겹친 장애물 거리 못 씀) registry_enable은 켤 수 없다.
+    obstacle_boxes_enable: true
     obstacle_stride: 2                  # 깊이 픽셀 간격(1=전체). 2026-10-22 4→2: 먼 거리 점 손실 감소(처리 2.5→6~7ms)
     obstacle_min_range_m: 0.3
     obstacle_max_range_m: 5.0           # Pires et al. 2022: 1.5~5m

@@ -74,6 +74,8 @@ class ObstacleConfig:
     # 맞닿은 물체 나누기(split_touching): voxel 덩어리 안을 화면 격자 이웃 연결(organized segmentation 계열)로 다시 나눠
     # 7cm 칸 split_min_voxels 이상 큰 조각이 둘 이상일 때만 분리, 작은 조각은 가장 가까운 큰 조각에 다시 붙인다.
     # 이웃 허용 거리 = split_a × 점 간격(z·stride/fx) + split_k × z² (스테레오 깊이 잡음 ∝ z²).
+    # False면 장애물 덩어리(박스)를 만들지 않는다. 바닥·벽만 계산(2026-11-04 VLM 요청: Jetson이 물체를 직접 묶음).
+    boxes_enable: bool = True
     split_enable: bool = False
     split_a: float = 2.0
     split_k: float = 0.003
@@ -540,52 +542,53 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
                     forward_range_m=[float(forward[index].min()), float(forward[index].max())], normal=wall["normal"]))
             stats.update(walls=len(walls), wall_points=int((point_wall >= 0).sum()),
                          wall_ms=(time.perf_counter() - wall_started) * 1000.0)
-        labels, count = ndimage.label(occupied, structure=np.ones((3, 3, 3), bool))
-        point_label = labels.ravel()[linear]
-        voxel_counts = np.bincount(labels.ravel(), minlength=count + 1)
-        kept_points, kept_u, kept_v = points[keep], u[keep], v[keep]
-        kept_above, kept_forward = above[keep], forward[keep]
-        if config.split_enable:
-            split_started = time.perf_counter()
-            # 벽이 아닌 후보 점 전체를 연결 다리로 쓰고, 나누는 대상은 크기 기준을 넘은 덩어리 점만.
-            idx = np.nonzero(point_wall[keep] < 0)[0]
-            in_cluster = (point_label[idx] > 0) & (voxel_counts[point_label[idx]] >= config.cluster_min_voxels)
-            if in_cluster.any():
-                new_label, split = split_touching(kept_points[idx], kept_u[idx], kept_v[idx], linear[idx],
-                                                  np.where(in_cluster, point_label[idx], 0), shape, config, float(k[0]),
-                                                  first_new_id=count + 1)
-                point_label = point_label.copy()
-                point_label[idx[in_cluster]] = new_label[in_cluster]
-                idx = idx[in_cluster]
-                new_label = new_label[in_cluster]
-                # 나눈 무리까지 포함해 무리별 칸 수를 다시 센다(안 나눈 덩어리는 기존 값과 같음).
-                n_cells = int(np.prod(shape))
-                pair = np.unique(new_label.astype(np.int64) * n_cells + linear[idx])
-                voxel_counts = np.bincount(pair // n_cells, minlength=int(point_label.max()) + 1)
-                stats["split_clusters"] = split
-            stats["split_ms"] = (time.perf_counter() - split_started) * 1000.0
-        distances = np.linalg.norm(kept_points, axis=1)
-        for label in np.nonzero(voxel_counts >= config.cluster_min_voxels)[0]:
-            if label == 0:
-                continue
-            member = point_label == label
-            cu, cv = kept_u[member], kept_v[member]
-            nearest = int(np.argmin(np.where(member, distances, np.inf)))
-            box = [float(cu.min()), float(cv.min()),
-                   float(min(width, cu.max() + config.stride)), float(min(height, cv.max() + config.stride))]
-            clusters.append(dict(
-                label=int(label),
-                box_xyxy=box, nearest_xyz=[float(x) for x in kept_points[nearest]],
-                nearest_m=float(distances[nearest]), points=int(member.sum()), voxels=int(voxel_counts[label]),
-                height_range_m=[float(kept_above[member].min()), float(kept_above[member].max())],
-                forward_range_m=[float(kept_forward[member].min()), float(kept_forward[member].max())]))
-        clusters.sort(key=lambda c: c["nearest_m"])
-        stats["clusters_before_limit"] = len(clusters)
-        clusters = clusters[:config.max_clusters]
-        if debug:
-            kept_index = np.nonzero(keep)[0]
-            for order, cluster in enumerate(clusters):
-                point_cluster[kept_index[point_label == cluster["label"]]] = order
+        if config.boxes_enable:
+            labels, count = ndimage.label(occupied, structure=np.ones((3, 3, 3), bool))
+            point_label = labels.ravel()[linear]
+            voxel_counts = np.bincount(labels.ravel(), minlength=count + 1)
+            kept_points, kept_u, kept_v = points[keep], u[keep], v[keep]
+            kept_above, kept_forward = above[keep], forward[keep]
+            if config.split_enable:
+                split_started = time.perf_counter()
+                # 벽이 아닌 후보 점 전체를 연결 다리로 쓰고, 나누는 대상은 크기 기준을 넘은 덩어리 점만.
+                idx = np.nonzero(point_wall[keep] < 0)[0]
+                in_cluster = (point_label[idx] > 0) & (voxel_counts[point_label[idx]] >= config.cluster_min_voxels)
+                if in_cluster.any():
+                    new_label, split = split_touching(kept_points[idx], kept_u[idx], kept_v[idx], linear[idx],
+                                                      np.where(in_cluster, point_label[idx], 0), shape, config, float(k[0]),
+                                                      first_new_id=count + 1)
+                    point_label = point_label.copy()
+                    point_label[idx[in_cluster]] = new_label[in_cluster]
+                    idx = idx[in_cluster]
+                    new_label = new_label[in_cluster]
+                    # 나눈 무리까지 포함해 무리별 칸 수를 다시 센다(안 나눈 덩어리는 기존 값과 같음).
+                    n_cells = int(np.prod(shape))
+                    pair = np.unique(new_label.astype(np.int64) * n_cells + linear[idx])
+                    voxel_counts = np.bincount(pair // n_cells, minlength=int(point_label.max()) + 1)
+                    stats["split_clusters"] = split
+                stats["split_ms"] = (time.perf_counter() - split_started) * 1000.0
+            distances = np.linalg.norm(kept_points, axis=1)
+            for label in np.nonzero(voxel_counts >= config.cluster_min_voxels)[0]:
+                if label == 0:
+                    continue
+                member = point_label == label
+                cu, cv = kept_u[member], kept_v[member]
+                nearest = int(np.argmin(np.where(member, distances, np.inf)))
+                box = [float(cu.min()), float(cv.min()),
+                       float(min(width, cu.max() + config.stride)), float(min(height, cv.max() + config.stride))]
+                clusters.append(dict(
+                    label=int(label),
+                    box_xyxy=box, nearest_xyz=[float(x) for x in kept_points[nearest]],
+                    nearest_m=float(distances[nearest]), points=int(member.sum()), voxels=int(voxel_counts[label]),
+                    height_range_m=[float(kept_above[member].min()), float(kept_above[member].max())],
+                    forward_range_m=[float(kept_forward[member].min()), float(kept_forward[member].max())]))
+            clusters.sort(key=lambda c: c["nearest_m"])
+            stats["clusters_before_limit"] = len(clusters)
+            clusters = clusters[:config.max_clusters]
+            if debug:
+                kept_index = np.nonzero(keep)[0]
+                for order, cluster in enumerate(clusters):
+                    point_cluster[kept_index[point_label == cluster["label"]]] = order
     for cluster in clusters:
         cluster.pop("label")
     stats["obstacle_ms"] = (time.perf_counter() - started) * 1000.0
