@@ -30,6 +30,7 @@ class Mock(Node):
     def __init__(self, need=("det", "obj", "labels")):
         super().__init__("mock_jetson")
         self.need = set(need)
+        self.send_hints = True
         self.create_subscription(Detection2DArray, "/amr/vision/detections", self.on_det, QOS)
         self.create_subscription(Detection3DArray, "/amr/vision/objects3d", self.on_obj, QOS)
         self.create_subscription(Image, "/amr/vision/object_labels", self.on_labels, QOS)
@@ -86,7 +87,7 @@ class Mock(Node):
                               split_ids=sum("-" in d.id for d in det.detections),
                               named=sum(d.results[0].hypothesis.class_id == "registered:test_near" for d in det.detections if d.results)))
         # 힌트 만들기
-        if "obj" not in self.need:
+        if "obj" not in self.need or not self.send_hints:
             return
         hints = []
         plain = [d for d in obstacles if "-" not in d.id]
@@ -131,9 +132,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, default=120)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--need", default="det,obj,labels", help="짝지을 토픽(det·obj·labels)")
+    ap.add_argument("--no-hints", action="store_true", help="힌트를 보내지 않고 재기만")
     a = ap.parse_args()
     rclpy.init()
-    node = Mock()
+    node = Mock(a.need.split(","))
+    node.send_hints = not a.no_hints
     end = time.monotonic() + a.seconds
     while rclpy.ok() and time.monotonic() < end:
         rclpy.spin_once(node, timeout_sec=0.1)
