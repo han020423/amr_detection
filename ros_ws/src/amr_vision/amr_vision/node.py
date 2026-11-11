@@ -32,19 +32,21 @@ from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
-from sensor_msgs.msg import Image, CameraInfo
+from sensor_msgs.msg import Image, CameraInfo, PointCloud2, PointField
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from vision_msgs.msg import Detection2D, Detection2DArray, Detection3D, Detection3DArray, ObjectHypothesisWithPose
 from cv_bridge import CvBridge
 from ultralytics import YOLO
-from amr_vision_msgs.msg import TrackedObject, TrackedObjectArray
+from amr_vision_msgs.msg import ObjectHintArray, TrackedObject, TrackedObjectArray
 from . import legacy_core as core
 from . import scene
 from . import orientation
 from dataclasses import replace
-from .obstacles import ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
+from .hints import HintStore, apply_hints, entry_points
+from .objects3d import footprint_near, label_grid, obstacle_objects_3d, yolo_objects_3d, yolo_points
+from .obstacles import obstacle_cloud, ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
 from .obstacle_tracks import ObstacleTracker, RegistryLabels
 from .validation import depth_in_meters, stamp_ns, validate_pair
 from .inference import load_detector, load_fusion_detector
@@ -54,7 +56,7 @@ SCENE_DEFAULTS = dict(
     detections_enable=False, detections_topic="/amr/vision/detections", detections_max_rate_hz=10.,
     detections_qos_depth=5, merge_min_overlap=.5,
     nested_merge_enable=True, nested_merge_min_overlap=.8, nested_merge_depth_margin_m=.3,
-    nested_merge_max_container_area_ratio=.25, nested_merge_max_container_span_m=1.5,
+    nested_merge_max_container_area_ratio=.25, nested_merge_max_container_span_m=1.5, nested_merge_max_gap_m=.3,
     obstacle_boxes_enable=True, obstacle_stride=4, obstacle_min_range_m=.3, obstacle_max_range_m=5., obstacle_min_height_m=.05,
     obstacle_max_height_m=1.8, obstacle_voxel_m=.07, obstacle_voxel_min_points=2,
     obstacle_voxel_min_points_far=2, obstacle_far_range_m=2.5,
@@ -68,7 +70,8 @@ SCENE_DEFAULTS = dict(
     obstacle_wall_enable=False, obstacle_wall_distance_m=.05, obstacle_wall_absorb_m=.1, obstacle_wall_max_tilt_deg=10.,
     obstacle_wall_min_width_m=1., obstacle_wall_min_height_m=.8, obstacle_wall_min_fill=.6,
     obstacle_wall_max_planes=4, obstacle_wall_iterations=100, obstacle_wall_min_cells=30,
-    obstacle_wall_sample_points=4000,
+    obstacle_wall_sample_points=4000, obstacle_wall_margin_m=0., obstacle_wall_margin_min_frac=.7, obstacle_wall_margin_min_range_m=2., obstacle_wall_margin_thick_base_m=.1,
+    obstacle_wall_margin_thick_per_m=.1, obstacle_person_exclude=False, obstacle_person_band_m=.3,
     # 맞닿은 물체 나누기: voxel 덩어리 안을 화면 격자 이웃 연결로 다시 나눠 큰 조각이 둘 이상이면 분리(obstacles.split_touching).
     obstacle_split_enable=False, obstacle_split_a=2., obstacle_split_k=.003, obstacle_split_min_voxels=20,
     # 시작 시 장착값 자동 추정: camera_height_m/pitch/roll을 탐색 중심으로 넓게 찾아 프레임별 추정이
@@ -82,13 +85,19 @@ SCENE_DEFAULTS = dict(
     # 등록 비교는 장면 발행과 분리된 worker에서 최신 프레임만 이 주기 이하로 한다(느린 임베딩이 장애물 발행을 막지 않게).
     registry_max_rate_hz=2., registry_label_max_age_s=3., registry_recheck_s=2., registry_switch_confirm=1,
     # 깊이 장애물 프레임 간 추적(이름 기억용): 박스 IoU 또는 가장 가까운 점 거리로 매칭.
-    obstacle_track_iou=.3, obstacle_track_dist_m=.5, obstacle_track_max_age_s=1.,
+    obstacle_track_iou=.3, obstacle_track_dist_m=.5, obstacle_track_max_age_s=1., obstacle_track_split_m=1.,
     # 새 장애물은 이 프레임 수 연속 보여야 발행·등록 비교(1이면 바로). 짧은 변이 이보다 작은 장애물 박스는 발행 안 함.
     obstacle_track_confirm_frames=1, detections_min_box_px=0,
+    detections_contain_ioa=0., detections_contain_keep_front_m=.5, detections_min_area_m2=0.,
     registry_info_topic="/amr/vision/registry_info", registry_reload_service="/amr/vision/registry/reload",
     # 바닥 평면 발행(std_msgs/String JSON, 발행 컬러 영상의 광학 좌표). 0이면 발행 안 함.
     floor_plane_topic="/amr/vision/floor_plane", floor_plane_max_rate_hz=2.,
     walls_enable=True, walls_topic="/amr/vision/walls",
+    objects3d_enable=True, objects3d_topic="/amr/vision/objects3d", objects3d_min_points=20,
+    object_labels_enable=True, object_labels_topic="/amr/vision/object_labels",
+    hints_enable=False, hints_topic="/vlm_live/object_hints", hints_name_age_s=3., hints_shape_age_s=2.,
+    obstacle_points_enable=False, obstacle_points_topic="/amr/vision/obstacle_points", obstacle_points_max_rate_hz=15.,
+    obstacle_points_voxel_m=.05, obstacle_points_max_range_m=4.,
     embedding_model_path="", embedding_device="intel:cpu", embedding_num_threads=2,
     record_enable=False, record_dir="~/amr_vision_records", record_max_rate_hz=1.)
 
@@ -156,6 +165,11 @@ class VisionNode(Node):
         self.obstacle_config = obstacle_config(s) if s["detections_enable"] else None
         if (s["registry_enable"] or s["record_enable"]) and not s["detections_enable"]:
             raise ValueError("registry_enable/record_enable은 detections_enable:=true와 함께 사용하세요.")
+        if s["obstacle_points_enable"] and not s["detections_enable"]:
+            raise ValueError("obstacle_points_enable은 detections_enable:=true와 함께 사용하세요(바닥·장착값 설정을 같이 씀).")
+        if s["obstacle_points_enable"] and not (s["obstacle_points_max_rate_hz"] > 0 and s["obstacle_points_voxel_m"] > 0
+                                                and s["obstacle_points_max_range_m"] > 0):
+            raise ValueError("obstacle_points_max_rate_hz·voxel_m·max_range_m은 0보다 커야 합니다.")
         if s["registry_enable"] and not s["obstacle_boxes_enable"]:
             raise ValueError("등록 비교는 장애물 박스가 필요합니다. registry_enable:=false로 하거나 obstacle_boxes_enable을 켜세요.")
         if s["detections_enable"] and not (0 < s["detections_max_rate_hz"] <= 30 and 1 <= s["detections_qos_depth"] <= 10
@@ -163,8 +177,8 @@ class VisionNode(Node):
             raise ValueError("detections_max_rate_hz(0~30)/detections_qos_depth(1~10)/merge_min_overlap(0~1] 확인")
         if s["detections_enable"] and not (0 < s["nested_merge_min_overlap"] <= 1 and s["nested_merge_depth_margin_m"] >= 0
                                            and 0 < s["nested_merge_max_container_area_ratio"] <= 1
-                                           and s["nested_merge_max_container_span_m"] > 0):
-            raise ValueError("nested_merge_* 설정 확인(min_overlap·area_ratio (0~1], depth_margin ≥0, span >0)")
+                                           and s["nested_merge_max_container_span_m"] > 0 and s["nested_merge_max_gap_m"] >= 0):
+            raise ValueError("nested_merge_* 설정 확인(min_overlap·area_ratio (0~1], depth_margin ≥0, span >0, max_gap ≥0)")
         if s["registry_enable"] and not (0 < s["registry_threshold"] <= 1):
             raise ValueError("registry_threshold를 PoC에서 정한 값(0~1]으로 설정하세요. 기본 -1은 미설정입니다.")
         if s["registry_enable"] and not (s["registry_max_crops"] >= 1 and s["registry_min_box_px"] >= 2 and
@@ -174,9 +188,13 @@ class VisionNode(Node):
             raise ValueError("registry_max_crops/min_box_px/crop_padding/top_k/max_rate_hz/label_max_age_s/recheck_s/switch_confirm 확인")
         if s["detections_enable"] and not (0 <= s["obstacle_track_iou"] <= 1 and s["obstacle_track_dist_m"] >= 0
                                            and s["obstacle_track_max_age_s"] > 0 and s["obstacle_track_confirm_frames"] >= 1
-                                           and s["detections_min_box_px"] >= 0):
-            raise ValueError("obstacle_track_iou(0~1)/obstacle_track_dist_m(≥0)/obstacle_track_max_age_s(>0)/"
+                                           and s["detections_min_box_px"] >= 0 and s["obstacle_track_split_m"] >= 0):
+            raise ValueError("obstacle_track_iou(0~1)/obstacle_track_dist_m·split_m(≥0)/obstacle_track_max_age_s(>0)/"
                              "obstacle_track_confirm_frames(≥1)/detections_min_box_px(≥0) 확인")
+        if not (0 <= s["detections_contain_ioa"] <= 1 and s["detections_contain_keep_front_m"] >= 0 and s["detections_min_area_m2"] >= 0):
+            raise ValueError("detections_contain_ioa(0~1)·detections_contain_keep_front_m(≥0)·detections_min_area_m2(≥0) 확인")
+        if s["hints_enable"] and not (s["hints_name_age_s"] > 0 and s["hints_shape_age_s"] > 0):
+            raise ValueError("hints_name_age_s·hints_shape_age_s는 양수여야 합니다.")
         if s["record_enable"] and not s["record_max_rate_hz"] > 0:
             raise ValueError("record_max_rate_hz는 양수여야 합니다.")
         weight = Path(s["model_path"]).expanduser().resolve()
@@ -208,6 +226,8 @@ class VisionNode(Node):
         self.image_pub = self.create_publisher(Image, s["annotated_topic"], sensor_qos)
         self.condition = threading.Condition()
         self.pair = None
+        # 장애물 점구름 경로(obstacle_points_enable일 때 setup_scene에서 시작)
+        self.cloud_pair, self.cloud_condition, self.cloud_prior, self.cloud_worker = None, threading.Condition(), None, None
         # 로컬 창은 결과 영상을 큰 ROS 메시지로 다시 받아오지 않는다. 추론 worker가
         # 같은 프레임의 RGB/Depth/객체를 한 묶음으로 넘기고 GUI 주 스레드가 표시한다.
         # 최신 묶음 하나만 보관하며 미탐/지연 프레임에 과거 Depth를 결합하지 않는다.
@@ -259,7 +279,8 @@ class VisionNode(Node):
         self.scene_worker = self.record_worker = self.registry_worker = None
         # 장애물 추적(장면 worker만 씀)과 추적별 이름 기억(장면·등록 worker가 registry_lock으로 같이 씀).
         self.obstacle_tracker = ObstacleTracker(s["obstacle_track_iou"], s["obstacle_track_dist_m"],
-                                                s["obstacle_track_max_age_s"], s["obstacle_track_confirm_frames"])
+                                                s["obstacle_track_max_age_s"], s["obstacle_track_confirm_frames"],
+                                                s["obstacle_track_split_m"])
         self.registry_labels, self.registry_lock = RegistryLabels(s["registry_switch_confirm"]), threading.Lock()
         self.registry_condition, self.registry_job, self.labels_gallery_version = threading.Condition(), None, None
         self.registry_stats = dict(registry_queue=0, registry_ms=0., registry_crops=0, registry_runs=0,
@@ -276,6 +297,21 @@ class VisionNode(Node):
         self.detections_pub = self.create_publisher(Detection2DArray, s["detections_topic"], QoSProfile(
             depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST))
+        # YOLO 객체 3D(2026-11-11): detections의 YOLO 항목과 같은 id·header, 바닥 기준 3D 상자.
+        self.objects3d_pub = self.create_publisher(Detection3DArray, s["objects3d_topic"], QoSProfile(
+            depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST)) if s["objects3d_enable"] else None
+        # 칸 번호 영상(2026-11-11 깊이 물체 IPC 일원화): 4×4 화소 칸마다 detections 순서 + 1(0 = 없음). Jetson이 물체 후보로 쓴다.
+        self.labels_pub = self.create_publisher(Image, s["object_labels_topic"], QoSProfile(
+            depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST)) if s["object_labels_enable"] else None
+        # Jetson 힌트(등록 이름·나누기·합치기, hints.py). 켜면 등록 이름은 Jetson이 붙인다(registry_enable은 끄는 것을 권장).
+        self.hints = None
+        if s["hints_enable"]:
+            self.hints = HintStore(s["hints_name_age_s"], s["hints_shape_age_s"], self.rotation)
+            self.hints_sub = self.create_subscription(ObjectHintArray, s["hints_topic"], self.on_hints, QoSProfile(
+                depth=5, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE,
+                history=HistoryPolicy.KEEP_LAST))
         # 벽(2026-11-02 VLM 요청: Jetson 물체 나누기에서 벽 조각 거르기). detections와 같은 header·QoS, 벽이 없어도 빈 배열.
         self.walls_pub = self.create_publisher(Detection3DArray, s["walls_topic"], QoSProfile(
             depth=s["detections_qos_depth"], reliability=ReliabilityPolicy.RELIABLE,
@@ -309,6 +345,18 @@ class VisionNode(Node):
             self.get_logger().info(f"기록 모드: {self.record_dir}")
         self.scene_worker = threading.Thread(target=self.scene_work, name="vision_scene", daemon=True)
         self.scene_worker.start()
+        # 주행 보조 장애물 점구름(2026-11-10): YOLO를 기다리지 않는 별도 경로. 카메라 쌍이 올 때 깊이만 받아 처리한다.
+        self.cloud_stats = dict(cloud_published=0, cloud_skipped_stale=0, cloud_errors=0, cloud_ms=0., cloud_points_last=0,
+                                cloud_age_ms_last=0., cloud_floor_source_last="")
+        if s["obstacle_points_enable"]:
+            # 센서 표준 QoS(BEST_EFFORT): Nav2 장애물 층·rviz(best effort 설정) 모두 받을 수 있다.
+            self.cloud_pub = self.create_publisher(PointCloud2, s["obstacle_points_topic"], QoSProfile(
+                depth=2, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE,
+                history=HistoryPolicy.KEEP_LAST))
+            self.cloud_worker = threading.Thread(target=self.cloud_work, name="vision_cloud", daemon=True)
+            self.cloud_worker.start()
+            self.get_logger().info(f"장애물 점구름: {s['obstacle_points_topic']} <= {s['obstacle_points_max_rate_hz']}Hz, "
+                                   f"{s['obstacle_points_voxel_m']}m 간격, {s['obstacle_points_max_range_m']}m 이내")
 
     def load_registry(self):
         """갤러리를 읽어 바꾸고 registry_info를 발행한다. 실패 시 기존 갤러리를 유지한다."""
@@ -369,6 +417,10 @@ class VisionNode(Node):
             if self.pair is not None: self.dropped += 1
             self.pair = (color, depth, self.infos["color"], self.infos["depth"])
             self.condition.notify()
+        if self.cloud_worker is not None:
+            with self.cloud_condition:
+                self.cloud_pair = (color.header, depth, self.infos["color"])
+                self.cloud_condition.notify()
 
     def work(self):
         """원본 박스에서만 현재 Depth를 읽는다. 미탐/lost 트랙의 과거 거리를 발행하지 않음."""
@@ -441,6 +493,71 @@ class VisionNode(Node):
                 if text != self.last_error: self.get_logger().error(text)
                 self.last_error = text
 
+    def cloud_work(self):
+        """장애물 점구름 경로: 최신 깊이 하나만 처리, 주기(1/max_rate) 제한. 바닥은 장면 경로와 따로 찾는다."""
+        s = self.settings
+        period, next_start = 1. / s["obstacle_points_max_rate_hz"], 0.
+        while not self.stop_event.is_set():
+            delay = next_start - time.monotonic()
+            if delay > 0 and self.stop_event.wait(delay):
+                return
+            with self.cloud_condition:
+                self.cloud_condition.wait_for(lambda: self.cloud_pair is not None or self.stop_event.is_set(), timeout=.2)
+                if self.stop_event.is_set():
+                    return
+                pair, self.cloud_pair = self.cloud_pair, None
+            if pair is None or pair[2] is None:
+                continue
+            next_start = time.monotonic() + period
+            try:
+                self.process_cloud(*pair)
+            except Exception as exc:
+                self.cloud_stats["cloud_errors"] += 1
+                self.log_scene_error(f"장애물 점구름: {type(exc).__name__}: {exc}")
+
+    def process_cloud(self, header, depth_msg, color_info):
+        s, stats = self.settings, self.cloud_stats
+        source_ns = stamp_ns(header.stamp)
+        if (self.get_clock().now().nanoseconds - source_ns) / 1e6 > s["max_source_age_ms"]:
+            stats["cloud_skipped_stale"] += 1
+            return
+        raw = orientation.rotate_image(self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding="passthrough"), self.rotation)
+        depth = depth_in_meters(raw, depth_msg.encoding, s["depth_16u_scale_m"])
+        k = orientation.rotate_k(color_info.k, depth.shape[1], depth.shape[0], self.rotation)
+        result = obstacle_cloud(depth, k, self.obstacle_config, s["obstacle_points_voxel_m"], s["obstacle_points_max_range_m"],
+                                seed=depth_msg.header.stamp.nanosec, prior=self.cloud_prior, time_s=source_ns / 1e9)
+        if result["floor"]["source"] in ("ransac", "tracked"):
+            self.cloud_prior = dict(result["floor"]["plane"], time_s=source_ns / 1e9)
+        if self.stop_event.is_set():
+            return
+        self.cloud_pub.publish(self.cloud_message(header, result["points"], result["labels"], self.rotation,
+                                                  result["heights"]))
+        stats.update(cloud_published=stats["cloud_published"] + 1, cloud_ms=round(result["stats"]["cloud_ms"], 1),
+                     cloud_points_last=result["stats"]["cloud_points"], cloud_floor_source_last=result["floor"]["source"],
+                     cloud_age_ms_last=round((self.get_clock().now().nanoseconds - source_ns) / 1e6, 1))
+
+    @staticmethod
+    def cloud_message(header, points, labels, rotation, heights=None):
+        """/amr/vision/obstacle_points 규격(sensor_msgs/PointCloud2). header = 원본 컬러 영상(frame_id 광학 좌표).
+
+        필드 x·y·z(float32, m, 원본 광학 좌표), height(float32, m, 그 프레임 바닥 평면 위 높이),
+        label(uint8: 0 장애물, 1 벽). 점 20바이트, 정렬 없음(height 1).
+        """
+        pts = np.asarray(points, np.float32).reshape(-1, 3)
+        if rotation == 180:
+            pts = pts * np.array([-1, -1, 1], np.float32)
+        row = np.dtype({"names": ["x", "y", "z", "height", "label"], "formats": [np.float32] * 4 + [np.uint8],
+                        "offsets": [0, 4, 8, 12, 16], "itemsize": 20})
+        data = np.zeros(len(pts), row)
+        data["x"], data["y"], data["z"] = pts[:, 0], pts[:, 1], pts[:, 2]
+        data["height"] = np.nan if heights is None else np.asarray(heights, np.float32).reshape(-1)
+        data["label"] = np.asarray(labels, np.uint8).reshape(-1)
+        fields = [PointField(name=n, offset=o, datatype=PointField.FLOAT32, count=1)
+                  for n, o in (("x", 0), ("y", 4), ("z", 8), ("height", 12))]
+        fields.append(PointField(name="label", offset=16, datatype=PointField.UINT8, count=1))
+        return PointCloud2(header=deepcopy(header), height=1, width=len(pts), fields=fields, is_bigendian=False,
+                           point_step=20, row_step=20 * len(pts), data=data.tobytes(), is_dense=True)
+
     def scene_work(self):
         """YOLO와 분리된 장면 처리. 한 번 처리한 뒤 주기(1/max_rate)가 지나야 다음 최신 프레임을 받는다."""
         period, next_start = 1. / self.settings["detections_max_rate_hz"], 0.
@@ -490,18 +607,23 @@ class VisionNode(Node):
         # 직전 바닥 이어 쓰기: 장면 worker 한 스레드에서만 읽고 쓴다.
         prior = self.floor_prior
         obstacle = detect_obstacles(packet["depth"], k, self.obstacle_config, seed=packet["sequence"],
-                                    prior=prior, time_s=source_ns / 1e9, preview=s["show_window"])
+                                    prior=prior, time_s=source_ns / 1e9, preview=s["show_window"], debug=True,
+                                    people=[dict(box_xyxy=item["box_xyxy"], z_m=item["depth"].get("z_m"))
+                                            for item in packet["items"] if item["class_name"] == "person"])
         obstacle["floor_prior"] = prior
         if obstacle["floor"]["source"] in ("ransac", "tracked"):
             self.floor_prior = dict(obstacle["floor"]["plane"], time_s=source_ns / 1e9)
         self.publish_floor_plane(header, source_ns, obstacle["floor"], packet["source_k"],
                                  packet["color"].shape[1], packet["color"].shape[0])
         yolo, obstacles = scene.merge(packet["items"], obstacle["clusters"], k, s["merge_min_overlap"])
+        # 바닥 법선(광학 좌표): 3D 거리 조건·장애물 3D 상자·추적·objects3d가 같이 쓴다.
+        up, _ = floor_plane_optical(obstacle["floor"], self.obstacle_config)
         if s["nested_merge_enable"]:
             height, width = packet["color"].shape[:2]
+            near = footprint_near(obstacle["debug"], up, s["nested_merge_max_gap_m"]) if s["nested_merge_max_gap_m"] > 0 else None
             obstacles = scene.merge_nested(obstacles, s["nested_merge_min_overlap"], s["nested_merge_depth_margin_m"],
                                            s["nested_merge_max_container_area_ratio"] * width * height,
-                                           s["nested_merge_max_container_span_m"])
+                                           s["nested_merge_max_container_span_m"], near=near)
         # 장애물 프레임 간 추적 → 추적별로 기억한 등록 이름을 붙인다. 등록 비교(임베딩)는 별도 worker가
         # 최신 프레임으로만 하므로 여기서 기다리지 않는다(느린 비교가 장애물 발행을 늦추거나 버리지 않게).
         now_s, gallery = source_ns / 1e9, self.gallery
@@ -510,6 +632,15 @@ class VisionNode(Node):
         short_side = lambda o: min(o["box_xyxy"][2] - o["box_xyxy"][0], o["box_xyxy"][3] - o["box_xyxy"][1])
         small = [o for o in obstacles if short_side(o) < min_px]
         obstacles = [o for o in obstacles if short_side(o) >= min_px]
+        # A2와 같은 발행 전 정리(2026-11-11 사용자 요청: 박스 수 A2 수준): 실제 넓이 기준 → 큰 박스 안 박스 빼기(앞 물체는 남김).
+        # 빠진 장애물도 점구름(obstacle_points)에는 그대로 있다.
+        if s["detections_min_area_m2"] > 0:
+            obstacles = [o for o in obstacles if scene.front_area_m2(o, k) >= s["detections_min_area_m2"]]
+        if s["detections_contain_ioa"] > 0:
+            obstacles = scene.drop_contained(obstacles, s["detections_contain_ioa"], s["detections_contain_keep_front_m"])
+        # 장애물 3D 상자(덩어리 점, 바닥 기준 자리 포함): 추적이 앞뒤 물체 구분에 쓰고, objects3d가 그대로 쓴다.
+        for entry, box3d in zip(obstacles, obstacle_objects_3d(obstacle["debug"], obstacles, up)):
+            entry["box3d"] = box3d
         self.obstacle_tracker.update(obstacles, now_s)
         # 확정 전 추적(나온 지 confirm_frames 프레임 미만)은 발행·등록 비교하지 않는다.
         tentative = sum(1 for o in obstacles if not o["obstacle_track_confirmed"])
@@ -520,6 +651,15 @@ class VisionNode(Node):
             ages = self.registry_labels.attach(obstacles, now_s, s["registry_label_max_age_s"])
         self.registry_stats.update(obstacle_tracks=len(self.obstacle_tracker.tracks),
                                    label_age_ms=round(max(ages), 1) if ages else -1.)
+        if self.hints is not None:
+            # Jetson 힌트: 추적 번호로 이름·나누기·합치기를 붙인다(등록 비교 이름보다 우선). 바뀐 항목은 3D 상자를 다시 만든다.
+            height, width = packet["color"].shape[:2]
+            obstacles, changed = apply_hints(obstacles, obstacle["debug"], self.hints.snapshot(now_s, width, height),
+                                             self.obstacle_config.stride)
+            for entry, box3d in zip(changed, obstacle_objects_3d(obstacle["debug"], changed, up)):
+                entry["box3d"] = box3d
+            stats.update(hints_received=self.hints.received, hints_invalid=self.hints.invalid,
+                         hints_applied_last=len(changed) + sum(1 for o in obstacles if o.get("hint_name")))
         if gallery is not None and gallery.names and obstacles:
             with self.registry_condition:
                 self.registry_job = dict(color=packet["color"], obstacles=[dict(o) for o in obstacles], time_s=now_s)
@@ -544,6 +684,23 @@ class VisionNode(Node):
         stats["detections_published"] += 1
         if self.walls_pub is not None:
             self.walls_pub.publish(self.walls_message(header, obstacle["walls"], self.rotation))
+        if self.objects3d_pub is not None:
+            # YOLO 물체 + 깊이 장애물(발행한 것과 같은 목록·같은 id). 장애물은 덩어리 점으로 상자를 만든다.
+            objects = (yolo_objects_3d(obstacle["debug"], packet["items"], up, self.obstacle_config.min_height_m,
+                                       min_points=s["objects3d_min_points"]) +
+                       [o["box3d"] for o in obstacles])
+            obstacle["objects3d"] = objects
+            self.objects3d_pub.publish(self.objects3d_message(header, entries, scene.detection_ids(entries),
+                                                              objects, self.rotation))
+        if self.labels_pub is not None:
+            height, width = packet["color"].shape[:2]
+            selections = ([yolo_points(obstacle["debug"], item, self.obstacle_config.min_height_m) for item in packet["items"]] +
+                          [entry_points(o, obstacle["debug"]) for o in obstacles])
+            grid = label_grid(obstacle["debug"], selections, [e["position"][2] for e in entries], width, height)
+            if self.rotation == 180:
+                grid = np.ascontiguousarray(grid[::-1, ::-1])
+            self.labels_pub.publish(Image(header=deepcopy(header), height=grid.shape[0], width=grid.shape[1], encoding="16UC1",
+                                          is_bigendian=0, step=grid.shape[1] * 2, data=grid.tobytes()))
         # 벽은 발행하지 않고 화면·기록에만 남긴다.
         # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
         self.scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
@@ -647,6 +804,49 @@ class VisionNode(Node):
         self.get_logger().info(response.message)
         return response
 
+    def on_hints(self, msg):
+        """ObjectHintArray → HintStore. 조각 상자(BoundingBox2D 중심·크기) → xyxy."""
+        items = [dict(id=h.id, action=h.action, name=h.name, score=h.score, merge_with=h.merge_with,
+                      parts=[[p.center.position.x - p.size_x / 2, p.center.position.y - p.size_y / 2,
+                              p.center.position.x + p.size_x / 2, p.center.position.y + p.size_y / 2] for p in h.parts])
+                 for h in msg.hints]
+        self.hints.update(stamp_ns(msg.header.stamp) / 1e9, items)
+
+    @staticmethod
+    def objects3d_message(header, entries, ids, objects, rotation):
+        """/amr/vision/objects3d 규격(vision_msgs/Detection3DArray). header·id·항목은 /amr/vision/detections와 같다
+        (YOLO 물체 + 깊이 장애물, 2026-11-11 제어 쪽 전달용으로 장애물 추가).
+
+        항목마다 Detection3D: results[0] class_id = detections와 같은 이름(YOLO 종류 / obstacle / registered:<이름>),
+        score = 신뢰도(장애물 1, 등록 물체는 유사도). results[0].pose.pose.position = 상자 중심(= bbox.center.position,
+        vision_msgs 관례: 물체의 고정 기준점, 2026-11-11 VLM 협의). 가장 가까운 거리는 /amr/vision/detections 위치(같은 id).
+        원본 광학 좌표 m.
+        bbox = 바닥 기준 상자: center.orientation = 상자 x·y·z축(z = 위(바닥 법선), x·y는 위에서 본 점 모양에 맞춰
+        위쪽 축 기준으로 돌림, x는 카메라 정면 ±45° 안), size = x 길이·y 폭·높이.
+        YOLO 물체 점이 부족하거나 카메라 바로 앞이면 위치는 detections와 같은 값(박스 중심 광선)이고 size = 0.
+        거리가 없는 YOLO 항목은 넣지 않는다.
+        """
+        message = Detection3DArray(header=deepcopy(header))
+        for entry, identifier, obj in zip(entries, ids, objects):
+            if obj is None:
+                continue
+            center = obj["center"] if obj["method"] == "points" else entry["position"]
+            if center is None or not all(math.isfinite(v) for v in center):
+                continue
+            detection = Detection3D(header=deepcopy(header), id=identifier)
+            qx, qy, qz, qw = orientation.quaternion_from_axes(orientation.axes_to_source(obj["axes"], rotation))
+            pose = detection.bbox.center
+            pose.position.x, pose.position.y, pose.position.z = orientation.point_to_source(center, rotation)
+            pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = qx, qy, qz, qw
+            detection.bbox.size.x, detection.bbox.size.y, detection.bbox.size.z = (float(v) for v in obj["size"])
+            result = ObjectHypothesisWithPose()
+            result.hypothesis.class_id, result.hypothesis.score = entry["class_id"], float(entry["score"])
+            point = result.pose.pose.position
+            point.x, point.y, point.z = orientation.point_to_source(center, rotation)
+            detection.results.append(result)
+            message.detections.append(detection)
+        return message
+
     @staticmethod
     def walls_message(header, walls, rotation):
         """/amr/vision/walls 규격(vision_msgs/Detection3DArray). header는 원본 컬러 영상(= detections와 같은 stamp).
@@ -717,11 +917,13 @@ class VisionNode(Node):
             nested_merge=dict(enable=s["nested_merge_enable"], min_overlap=s["nested_merge_min_overlap"],
                               depth_margin_m=s["nested_merge_depth_margin_m"],
                               max_container_area_ratio=s["nested_merge_max_container_area_ratio"],
-                              max_container_span_m=s["nested_merge_max_container_span_m"]),
+                              max_container_span_m=s["nested_merge_max_container_span_m"],
+                              max_gap_m=s["nested_merge_max_gap_m"]),
             floor=obstacle["floor"], floor_prior=obstacle["floor_prior"],
             obstacle_stats=obstacle["stats"],
             clusters=obstacle["clusters"],
             walls=obstacle["walls"],  # 벽(박스·폭·높이·법선·광학 3D 상자). /amr/vision/walls로도 발행(walls_enable)
+            objects3d=obstacle.get("objects3d"),  # YOLO 물체·장애물 3D(entries 순서, 내부 정방향 광학 좌표). /amr/vision/objects3d로 발행
             yolo=[dict(class_name=i["class_name"], confidence=i["confidence"], box_xyxy=i["box_xyxy"],
                        track_id=i["track_id"], depth_z_m=i["depth"]["z_m"], depth_status=i["depth"]["status"])
                   for i in packet["items"]],
@@ -733,7 +935,7 @@ class VisionNode(Node):
                           recheck_s=s["registry_recheck_s"], switch_confirm=s["registry_switch_confirm"],
                           comparisons_total=self.registry_stats["registry_crops"],
                           queue=self.registry_stats["registry_queue"]),
-            obstacle_tracking=dict(iou=s["obstacle_track_iou"], dist_m=s["obstacle_track_dist_m"],
+            obstacle_tracking=dict(iou=s["obstacle_track_iou"], dist_m=s["obstacle_track_dist_m"], split_m=s["obstacle_track_split_m"],
                                    max_age_s=s["obstacle_track_max_age_s"], confirm_frames=s["obstacle_track_confirm_frames"],
                                    detections_min_box_px=s["detections_min_box_px"],
                                    small_dropped=self.scene_stats["obstacles_small_last"],
@@ -958,6 +1160,8 @@ class VisionNode(Node):
         fields.update(self.inference_details)
         fields.update(detections_enabled=self.settings["detections_enable"], image_rotation_deg=self.rotation)
         if self.settings["detections_enable"]:
+            if self.cloud_worker is not None:
+                fields.update(self.cloud_stats)
             fields.update(self.scene_stats, detections_output_fps=self.scene_stats["detections_published"]/max(now-self.started,.001),
                           registry_state=self.registry_state,
                           gallery_version=self.gallery.version if self.gallery is not None else "",
@@ -979,8 +1183,9 @@ class VisionNode(Node):
         with self.condition: self.condition.notify_all()
         with self.scene_condition: self.scene_condition.notify_all()
         with self.registry_condition: self.registry_condition.notify_all()
+        with self.cloud_condition: self.cloud_condition.notify_all()
         self.worker.join(timeout=5.)
-        for thread in (self.scene_worker, self.record_worker, self.registry_worker):
+        for thread in (self.scene_worker, self.record_worker, self.registry_worker, self.cloud_worker):
             if thread is not None: thread.join(timeout=5.)
         if self.window_open: cv2.destroyAllWindows()
 

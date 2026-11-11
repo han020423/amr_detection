@@ -58,17 +58,18 @@ def merge(items, clusters, k, merge_min_overlap):
         yolo.append(dict(kind="yolo", class_id=item["class_name"], score=float(item["confidence"]),
                          box_xyxy=[float(v) for v in item["box_xyxy"]], track_id=item["track_id"],
                          position=position, position_source=source, merged_clusters=len(merged[index])))
-    for cluster in clusters:
+    for index, cluster in enumerate(clusters):
         if cluster["merged_into"] is None:
+            # cluster_indices: clusters 안 번호(detect_obstacles debug["cluster"] 점 번호와 같음). 3D 상자 계산용.
             obstacles.append(dict(kind="obstacle", class_id="obstacle", score=1.0,
                                   box_xyxy=list(cluster["box_xyxy"]), track_id=None,
                                   position=list(cluster["nearest_xyz"]), position_source="obstacle_nearest",
                                   nearest_m=cluster["nearest_m"], forward_range_m=list(cluster["forward_range_m"]),
-                                  merged_obstacles=1))
+                                  merged_obstacles=1, cluster_indices=[index]))
     return yolo, obstacles
 
 
-def merge_nested(obstacles, min_overlap, depth_margin_m, max_container_area=None, max_container_span_m=None):
+def merge_nested(obstacles, min_overlap, depth_margin_m, max_container_area=None, max_container_span_m=None, near=None):
     """같은 물체가 박스 여러 개로 겹쳐 나온 것을 합친다(YOLO와 합친 뒤 남은 장애물끼리만).
 
     작은 박스 B의 면적 중 min_overlap 이상이 큰 박스 A 안에 있고, B의 앞 거리 범위가 A의 범위를
@@ -76,6 +77,8 @@ def merge_nested(obstacles, min_overlap, depth_margin_m, max_container_area=None
     거리가 다른 물체(앞의 의자와 뒤의 벽 등)는 앞 거리 범위가 안 겹쳐 합치지 않는다.
     벽처럼 화면을 크게 차지하거나(max_container_area, 픽셀²) 앞뒤로 길게 뻗은(max_container_span_m) 박스는
     다른 박스를 흡수하지 않는다(복도 벽이 그 앞 선반·물체를 삼키는 것 방지, 2026-10-22 기록 확인).
+    near(big, small)를 주면 위 조건을 모두 만족해도 near가 False면 합치지 않는다(2026-11-11: 사진에서 겹쳐 보여도
+    위에서 보면 떨어진 물체 — 줄지어 선 판넬과 뒤 물체 등 — 를 합치지 않게, objects3d.footprint_near).
     더 이상 합칠 것이 없을 때까지 반복하고, 가까운 순으로 돌려준다.
     """
     items = [dict(o) for o in obstacles]
@@ -105,15 +108,39 @@ def merge_nested(obstacles, min_overlap, depth_margin_m, max_container_area=None
                 merged_range = [min(a1, b1), max(a2, b2)]
                 if not can_contain(dict(box_xyxy=box, forward_range_m=merged_range)):
                     continue
+                if near is not None and not near(big, small):
+                    continue
                 nearer = big if big["nearest_m"] <= small["nearest_m"] else small
                 big.update(box_xyxy=box, position=list(nearer["position"]), nearest_m=nearer["nearest_m"],
                            forward_range_m=merged_range,
-                           merged_obstacles=big["merged_obstacles"] + small["merged_obstacles"])
+                           merged_obstacles=big["merged_obstacles"] + small["merged_obstacles"],
+                           cluster_indices=big.get("cluster_indices", []) + small.get("cluster_indices", []))
                 del items[j]
                 changed = True
             if changed:
                 break
     return sorted(items, key=lambda o: o["nearest_m"])
+
+
+def drop_contained(obstacles, min_ioa, keep_front_m=None):
+    """큰 박스 순으로 보며, 이미 남긴 박스 안에 면적 min_ioa 이상 들어간 장애물을 뺀다(Jetson A2 contain_ioa와 같은 규칙).
+    keep_front_m을 주면, 감싸는 박스들보다 모두 keep_front_m 이상 가까운 장애물(책상 앞 의자 등)은 남긴다.
+    가까운 순으로 돌려준다. 2026-11-11 IPC 일원화: A2 수준 박스 수(11/10 기록 7.68 → 5.61/프레임, A2 5.72)."""
+    kept = []
+    for entry in sorted(obstacles, key=lambda o: -area(o["box_xyxy"])):
+        box_area = area(entry["box_xyxy"])
+        inside = [q for q in kept if box_area and intersection(entry["box_xyxy"], q["box_xyxy"]) / box_area >= min_ioa]
+        if inside and not (keep_front_m is not None and all(entry["nearest_m"] < q["nearest_m"] - keep_front_m for q in inside)):
+            continue
+        kept.append(entry)
+    return sorted(kept, key=lambda o: o["nearest_m"])
+
+
+def front_area_m2(entry, k):
+    """박스 실제 넓이(Jetson A2 min_area_m2와 같은 계산): 화소 폭·높이 × 가까운 거리 / 초점거리."""
+    x1, y1, x2, y2 = entry["box_xyxy"]
+    z = entry["position"][2]
+    return (x2 - x1) * z / k[0] * (y2 - y1) * z / k[4]
 
 
 def search_candidates(obstacles, max_crops, min_box_px):
@@ -151,7 +178,9 @@ def detection_ids(entries):
         if entry.get("track_id") is not None:
             ids.append(f"t{entry['track_id']}")
         elif entry.get("obstacle_track_id") is not None:
-            ids.append(f"o{entry['obstacle_track_id']}")
+            # Jetson 힌트로 나눈 조각은 "o<추적>-<조각>"(hints.apply_hints)
+            sub = entry.get("sub_id")
+            ids.append(f"o{entry['obstacle_track_id']}" + (f"-{sub}" if sub else ""))
         else:
             ids.append(f"f{index}")
     return ids

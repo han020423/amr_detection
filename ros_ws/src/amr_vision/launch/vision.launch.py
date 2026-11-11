@@ -22,7 +22,7 @@ from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
 
 # 비어 있지 않을 때만 vision.yaml을 덮어쓰는 장면 인자와 형식.
-SCENE_OVERRIDES = dict(detections_enable=bool, registry_enable=bool, record_enable=bool, obstacle_boxes_enable=bool,
+SCENE_OVERRIDES = dict(detections_enable=bool, registry_enable=bool, record_enable=bool, obstacle_boxes_enable=bool, obstacle_points_enable=bool,
                        registry_threshold=float, registry_path=str, embedding_model_path=str,
                        embedding_device=str, record_dir=str, registry_max_crops=int, registry_max_rate_hz=float)
 

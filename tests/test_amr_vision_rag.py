@@ -144,6 +144,26 @@ class ObstacleTests(unittest.TestCase):
         self.assertEqual([w["box_optical"] for w in off["walls"]], [w["box_optical"] for w in on["walls"]])
         self.assertTrue((off["debug"]["cluster"] == -1).all())
 
+    def test_obstacle_cloud(self):
+        # 주행 보조 점구름: 바닥 점 없음, 상자·벽 점 있음, 벽 표시, 5cm 칸에 1점, 4m 상한.
+        depth = render(wall_x=0.8)
+        config = obstacles.ObstacleConfig(stride=2, wall_enable=True, split_enable=True).validate()
+        cloud = obstacles.obstacle_cloud(depth, K, config, voxel_m=0.05, max_range_m=4.0)
+        pts, labels = cloud["points"], cloud["labels"]
+        self.assertGreater(len(pts), 50)
+        height = config.camera_height_m - pts[:, 1]                     # 수평 장착(pitch 0)이라 광학 y = 아래
+        self.assertGreaterEqual(height.min(), config.min_height_m - 0.03)  # 바닥 점 없음
+        np.testing.assert_allclose(cloud["heights"], height, atol=0.03)    # 점마다 바닥 위 높이
+        box_top = cloud["heights"][(labels == 0) & (np.abs(pts[:, 2] - 2.0) < 0.05)].max()
+        self.assertAlmostEqual(box_top, 0.5, delta=0.05)                   # 상자 높이 0.5m
+        self.assertLessEqual(pts[:, 2].max(), 4.0 + 1e-6)
+        self.assertTrue((labels == 1).any() and (labels == 0).any())
+        box = (labels == 0) & (np.abs(pts[:, 2] - 2.0) < 0.05)          # 앞 2m 상자 앞면
+        self.assertGreater(box.sum(), 10)
+        keys = np.floor(pts / 0.05).astype(int)
+        self.assertGreaterEqual(len(np.unique(keys, axis=0)), 0.99 * len(pts))  # 칸마다 1점(칸 경계 반올림 몇 개 제외)
+        self.assertTrue((pts[labels == 1][:, 0] > 0.7).all())            # 벽 점은 오른쪽 0.8m 옆벽
+
     def test_wide_low_box_is_not_wall(self):
         # 폭 1.6m·높이 0.5m 상자 앞면: 넓어도 높이 폭 0.8m 미만이라 벽이 아니다.
         depth = render(box=(-0.8, 0.8, 2.0, 0.5))
@@ -350,6 +370,125 @@ class DepthEstimateTests(unittest.TestCase):
         self.assertEqual(self.core.z_label(result), "Z:N/A")
 
 
+class Objects3DTests(unittest.TestCase):
+    """YOLO 객체 3D(objects3d.yolo_objects_3d): 물체 점 중심·바닥 기준 상자, 점 부족하면 광선 위치."""
+
+    def run_case(self, box_xyxy, z, status="roi_estimate", pitch=0.0):
+        from amr_vision.objects3d import yolo_objects_3d
+        # 앞 2m, 폭 0.4m(x -0.2~0.2), 높이 1.2m 판(사람 대신) + 뒤 4m 벽(배경)
+        depth = render(camera_height=0.4, pitch_deg=pitch, box=(-0.2, 0.2, 2.0, 1.2), ceiling=3.0,
+                       extra_boxes=((-3.0, 3.0, 4.0, 2.9),))
+        config = obstacles.ObstacleConfig(stride=2, camera_height_m=0.4, camera_pitch_deg=pitch, max_height_m=1.8).validate()
+        res = obstacles.detect_obstacles(depth, K, config, debug=True)
+        up, _ = obstacles.floor_plane_optical(res["floor"], config)
+        item = dict(box_xyxy=box_xyxy, depth=dict(z_m=z, status=status))
+        return yolo_objects_3d(res["debug"], [item], up, config.min_height_m)[0]
+
+    def test_object_points_center_and_size(self):
+        # YOLO 박스는 판보다 넓게(배경 벽·바닥 포함) 잡혔다고 가정
+        obj = self.run_case([230, 40, 410, 330], 2.0, pitch=4.0)
+        self.assertEqual(obj["method"], "points")
+        self.assertGreater(obj["points"], 200)
+        np.testing.assert_allclose(obj["position"][0], 0.0, atol=0.03)        # 좌우 중앙(위치 = 상자 중심)
+        self.assertEqual(obj["position"], obj["center"])
+        self.assertAlmostEqual(obj["position"][2], 2.0, delta=0.05)            # 앞 2m(배경 4m 벽은 빠짐)
+        self.assertAlmostEqual(obj["nearest"][2], 2.0, delta=0.05)
+        self.assertEqual(obj["yaw_deg"], 0.0)                                  # 정면 판은 돌리지 않음
+        axes = np.array(obj["axes"])
+        np.testing.assert_allclose(axes @ axes.T, np.eye(3), atol=1e-9)
+        self.assertAlmostEqual(np.linalg.det(axes), 1.0, places=9)            # 오른손 좌표(x 앞·y 왼쪽·z 위)
+        self.assertAlmostEqual(obj["size"][1], 0.4 * 0.9, delta=0.06)          # 폭(5~95% 범위)
+        low, high = obj["height_range_m"]
+        self.assertLess(low, 0.15)
+        self.assertGreater(high, 1.0)                                          # 높이 1.2m 판(5~95%)
+
+    def test_ray_when_no_points_or_too_close(self):
+        self.assertEqual(self.run_case([230, 100, 410, 330], 3.0)["method"], "ray")   # 3m엔 점 없음(판 2m·벽 4m)
+        too_close = self.run_case([230, 100, 410, 330], 0.3, status="too_close")
+        self.assertEqual((too_close["method"], too_close["size"]), ("ray", [0.0, 0.0, 0.0]))
+        self.assertIsNone(self.run_case([230, 100, 410, 330], None))
+
+    def test_obstacle_box_from_cluster_points(self):
+        from amr_vision.objects3d import obstacle_objects_3d
+        # YOLO 없음: 앞 2m 판(폭 0.4·높이 1.2)이 깊이 장애물 하나로 나오고, 덩어리 점으로 3D 상자를 만든다.
+        depth = render(camera_height=0.4, pitch_deg=4.0, box=(-0.2, 0.2, 2.0, 1.2), ceiling=3.0)
+        config = obstacles.ObstacleConfig(stride=2, camera_height_m=0.4, camera_pitch_deg=4.0, max_height_m=1.8).validate()
+        res = obstacles.detect_obstacles(depth, K, config, debug=True)
+        up, _ = obstacles.floor_plane_optical(res["floor"], config)
+        _, obs = scene.merge([], res["clusters"], K, 0.5)
+        obs = scene.merge_nested(obs, 0.8, 0.3)
+        self.assertEqual([o["cluster_indices"] for o in obs], [[0]])
+        obj = obstacle_objects_3d(res["debug"], obs, up)[0]
+        self.assertEqual(obj["method"], "points")
+        self.assertEqual(obj["nearest"], obs[0]["position"])                   # 가장 가까운 점 = detections 위치
+        self.assertAlmostEqual(obj["center"][0], 0.0, delta=0.03)
+        self.assertAlmostEqual(obj["size"][1], 0.4, delta=0.06)               # 폭(2~98%)
+        low, high = obj["height_range_m"]
+        self.assertLess(low, 0.15)
+        self.assertGreater(high, 1.1)
+        # 덩어리 정보가 없는 항목은 광선(size 0)
+        self.assertEqual(obstacle_objects_3d(res["debug"], [dict(position=[0, 0, 1.0])], up)[0]["method"], "ray")
+
+    def test_box_follows_slanted_object(self):
+        from amr_vision.objects3d import obstacle_objects_3d
+        # 위에서 보면 카메라 정면에서 30° 돌아간 길이 1.2m·두께 0.1m 판(높이 0~0.6m). 광학 좌표: x 오른쪽, y 아래, z 앞.
+        rng = np.random.default_rng(0)
+        n = 3000
+        along, across, h = rng.uniform(-0.6, 0.6, n), rng.uniform(-0.05, 0.05, n), rng.uniform(0.0, 0.6, n)
+        yaw = math.radians(30)
+        fwd = 2.0 + along * math.cos(yaw) - across * math.sin(yaw)      # 앞
+        left = along * math.sin(yaw) + across * math.cos(yaw)           # 왼쪽
+        points = np.stack([-left, 0.4 - h, fwd], 1)                      # 카메라 높이 0.4m, 바닥 y = 0.4
+        debug = dict(points=points, above=h, cluster=np.zeros(n, np.int32))
+        obj = obstacle_objects_3d(debug, [dict(position=points[np.argmin(points[:, 2])].tolist(), cluster_indices=[0])],
+                                  [0.0, -1.0, 0.0])[0]
+        self.assertAlmostEqual(obj["yaw_deg"], 30.0, delta=2.1)
+        self.assertAlmostEqual(obj["size"][0], 1.2, delta=0.06)           # 길이(2~98%)
+        self.assertLess(obj["size"][1], 0.12)                             # 두께(돌리지 않으면 약 0.65m)
+        np.testing.assert_allclose(obj["center"], [0.0, 0.1, 2.0], atol=0.03)
+
+    def test_nested_merge_keeps_cluster_indices(self):
+        ob = lambda box, near, rng, index: dict(kind="obstacle", class_id="obstacle", score=1.0, box_xyxy=box, track_id=None,
+                                                position=[0, 0, near], position_source="obstacle_nearest", nearest_m=near,
+                                                forward_range_m=rng, merged_obstacles=1, cluster_indices=[index])
+        merged = scene.merge_nested([ob([100, 100, 300, 200], 3.5, [3.4, 4.1], 0), ob([150, 150, 200, 200], 3.3, [3.3, 3.6], 1)],
+                                    0.8, 0.3)
+        self.assertEqual(sorted(merged[0]["cluster_indices"]), [0, 1])
+
+    def test_drop_contained_keeps_front_objects(self):
+        # A2 규칙: 큰 박스 안 70%↑ 박스는 뺌. 단 감싸는 박스보다 0.5m↑ 가까우면(책상 앞 의자) 남김.
+        ob = lambda box, near: dict(box_xyxy=box, nearest_m=near, position=[0, 0, near])
+        desk = ob([100, 100, 400, 300], 3.0)
+        piece = ob([150, 150, 250, 250], 3.2)      # 책상 조각(뒤·같은 거리) → 뺌
+        chair = ob([300, 200, 380, 290], 1.5)      # 책상 앞 의자 → 남김
+        side = ob([450, 100, 500, 200], 2.0)       # 겹치지 않음 → 남김
+        kept = scene.drop_contained([piece, chair, desk, side], 0.7, 0.5)
+        self.assertEqual([o["nearest_m"] for o in kept], [1.5, 2.0, 3.0])
+        self.assertEqual(len(scene.drop_contained([piece, chair, desk, side], 0.7, None)), 2)   # 보호 없으면 의자도 빠짐
+        # 넓이: 100×100 화소, 2m, 초점 500 → 0.4×0.4 = 0.16m²
+        self.assertAlmostEqual(scene.front_area_m2(ob([0, 0, 100, 100], 2.0), [500, 0, 320, 0, 500, 240, 0, 0, 1]), 0.16)
+
+    def test_nested_merge_needs_footprint_near(self):
+        from amr_vision.objects3d import footprint_near
+        # 사진에서는 판넬(앞 2.5m) 박스 안에 뒤 물체(3.3m) 박스가 들어가지만 위에서 보면 0.8m 떨어짐 → 합치지 않음.
+        # 같은 판넬의 두 조각(0.1m 간격)은 합침.
+        ob = lambda box, near, rng, index: dict(kind="obstacle", class_id="obstacle", score=1.0, box_xyxy=box, track_id=None,
+                                                position=[0, 0, near], position_source="obstacle_nearest", nearest_m=near,
+                                                forward_range_m=rng, merged_obstacles=1, cluster_indices=[index])
+        n = 200
+        line = lambda x0, z0, z1: np.column_stack([np.full(n, x0), np.full(n, 0.2), np.linspace(z0, z1, n)])
+        points = np.vstack([line(-1.0, 2.5, 3.2), line(-1.0, 4.0, 4.3), line(-1.0, 3.3, 3.5)])
+        debug = dict(points=points, cluster=np.repeat([0, 1, 2], n).astype(np.int32))
+        near = footprint_near(debug, [0.0, -1.0, 0.0], 0.3)
+        panel = ob([0, 100, 80, 300], 2.5, [2.5, 3.2], 0)
+        behind = ob([10, 120, 60, 200], 4.0, [4.0, 4.3], 1)          # 앞뒤 범위는 margin(0.8) 안, 위에서 보면 0.8m 떨어짐
+        piece = ob([20, 150, 70, 250], 3.3, [3.3, 3.5], 2)           # 판넬 끝(3.2m)에서 0.1m
+        merged = scene.merge_nested([panel, behind, piece], 0.8, 0.8, near=near)
+        groups = sorted(sorted(o["cluster_indices"]) for o in merged)
+        self.assertEqual(groups, [[0, 2], [1]])
+        self.assertEqual(len(scene.merge_nested([panel, behind, piece], 0.8, 0.8)), 1)   # 거리 조건 없으면 다 합침
+
+
 class SceneTests(unittest.TestCase):
     def setUp(self):
         self.clusters = [
@@ -492,9 +631,118 @@ class ObstacleTrackTests(unittest.TestCase):
         self.assertEqual(ended, [a[0]["obstacle_track_id"]])
         self.assertNotEqual(b[0]["obstacle_track_id"], a[0]["obstacle_track_id"])
 
+    @staticmethod
+    def obstacle3d(box, fwd, left, half=(0.2, 0.2)):
+        # 바닥 기준 자리(앞·왼쪽)를 가진 장애물(objects3d.obstacle_objects_3d 결과의 floor_center·floor_half)
+        o = obstacle(box, fwd, x=-left)
+        o["box3d"] = dict(method="points", floor_center=[fwd, left], floor_half=list(half))
+        return o
+
+    def test_3d_keeps_objects_apart_when_boxes_overlap_in_image(self):
+        # 앞 2m 물체 A, 뒤 3.5m 물체 B가 사진에서 겹쳐 보임. 다음 프레임에 A가 안 보이고 B 박스가 A 자리와 같아도
+        # 위에서 보면 1.5m 떨어져 있으니 B는 B 추적으로 이어진다(사진 IoU 방식이면 A 추적에 붙음).
+        tracker = ObstacleTracker(max_age_s=1.0)
+        first = [self.obstacle3d([100, 100, 200, 300], 2.0, 0.0), self.obstacle3d([120, 110, 190, 290], 3.5, 0.1)]
+        tracker.update(first, 0.0)
+        a_id, b_id = (o["obstacle_track_id"] for o in first)
+        nxt = [self.obstacle3d([100, 100, 200, 300], 3.5, 0.1)]
+        tracker.update(nxt, 0.1)
+        self.assertEqual(nxt[0]["obstacle_track_id"], b_id)
+        legacy = ObstacleTracker(max_age_s=1.0)
+        old = [obstacle([100, 100, 200, 300], 2.0), obstacle([120, 110, 190, 290], 3.5, x=-0.1)]
+        legacy.update(old, 0.0)
+        new = [obstacle([100, 100, 200, 300], 3.5, x=-0.1)]
+        legacy.update(new, 0.1)
+        self.assertEqual(new[0]["obstacle_track_id"], old[0]["obstacle_track_id"])   # 예전 방식은 A로 잘못 이음
+
+    def test_3d_check_only_blocks_iou_matches(self):
+        # 같은 물체의 덩어리 경계가 바뀌어 3D 중심이 1m 넘게 움직여도 가장 가까운 점이 가까우면 이어진다(3D 확인은 IoU로만 붙는 경우만).
+        tracker = ObstacleTracker(max_age_s=1.0)
+        first = [self.obstacle3d([100, 100, 300, 300], 2.0, 0.0, half=(0.3, 0.3))]
+        tracker.update(first, 0.0)
+        grown = [obstacle([100, 100, 400, 300], 2.05)]                       # 가장 가까운 점은 그대로(0.05m)
+        grown[0]["box3d"] = dict(method="points", floor_center=[2.05, -1.2], floor_half=[0.3, 0.3])   # 중심만 1.2m 튐
+        tracker.update(grown, 0.1)
+        self.assertEqual(grown[0]["obstacle_track_id"], first[0]["obstacle_track_id"])
+
     def test_detection_ids_with_obstacle_tracks(self):
         entries = [dict(track_id=1), dict(track_id=None, obstacle_track_id=1), dict(track_id=None)]
         self.assertEqual(scene.detection_ids(entries), ["t1", "o1", "f2"])
+
+
+class HintTests(unittest.TestCase):
+    """Jetson 힌트(hints.py)와 칸 번호 영상(objects3d.label_grid): 깊이 물체 IPC 일원화."""
+
+    @staticmethod
+    def scene():
+        # 덩어리 0: 화면 왼쪽(u 100~200) 앞 2m 판, 덩어리 1: 오른쪽(u 400~450) 앞 3m 판
+        u = np.concatenate([np.repeat(np.arange(100, 200, 2), 20), np.repeat(np.arange(400, 450, 2), 20)]).astype(float)
+        v = np.concatenate([np.tile(np.arange(200, 240, 2), 50), np.tile(np.arange(200, 240, 2), 25)]).astype(float)
+        z = np.where(u < 300, 2.0, 3.0)
+        points = np.column_stack([(u - 320) * z / 500, (v - 240) * z / 500, z])
+        cluster = np.where(u < 300, 0, 1).astype(np.int32)
+        return dict(points=points, u=u, v=v, cluster=cluster, above=np.full(len(u), 0.5))
+
+    @staticmethod
+    def entries():
+        a = obstacle([100, 200, 200, 240], 2.0)
+        b = obstacle([400, 200, 450, 240], 3.0)
+        a.update(obstacle_track_id=12, cluster_indices=[0])
+        b.update(obstacle_track_id=7, cluster_indices=[1])
+        return [a, b]
+
+    def test_store_expiry_stamp_and_rotation(self):
+        from amr_vision.hints import CLEAR_NAME, MERGE, NAME, SPLIT, HintStore, track_number
+        self.assertEqual([track_number(x) for x in ("o12", "o7-2", "t3", "f1", None)], [12, 7, None, None, None])
+        store = HintStore(name_age_s=3.0, shape_age_s=2.0, rotation=180)
+        items = [dict(id="o12", action=NAME, name="our_amr", score=0.7),
+                 dict(id="o7-1", action=SPLIT, parts=[[0, 0, 10, 10], [10, 0, 20, 10]]),
+                 dict(id="o3", action=MERGE, merge_with="o4"), dict(id="t1", action=NAME, name="x"),
+                 dict(id="o5", action=SPLIT, parts=[[0, 0, 1, 1]])]
+        self.assertEqual(store.update(10.0, items), 3)                  # 기한은 힌트 stamp(10초)부터. t1·조각 1개는 버림
+        self.assertEqual(store.invalid, 2)
+        snap = store.snapshot(11.0, 640, 480)
+        self.assertEqual(snap["names"][12], ("our_amr", 0.7))
+        self.assertEqual(snap["splits"][7][0], [630, 470, 640, 480])    # 180° 장착: 원본 → 내부 좌표
+        self.assertEqual(snap["merges"][3], 4)
+        snap = store.snapshot(12.5, 640, 480)                            # 2.5초: 나누기·합치기 끝, 이름은 남음
+        self.assertEqual((snap["splits"], snap["merges"], list(snap["names"])), ({}, {}, [12]))
+        store.update(12.6, [dict(id="o12", action=CLEAR_NAME)])
+        self.assertEqual(store.snapshot(12.7, 640, 480)["names"][12], (None, 0.0))
+
+    def test_apply_split_merge_name(self):
+        from amr_vision.hints import apply_hints
+        debug = self.scene()
+        # 이름 + 나누기(왼쪽 판을 둘로)
+        hints = dict(names={12: ("our_amr", 0.71), 7: (None, 0.2)}, splits={12: [[100, 200, 150, 240], [150, 200, 200, 240]]}, merges={})
+        out, changed = apply_hints(self.entries(), debug, hints, stride=2)
+        ids = scene.detection_ids(out)
+        self.assertEqual(sorted(ids), ["o12-1", "o12-2", "o7"])                   # 가까운 순 정렬
+        self.assertEqual({i: o["class_id"] for i, o in zip(ids, out)},
+                         {"o12-1": "registered:our_amr", "o12-2": "registered:our_amr", "o7": "obstacle"})
+        self.assertEqual(len(changed), 2)
+        self.assertEqual(next(o for o in out if o.get("sub_id") == 1)["box_xyxy"], [100.0, 200.0, 150.0, 240.0])
+        # 합치기
+        out, changed = apply_hints(self.entries(), debug, dict(names={}, splits={}, merges={7: 12}), stride=2)
+        self.assertEqual(scene.detection_ids(out), ["o7"])
+        self.assertEqual(out[0]["box_xyxy"], [100.0, 200.0, 450.0, 240.0])
+        self.assertAlmostEqual(out[0]["nearest_m"], np.linalg.norm(debug["points"][debug["u"] < 300], axis=1).min())
+        # 3D 상자도 조각 점으로 만든다
+        from amr_vision.objects3d import obstacle_objects_3d
+        piece = next(o for o in apply_hints(self.entries(), debug, hints, stride=2)[0] if o.get("sub_id") == 1)
+        box = obstacle_objects_3d(debug, [piece], [0.0, -1.0, 0.0])[0]
+        self.assertEqual(box["points"], int(((debug["u"] >= 100) & (debug["u"] < 150)).sum()))
+
+    def test_label_grid_nearer_wins(self):
+        from amr_vision.objects3d import label_grid
+        debug = self.scene()
+        far_all = np.ones(len(debug["u"]), bool)                         # 먼 물체(5m)가 모든 점을 차지한다고 해도
+        near_left = debug["u"] < 300                                     # 가까운 물체(2m)가 겹친 칸을 가져감
+        grid = label_grid(debug, [far_all, near_left, None], [5.0, 2.0, None], 640, 480)
+        self.assertEqual(grid.shape, (120, 160))
+        self.assertEqual(int(grid[50, 30]), 2)                           # u 120 → 칸 30, v 200 → 칸 50
+        self.assertEqual(int(grid[50, 105]), 1)                          # 오른쪽 판 칸은 먼 물체
+        self.assertEqual(int(grid[0, 0]), 0)
 
 
 class RegistryLabelTests(unittest.TestCase):

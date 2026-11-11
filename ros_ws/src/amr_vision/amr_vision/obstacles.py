@@ -71,6 +71,21 @@ class ObstacleConfig:
     wall_iterations: int = 100
     wall_min_cells: int = 30            # 평면·벽 덩어리 최소 voxel 수
     wall_sample_points: int = 4000      # 가설 점수 계산에 쓰는 voxel 수 상한
+    # 벽 여유(2026-11-11, 상자 크기는 Jetson 5184043과 같은 값): 벽 상자를 가로·높이 wall_margin_m, 두께 max(벽 두께, base + per×거리)로
+    # 넓히고, 장애물 덩어리 점의 wall_margin_min_frac 이상이 그 안이면 덩어리째 벽 조각으로 본다(깊이 흔들림으로 벽 앞뒤에 남는 조각).
+    # 덩어리 단위라 벽에 붙은 물체(상자·소화기)는 잘리지 않는다(칸 단위로 했을 때 판지 옆 상자가 반쯤 잘림, 11/10 기록 #258).
+    wall_margin_m: float = 0.0          # 0 = 끔
+    wall_margin_min_frac: float = 0.7
+    # 가까운 덩어리(가장 가까운 점이 이보다 가까움)에는 쓰지 않는다: 깊이 흔들림 조각은 먼 곳에서 생기고, 가까이 벽 옆에 놓인
+    # 물체(판지 옆 상자 1.3m)가 통째로 빠지던 것 방지(11/10 기록: 1.5m 안에서 빠진 11개 중 8개가 그 상자).
+    wall_margin_min_range_m: float = 2.0
+    wall_margin_thick_base_m: float = 0.1
+    wall_margin_thick_per_m: float = 0.1
+    # 사람 영역 빼기(2026-11-11, Jetson person_remove box와 같은 목적): detect_obstacles(people=...)로 받은 YOLO 사람 박스 안에서
+    # 사람 거리 ±max(person_band_m, 10%) 점은 장애물 덩어리·벽에서 뺀다(사람과 뒤·옆 물체가 한 덩어리로 묶여 사람을 삼키는 박스 방지).
+    # 사람 거리가 없으면 박스 안 전부. 점구름(obstacle_cloud)은 people을 주지 않아 사람 점이 그대로 남는다.
+    person_exclude: bool = False
+    person_band_m: float = 0.3
     # 맞닿은 물체 나누기(split_touching): voxel 덩어리 안을 화면 격자 이웃 연결(organized segmentation 계열)로 다시 나눠
     # 7cm 칸 split_min_voxels 이상 큰 조각이 둘 이상일 때만 분리, 작은 조각은 가장 가까운 큰 조각에 다시 붙인다.
     # 이웃 허용 거리 = split_a × 점 간격(z·stride/fx) + split_k × z² (스테레오 깊이 잡음 ∝ z²).
@@ -105,7 +120,9 @@ class ObstacleConfig:
         if not (self.wall_distance_m > 0 and self.wall_absorb_m >= self.wall_distance_m and
                 0 < self.wall_max_tilt_deg < 45 and self.wall_min_width_m > 0 and self.wall_min_height_m > 0 and
                 0 <= self.wall_min_fill <= 1 and self.wall_max_planes >= 1 and self.wall_iterations >= 1 and
-                self.wall_min_cells >= 3 and self.wall_sample_points >= 100):
+                self.wall_min_cells >= 3 and self.wall_sample_points >= 100 and self.wall_margin_m >= 0 and
+                0 < self.wall_margin_min_frac <= 1 and self.wall_margin_min_range_m >= 0 and
+                self.wall_margin_thick_base_m >= 0 and self.wall_margin_thick_per_m >= 0 and self.person_band_m >= 0):
             raise ValueError("obstacle_wall_* 설정을 확인하세요.")
         if not (self.split_a > 0 and self.split_k >= 0 and self.split_min_voxels >= self.cluster_min_voxels):
             raise ValueError("obstacle_split_a(>0)/split_k(≥0)/split_min_voxels(≥cluster_min_voxels)를 확인하세요.")
@@ -377,6 +394,36 @@ def wall_box(points, normal, up, min_thickness_m=0.02):
                 size=[float(c) for c in size])
 
 
+def obstacle_cloud(depth_m, k, config, voxel_m=0.05, max_range_m=4.0, seed=0, prior=None, time_s=None):
+    """주행 보조용 장애물 점구름: 바닥을 뺀 점(장애물 + 벽)을 voxel_m 간격으로 줄인 광학 좌표 점.
+
+    detect_obstacles와 같은 바닥 찾기·높이 범위(min_height~max_height)·앞 거리 범위를 쓰고, 덩어리(박스)는 만들지 않는다.
+    max_range_m: 앞 거리 상한(config.max_range_m보다 작으면 이 값). 칸마다 점들의 평균 하나, 벽 점이 섞인 칸은 벽.
+    반환 dict(points=(N,3) float32 광학 좌표, heights=(N,) float32 바닥 위 높이(m, 칸 평균), labels=(N,) uint8 0 장애물/1 벽,
+    floor, walls, stats). 높이는 이 프레임에 찾은 바닥 평면 기준(못 찾으면 장착값 바닥).
+    """
+    started = time.perf_counter()
+    cfg = replace(config, boxes_enable=False)
+    res = detect_obstacles(depth_m, k, cfg, seed=seed, debug=True, prior=prior, time_s=time_s)
+    d = res["debug"]
+    use = d["keep"] & (d["forward"] <= max_range_m)
+    pts = d["points"][use].astype(np.float64)
+    above = d["above"][use].astype(np.float64)
+    wall = (d["wall"][use] >= 0).astype(np.float64)
+    if len(pts):
+        keys = np.floor(pts / voxel_m).astype(np.int64)
+        _, inverse, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+        inverse = inverse.ravel()
+        cloud = np.stack([np.bincount(inverse, pts[:, i]) for i in range(3)], 1) / counts[:, None]
+        heights = np.bincount(inverse, above) / counts
+        labels = (np.bincount(inverse, wall) > 0).astype(np.uint8)
+    else:
+        cloud, heights, labels = np.zeros((0, 3)), np.zeros(0), np.zeros(0, np.uint8)
+    stats = dict(res["stats"], cloud_points=int(len(cloud)), cloud_ms=(time.perf_counter() - started) * 1000.0)
+    return dict(points=cloud.astype(np.float32), heights=heights.astype(np.float32), labels=labels,
+                floor=res["floor"], walls=res["walls"], stats=stats)
+
+
 def split_touching(points, u, v, cell, group, shape, config, fx, first_new_id):
     """voxel 덩어리(group, 1부터; 0 = 덩어리 아님)를 맞닿은 물체 단위로 나눈다. 반환: (새 무리 번호, 나눈 덩어리 수).
     first_new_id: 나눈 조각에 붙일 첫 번호. 기존 덩어리 번호(크기 미달로 버린 것 포함)와 겹치지 않아야 한다.
@@ -452,7 +499,7 @@ def split_touching(points, u, v, cell, group, shape, config, fx, first_new_id):
     return new_group, len(split_groups)
 
 
-def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s=None, preview=False):
+def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s=None, preview=False, people=None):
     """깊이(m, H×W) + 컬러 K(3×3 행 우선 9개) → 장애물 덩어리 목록(가까운 순).
 
     덩어리 항목: box_xyxy(컬러 픽셀), nearest_xyz(광학 m), nearest_m, points, voxels,
@@ -463,6 +510,7 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
     호출한 쪽이 결과 floor.plane(ransac/tracked일 때)을 다음 프레임 prior로 넘긴다.
     debug=True면 점별 픽셀(u,v)·바닥 위 높이·앞 거리·덩어리 번호를 함께 돌려준다(확인 그림용, 노드는 쓰지 않음).
     seed는 RANSAC 표본 선택용이다. 노드는 frame_sequence를 쓰므로 기록(prior 포함)으로 같은 결과를 다시 계산할 수 있다.
+    people: YOLO 사람 [dict(box_xyxy, z_m)] — config.person_exclude면 그 영역 점을 장애물에서 뺀다(설명은 ObstacleConfig).
     """
     started = time.perf_counter()
     height, width = depth_m.shape
@@ -495,8 +543,18 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
     forward = level[:, 2]
     keep = ((forward >= config.min_range_m) & (forward <= config.max_range_m) &
             (above >= config.min_height_m) & (above <= config.max_height_m))
+    if config.person_exclude and people:
+        person = np.zeros(len(points), bool)
+        for item in people:
+            x1, y1, x2, y2 = item["box_xyxy"]
+            inside = (u >= x1) & (u < x2) & (v >= y1) & (v < y2)
+            z = item.get("z_m")
+            if z is not None and math.isfinite(z):
+                inside &= np.abs(points[:, 2] - z) <= max(config.person_band_m, 0.1 * z)
+            person |= inside
+        keep &= ~person
     stats = dict(valid_points=int(points.shape[0]), kept_points=int(keep.sum()))
-    clusters, walls = [], []
+    clusters, walls, wall_margins = [], [], []
     point_cluster = np.full(points.shape[0], -1, np.int32)  # debug용: 최종 덩어리 번호(가까운 순), 없으면 -1
     point_wall = np.full(points.shape[0], -1, np.int32)     # debug용: 벽 번호, 없으면 -1
     if keep.any():
@@ -540,6 +598,13 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
                     points=int(len(index)), voxels=int((cell_wall == number).sum()), width_m=wall["width_m"],
                     height_range_m=wall["height_range_m"], fill=wall["fill"],
                     forward_range_m=[float(forward[index].min()), float(forward[index].max())], normal=wall["normal"]))
+            if config.wall_margin_m > 0:
+                # 벽 여유 상자(광학 좌표): 덩어리를 만들 때 덩어리 단위로 쓴다.
+                for wall in walls:
+                    box = wall["box_optical"]
+                    center, axes, size = np.asarray(box["center"]), np.asarray(box["axes"]), np.asarray(box["size"])
+                    thick = max(size[2], config.wall_margin_thick_base_m + config.wall_margin_thick_per_m * float(np.linalg.norm(center)))
+                    wall_margins.append((center, axes, np.array([size[0] / 2 + config.wall_margin_m, size[1] / 2 + config.wall_margin_m, thick / 2])))
             stats.update(walls=len(walls), wall_points=int((point_wall >= 0).sum()),
                          wall_ms=(time.perf_counter() - wall_started) * 1000.0)
         if config.boxes_enable:
@@ -572,6 +637,13 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
                 if label == 0:
                     continue
                 member = point_label == label
+                if wall_margins and np.min(distances[member]) >= config.wall_margin_min_range_m:
+                    inside = [np.mean(np.all(np.abs((kept_points[member] - c) @ a.T) <= h, 1)) for c, a, h in wall_margins]
+                    if max(inside) >= config.wall_margin_min_frac:
+                        # 벽 앞뒤에 남은 조각: 덩어리째 그 벽으로 표시(점구름 라벨도 벽)
+                        point_wall[kept_index[member]] = int(np.argmax(inside))
+                        stats["wall_margin_clusters"] = stats.get("wall_margin_clusters", 0) + 1
+                        continue
                 cu, cv = kept_u[member], kept_v[member]
                 nearest = int(np.argmin(np.where(member, distances, np.inf)))
                 box = [float(cu.min()), float(cv.min()),
@@ -601,5 +673,6 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
         on_floor = np.abs(above) <= config.ransac_distance_m
         result["floor_pixels"] = (u[on_floor], v[on_floor], config.stride)
     if debug:
-        result["debug"] = dict(u=u, v=v, above=above, forward=forward, keep=keep, cluster=point_cluster, wall=point_wall)
+        result["debug"] = dict(u=u, v=v, above=above, forward=forward, keep=keep, cluster=point_cluster, wall=point_wall,
+                               points=points)
     return result

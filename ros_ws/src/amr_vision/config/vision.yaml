@@ -44,6 +44,9 @@ amr_vision:
     # 벽처럼 큰(화면 25%↑) 또는 앞뒤로 긴(1.5m↑) 박스는 다른 박스를 흡수하지 않음(복도 벽이 앞 물체를 삼키는 것 방지)
     nested_merge_max_container_area_ratio: 0.25
     nested_merge_max_container_span_m: 1.5
+    # 위에서 본 두 덩어리 점 사이 최소 거리가 이 값보다 멀면 사진에서 겹쳐도 합치지 않음(2026-11-11, 0 = 끔).
+    # 줄지어 선 다른 물체(앞 판넬과 1m 뒤 물체)가 한 상자로 묶이던 것 방지. 11-10 기록 빈 공간 상자 23→14, +0.6ms.
+    nested_merge_max_gap_m: 0.3
 
     # 깊이 장애물. 앞 거리는 기울기 보정한 수평 거리, 높이는 바닥 위 높이.
     # 장애물 박스 만들기. false면 바닥·벽만 계산하고 detections에는 YOLO 박스만 나감(Jetson이 물체를 직접 묶을 때, 2026-11-04 VLM 요청).
@@ -112,6 +115,17 @@ amr_vision:
     obstacle_wall_iterations: 100
     obstacle_wall_min_cells: 30
     obstacle_wall_sample_points: 4000
+    # 벽 여유(2026-11-11, 상자 크기는 Jetson 5184043과 같은 값): 벽 상자를 가로·높이 +0.3m, 두께 max(벽 두께, 0.1 + 0.1×거리)로
+    # 넓히고, 장애물 덩어리 점의 70% 이상이 그 안이면 덩어리째 벽 조각으로 뺀다(벽에 붙은 물체는 잘리지 않음). 0이면 끔.
+    obstacle_wall_margin_m: 0.3
+    obstacle_wall_margin_min_frac: 0.7
+    obstacle_wall_margin_min_range_m: 2.0  # 이보다 가까운 덩어리에는 안 씀(벽 옆에 놓인 물체 보호, 흔들림 조각은 먼 곳)
+    obstacle_wall_margin_thick_base_m: 0.1
+    obstacle_wall_margin_thick_per_m: 0.1
+    # 사람 영역 빼기(2026-11-11): YOLO 사람 박스 안 사람 거리 ±max(0.3m, 10%) 점을 장애물 덩어리에서 뺀다(사람을 삼키는 큰 박스 방지).
+    # 점구름(obstacle_points)에는 사람 점이 그대로 남는다.
+    obstacle_person_exclude: true
+    obstacle_person_band_m: 0.3
     # 맞닿은 물체 나누기(2026-10-26 사용자 결정 적용). 7cm voxel 덩어리 안을 화면 격자 이웃 연결(organized
     # segmentation 계열)로 다시 나눠, 7cm 칸 split_min_voxels개 이상 큰 조각이 둘 이상일 때만 분리하고 작은 조각은
     # 가까운 큰 조각에 다시 붙인다. 기록 4세션: 책상+AMR 한 박스 42→9(09:40), 박스 손실 거의 없음, 대신 복잡한
@@ -130,6 +144,37 @@ amr_vision:
     # vision_msgs/Detection3DArray, header = detections와 같음, 벽마다 원본 광학 좌표 벽 방향 3D 상자(class_id wall). 벽이 없으면 빈 배열.
     walls_enable: true
     walls_topic: /amr/vision/walls
+
+    # 물체 3D(2026-11-11, 제어 쪽 전달용). vision_msgs/Detection3DArray, header·id·항목 = detections(YOLO 물체 + 깊이 장애물).
+    # class_id = detections와 같음(YOLO 종류 / obstacle / registered:<이름>). 원본 광학 좌표 m.
+    # bbox = 바닥 기준 상자(z 위), 위에서 본 점 모양에 맞춰 돌림(x 길이·y 폭, x는 카메라 정면 ±45° 안), bbox 중심 = 상자 중심.
+    # results 위치 = 상자 중심(bbox 중심과 같음, vision_msgs 관례). 가장 가까운 거리는 detections 위치(같은 id).
+    # YOLO: 박스 안 물체 점(바닥 위·박스 거리 근처) 5~95%. 물체 점이 objects3d_min_points 미만이거나
+    #       카메라 바로 앞이면 detections와 같은 위치, size 0. 장애물: 덩어리 점 2~98%(가장 가까운 점은 detections 위치).
+    # detections_enable일 때만.
+    objects3d_enable: true
+    objects3d_topic: /amr/vision/objects3d
+    objects3d_min_points: 20
+    # 칸 번호 영상(2026-11-11 깊이 물체 IPC 일원화, VLM 협의): sensor_msgs/Image encoding 16UC1, 160×120(원본 영상 4×4 화소 칸).
+    # 값 v>0 = 같은 stamp /amr/vision/detections의 detections[v-1], 0 = 없음. 물체 점이 있는 칸만, 겹치면 가까운 물체.
+    object_labels_enable: true
+    object_labels_topic: /amr/vision/object_labels
+    # Jetson 힌트(amr_vision_msgs/ObjectHintArray: header = 판단한 detections header, 항목 NAME·CLEAR_NAME·SPLIT·MERGE).
+    # 장애물 추적 번호로 등록 이름(hints_name_age_s 동안)·나누기("o<n>-<k>")·합치기(hints_shape_age_s 동안) 반영. Jetson ipc 모드가 준비되면 켬.
+    hints_enable: false
+    hints_topic: /vlm_live/object_hints
+    hints_name_age_s: 3.0
+    hints_shape_age_s: 2.0
+
+    # 주행 보조 장애물 점구름(2026-11-10, 2D 라이다 보조: 라이다 높이 밖 낮은·높은 물체, 다리 사이 뚫린 물체).
+    # sensor_msgs/PointCloud2(x·y·z float32 원본 광학 좌표 m + height float32 바닥 위 높이 m + label uint8 0 장애물/1 벽), BEST_EFFORT.
+    # 바닥 평면을 매 프레임 찾아 바닥 위 obstacle_min_height_m~obstacle_max_height_m 점만, YOLO를 기다리지 않는 별도 경로.
+    # 로봇 좌표로 쓰려면 제어 쪽 TF(카메라 광학 프레임 → base_link)가 필요하다. 켜면 CPU를 더 씀(테스트 PC 15Hz 약 0.2코어 예상).
+    obstacle_points_enable: false
+    obstacle_points_topic: /amr/vision/obstacle_points
+    obstacle_points_max_rate_hz: 15.0
+    obstacle_points_voxel_m: 0.05            # 점 간격(칸마다 평균 1점)
+    obstacle_points_max_range_m: 4.0         # 앞 거리 상한(깊이 오차가 큰 먼 곳 제외)
 
     # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
     # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.
@@ -150,11 +195,18 @@ amr_vision:
     # 깊이 장애물 프레임 간 추적(이름 기억·Detection2D.id "o<번호>")
     obstacle_track_iou: 0.3             # 이전 박스와 IoU가 이 이상이면 같은 장애물 후보
     obstacle_track_dist_m: 0.5          # 또는 가장 가까운 점 거리가 이 이하이면 후보
+    # 2026-11-11: IoU로만 후보가 될 때, 위에서 본 두 3D 상자 자리가 안 겹치고 중심이 이보다 멀면 다른 물체(사진에서 겹친 앞뒤 물체)
+    obstacle_track_split_m: 1.0
     obstacle_track_max_age_s: 1.0       # 이 시간 동안 다시 안 보이면 추적 끝(이름도 버림)
     # 2026-10-26: 같은 프레임 반복에서도 바닥 추정이 3~7cm 흔들려 한두 프레임만 나왔다 사라지는 박스가 있음.
     # 새 장애물은 이 프레임 수 연속 보여야 발행(SORT min_hits·DeepSORT n_init=3과 같은 방식, 10Hz면 약 0.3초 늦음)
     obstacle_track_confirm_frames: 3
     detections_min_box_px: 12           # 짧은 변이 이보다 작은 장애물 박스(4~5m 먼 물체 조각)는 발행 안 함
+    # 발행 전 정리(2026-11-11, Jetson A2와 같은 규칙, 박스 수 A2 수준: 11/10 기록 7.68 → 5.44/프레임, A2 5.72).
+    # 빠진 장애물도 점구름(obstacle_points)에는 남는다. 0이면 끔.
+    detections_min_area_m2: 0.02        # 박스 실제 넓이(화소 폭·높이 × 거리/초점) 미만이면 발행 안 함
+    detections_contain_ioa: 0.7         # 이미 남긴 큰 박스 안에 면적 이 비율 이상 들어가면 발행 안 함
+    detections_contain_keep_front_m: 0.5  # 단, 감싸는 박스들보다 모두 이만큼 가까우면(책상 앞 의자 등) 남김
     registry_info_topic: /amr/vision/registry_info
     registry_reload_service: /amr/vision/registry/reload
     embedding_model_path: ~/rag_test/dinov2_small  # 비우면 설치 경로 models/embedding
