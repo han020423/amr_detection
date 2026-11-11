@@ -51,7 +51,9 @@ ros2 launch amr_vision vision.launch.py detections_enable:=true show_window:=tru
   - 화면: 바닥 초록, 벽 파랑, 장애물 주황, 등록 물체 보라(registered:our_amr 등), 사람 등 YOLO 박스
   - YOLO 거리: Z~1.23m(가운데 깊이) / Z~1.23m obs(겹친 장애물) / Z~0.62m near(앞뒤 섞여 가까운 쪽) / Z<0.3m(카메라 바로 앞) / Z:N/A(못 잼, 주황)
   - 화면 없이: show_window:=true 빼기
-  - RAG 끄기: 끝에 registry_enable:=false
+  - 2026-11-11부터 RAG(IPC 등록 비교) 기본 끔 — 등록 이름은 Jetson이 붙임(VLM objects_source ipc).
+    Jetson 없이 테스트 PC 단독으로 이름까지 보려면: 끝에 registry_enable:=true
+  - 주의: 이 PC에 새 버전을 올릴 때는 amr·VLM 두 저장소를 함께 올릴 것(한쪽만 올리면 깊이 물체가 안 나옴)
   - 기록 남기기: 끝에 record_enable:=true (~/amr_vision_records, 1초 1장)
   - 화면 키: D 깊이 겹쳐 보기 / S 캡처 / Q amr 종료
   - start_camera:=true는 붙이지 말 것(카메라를 두 번 열게 됨)

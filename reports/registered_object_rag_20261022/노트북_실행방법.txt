@@ -1,6 +1,6 @@
 노트북(Windows + WSL Ubuntu 24.04, 사용자 amr, 컴퓨터 이름 DESKTOP-URIN46C) - 객체탐지·장애물·바닥 성능 확인
 
-주소(공유기 자동 배정이라 바뀜): 2026-11-04부터 192.168.0.10 (이전 0.11 → 0.6 → 0.10)
+주소(공유기 자동 배정이라 바뀜): 2026-11-11 192.168.0.14 (이전 0.11 → 0.6 → 0.10 → 0.14, 0.14는 예전 테스트 PC 주소라 지문 꼭 확인)
   192.168.0.6은 지금 다른 기기 — 그 주소로 접속하지 말 것
   주소가 또 바뀌면 개발 PC PowerShell에서 컴퓨터 이름으로 찾기:
     [System.Net.Dns]::GetHostAddresses('DESKTOP-URIN46C')
@@ -9,7 +9,7 @@
   공유기에서 노트북 주소를 고정해 두면 편함
 세팅: 2026-10-28, 개발 PC의 AMR_IPC_INT8_WBF_RAG 현재 상태(바닥 평면 토픽 포함)
 
-2026-10-30부터 코드는 Git 저장소 ~/amr_detection/ros_ws (개발 PC·테스트 PC와 같은 버전, 2026-11-04 커밋 12a84f8)
+2026-10-30부터 코드는 Git 저장소 ~/amr_detection/ros_ws (2026-11-11 깊이 물체 IPC 일원화 반영본)
   작업공간 ~/amr_vision_int8_wbf_rag_ws/src → ~/amr_detection/ros_ws/src, ~/rag_test 항목 → ~/amr_detection/rag
   예전 ~/AMR_IPC_INT8_WBF_RAG는 실행에 안 씀(남겨 둠). GitHub 연결됨(읽기 전용 키 ~/.ssh/amr_detection_github_deploy).
   새 버전 받기(amr 끈 상태에서): cd ~/amr_detection && git pull && cd ~/amr_vision_int8_wbf_rag_ws && python3 -m colcon build --symlink-install --packages-select amr_vision_msgs amr_vision
@@ -23,9 +23,8 @@ VLM 함께 시험할 때(VLM 세션 안내): 터미널마다 VLM ipc_env.bash를
   rag_test/                          등록 비교 시험용 DINOv2 모델·갤러리
   laptop_setup.sh                    최초 1회 설치 스크립트
 노트북에는 VLM이 없으므로 카메라는 따로 켭니다: ros2 launch amr_vision camera.launch.py (180° 회전·시간 필터 포함)
-노트북 vision.yaml은 등록 비교(RAG)가 기본 켜짐(2026-10-28, 갤러리 ~/rag_test/gallery_dinov2_cam_clean, DINOv2, 기준 0.55).
-  원래 설정(RAG 꺼짐): ~/AMR_IPC_INT8_WBF_RAG/src/amr_vision/config/vision.yaml.orig_registry_off
-  한 번만 끄려면 실행 명령 끝에 registry_enable:=false
+2026-11-11부터 기본: detections 켬, 등록 비교(RAG) 끔, Jetson 힌트 받기 켬(등록 이름은 Jetson이 붙임 — 깊이 물체 IPC 일원화).
+  Jetson 없이 노트북 단독으로 등록 이름까지 보려면 실행 명령 끝에 registry_enable:=true (아래 "등록 비교(RAG)까지" 명령).
 
 0) 최초 1회 설치 [노트북 WSL 터미널]
   bash ~/laptop_setup.sh

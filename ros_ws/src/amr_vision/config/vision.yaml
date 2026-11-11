@@ -29,9 +29,11 @@ amr_vision:
     # 180이면 노드 안에서 돌려 처리하고 발행 좌표는 받은 영상 기준으로 되돌린다. 허용값 0 / 180.
     image_rotation_deg: 0
 
-    # ---- 장면: 깊이 장애물 + 등록 물체 검색 → /amr/vision/detections (기본 off) ----
+    # ---- 장면: 깊이 장애물 + 등록 물체 검색 → /amr/vision/detections ----
     # 소수 항목은 반드시 소수점으로 쓴다(0 대신 0.0). ROS 파라미터 형식이 다르면 시작이 거부된다.
-    detections_enable: false
+    # 2026-11-11 기본 켬(amr·VLM 합의, 사용자 승인): 깊이 물체 IPC 일원화로 VLM IPC가 detections·object_labels를 써야 깊이 물체가 나옴.
+    # YOLO만 쓰려면 실행 명령 끝에 detections_enable:=false.
+    detections_enable: true
     detections_topic: /amr/vision/detections
     detections_max_rate_hz: 10.0        # YOLO와 분리. 이 주기 이하로 최신 YOLO 프레임만 처리
     detections_qos_depth: 5             # RELIABLE, VOLATILE
@@ -161,7 +163,7 @@ amr_vision:
     object_labels_topic: /amr/vision/object_labels
     # Jetson 힌트(amr_vision_msgs/ObjectHintArray: header = 판단한 detections header, 항목 NAME·CLEAR_NAME·SPLIT·MERGE).
     # 장애물 추적 번호로 등록 이름(hints_name_age_s 동안)·나누기("o<n>-<k>")·합치기(hints_shape_age_s 동안) 반영. Jetson ipc 모드가 준비되면 켬.
-    hints_enable: false
+    hints_enable: true                  # 2026-11-11 기본 켬(VLM 기본 objects_source ipc와 짝). Jetson이 없으면 힌트가 안 올 뿐 박스는 그대로
     hints_topic: /vlm_live/object_hints
     hints_name_age_s: 3.0
     hints_shape_age_s: 2.0
@@ -179,8 +181,9 @@ amr_vision:
     # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
     # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.
     # 시험값: DINOv2 + 이 카메라 사진 갤러리, 기준 0.55(노트북 실측 재현율 85%·정밀도 67%). 각 PC ~/rag_test에 둔다.
-    # 끄려면 실행 명령 끝에 registry_enable:=false.
-    registry_enable: true
+    # 2026-11-11 기본 끔(amr·VLM 합의, 사용자 승인): 깊이 물체 IPC 일원화로 등록 이름은 Jetson이 붙여 hints로 보냄(11/10 결정 "RAG는 Jetson에서").
+    # Jetson 없이 IPC만 쓸 때(테스트 PC·노트북 단독) 이름이 필요하면 실행 명령 끝에 registry_enable:=true. 둘 다 켜면 Jetson 이름 우선.
+    registry_enable: false
     registry_path: ~/rag_test/gallery_dinov2_cam_clean  # 이 폴더만 복사하면 다른 IPC로 이동 가능
     registry_threshold: 0.55            # PoC 최종 기준값이 오면 바꾼다
     registry_max_crops: 4               # 프레임당 검색할 장애물 수(가까운 순)
