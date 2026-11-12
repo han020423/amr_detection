@@ -44,8 +44,9 @@ VLM 함께 시험할 때(VLM 세션 안내): 터미널마다 VLM ipc_env.bash를
   ros2 launch amr_vision vision.launch.py start_camera:=true detections_enable:=true show_window:=true record_enable:=true
 
   화면: 바닥 초록, 벽 파랑, 사람 등 YOLO 초록 박스
-        왼쪽 사진 = 3D 분할(2026-11-12 기본): 장애물 점을 물체별 색으로 칠하고 3D 상자 선·거리(등록 물체는 이름)
-        오른쪽 깊이 = 장애물 주황 2D 사각형. 창에서 O 키 = 왼쪽도 예전 2D 사각형으로 바꿈(다시 누르면 3D)
+        왼쪽 사진 = 3D 분할(2026-11-12 기본): 물체 점을 물체별 색으로 칠하고 3D 상자 선·거리
+                    YOLO 물체 초록(종류 ID 거리), 등록 물체 분홍(이름 거리), 나머지 장애물은 여러 색(거리)
+        오른쪽 깊이 = 예전처럼 YOLO 초록·장애물 주황 2D 사각형. 창에서 O 키 = 왼쪽도 예전 2D 사각형으로 바꿈(다시 누르면 3D)
         D 키 = 깊이 겹치기, S 키 = 캡처, Q 키 = 종료
   기록: ~/amr_vision_records (1초 1장) → 개발 PC에서 분석
 

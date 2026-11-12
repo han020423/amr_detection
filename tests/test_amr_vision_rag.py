@@ -299,17 +299,21 @@ class ObstacleTests(unittest.TestCase):
 
 class PreviewTests(unittest.TestCase):
     def test_draw_segments(self):
-        # 화면 3D 분할: 물체 점은 그 물체 색으로 칠하고, 3D 상자 선을 그리며, 상자 없는 물체는 2D 사각형으로 대신한다.
+        # 화면 3D 분할: 물체 점은 그 물체 색(YOLO 초록, 등록 분홍, 장애물 팔레트)으로 칠하고, 3D 상자 선을 그리며,
+        # 상자 없는 물체는 2D 사각형으로 대신한다.
         from amr_vision import preview
         canvas = np.zeros((480, 640, 3), np.uint8)
-        debug = dict(u=np.array([100, 102, 300, 302]), v=np.array([200, 200, 240, 240]), cluster=np.array([0, 0, 1, 1]))
-        entries = [dict(kind="obstacle", box_xyxy=[90, 150, 120, 260], position=[-0.6, 0.0, 2.0], cluster_indices=[0], class_id="obstacle"),
-                   dict(kind="registered", box_xyxy=[280, 180, 330, 300], position=[0.0, 0.0, 2.0], cluster_indices=[1], class_id="registered:chair")]
-        segments = preview.segment_points(debug, entries, lambda e, d: np.nonzero(np.isin(d["cluster"], e["cluster_indices"]))[0])
-        self.assertEqual(segments["owner"].tolist(), [0, 0, 1, 1])
+        debug = dict(u=np.array([100, 102, 300, 302, 500, 502]), v=np.array([200, 200, 240, 240, 220, 220]))
+        entries = [dict(kind="yolo", box_xyxy=[480, 150, 520, 300], position=[1.0, 0.0, 2.0], class_id="person", track_id=3),
+                   dict(kind="obstacle", box_xyxy=[90, 150, 120, 260], position=[-0.6, 0.0, 2.0], class_id="obstacle"),
+                   dict(kind="registered", box_xyxy=[280, 180, 330, 300], position=[0.0, 0.0, 2.0], class_id="registered:chair")]
+        selections = [np.array([False, False, False, False, True, True]), np.array([0, 1]), np.array([2, 3])]
+        segments = preview.segment_points(debug, selections)
+        self.assertEqual(segments["owner"].tolist(), [1, 1, 2, 2, 0, 0])
         box = dict(method="points", center=[-0.6, 0.0, 2.0], axes=np.eye(3).tolist(), size=[0.3, 0.6, 0.3])
-        preview.draw_segments(canvas, segments, entries, [box, None], K, 2, alpha=1.0)
-        self.assertEqual(tuple(canvas[200, 100]), tuple(int(c) for c in preview.PALETTE[0]))
+        preview.draw_segments(canvas, segments, entries, [None, box, None], K, 2, alpha=1.0)
+        self.assertEqual(tuple(canvas[200, 100]), tuple(int(c) for c in preview.PALETTE[0]))   # 첫 장애물 = 팔레트 첫 색
+        self.assertEqual(tuple(canvas[220, 500]), preview.YOLO)
         self.assertEqual(tuple(canvas[240, 300]), preview.REGISTERED)
         u, v = preview.box_corners_px(box, K)[0]
         self.assertGreater(canvas[max(0, v - 1):v + 2, max(0, u - 1):u + 2].sum(), 0)   # 상자 꼭짓점에 선

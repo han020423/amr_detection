@@ -33,8 +33,9 @@ def z_label(depth):
     return f"Z~{z:.2f}m" + {"roi_near": " near", "obstacle_nearest": " obs"}.get(status, "")
 
 
-def draw_frame(color, depth_m, detections, reference, args, overlay=False):
-    """표본 ROI를 RGB/Depth 양쪽에 그려 실제 측정 위치를 확인할 수 있게 한다."""
+def draw_frame(color, depth_m, detections, reference, args, overlay=False, boxes_on_left=True):
+    """표본 ROI를 RGB/Depth 양쪽에 그려 실제 측정 위치를 확인할 수 있게 한다.
+    boxes_on_left=False면 박스는 오른쪽 깊이에만 그린다(왼쪽 RGB는 화면 3D 분할이 YOLO 물체를 따로 그림)."""
     colored, valid = depth_colormap(depth_m, args)
     left = color.copy()
     if overlay:
@@ -47,7 +48,7 @@ def draw_frame(color, depth_m, detections, reference, args, overlay=False):
             " ID:pending" if item.get("track_status") == "pending" else "")
         label = f"{item['class_name']}{identity} {item['confidence']:.2f} | " + z_label(item["depth"])
         tint = (0, 230, 0) if z is not None else (0, 180, 255)
-        for canvas in (left, colored):
+        for canvas in ((left, colored) if boxes_on_left else (colored,)):
             # 관측된 현재 객체에만 이전 중심점 선을 그린다. 예측 위치/미탐 박스는 표시하지 않는다.
             history = item.get("observed_history", [])
             if len(history) >= 2:

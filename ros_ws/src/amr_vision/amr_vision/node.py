@@ -711,8 +711,15 @@ class VisionNode(Node):
         # 화면 3D 분할용: 장애물마다 점(화면 entries와 같은 순서)과 3D 상자. 창을 켰을 때만 만든다.
         segments = None
         if s["show_window"]:
-            segments = dict(segment_points(obstacle["debug"], obstacles, entry_points),
-                            boxes=[o.get("box3d") for o in obstacles], k=list(k), stride=self.obstacle_config.stride)
+            # YOLO 물체(점·3D 상자, objects3d와 같은 계산) 다음 장애물: entries 순서(yolo + obstacles)와 같다.
+            debug = obstacle["debug"]
+            yolo_boxes = obstacle["objects3d"][:len(yolo)] if "objects3d" in obstacle else yolo_objects_3d(
+                debug, packet["items"], up, self.obstacle_config.min_height_m, min_points=s["objects3d_min_points"])
+            selections = ([yolo_points(debug, item, self.obstacle_config.min_height_m) for item in packet["items"]] +
+                          [entry_points(o, debug) for o in obstacles])
+            segments = dict(segment_points(debug, selections), entries=yolo + obstacles,
+                            boxes=list(yolo_boxes) + [o.get("box3d") for o in obstacles], k=list(k),
+                            stride=self.obstacle_config.stride)
         self.scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
                               [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
                               obstacle.get("wall_pixels"), obstacle.get("floor_pixels"), segments)
@@ -988,7 +995,7 @@ class VisionNode(Node):
 
     def draw_scene(self, canvas, frame_stamp_ns, width):
         """로컬 창에 최근 장면 결과(바닥·미등록 장애물·등록 물체·발행 안 하는 벽)를 겹친다. 0.3초보다 다른 프레임이면 그리지 않는다.
-        preview_segments(기본)면 왼쪽 RGB에는 3D 분할(물체 점 색칠·3D 상자·이름·거리), 오른쪽 깊이에는 2D 사각형.
+        preview_segments(기본)면 왼쪽 RGB에는 3D 분할(YOLO 물체·장애물 점 색칠·3D 상자·이름·거리), 오른쪽 깊이에는 2D 사각형.
         끄면(O 키) 양쪽 모두 2D 사각형."""
         if self.scene_preview is None:
             return
@@ -1008,9 +1015,8 @@ class VisionNode(Node):
                         canvas[vv, uu] = (canvas[vv, uu] // 2 + np.array(tint, np.uint8))
         segmented = self.preview_segments and segments is not None
         if segmented:
-            objects = [e for e in entries if e["kind"] != "wall"]
             left = np.ascontiguousarray(canvas[:, :width])
-            draw_segments(left, segments, objects, segments["boxes"], segments["k"], segments["stride"])
+            draw_segments(left, segments, segments["entries"], segments["boxes"], segments["k"], segments["stride"])
             canvas[:, :width] = left
         for entry in entries:
             x1, y1, x2, y2 = (int(round(v)) for v in entry["box_xyxy"])
@@ -1113,7 +1119,12 @@ class VisionNode(Node):
                 self.preview_times = (self.preview_times+[now])[-30:]
             fps = (len(self.preview_times)-1)/(self.preview_times[-1]-self.preview_times[0]) if len(self.preview_times)>1 else 0.
             shown = self.with_scene_distance(items, stamp_ns(message.header.stamp)) if self.settings["detections_enable"] else items
-            canvas = core.draw_frame(color, depth, self.labeled(shown), reference, self.args, self.preview_overlay)
+            # 3D 분할을 그릴 수 있는 프레임이면 YOLO 2D 박스는 오른쪽 깊이에만(왼쪽은 draw_scene이 YOLO도 3D로 그림).
+            preview = self.scene_preview
+            segmented = (self.preview_segments and self.settings["detections_enable"] and preview is not None and
+                         preview[4] is not None and abs(preview[0] - stamp_ns(message.header.stamp)) <= 300_000_000)
+            canvas = core.draw_frame(color, depth, self.labeled(shown), reference, self.args, self.preview_overlay,
+                                     boxes_on_left=not segmented)
             if self.settings["detections_enable"]:
                 self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1])
             mode ="person WBF" if self.settings["person_fusion"] == "wbf" else "single"
