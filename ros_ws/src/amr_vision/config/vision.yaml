@@ -18,6 +18,8 @@ amr_vision:
     publish_annotated: true
     # 화면 없는 IPC는 기본 false. 사람이 직접 확인할 때 launch show_window:=true 사용.
     show_window: false
+    # 창의 RGB 쪽 표시(2026-11-12): true=3D 분할(물체 점 색칠·3D 상자·이름·거리, 장당 약 2ms), false=2D 사각형. 창에서 O 키로 바꿈.
+    show_segments: true
     snapshot_dir: ~/amr_vision_int8_wbf_rag_ws/captures
     # 공식 Orbbec ROS 드라이버는 SDK scale을 적용한 mm의16UC1을 발행한다.
     # 다른 드라이버를 쓰면 실제 단위 확인 후 수정. 컬러화 Depth는 거부한다.
@@ -136,6 +138,13 @@ amr_vision:
     obstacle_split_a: 2.0               # 이웃 허용 거리 = a × 점 간격(z·stride/fx) + k × z²
     obstacle_split_k: 0.003
     obstacle_split_min_voxels: 20       # 이 칸 수 이상 조각만 따로 물체로 인정(약 0.1m² 정면)
+    # 위아래로 쌓인 덩어리 합치기(2026-11-12): 카메라가 의자 좌판 높이(약 0.5m)면 좌판 앞 모서리와 그 뒤 기둥·바퀴 받침 사이
+    # 깊이가 끊겨 의자가 위·아래 두 물체가 되던 문제. 위에서 본 자리가 겹치고(작은 쪽 자리의 40% 이상) 높이로 쌓인
+    # (아래 꼭대기 ≤ 위 바닥 + 0.1m) 덩어리를 합친다. 11-12 노트북 기록: 물체 6.66→5.79개/장, 2m 안 낮은 조각 82→57, 큰 상자 78→79,
+    # 나란한 의자는 그대로 따로. 책상 밑으로 들어간 의자는 책상과 한 상자가 된다. experiments/obstacle_cloud/stack_compare.py
+    obstacle_stack_merge_overlap: 0.4
+    obstacle_stack_merge_gap_m: 0.1
+    obstacle_stack_merge_max_m: 1.2     # 합친 결과가 위에서 봐 이보다 크면 합치지 않음(큰 책상 상판 밑 의자는 따로)
 
     # 바닥 평면 발행(2026-10-27 VLM 요청: 주행 영역을 사진에 칠해 "경로에 사람이 있나" 질문). detections_enable일 때만.
     # std_msgs/String JSON, RELIABLE+TRANSIENT_LOCAL depth 1. 좌표: 발행 컬러 영상의 광학 좌표, normal·p + d = 바닥 위 높이(m).

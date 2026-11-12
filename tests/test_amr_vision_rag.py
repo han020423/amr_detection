@@ -190,6 +190,25 @@ class ObstacleTests(unittest.TestCase):
         # 점을 잃지 않음: 나눈 두 덩어리 점 수 합 = 원래 덩어리 점 수
         self.assertEqual(left["points"] + right["points"], merged["clusters"][0]["points"])
 
+    def test_stack_merge(self):
+        # 위아래로 쌓인 두 덩어리(같은 자리, 높이 0.05~0.25m와 0.40~0.80m, 사이 빈 높이 0.15m)는 합치고
+        # 옆으로 떨어진 같은 높이 물체는 그대로 둔다(2026-11-12 의자 좌판·받침 분리).
+        base = obstacles.ObstacleConfig(stride=2, voxel_min_points_far=1, camera_height_m=0.5, camera_pitch_deg=0.0, floor_mode="fixed")
+        depth, z = np.zeros((480, 640), np.float32), 2.0
+        # 카메라 높이 0.5m, 2m 앞 정면 판: (왼쪽 x, 오른쪽 x, 바닥 위 아래 높이, 위 높이)
+        for x0, x1, h0, h1 in ((-0.25, 0.25, 0.05, 0.25), (-0.25, 0.25, 0.40, 0.80), (0.8, 1.2, 0.05, 0.60)):
+            u0, u1 = (int(round(x * K[0] / z + K[2])) for x in (x0, x1))
+            v0, v1 = (int(round((0.5 - h) * K[4] / z + K[5])) for h in (h1, h0))
+            depth[v0:v1, u0:u1] = z
+        apart = obstacles.detect_obstacles(depth, K, base.validate())
+        self.assertEqual(len(apart["clusters"]), 3, apart["clusters"])
+        joined = obstacles.detect_obstacles(depth, K, replace(base, stack_merge_overlap=0.4).validate())
+        self.assertEqual(len(joined["clusters"]), 2, joined["clusters"])
+        self.assertEqual(joined["stats"]["stack_merged"], 1)
+        chair = min(joined["clusters"], key=lambda c: c["box_xyxy"][0])
+        self.assertLess(chair["height_range_m"][0], 0.1)
+        self.assertGreater(chair["height_range_m"][1], 0.7)
+
     def test_split_keeps_single_object(self):
         # 한 물체는 나누지 않는다(기존 상자 장면, 나누기 켬).
         config = obstacles.ObstacleConfig(stride=2, split_enable=True).validate()
@@ -276,6 +295,25 @@ class ObstacleTests(unittest.TestCase):
             obstacles.ObstacleConfig(min_height_m=2.0, max_height_m=1.0).validate()
         with self.assertRaises(ValueError):
             obstacles.ObstacleConfig(floor_mode="plane").validate()
+
+
+class PreviewTests(unittest.TestCase):
+    def test_draw_segments(self):
+        # 화면 3D 분할: 물체 점은 그 물체 색으로 칠하고, 3D 상자 선을 그리며, 상자 없는 물체는 2D 사각형으로 대신한다.
+        from amr_vision import preview
+        canvas = np.zeros((480, 640, 3), np.uint8)
+        debug = dict(u=np.array([100, 102, 300, 302]), v=np.array([200, 200, 240, 240]), cluster=np.array([0, 0, 1, 1]))
+        entries = [dict(kind="obstacle", box_xyxy=[90, 150, 120, 260], position=[-0.6, 0.0, 2.0], cluster_indices=[0], class_id="obstacle"),
+                   dict(kind="registered", box_xyxy=[280, 180, 330, 300], position=[0.0, 0.0, 2.0], cluster_indices=[1], class_id="registered:chair")]
+        segments = preview.segment_points(debug, entries, lambda e, d: np.nonzero(np.isin(d["cluster"], e["cluster_indices"]))[0])
+        self.assertEqual(segments["owner"].tolist(), [0, 0, 1, 1])
+        box = dict(method="points", center=[-0.6, 0.0, 2.0], axes=np.eye(3).tolist(), size=[0.3, 0.6, 0.3])
+        preview.draw_segments(canvas, segments, entries, [box, None], K, 2, alpha=1.0)
+        self.assertEqual(tuple(canvas[200, 100]), tuple(int(c) for c in preview.PALETTE[0]))
+        self.assertEqual(tuple(canvas[240, 300]), preview.REGISTERED)
+        u, v = preview.box_corners_px(box, K)[0]
+        self.assertGreater(canvas[max(0, v - 1):v + 2, max(0, u - 1):u + 2].sum(), 0)   # 상자 꼭짓점에 선
+        self.assertEqual(tuple(canvas[290, 330]), preview.REGISTERED)                  # 상자 없는 물체는 2D 사각형
 
 
 class OrientationTests(unittest.TestCase):

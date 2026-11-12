@@ -95,6 +95,15 @@ class ObstacleConfig:
     split_a: float = 2.0
     split_k: float = 0.003
     split_min_voxels: int = 20
+    # 위아래로 쌓인 덩어리 합치기(2026-11-12): 카메라가 의자 좌판 높이면 좌판 앞 모서리와 그 뒤 기둥·바퀴 받침 사이 깊이가
+    # 끊겨(나누기 단계 또는 가는 기둥의 빈 칸) 의자가 위·아래 두 물체가 된다. 덩어리를 다 만든 뒤, 위에서 본 자리(수평 7cm 칸)가
+    # 겹치고 높이로는 위·아래로 쌓인 두 덩어리를 한 물체로 합친다.
+    # 겹침 = 작은 덩어리 자리 칸 중 큰 덩어리 자리(한 칸 넓힘) 안에 드는 비율 ≥ stack_merge_overlap(0이면 끔).
+    # 쌓임 = 아래 덩어리 꼭대기 ≤ 위 덩어리 바닥 + stack_merge_gap_m(높이가 겹치는 앞뒤·옆 물체는 합치지 않음).
+    # 합친 결과의 위에서 본 크기(수평 x·z 범위)가 stack_merge_max_m를 넘으면 합치지 않는다(큰 책상 상판 밑 의자·물건은 따로).
+    stack_merge_overlap: float = 0.0
+    stack_merge_gap_m: float = 0.1
+    stack_merge_max_m: float = 1.2
 
     def validate(self):
         values = asdict(self)
@@ -126,6 +135,8 @@ class ObstacleConfig:
             raise ValueError("obstacle_wall_* 설정을 확인하세요.")
         if not (self.split_a > 0 and self.split_k >= 0 and self.split_min_voxels >= self.cluster_min_voxels):
             raise ValueError("obstacle_split_a(>0)/split_k(≥0)/split_min_voxels(≥cluster_min_voxels)를 확인하세요.")
+        if not (0.0 <= self.stack_merge_overlap <= 1.0 and self.stack_merge_gap_m >= 0 and self.stack_merge_max_m > 0):
+            raise ValueError("obstacle_stack_merge_overlap(0~1)/stack_merge_gap_m(≥0)/stack_merge_max_m(>0)을 확인하세요.")
         return self
 
 
@@ -499,6 +510,77 @@ def split_touching(points, u, v, cell, group, shape, config, fx, first_new_id):
     return new_group, len(split_groups)
 
 
+def merge_stacked(point_label, cell, shape, voxel_counts, above, config):
+    """위에서 본 자리가 겹치고 위·아래로 쌓인 덩어리를 합친다. 반환: (새 점 번호, 새 무리별 칸 수, 합친 횟수).
+
+    point_label: 후보 점마다 무리 번호(0 = 없음), cell: 점마다 voxel 선형 번호, above: 점마다 바닥 위 높이(m).
+    크기 기준(cluster_min_voxels)을 넘은 무리만 다룬다. 자리 = 무리가 차지한 수평 (x, z) 칸.
+    합친 묶음의 자리 범위(x 또는 z 칸 수 × voxel_m)가 stack_merge_max_m를 넘으면 합치지 않는다.
+    """
+    labels = np.nonzero(voxel_counts >= config.cluster_min_voxels)[0]
+    labels = labels[labels > 0]
+    if len(labels) < 2:
+        return point_label, voxel_counts, 0
+    n_cells = int(np.prod(shape))
+    use = np.isin(point_label, labels)
+    pair = np.unique(point_label[use].astype(np.int64) * n_cells + cell[use])
+    pair_label, pair_cell = pair // n_cells, pair % n_cells
+    x, _, z = np.unravel_index(pair_cell, shape)
+    span = int(shape[2]) + 2
+    flat = (x.astype(np.int64) + 1) * span + z + 1
+    grow = np.array([dx * span + dz for dx in (-1, 0, 1) for dz in (-1, 0, 1)], np.int64)
+    foot, wide, low, high, box = [], [], [], [], []
+    for label in labels:
+        f = np.unique(flat[pair_label == label])
+        foot.append(f)
+        wide.append(np.unique((f[:, None] + grow[None, :]).ravel()))
+        h = above[point_label == label]
+        low.append(float(np.percentile(h, 2)))
+        high.append(float(np.percentile(h, 98)))
+        fx, fz = f // span, f % span
+        box.append((fx.min(), fx.max(), fz.min(), fz.max()))
+    root = list(range(len(labels)))
+    extent = {i: list(b) for i, b in enumerate(box)}   # 묶음(대표 번호)별 자리 범위(칸)
+    max_cells = config.stack_merge_max_m / config.voxel_m
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    merged = 0
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            bi, bj = box[i], box[j]
+            if bi[1] + 1 < bj[0] or bj[1] + 1 < bi[0] or bi[3] + 1 < bj[2] or bj[3] + 1 < bi[2]:
+                continue
+            lower, upper = (i, j) if low[i] + high[i] <= low[j] + high[j] else (j, i)
+            if high[lower] > low[upper] + config.stack_merge_gap_m:
+                continue
+            a, b = (i, j) if len(foot[i]) <= len(foot[j]) else (j, i)
+            ri, rj = find(i), find(j)
+            if ri == rj or np.isin(foot[a], wide[b]).mean() < config.stack_merge_overlap:
+                continue
+            ei, ej = extent[ri], extent[rj]
+            joined = [min(ei[0], ej[0]), max(ei[1], ej[1]), min(ei[2], ej[2]), max(ei[3], ej[3])]
+            if max(joined[1] - joined[0] + 1, joined[3] - joined[2] + 1) > max_cells:
+                continue
+            root[rj] = ri
+            extent[ri] = joined
+            merged += 1
+    if not merged:
+        return point_label, voxel_counts, 0
+    remap = np.arange(int(point_label.max()) + 1)
+    for i, label in enumerate(labels):
+        remap[label] = labels[find(i)]
+    point_label = remap[point_label]
+    pair = np.unique(point_label.astype(np.int64) * n_cells + cell)
+    voxel_counts = np.bincount(pair // n_cells, minlength=int(point_label.max()) + 1)
+    voxel_counts[0] = 0
+    return point_label, voxel_counts, merged
+
+
 def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s=None, preview=False, people=None):
     """깊이(m, H×W) + 컬러 K(3×3 행 우선 9개) → 장애물 덩어리 목록(가까운 순).
 
@@ -632,6 +714,10 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
                     voxel_counts = np.bincount(pair // n_cells, minlength=int(point_label.max()) + 1)
                     stats["split_clusters"] = split
                 stats["split_ms"] = (time.perf_counter() - split_started) * 1000.0
+            if config.stack_merge_overlap > 0:
+                stack_started = time.perf_counter()
+                point_label, voxel_counts, stack_merged = merge_stacked(point_label, linear, shape, voxel_counts, kept_above, config)
+                stats.update(stack_merged=stack_merged, stack_ms=(time.perf_counter() - stack_started) * 1000.0)
             distances = np.linalg.norm(kept_points, axis=1)
             for label in np.nonzero(voxel_counts >= config.cluster_min_voxels)[0]:
                 if label == 0:

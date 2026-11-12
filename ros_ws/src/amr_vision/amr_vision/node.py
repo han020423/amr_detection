@@ -48,6 +48,7 @@ from .hints import HintStore, apply_hints, entry_points
 from .objects3d import footprint_near, label_grid, obstacle_objects_3d, yolo_objects_3d, yolo_points
 from .obstacles import obstacle_cloud, ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
 from .obstacle_tracks import ObstacleTracker, RegistryLabels
+from .preview import draw_segments, segment_points
 from .validation import depth_in_meters, stamp_ns, validate_pair
 from .inference import load_detector, load_fusion_detector
 
@@ -74,6 +75,7 @@ SCENE_DEFAULTS = dict(
     obstacle_wall_margin_thick_per_m=.1, obstacle_person_exclude=False, obstacle_person_band_m=.3,
     # 맞닿은 물체 나누기: voxel 덩어리 안을 화면 격자 이웃 연결로 다시 나눠 큰 조각이 둘 이상이면 분리(obstacles.split_touching).
     obstacle_split_enable=False, obstacle_split_a=2., obstacle_split_k=.003, obstacle_split_min_voxels=20,
+    obstacle_stack_merge_overlap=0., obstacle_stack_merge_gap_m=.1, obstacle_stack_merge_max_m=1.2,
     # 시작 시 장착값 자동 추정: camera_height_m/pitch/roll을 탐색 중심으로 넓게 찾아 프레임별 추정이
     # 일치하면 그 값으로 바꾼다. 바뀌기 전에는 vision.yaml 값을 쓴다.
     obstacle_auto_mount=True, obstacle_auto_mount_frames=5, obstacle_auto_mount_min_agree=4,
@@ -135,7 +137,7 @@ class VisionNode(Node):
         # person_fusion: wbf=기존 모델+COCO 사람 WBF 결합(이 전달본 기본), off=기존 모델 단독.
         defaults = dict(model_path="", coco_model_path="", person_fusion="off", backend="pt", ov_precision="auto", device="auto", confidence=.25, min_depth_m=.3, max_depth_m=20.,
             roi_fraction=.4, sync_slop_ms=15., max_source_age_ms=500., stale_timeout_ms=1000.,
-            depth_16u_scale_m=.001, publish_annotated=True, show_window=False,
+            depth_16u_scale_m=.001, publish_annotated=True, show_window=False, show_segments=True,
             snapshot_dir="~/amr_vision_ws/captures", color_topic="/camera/color/image_raw",
             depth_topic="/camera/depth/image_raw", color_info_topic="/camera/color/camera_info",
             depth_info_topic="/camera/depth/camera_info", objects_topic="/amr/vision/objects",
@@ -234,6 +236,7 @@ class VisionNode(Node):
         self.preview_packet = None
         self.preview_shown, self.preview_sequence = 0, 0
         self.preview_overlay, self.preview_stale = False, False
+        self.preview_segments = bool(s["show_segments"])  # 화면 RGB 쪽: True=3D 분할(물체 점·3D 상자), False=2D 사각형. O 키로 바꿈
         self.preview_canvas = None
         self.preview_times = []
         self.window_open = False
@@ -705,9 +708,14 @@ class VisionNode(Node):
         # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
         self.scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
                                        for e in entries if e["kind"] == "yolo"])
+        # 화면 3D 분할용: 장애물마다 점(화면 entries와 같은 순서)과 3D 상자. 창을 켰을 때만 만든다.
+        segments = None
+        if s["show_window"]:
+            segments = dict(segment_points(obstacle["debug"], obstacles, entry_points),
+                            boxes=[o.get("box3d") for o in obstacles], k=list(k), stride=self.obstacle_config.stride)
         self.scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
                               [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
-                              obstacle.get("wall_pixels"), obstacle.get("floor_pixels"))
+                              obstacle.get("wall_pixels"), obstacle.get("floor_pixels"), segments)
         if s["record_enable"]:
             self.enqueue_record(packet, obstacle, entries, gallery, dict(
                 yolo_ms=packet["yolo_ms"], scene_ms=scene_ms, obstacle_ms=obstacle["stats"]["obstacle_ms"],
@@ -979,10 +987,12 @@ class VisionNode(Node):
                 self.get_logger().error(f"기록 저장 실패: {type(exc).__name__}: {exc}")
 
     def draw_scene(self, canvas, frame_stamp_ns, width):
-        """로컬 창에 최근 장면 결과(바닥·미등록 장애물·등록 물체·발행 안 하는 벽)를 겹친다. 0.3초보다 다른 프레임이면 그리지 않는다."""
+        """로컬 창에 최근 장면 결과(바닥·미등록 장애물·등록 물체·발행 안 하는 벽)를 겹친다. 0.3초보다 다른 프레임이면 그리지 않는다.
+        preview_segments(기본)면 왼쪽 RGB에는 3D 분할(물체 점 색칠·3D 상자·이름·거리), 오른쪽 깊이에는 2D 사각형.
+        끄면(O 키) 양쪽 모두 2D 사각형."""
         if self.scene_preview is None:
             return
-        stamp, entries, wall_pixels, floor_pixels = self.scene_preview
+        stamp, entries, wall_pixels, floor_pixels, segments = self.scene_preview
         if abs(stamp - frame_stamp_ns) > 300_000_000:
             return
         # 바닥은 반투명 초록, 벽은 반투명 파랑으로 칠한다(stride 간격 점을 칸으로 채움).
@@ -996,6 +1006,12 @@ class VisionNode(Node):
                     for offset in (0, width):
                         uu = np.clip(pu + du + offset, 0, canvas.shape[1] - 1)
                         canvas[vv, uu] = (canvas[vv, uu] // 2 + np.array(tint, np.uint8))
+        segmented = self.preview_segments and segments is not None
+        if segmented:
+            objects = [e for e in entries if e["kind"] != "wall"]
+            left = np.ascontiguousarray(canvas[:, :width])
+            draw_segments(left, segments, objects, segments["boxes"], segments["k"], segments["stride"])
+            canvas[:, :width] = left
         for entry in entries:
             x1, y1, x2, y2 = (int(round(v)) for v in entry["box_xyxy"])
             if entry["kind"] == "wall":
@@ -1008,7 +1024,7 @@ class VisionNode(Node):
             distance = math.sqrt(sum(v * v for v in entry["position"]))
             label = (f"{entry['class_id']} {entry['score']:.2f}" if entry["kind"] == "registered" else "obstacle") + \
                 (f" {distance:.2f}m" if math.isfinite(distance) else "")
-            for offset in (0, width):
+            for offset in ((width,) if segmented else (0, width)):
                 cv2.rectangle(canvas, (x1 + offset, y1), (x2 + offset, y2), tint, 2)
                 cv2.putText(canvas, label, (x1 + offset + 2, min(canvas.shape[0] - 4, y2 - 4)),
                             cv2.FONT_HERSHEY_SIMPLEX, .45, tint, 1, cv2.LINE_AA)
@@ -1078,7 +1094,7 @@ class VisionNode(Node):
         영상 토픽을 구독하는 외부 rqt를 우회하므로 표시용 큰 DDS 영상의 수신 손실이
         이 창에는 추가되지 않는다. 카메라→노드의 ROS 수신 문제까지 해결한 것은 아니다.
         창이 갱신되지 않으면 마지막 그림에 STALE을 표시해 현재 관측으로 오해하지 않게 한다.
-        D:Depth 중첩, S:현재 동기화 묶음 저장, Q/Esc/창닫기:노드 종료.
+        D:Depth 중첩, O:RGB 쪽 3D 분할(기본)↔2D 사각형, S:현재 동기화 묶음 저장, Q/Esc/창닫기:노드 종료.
         """
         with self.condition: packet = self.preview_packet
         if packet is None: return True
@@ -1090,7 +1106,7 @@ class VisionNode(Node):
             cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)
             cv2.resizeWindow(self.window_name, color.shape[1]*2, color.shape[0])
             self.window_open = True
-            self.get_logger().info("RGB+Depth 로컬 창 열림. D:중첩 S:캡처 Q:종료")
+            self.get_logger().info("RGB+Depth 로컬 창 열림. D:중첩 O:3D 분할/2D 사각형 S:캡처 Q:종료")
         if new_frame or stale != self.preview_stale or self.preview_canvas is None:
             if new_frame:
                 self.preview_shown += 1
@@ -1111,6 +1127,9 @@ class VisionNode(Node):
         if key in (ord("d"),ord("D")):
             self.preview_overlay = not self.preview_overlay
             self.preview_canvas = None  # 같은 프레임이어도 다음 화면 갱신 때 중첩을 반영.
+        elif key in (ord("o"),ord("O")):
+            self.preview_segments = not self.preview_segments
+            self.preview_canvas = None
         elif key in (ord("s"),ord("S")):
             if stale or self.last_error:
                 self.get_logger().warning("오래되거나 오류 상태인 결과는 현재 관측으로 저장하지 않습니다")
