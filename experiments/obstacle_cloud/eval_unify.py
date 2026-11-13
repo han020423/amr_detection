@@ -21,7 +21,7 @@ import numpy as np
 import yaml
 
 from amr_vision import legacy_core as core, scene
-from amr_vision.objects3d import footprint_near, obstacle_objects_3d
+from amr_vision.objects3d import footprint_near, nearest_own_point, obstacle_objects_3d
 from amr_vision.obstacle_tracks import ObstacleTracker
 from amr_vision.obstacles import ObstacleConfig, detect_obstacles, floor_plane_optical
 
@@ -117,7 +117,8 @@ class Pipeline:
         started = time.perf_counter()
         people = [dict(box_xyxy=it["box_xyxy"], z_m=it["depth"].get("z_m")) for it in items if it["class_name"] == "person"]
         res = detect_obstacles(depth, k, cfg, seed=seq, debug=True, time_s=t_s, people=people)
-        yolo, obs = scene.merge(items, res["clusters"], k, s["merge_min_overlap"])
+        own = [nearest_own_point(res["debug"], it, cfg.min_height_m) if it["class_name"] in scene.PERSON_CLASSES else None for it in items]
+        yolo, obs = scene.merge(items, res["clusters"], k, s["merge_min_overlap"], own_points=own)
         up, _ = floor_plane_optical(res["floor"], cfg)
         near = footprint_near(res["debug"], up, s["nested_merge_max_gap_m"]) if s["nested_merge_max_gap_m"] > 0 else None
         obs = scene.merge_nested(obs, s["nested_merge_min_overlap"], s["nested_merge_depth_margin_m"],

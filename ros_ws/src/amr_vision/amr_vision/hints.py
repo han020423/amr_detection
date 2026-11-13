@@ -24,13 +24,26 @@ def track_number(text):
     return int(head) if head.isdigit() else None
 
 
+def name_key(text):
+    """이름 힌트 키: "o12" → "o12", "o12-1" → "o12-1"(공백·대소문자 정리만)."""
+    return str(text).strip().lower()
+
+
+def entry_key(entry):
+    """장애물 항목의 이름 키(detections id와 같은 모양): 나눈 조각이면 "o<번호>-<조각>", 아니면 "o<번호>"."""
+    sub = entry.get("sub_id")
+    return f"o{entry['obstacle_track_id']}" + (f"-{sub}" if sub else "")
+
+
 class HintStore:
     """힌트 기억. 구독 콜백(update)과 장면 worker(snapshot)가 같이 쓰므로 안에서 잠근다."""
 
     def __init__(self, name_age_s=3.0, shape_age_s=2.0, rotation=0):
         self.name_age_s, self.shape_age_s, self.rotation = name_age_s, shape_age_s, rotation
         self.lock = threading.Lock()
-        self.names, self.splits, self.merges = {}, {}, {}  # 추적 번호 → (값, 받은 시각)
+        # 나누기·합치기: 추적 번호 → (값, 받은 시각). 이름: 힌트 id 그대로("o12" 또는 조각 "o12-1") → (값, 받은 시각).
+        # 이름을 추적 번호로만 두면 나눈 조각들이 같은 이름을 받고 조각별 이름이 서로 덮어쓴다(2026-11-13 리뷰).
+        self.names, self.splits, self.merges = {}, {}, {}
         self.received = self.invalid = 0
 
     def update(self, stamp_s, items):
@@ -44,9 +57,9 @@ class HintStore:
                 action = item.get("action")
                 ok = number is not None
                 if ok and action == NAME and item.get("name"):
-                    self.names[number] = ((str(item["name"]), float(item.get("score") or 0.0)), stamp_s)
+                    self.names[name_key(item["id"])] = ((str(item["name"]), float(item.get("score") or 0.0)), stamp_s)
                 elif ok and action == CLEAR_NAME:
-                    self.names[number] = ((None, 0.0), stamp_s)
+                    self.names[name_key(item["id"])] = ((None, 0.0), stamp_s)
                 elif ok and action == SPLIT and len(item.get("parts") or []) >= 2:
                     self.splits[number] = ([[float(v) for v in b] for b in item["parts"]], stamp_s)
                 elif ok and action == MERGE and track_number(item.get("merge_with")) not in (None, number):
@@ -97,6 +110,7 @@ def apply_hints(obstacles, debug, hints, stride, min_points=5):
     나누기: 추적 점을 화소가 든 박스로(여러 박스면 먼저 것, 어디에도 없으면 박스 중심이 가장 가까운 쪽) 나눈다.
       조각이 min_points 이상인 것이 둘 이상일 때만 나누고, 조각 번호 sub_id(1부터)를 붙인다 → id "o<n>-<k>".
     이름: 등록 이름이 있으면 kind registered, class_id "registered:<이름>", score. 이름 None이면 obstacle로 둔다.
+      이름은 조각 단위(id "o12-1")로 붙는다. 나눈 조각에 부모(o12) 이름을 물려주지 않는다(다른 물체일 수 있음).
     """
     by_id = {o["obstacle_track_id"]: o for o in obstacles}
     changed = {}
@@ -132,7 +146,8 @@ def apply_hints(obstacles, debug, hints, stride, min_points=5):
                     continue
         out.append(entry)
     for entry in out:
-        named = hints["names"].get(entry["obstacle_track_id"])
+        # 이름은 조각 단위: 나눈 조각은 그 조각 id(o12-1)의 이름만, 나누지 않은 추적은 o12의 이름만 쓴다.
+        named = hints["names"].get(entry_key(entry))
         if named is not None and named[0] is not None:
             entry.update(kind="registered", class_id=f"registered:{named[0]}", score=float(named[1]), hint_name=True)
         elif named is not None:

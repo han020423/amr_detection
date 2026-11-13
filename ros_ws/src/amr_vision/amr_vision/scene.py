@@ -5,11 +5,15 @@ ROS 메시지로 바꾸기 전 단계다(/amr/vision/detections 규칙은 node.p
   그 YOLO 항목으로 합치고 따로 넣지 않는다. 가장 많이 겹친 YOLO 하나에만 합친다.
 - YOLO 항목의 위치: 합쳐진 장애물들의 가장 가까운 점 → 없으면 기존 중앙 ROI 깊이
   중앙값을 박스 중심 광선에 놓은 점 → 없으면 NaN.
+  사람(own_points가 주어진 항목)은 자기 점(박스 안 사람 거리 띠)의 가장 가까운 점을 먼저 쓴다(2026-11-13):
+  사람 영역 빼기로 사람 점은 장애물 덩어리에 없어서, 겹친 덩어리는 사람 뒤 물체이거나 띠 밖 몸 일부다.
+  11-12 노트북 기록에서 덩어리 점을 쓴 사람 19건 중 17건이 ROI보다 0.2~1.5m 멀었다.
 - 합쳐지지 않은 장애물만 등록 갤러리에서 검색한다. 기준값 이상이면 registered:<이름>.
 """
 import math
 
 NAN3 = [math.nan, math.nan, math.nan]
+PERSON_CLASSES = ("person",)   # 사람 영역 빼기(obstacle_person_exclude) 대상과 같은 클래스
 
 
 def area(box):
@@ -30,8 +34,10 @@ def roi_point(item, k):
     return [(u - k[2]) * z / k[0], (v - k[5]) * z / k[4], float(z)]
 
 
-def merge(items, clusters, k, merge_min_overlap):
-    """반환: (YOLO 항목 목록, 합쳐지지 않은 장애물 목록). 각 장애물에 merged_into 기록."""
+def merge(items, clusters, k, merge_min_overlap, own_points=None):
+    """반환: (YOLO 항목 목록, 합쳐지지 않은 장애물 목록). 각 장애물에 merged_into 기록.
+    own_points: items와 같은 순서로 그 물체 자기 점의 가장 가까운 점(objects3d.nearest_own_point) 또는 None.
+    값이 있는 항목(노드는 사람만 넘김)은 그 점을 위치로 쓰고(position_source person_points), 덩어리 점은 쓰지 않는다."""
     merged = {index: [] for index in range(len(items))}
     for cluster in clusters:
         cluster_area = area(cluster["box_xyxy"])
@@ -46,8 +52,16 @@ def merge(items, clusters, k, merge_min_overlap):
             merged[best].append(cluster)
     yolo, obstacles = [], []
     for index, item in enumerate(items):
+        own = own_points[index] if own_points is not None else None
+        if own is not None and item["depth"].get("status") != "too_close":
+            yolo.append(dict(kind="yolo", class_id=item["class_name"], score=float(item["confidence"]),
+                             box_xyxy=[float(v) for v in item["box_xyxy"]], track_id=item["track_id"],
+                             position=list(own), position_source="person_points", merged_clusters=len(merged[index])))
+            continue
+        # 사람인데 자기 점이 없으면 덩어리(사람 뒤 물체일 수 있음) 대신 ROI 깊이를 쓴다.
+        person_without_points = own_points is not None and item["class_name"] in PERSON_CLASSES
         # 카메라 최소 거리 이내(too_close)면 겹친 장애물(가린 물체 뒤 배경일 수 있음)보다 0.3m를 쓴다.
-        if merged[index] and item["depth"].get("status") != "too_close":
+        if merged[index] and item["depth"].get("status") != "too_close" and not person_without_points:
             nearest = min(merged[index], key=lambda c: c["nearest_m"])
             position, source = list(nearest["nearest_xyz"]), "obstacle_nearest"
         else:

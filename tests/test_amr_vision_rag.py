@@ -297,6 +297,87 @@ class ObstacleTests(unittest.TestCase):
             obstacles.ObstacleConfig(floor_mode="plane").validate()
 
 
+class PathBlockTests(unittest.TestCase):
+    """앞 통로 막힘 판정(2026-11-13): 바닥 축 = 광학 좌표 그대로(앞 z, 왼쪽 -x, 위 -y)로 둔 단순 장면."""
+
+    AXES = np.array([[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])   # 앞·왼쪽·위
+    UP = np.array([0.0, -1.0, 0.0])
+
+    def wall_points(self, z, x0, x1, step=0.04):
+        """앞 z m에 옆 x0~x1(광학 x) 판(높이 0.1~0.5m, 카메라 높이 0.3m)."""
+        return np.array([(x, y, z) for x in np.arange(x0, x1, step) for y in np.arange(-0.2, 0.2, step)])
+
+    def measure(self, pts, labels=None):
+        from amr_vision import path_block as pb
+        labels = np.zeros(len(pts), np.uint8) if labels is None else labels
+        return pb.measure(pts, labels, self.AXES, pb.PathBlockConfig().validate(), K, 640, 0.3, self.UP, 480)
+
+    def test_measure(self):
+        from amr_vision import path_block as pb
+        empty = self.measure(np.zeros((0, 3)))
+        self.assertFalse(empty["hit"])
+        self.assertAlmostEqual(empty["half_view"], 0.8 * 320 / 380.0, places=3)
+        # 0.6m 앞을 옆 ±0.5m로 가로막은 판: 통로 안 장애물, 빈 틈은 양쪽 끝(0.17m씩)뿐 → 막힘 후보
+        full = self.measure(self.wall_points(0.6, -0.5, 0.5))
+        self.assertTrue(full["hit"] and full["cand"])
+        self.assertAlmostEqual(full["nearest"], 0.6, places=3)
+        self.assertLess(full["gap"], 0.9)
+        # 왼쪽 반만 막은 판(광학 x -0.6~-0.2): 통로(±0.45)에 걸치지만 오른쪽에 0.9m 넘는 틈이 보임 → 주의만
+        half = self.measure(self.wall_points(0.6, -0.6, -0.2))
+        self.assertTrue(half["hit"])
+        self.assertFalse(half["cand"])
+        self.assertGreaterEqual(half["gap"], 0.9)
+        # 외톨이 점 몇 개는 장애물이 아님
+        lonely = self.measure(np.array([[0.0, 0.0, 0.5], [0.3, 0.0, 0.7], [-0.3, 0.1, 0.4]]))
+        self.assertFalse(lonely["hit"])
+        # 벽 표시 점이 대부분이면 wall
+        pts = self.wall_points(0.6, -0.5, 0.5)
+        self.assertTrue(self.measure(pts, np.ones(len(pts), np.uint8))["wall"])
+        # 사각: 카메라 높이 0.3m, 화면 아래 가장자리 광선(아래로 atan(240/380)) → 앞 0.3/0.632 ≈ 0.475m
+        self.assertAlmostEqual(full["blind"], 0.3 / (240 / 380.0), places=2)
+        self.assertEqual(pb.free_gap([], 0.5), 1.0)
+
+    def test_judge(self):
+        from amr_vision import path_block as pb
+        judge = pb.PathBlockJudge(pb.PathBlockConfig().validate())
+        m = lambda hit, cand, near=0.6, gap=None: dict(hit=hit, cand=cand, nearest=near, blind=0.45,
+                                                       gap=(0.5 if cand else 1.2) if gap is None else gap)
+        states = [judge.step(t, mm) for t, mm in [(0.0, m(False, False)), (1.0, m(True, False)), (1.2, m(True, True)),
+                                                 (2.0, m(True, True)), (2.3, m(True, True))]]
+        self.assertEqual([s["state"] for s in states], [pb.CLEAR, pb.CAUTION, pb.CAUTION, pb.CAUTION, pb.BLOCKED])
+        self.assertEqual(states[-1]["block_id"], 1)                 # CLEAR → CAUTION에서 1번 구간 시작, BLOCKED도 같은 번호
+        # 가까이(0.55m, 사각 0.45 + 0.15 안) 있다가 사라짐 → 3초까지 사각 유지
+        judge.step(2.5, m(True, True, near=0.55))
+        held = judge.step(3.0, m(False, False))
+        self.assertEqual(held["state"], pb.BLOCKED)
+        self.assertTrue(held["blind_hold"])
+        self.assertEqual(judge.step(5.4, m(False, False))["state"], pb.BLOCKED)
+        cleared = judge.step(6.1, m(False, False))
+        self.assertEqual(cleared["state"], pb.CLEAR)
+        self.assertFalse(cleared["blind_hold"])
+        # 다음 구간은 2번. 멀리(0.75m) 있다가 사라지면 바로 풀림
+        judge.step(7.0, m(True, True, near=0.75))
+        self.assertEqual(judge.step(8.1, m(True, True, near=0.75))["block_id"], 2)
+        self.assertEqual(judge.step(8.5, m(False, False))["state"], pb.CLEAR)
+        # 장애물이 보이는 채로 빈 틈이 경계(0.9~1.0m)면 막힘 유지, 1.0m 넘게 벌어지면 CAUTION(사각 유지 없음)
+        judge.step(9.0, m(True, True, near=0.5))
+        self.assertEqual(judge.step(10.1, m(True, True, near=0.5))["state"], pb.BLOCKED)
+        edge = judge.step(10.3, m(True, False, near=0.5, gap=0.95))
+        self.assertEqual(edge["state"], pb.BLOCKED)
+        self.assertFalse(edge["blind_hold"])
+        opened = judge.step(10.5, m(True, False, near=0.5, gap=1.05))
+        self.assertEqual(opened["state"], pb.CAUTION)
+        self.assertFalse(opened["blind_hold"])
+
+    def test_objects_in_corridor(self):
+        from amr_vision import path_block as pb
+        inside = pb.box_corners(dict(method="points", center=[0.0, 0.0, 0.6], axes=self.AXES.tolist(), size=[0.2, 0.2, 0.4]))
+        aside = pb.box_corners(dict(method="points", center=[1.2, 0.0, 0.6], axes=self.AXES.tolist(), size=[0.2, 0.2, 0.4]))
+        self.assertIsNone(pb.box_corners(dict(method="ray", center=None)))
+        ids = pb.objects_in_corridor([("o1", inside), ("o2", aside)], self.AXES, pb.PathBlockConfig())
+        self.assertEqual(ids, ["o1"])
+
+
 class PreviewTests(unittest.TestCase):
     def test_draw_segments(self):
         # 화면 3D 분할: 물체 점은 그 물체 색(YOLO 초록, 등록 분홍, 장애물 팔레트)으로 칠하고, 3D 상자 선을 그리며,
@@ -554,6 +635,29 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(same, ["t1", "f1"])
         self.assertEqual(len(set(same)), 2)
 
+    def test_person_uses_own_points(self):
+        # 사람 박스와 겹친 덩어리(사람 뒤 물체 1.5m)가 있어도 사람 자기 점의 가장 가까운 점(0.9m)을 쓴다.
+        person = yolo_item([90, 90, 210, 310], name="person", z=1.0)
+        cart = yolo_item([90, 90, 210, 310], name="cart", z=1.0)
+        own = [0.05, 0.1, 0.9]
+        yolo, rest = scene.merge([person], self.clusters, K, 0.5, own_points=[own])
+        self.assertEqual((yolo[0]["position"], yolo[0]["position_source"]), (own, "person_points"))
+        self.assertEqual(len(rest), 1)                                   # 겹친 덩어리는 여전히 사람에 합쳐짐(따로 안 나감)
+        # 사람인데 자기 점이 없으면 덩어리 대신 ROI 거리
+        yolo, _ = scene.merge([person], self.clusters, K, 0.5, own_points=[None])
+        self.assertEqual(yolo[0]["position_source"], "roi_median")
+        # 사람이 아니면 지금처럼 덩어리 가장 가까운 점
+        yolo, _ = scene.merge([cart], self.clusters, K, 0.5, own_points=[None])
+        self.assertEqual(yolo[0]["position_source"], "obstacle_nearest")
+        # 자기 점 계산: 박스 안 사람 거리 띠(±0.3m) 점 중 가장 가까운 점, 띠 밖 뒤 물체는 무시
+        from amr_vision.objects3d import nearest_own_point
+        pts = np.array([[0.0, 0.0, 1.0], [0.0, 0.1, 0.95], [0.1, 0.0, 1.1], [0.0, 0.0, 1.05], [0.05, 0.0, 1.2], [0.0, 0.0, 2.5]])
+        debug = dict(points=pts, u=np.full(6, 150), v=np.full(6, 200), above=np.full(6, 0.5))
+        item = dict(box_xyxy=[100, 100, 200, 300], depth=dict(z_m=1.0))
+        self.assertEqual(nearest_own_point(debug, item), [0.0, 0.1, 0.95])
+        self.assertIsNone(nearest_own_point(debug, item, min_points=6))
+        self.assertIsNone(nearest_own_point(debug, dict(item, depth=dict(z_m=None))))
+
     def test_too_close_wins_over_obstacle_behind(self):
         item = yolo_item([90, 90, 210, 310])
         item["depth"] = dict(z_m=0.3, status="too_close")
@@ -744,24 +848,33 @@ class HintTests(unittest.TestCase):
         self.assertEqual(store.update(10.0, items), 3)                  # 기한은 힌트 stamp(10초)부터. t1·조각 1개는 버림
         self.assertEqual(store.invalid, 2)
         snap = store.snapshot(11.0, 640, 480)
-        self.assertEqual(snap["names"][12], ("our_amr", 0.7))
+        self.assertEqual(snap["names"]["o12"], ("our_amr", 0.7))            # 이름 키 = 힌트 id(조각 단위)
         self.assertEqual(snap["splits"][7][0], [630, 470, 640, 480])    # 180° 장착: 원본 → 내부 좌표
         self.assertEqual(snap["merges"][3], 4)
         snap = store.snapshot(12.5, 640, 480)                            # 2.5초: 나누기·합치기 끝, 이름은 남음
-        self.assertEqual((snap["splits"], snap["merges"], list(snap["names"])), ({}, {}, [12]))
+        self.assertEqual((snap["splits"], snap["merges"], list(snap["names"])), ({}, {}, ["o12"]))
         store.update(12.6, [dict(id="o12", action=CLEAR_NAME)])
-        self.assertEqual(store.snapshot(12.7, 640, 480)["names"][12], (None, 0.0))
+        self.assertEqual(store.snapshot(12.7, 640, 480)["names"]["o12"], (None, 0.0))
+        # 조각마다 이름이 따로: o12-1 = our_amr, o12-2 = 이름 지움
+        store.update(13.0, [dict(id="o12-1", action=NAME, name="our_amr", score=0.8), dict(id="o12-2", action=CLEAR_NAME)])
+        names = store.snapshot(13.1, 640, 480)["names"]
+        self.assertEqual((names["o12-1"], names["o12-2"]), (("our_amr", 0.8), (None, 0.0)))
 
     def test_apply_split_merge_name(self):
         from amr_vision.hints import apply_hints
         debug = self.scene()
         # 이름 + 나누기(왼쪽 판을 둘로)
-        hints = dict(names={12: ("our_amr", 0.71), 7: (None, 0.2)}, splits={12: [[100, 200, 150, 240], [150, 200, 200, 240]]}, merges={})
+        # 이름은 조각 단위: o12-1만 our_amr, o12-2는 부모(o12) 이름을 물려받지 않음
+        hints = dict(names={"o12-1": ("our_amr", 0.71), "o12": ("kiosk", 0.6), "o7": (None, 0.2)},
+                     splits={12: [[100, 200, 150, 240], [150, 200, 200, 240]]}, merges={})
         out, changed = apply_hints(self.entries(), debug, hints, stride=2)
         ids = scene.detection_ids(out)
         self.assertEqual(sorted(ids), ["o12-1", "o12-2", "o7"])                   # 가까운 순 정렬
         self.assertEqual({i: o["class_id"] for i, o in zip(ids, out)},
-                         {"o12-1": "registered:our_amr", "o12-2": "registered:our_amr", "o7": "obstacle"})
+                         {"o12-1": "registered:our_amr", "o12-2": "obstacle", "o7": "obstacle"})
+        # 나누지 않은 추적은 o12 이름
+        whole, _ = apply_hints(self.entries(), debug, dict(names={"o12": ("kiosk", 0.6)}, splits={}, merges={}), stride=2)
+        self.assertEqual(next(o for o in whole if o["obstacle_track_id"] == 12)["class_id"], "registered:kiosk")
         self.assertEqual(len(changed), 2)
         self.assertEqual(next(o for o in out if o.get("sub_id") == 1)["box_xyxy"], [100.0, 200.0, 150.0, 240.0])
         # 합치기

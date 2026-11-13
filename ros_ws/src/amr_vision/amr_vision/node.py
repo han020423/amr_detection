@@ -39,13 +39,14 @@ from std_srvs.srv import Trigger
 from vision_msgs.msg import Detection2D, Detection2DArray, Detection3D, Detection3DArray, ObjectHypothesisWithPose
 from cv_bridge import CvBridge
 from ultralytics import YOLO
-from amr_vision_msgs.msg import ObjectHintArray, TrackedObject, TrackedObjectArray
+from amr_vision_msgs.msg import ObjectHintArray, PathBlock, TrackedObject, TrackedObjectArray
 from . import legacy_core as core
 from . import scene
 from . import orientation
 from dataclasses import replace
 from .hints import HintStore, apply_hints, entry_points
-from .objects3d import footprint_near, label_grid, obstacle_objects_3d, yolo_objects_3d, yolo_points
+from .objects3d import floor_axes, footprint_near, label_grid, nearest_own_point, obstacle_objects_3d, yolo_objects_3d, yolo_points
+from .path_block import PathBlockConfig, PathBlockJudge, box_corners, measure as path_measure, objects_in_corridor
 from .obstacles import obstacle_cloud, ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
 from .obstacle_tracks import ObstacleTracker, RegistryLabels
 from .preview import draw_segments, segment_points
@@ -100,6 +101,10 @@ SCENE_DEFAULTS = dict(
     hints_enable=False, hints_topic="/vlm_live/object_hints", hints_name_age_s=3., hints_shape_age_s=2.,
     obstacle_points_enable=False, obstacle_points_topic="/amr/vision/obstacle_points", obstacle_points_max_rate_hz=15.,
     obstacle_points_voxel_m=.05, obstacle_points_max_range_m=4.,
+    # 앞 통로 막힘 판정(path_block.py): 점구름 경로에서 점구름을 낼 때마다 판정해 낸다.
+    path_block_enable=False, path_block_topic="/amr/vision/path_block", path_block_ahead_m=.8, path_block_half_m=.45,
+    path_block_need_gap_m=.9, path_block_min_points=5, path_block_lonely_m=.1, path_block_hold_s=1., path_block_blind_keep_s=3.,
+    path_block_blind_margin_m=.15, path_block_release_margin_m=.1,
     embedding_model_path="", embedding_device="intel:cpu", embedding_num_threads=2,
     record_enable=False, record_dir="~/amr_vision_records", record_max_rate_hz=1.)
 
@@ -168,7 +173,19 @@ class VisionNode(Node):
         if (s["registry_enable"] or s["record_enable"]) and not s["detections_enable"]:
             raise ValueError("registry_enable/record_enable은 detections_enable:=true와 함께 사용하세요.")
         if s["obstacle_points_enable"] and not s["detections_enable"]:
-            raise ValueError("obstacle_points_enable은 detections_enable:=true와 함께 사용하세요(바닥·장착값 설정을 같이 씀).")
+            # 점구름은 장면 설정(바닥·장착값)을 같이 쓴다. vision.yaml 기본이 켬(2026-11-13)이라 YOLO만 쓰는 실행에서
+            # 멈추지 않도록 끄고 알린다.
+            s["obstacle_points_enable"] = False
+            self.get_logger().warning("detections_enable:=false라 장애물 점구름(obstacle_points)도 끕니다.")
+        if s["path_block_enable"] and not s["obstacle_points_enable"]:
+            # 막힘 판정은 점구름 경로에서 계산한다.
+            s["path_block_enable"] = False
+            self.get_logger().warning("obstacle_points_enable이 꺼져 있어 앞 통로 막힘 판정(path_block)도 끕니다.")
+        self.path_block_config = PathBlockConfig(
+            ahead_m=s["path_block_ahead_m"], half_m=s["path_block_half_m"], need_gap_m=s["path_block_need_gap_m"],
+            min_points=s["path_block_min_points"], lonely_m=s["path_block_lonely_m"], hold_s=s["path_block_hold_s"],
+            blind_keep_s=s["path_block_blind_keep_s"], blind_margin_m=s["path_block_blind_margin_m"],
+            release_margin_m=s["path_block_release_margin_m"]).validate()
         if s["obstacle_points_enable"] and not (s["obstacle_points_max_rate_hz"] > 0 and s["obstacle_points_voxel_m"] > 0
                                                 and s["obstacle_points_max_range_m"] > 0):
             raise ValueError("obstacle_points_max_rate_hz·voxel_m·max_range_m은 0보다 커야 합니다.")
@@ -360,6 +377,17 @@ class VisionNode(Node):
             self.cloud_worker.start()
             self.get_logger().info(f"장애물 점구름: {s['obstacle_points_topic']} <= {s['obstacle_points_max_rate_hz']}Hz, "
                                    f"{s['obstacle_points_voxel_m']}m 간격, {s['obstacle_points_max_range_m']}m 이내")
+        # 앞 통로 막힘 판정(2026-11-13 VLM 합의 A안). 판정할 때마다 내고 장애물이 없어도 CLEAR로 계속 낸다.
+        self.path_pub, self.path_judge, self.path_objects = None, None, None
+        self.path_stats = dict(path_block_published=0, path_block_state_last=0, path_block_id_last=0)
+        if s["path_block_enable"]:
+            self.path_pub = self.create_publisher(PathBlock, s["path_block_topic"], QoSProfile(
+                depth=10, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE,
+                history=HistoryPolicy.KEEP_LAST))
+            self.path_judge = PathBlockJudge(self.path_block_config)
+            c = self.path_block_config
+            self.get_logger().info(f"앞 통로 막힘 판정: {s['path_block_topic']} (앞 {c.ahead_m}m·폭 {2 * c.half_m:.2f}m, "
+                                   f"빈 틈 {c.need_gap_m}m 미만 {c.hold_s}초면 BLOCKED)")
 
     def load_registry(self):
         """갤러리를 읽어 바꾸고 registry_info를 발행한다. 실패 시 기존 갤러리를 유지한다."""
@@ -535,9 +563,29 @@ class VisionNode(Node):
             return
         self.cloud_pub.publish(self.cloud_message(header, result["points"], result["labels"], self.rotation,
                                                   result["heights"]))
+        if self.path_pub is not None:
+            self.publish_path_block(header, source_ns, result, k, depth.shape[1], depth.shape[0])
         stats.update(cloud_published=stats["cloud_published"] + 1, cloud_ms=round(result["stats"]["cloud_ms"], 1),
                      cloud_points_last=result["stats"]["cloud_points"], cloud_floor_source_last=result["floor"]["source"],
                      cloud_age_ms_last=round((self.get_clock().now().nanoseconds - source_ns) / 1e6, 1))
+
+    def publish_path_block(self, header, source_ns, result, k, width, height):
+        """점구름 한 장으로 앞 통로 막힘을 판정해 /amr/vision/path_block을 낸다(점구름 worker에서만 호출)."""
+        up, _ = floor_plane_optical(result["floor"], self.obstacle_config)
+        axes = floor_axes(up)
+        cam_h = result["floor"]["camera_height_m"] or self.obstacle_config.camera_height_m
+        m = path_measure(result["points"], result["labels"], axes, self.path_block_config, k, width, cam_h, up, height)
+        j = self.path_judge.step(source_ns / 1e9, m)
+        ids = []
+        latest = self.path_objects
+        if j["state"] != 0 and latest is not None and abs(latest[0] - source_ns) <= 500_000_000:
+            ids = objects_in_corridor(latest[1], axes, self.path_block_config)
+        msg = PathBlock(header=deepcopy(header), state=j["state"], block_id=j["block_id"], held_s=float(j["held_s"]),
+                        nearest_m=float(m["nearest"]), widest_gap_m=float(m["gap"]), visible_half_m=float(m["half_view"]),
+                        blind_m=float(m["blind"]), points=m["points"], blind_hold=j["blind_hold"], wall=m["wall"], object_ids=ids)
+        self.path_pub.publish(msg)
+        self.path_stats.update(path_block_published=self.path_stats["path_block_published"] + 1,
+                               path_block_state_last=j["state"], path_block_id_last=j["block_id"])
 
     @staticmethod
     def cloud_message(header, points, labels, rotation, heights=None):
@@ -618,7 +666,11 @@ class VisionNode(Node):
             self.floor_prior = dict(obstacle["floor"]["plane"], time_s=source_ns / 1e9)
         self.publish_floor_plane(header, source_ns, obstacle["floor"], packet["source_k"],
                                  packet["color"].shape[1], packet["color"].shape[0])
-        yolo, obstacles = scene.merge(packet["items"], obstacle["clusters"], k, s["merge_min_overlap"])
+        # 사람 위치는 사람 자기 점(박스 안 사람 거리 띠)의 가장 가까운 점. 사람 점은 장애물 덩어리에서 빠져 있어
+        # 겹친 덩어리로 위치를 잡으면 사람 뒤 물체 거리가 된다(2026-11-13 리뷰).
+        own = [nearest_own_point(obstacle["debug"], item, self.obstacle_config.min_height_m)
+               if item["class_name"] in scene.PERSON_CLASSES else None for item in packet["items"]]
+        yolo, obstacles = scene.merge(packet["items"], obstacle["clusters"], k, s["merge_min_overlap"], own_points=own)
         # 바닥 법선(광학 좌표): 3D 거리 조건·장애물 3D 상자·추적·objects3d가 같이 쓴다.
         up, _ = floor_plane_optical(obstacle["floor"], self.obstacle_config)
         if s["nested_merge_enable"]:
@@ -693,6 +745,10 @@ class VisionNode(Node):
                                        min_points=s["objects3d_min_points"]) +
                        [o["box3d"] for o in obstacles])
             obstacle["objects3d"] = objects
+            if getattr(self, "path_pub", None) is not None:   # 장면 worker가 점구름 설정보다 먼저 시작할 수 있음
+                # 막힘 판정의 "무엇이 막았나"(object_ids)용: 발행한 id와 3D 상자 꼭짓점(점구름 worker가 읽음)
+                self.path_objects = (source_ns, [(i, c) for i, c in zip(scene.detection_ids(entries), map(box_corners, objects))
+                                                 if c is not None])
             self.objects3d_pub.publish(self.objects3d_message(header, entries, scene.detection_ids(entries),
                                                               objects, self.rotation))
         if self.labels_pub is not None:
@@ -1192,6 +1248,7 @@ class VisionNode(Node):
         if self.settings["detections_enable"]:
             if self.cloud_worker is not None:
                 fields.update(self.cloud_stats)
+                fields.update(self.path_stats)
             fields.update(self.scene_stats, detections_output_fps=self.scene_stats["detections_published"]/max(now-self.started,.001),
                           registry_state=self.registry_state,
                           gallery_version=self.gallery.version if self.gallery is not None else "",

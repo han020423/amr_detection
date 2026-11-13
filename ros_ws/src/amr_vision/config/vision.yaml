@@ -180,12 +180,32 @@ amr_vision:
     # 주행 보조 장애물 점구름(2026-11-10, 2D 라이다 보조: 라이다 높이 밖 낮은·높은 물체, 다리 사이 뚫린 물체).
     # sensor_msgs/PointCloud2(x·y·z float32 원본 광학 좌표 m + height float32 바닥 위 높이 m + label uint8 0 장애물/1 벽), BEST_EFFORT.
     # 바닥 평면을 매 프레임 찾아 바닥 위 obstacle_min_height_m~obstacle_max_height_m 점만, YOLO를 기다리지 않는 별도 경로.
-    # 로봇 좌표로 쓰려면 제어 쪽 TF(카메라 광학 프레임 → base_link)가 필요하다. 켜면 CPU를 더 씀(테스트 PC 15Hz 약 0.2코어 예상).
-    obstacle_points_enable: false
+    # 로봇 좌표로 쓰려면 제어 쪽 TF(카메라 광학 프레임 → base_link)가 필요하다.
+    # 2026-11-13 켬(5Hz): 개발 PC 재생 3바퀴 평균 detections 지연 끔 187ms → 5Hz 193ms(흔들림 수준), 10Hz 238ms(+51ms).
+    # 물체 목록이 놓치는 것(의자 받침, 벽으로 분류된 가림막, 확인 대기 물체)도 담긴다. 카메라 바로 앞 약 0.4~0.6m는 사각.
+    obstacle_points_enable: true
     obstacle_points_topic: /amr/vision/obstacle_points
-    obstacle_points_max_rate_hz: 15.0
+    obstacle_points_max_rate_hz: 5.0
     obstacle_points_voxel_m: 0.05            # 점 간격(칸마다 평균 1점)
     obstacle_points_max_range_m: 4.0         # 앞 거리 상한(깊이 오차가 큰 먼 곳 제외)
+
+    # 앞 통로 막힘 판정(2026-11-13 VLM 합의 A안: amr이 판정, VLM은 결과만 받음). amr_vision_msgs/PathBlock, RELIABLE.
+    # 점구름을 낼 때마다(5Hz) 판정하고 장애물이 없어도 CLEAR로 계속 낸다. obstacle_points_enable이 켜져 있어야 한다.
+    # 통로 = 앞 ahead_m·폭 2×half_m(로봇 0.70m + 여유 0.1m씩). 외톨이 점(lonely_m 안 이웃 없음) 빼고 min_points개 이상 = CAUTION.
+    # 보이는 범위에 need_gap_m 넘는 빈 틈이 없는 상태가 hold_s 이상 = BLOCKED. 장애물이 사각 근처에서 사라지면(점이
+    # min_points 아래로) blind_keep_s 동안 BLOCKED 유지. 보이는 채로 틈이 열리면 need_gap+release_margin 넘어야 풀림.
+    # 기록 13개 재현(experiments/obstacle_cloud/block_replay.py): 물체 상자 방식보다 덜 번갈아 나오고 0.3m 앞 장애물도 잡음.
+    path_block_enable: true
+    path_block_topic: /amr/vision/path_block
+    path_block_ahead_m: 0.8
+    path_block_half_m: 0.45
+    path_block_need_gap_m: 0.9
+    path_block_min_points: 5
+    path_block_lonely_m: 0.1
+    path_block_hold_s: 1.0
+    path_block_blind_keep_s: 3.0
+    path_block_blind_margin_m: 0.15
+    path_block_release_margin_m: 0.1   # 막힘 중에는 빈 틈이 need_gap+이 값 이상이어야 풀림(경계 깜빡임 방지)
 
     # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
     # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.

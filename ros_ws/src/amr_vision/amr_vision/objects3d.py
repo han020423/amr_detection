@@ -106,6 +106,16 @@ def yolo_points(debug, item, min_height_m=0.05, band_m=0.3, band_frac=0.1):
             (np.abs(pts[:, 2] - z) <= max(band_m, band_frac * z)))
 
 
+def nearest_own_point(debug, item, min_height_m=0.05, min_points=5):
+    """YOLO 박스 안 그 물체 점(yolo_points: 박스 거리 ±max(0.3m, 10%)) 중 카메라에서 가장 가까운 점(광학 좌표 [x, y, z]).
+    점이 min_points 미만이거나 거리가 없으면 None. 사람 영역 빼기로 사람 점이 장애물 덩어리에 없을 때 사람 위치로 쓴다."""
+    mask = yolo_points(debug, item, min_height_m)
+    if mask is None or int(mask.sum()) < min_points:
+        return None
+    pts = debug["points"][mask]
+    return [float(v) for v in pts[int(np.argmin(np.linalg.norm(pts, axis=1)))]]
+
+
 def label_grid(debug, selections, distances, width, height, cell=4):
     """/amr/vision/object_labels 칸 번호 영상(내부 정방향 영상 기준, uint16 (height/cell, width/cell)).
 
