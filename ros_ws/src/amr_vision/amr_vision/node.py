@@ -252,6 +252,7 @@ class VisionNode(Node):
         # 최신 묶음 하나만 보관하며 미탐/지연 프레임에 과거 Depth를 결합하지 않는다.
         self.preview_packet = None
         self.preview_shown, self.preview_sequence = 0, 0
+        self.preview_scene_shown = 0   # 그중 장면 결과(같은 프레임 장애물·3D 분할)로 그린 장 수
         self.preview_overlay, self.preview_stale = False, False
         self.preview_segments = bool(s["show_segments"])  # 화면 RGB 쪽: True=3D 분할(물체 점·3D 상자), False=2D 사각형. O 키로 바꿈
         self.preview_canvas = None
@@ -286,6 +287,8 @@ class VisionNode(Node):
         s = self.settings
         self.scene_condition = threading.Condition()
         self.scene_packet, self.scene_preview, self.scene_yolo = None, None, None
+        # 화면용 장면 결과(2026-11-13): 장면 처리가 끝난 프레임의 영상·YOLO·장애물을 한 묶음으로 둔다(update_preview가 읽음).
+        self.scene_view = None
         self.scene_stats = dict(detections_published=0, detections_stale=0, detections_stale_last_age_ms=0., scene_errors=0, scene_ms=0.,
                                 obstacle_ms=0., embedding_ms=0., clusters_last=0, walls_last=0, floor_source_last="",
                                 obstacles_small_last=0, obstacles_tentative_last=0,
@@ -507,7 +510,8 @@ class VisionNode(Node):
                             raw_depth=raw, depth_encoding=depth_msg.encoding, items=items,
                             k=orientation.rotate_k(color_info.k, color_msg.width, color_msg.height, self.rotation),
                             source_k=[float(v) for v in color_info.k], d=[float(v) for v in color_info.d],
-                            yolo_ms=float(elapsed), sequence=message.frame_sequence)
+                            yolo_ms=float(elapsed), sequence=message.frame_sequence,
+                            message=message if s["show_window"] else None)
                         self.scene_condition.notify()
                 if s["show_window"]:
                     h, w = depth.shape
@@ -729,6 +733,8 @@ class VisionNode(Node):
         if age > s["max_source_age_ms"]:
             # objects와 같은 기준: 처리 끝에 오래된 프레임은 현재 관측처럼 내보내지 않는다.
             # 오류 문구는 고정해 같은 오류가 이어질 때 한 번만 로그에 남긴다. 나이는 status에서 본다.
+            # 화면은 멈추지 않게 이 프레임도 그린다("발행 안 함" 표시).
+            self.set_scene_view(packet, obstacle, yolo, obstacles, entries, k, up, source_ns, published=False)
             stats["detections_stale"] += 1
             stats["detections_stale_last_age_ms"] = round(age, 1)
             raise ValueError("장면 처리 완료 시 원본 프레임이 너무 오래됨(status의 detections_stale_last_age_ms 참고)")
@@ -761,9 +767,20 @@ class VisionNode(Node):
             self.labels_pub.publish(Image(header=deepcopy(header), height=grid.shape[0], width=grid.shape[1], encoding="16UC1",
                                           is_bigendian=0, step=grid.shape[1] * 2, data=grid.tobytes()))
         # 벽은 발행하지 않고 화면·기록에만 남긴다.
+        self.set_scene_view(packet, obstacle, yolo, obstacles, entries, k, up, source_ns, published=True)
+        if s["record_enable"]:
+            self.enqueue_record(packet, obstacle, entries, gallery, dict(
+                yolo_ms=packet["yolo_ms"], scene_ms=scene_ms, obstacle_ms=obstacle["stats"]["obstacle_ms"],
+                registry_ms_last=embedding_ms, source_age_ms=age))
+
+    def set_scene_view(self, packet, obstacle, yolo, obstacles, entries, k, up, source_ns, published):
+        """화면용 장면 결과. 장면 처리가 끝난 프레임의 영상과 그 프레임의 YOLO·장애물·3D 분할을 한 묶음(scene_view)으로 둔다.
+        화면은 이 묶음만으로 그려 상자와 영상이 항상 같은 프레임이다(2026-11-13: 다음 YOLO 프레임에 0.3초 안 장면만
+        겹치던 방식은 노트북 부하에서 장애물·3D 분할이 44% 장에서 빠졌다). published=False는 오래돼 발행하지 않은 프레임."""
+        s = self.settings
         # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
-        self.scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
-                                       for e in entries if e["kind"] == "yolo"])
+        scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
+                                  for e in entries if e["kind"] == "yolo"])
         # 화면 3D 분할용: 장애물마다 점(화면 entries와 같은 순서)과 3D 상자. 창을 켰을 때만 만든다.
         segments = None
         if s["show_window"]:
@@ -776,13 +793,18 @@ class VisionNode(Node):
             segments = dict(segment_points(debug, selections), entries=yolo + obstacles,
                             boxes=list(yolo_boxes) + [o.get("box3d") for o in obstacles], k=list(k),
                             stride=self.obstacle_config.stride)
-        self.scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
-                              [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
-                              obstacle.get("wall_pixels"), obstacle.get("floor_pixels"), segments)
-        if s["record_enable"]:
-            self.enqueue_record(packet, obstacle, entries, gallery, dict(
-                yolo_ms=packet["yolo_ms"], scene_ms=scene_ms, obstacle_ms=obstacle["stats"]["obstacle_ms"],
-                registry_ms_last=embedding_ms, source_age_ms=age))
+        scene_preview = (source_ns, [e for e in entries if e["kind"] != "yolo"] +
+                         [dict(kind="wall", box_xyxy=w["box_xyxy"], width_m=w["width_m"]) for w in obstacle["walls"]],
+                         obstacle.get("wall_pixels"), obstacle.get("floor_pixels"), segments)
+        self.scene_yolo, self.scene_preview = scene_yolo, scene_preview
+        if s["show_window"] and packet.get("message") is not None:
+            color, depth = packet["color"], packet["depth"]
+            h, w = depth.shape
+            reference = core.estimate_depth(depth, (w/2-25, h/2-25, w/2+25, h/2+25), self.args)
+            view = dict(color=color, depth=depth, items=packet["items"], reference=reference, message=packet["message"],
+                        received_at=time.monotonic(), preview=scene_preview, yolo=scene_yolo, published=published)
+            with self.condition:
+                self.scene_view = view
 
     def registry_work(self):
         """등록 비교 worker. 장면 worker가 넘긴 최신 장애물 목록에서 비교할 추적을 골라 임베딩·검색하고
@@ -1049,13 +1071,14 @@ class VisionNode(Node):
                 self.scene_stats["record_dropped"] += 1
                 self.get_logger().error(f"기록 저장 실패: {type(exc).__name__}: {exc}")
 
-    def draw_scene(self, canvas, frame_stamp_ns, width):
+    def draw_scene(self, canvas, frame_stamp_ns, width, preview=None):
         """로컬 창에 최근 장면 결과(바닥·미등록 장애물·등록 물체·발행 안 하는 벽)를 겹친다. 0.3초보다 다른 프레임이면 그리지 않는다.
         preview_segments(기본)면 왼쪽 RGB에는 3D 분할(YOLO 물체·장애물 점 색칠·3D 상자·이름·거리), 오른쪽 깊이에는 2D 사각형.
         끄면(O 키) 양쪽 모두 2D 사각형."""
-        if self.scene_preview is None:
+        preview = self.scene_preview if preview is None else preview
+        if preview is None:
             return
-        stamp, entries, wall_pixels, floor_pixels, segments = self.scene_preview
+        stamp, entries, wall_pixels, floor_pixels, segments = preview
         if abs(stamp - frame_stamp_ns) > 300_000_000:
             return
         # 바닥은 반투명 초록, 벽은 반투명 파랑으로 칠한다(stride 간격 점을 칸으로 채움).
@@ -1108,10 +1131,10 @@ class VisionNode(Node):
         for item, source in zip(items, kept):
             item["detector_source"] = source
 
-    def with_scene_distance(self, items, frame_stamp_ns):
+    def with_scene_distance(self, items, frame_stamp_ns, scene=None):
         """화면용 복사본: YOLO 박스 거리를 장면 처리에서 발행한 거리(Z 성분·출처)로 바꾼다(화면 = 발행).
         장면 결과가 0.3초 안 프레임일 때만, 같은 추적 ID(없으면 같은 박스)로 맞춘다. 못 맞추면 ROI 값 그대로."""
-        scene = self.scene_yolo
+        scene = self.scene_yolo if scene is None else scene
         if scene is None or abs(scene[0] - frame_stamp_ns) > 300_000_000:
             return items
         shown = []
@@ -1158,11 +1181,22 @@ class VisionNode(Node):
         창이 갱신되지 않으면 마지막 그림에 STALE을 표시해 현재 관측으로 오해하지 않게 한다.
         D:Depth 중첩, O:RGB 쪽 3D 분할(기본)↔2D 사각형, S:현재 동기화 묶음 저장, Q/Esc/창닫기:노드 종료.
         """
-        with self.condition: packet = self.preview_packet
+        with self.condition: packet, view = self.preview_packet, self.scene_view
         if packet is None: return True
-        color, depth, items, reference, message, received_at = packet
         now = time.monotonic()
-        stale = (now-received_at)*1000 > self.settings["stale_timeout_ms"]
+        timeout = self.settings["stale_timeout_ms"]
+        # 장면 처리를 켰으면 장면 결과 묶음(영상·YOLO·장애물이 같은 프레임)으로 그린다. 장면 결과가 아직 없거나
+        # stale_timeout 넘게 안 오는데 YOLO는 새로 오면 YOLO만 그리고 'SCENE STALE'을 표시한다.
+        yolo_fresh = (now-packet[5])*1000 <= timeout
+        scene_fresh = view is not None and (now-view["received_at"])*1000 <= timeout
+        use_scene = self.settings["detections_enable"] and view is not None and (scene_fresh or not yolo_fresh)
+        if use_scene:
+            color, depth, items, reference, message, received_at = (view["color"], view["depth"], view["items"],
+                                                                    view["reference"], view["message"], view["received_at"])
+        else:
+            color, depth, items, reference, message, received_at = packet
+        stale = (now-received_at)*1000 > timeout
+        scene_missing = self.settings["detections_enable"] and not use_scene and view is not None
         new_frame = message.frame_sequence != self.preview_sequence
         if not self.window_open:
             cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)
@@ -1170,24 +1204,29 @@ class VisionNode(Node):
             self.window_open = True
             self.get_logger().info("RGB+Depth 로컬 창 열림. D:중첩 O:3D 분할/2D 사각형 S:캡처 Q:종료")
         if new_frame or stale != self.preview_stale or self.preview_canvas is None:
+            scene_yolo, preview = (view["yolo"], view["preview"]) if use_scene else (None, None)
             if new_frame:
                 self.preview_shown += 1
+                self.preview_scene_shown += int(use_scene)
                 self.preview_times = (self.preview_times+[now])[-30:]
             fps = (len(self.preview_times)-1)/(self.preview_times[-1]-self.preview_times[0]) if len(self.preview_times)>1 else 0.
-            shown = self.with_scene_distance(items, stamp_ns(message.header.stamp)) if self.settings["detections_enable"] else items
+            shown = self.with_scene_distance(items, stamp_ns(message.header.stamp), scene_yolo) if use_scene else items
             # 3D 분할을 그릴 수 있는 프레임이면 YOLO 2D 박스는 오른쪽 깊이에만(왼쪽은 draw_scene이 YOLO도 3D로 그림).
-            preview = self.scene_preview
             segmented = (self.preview_segments and self.settings["detections_enable"] and preview is not None and
                          preview[4] is not None and abs(preview[0] - stamp_ns(message.header.stamp)) <= 300_000_000)
             canvas = core.draw_frame(color, depth, self.labeled(shown), reference, self.args, self.preview_overlay,
                                      boxes_on_left=not segmented)
-            if self.settings["detections_enable"]:
-                self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1])
+            if use_scene:
+                self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1], preview)
             mode ="person WBF" if self.settings["person_fusion"] == "wbf" else "single"
             status = f"{mode} | Device:{self.device} | viewFPS:{fps:.1f} | infer+track+Z:{message.processing_ms:.1f}ms | BoT-SORT"
             cv2.putText(canvas, status, (8,23), cv2.FONT_HERSHEY_SIMPLEX,.5,(0,255,255),1)
             if stale:
                 cv2.putText(canvas,"STALE - no fresh result",(8,70),cv2.FONT_HERSHEY_SIMPLEX,.7,(0,0,255),2)
+            elif scene_missing:
+                cv2.putText(canvas,"SCENE STALE - YOLO only",(8,70),cv2.FONT_HERSHEY_SIMPLEX,.7,(0,0,255),2)
+            elif use_scene and not view["published"]:
+                cv2.putText(canvas,"OLD FRAME - not published",(8,70),cv2.FONT_HERSHEY_SIMPLEX,.7,(0,140,255),2)
             self.preview_canvas, self.preview_sequence, self.preview_stale = canvas, message.frame_sequence, stale
             cv2.imshow(self.window_name, canvas)
         key = cv2.waitKey(1) & 0xFF
@@ -1241,6 +1280,7 @@ class VisionNode(Node):
             last_result_age_ms=age, processing_ms=self.processing_ms,
             average_output_fps=self.processed/max(now-self.started,.001), tracking_resets=self.track_state["resets"])
         fields.update(show_window=self.settings["show_window"],preview_shown_frames=self.preview_shown,
+                      preview_scene_frames=self.preview_scene_shown,
                       preview_sequence=self.preview_sequence,python_executable=sys.executable,
                       virtual_environment=sys.prefix!=sys.base_prefix)
         fields.update(self.inference_details)
