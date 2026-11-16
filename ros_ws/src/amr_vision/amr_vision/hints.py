@@ -153,8 +153,10 @@ def box_overlap(a, b):
 
 class NameCarry:
     """이름 넘겨주기(2026-11-16 사용자 결정). 이름 붙은 물체(YOLO t<n> 또는 장애물 o<n>)가 사라지고 gap_s 안에
-    같은 자리에 이름 없는 다른 항목이 나오면 같은 이름을 잠시 이어 붙인다. YOLO가 놓쳐 깊이 장애물만 남거나,
-    YOLO가 다시 잡아 새 추적 번호가 생겨도 Jetson이 그 번호를 다시 판단할 때까지(최대 carry_s) 이름이 끊기지 않게 한다.
+    같은 자리에 이름 없는 YOLO 추적 항목이 나오면 같은 이름을 잠시 이어 붙인다. YOLO가 다시 잡아 새 추적 번호가 생기거나
+    장애물로 이름 붙은 물체를 YOLO가 잡아도 Jetson이 그 번호를 다시 판단할 때까지(최대 carry_s) 이름이 끊기지 않게 한다.
+    받는 쪽은 YOLO 추적 항목만(11-16 16:40 노트북 시험: 깊이 장애물이 받은 이름은 카메라가 움직이며 빈 자리에 들어온
+    책상·문틀에 붙어 자주 틀렸고, YOLO 상자가 받은 이름은 거의 맞았음).
     같은 자리 = 화소 상자 겹침(작은 상자 기준) ≥ min_overlap, 두 상자 넓이 비(작은/큰) ≥ min_area_ratio,
     위치(가장 가까운 점) 거리 ≤ max_dist_m. 넓이 비는 큰 덩어리 안의 작은 물체로 이름이 넘어가는 것을 막는다
     (작은 상자 기준 겹침은 큰 상자 안에 들어가기만 하면 100%, 11-16 기록 재생 32건 중 2건).
@@ -189,6 +191,8 @@ class NameCarry:
         used, carried = set(), 0
         for entry in entries:
             key = any_key(entry)
+            if entry.get("kind") != "yolo":
+                continue                                        # 받는 쪽은 YOLO 추적 항목만
             if key is None or key in hint_keys or self.named(entry) is not None or PERSON in (entry["class_id"], entry.get("yolo_class")):
                 continue
             mine = self.memory.get(key)
@@ -209,10 +213,7 @@ class NameCarry:
                 if source is None:
                     continue
                 used.add(source_key)
-            if entry.get("kind") == "yolo":
-                name_yolo(entry, source["name"], source["score"], name_carried=True)
-            else:
-                entry.update(kind="registered", class_id=f"registered:{source['name']}", score=float(source["score"]), name_carried=True)
+            name_yolo(entry, source["name"], source["score"], name_carried=True)
             self.memory[key] = dict(source, box=list(entry["box_xyxy"]), position=entry.get("position"), seen_s=now_s)
             carried += 1
         for entry in entries:
