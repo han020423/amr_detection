@@ -844,15 +844,17 @@ class HintTests(unittest.TestCase):
         items = [dict(id="o12", action=NAME, name="our_amr", score=0.7),
                  dict(id="o7-1", action=SPLIT, parts=[[0, 0, 10, 10], [10, 0, 20, 10]]),
                  dict(id="o3", action=MERGE, merge_with="o4"), dict(id="t1", action=NAME, name="x"),
-                 dict(id="o5", action=SPLIT, parts=[[0, 0, 1, 1]])]
-        self.assertEqual(store.update(10.0, items), 3)                  # 기한은 힌트 stamp(10초)부터. t1·조각 1개는 버림
-        self.assertEqual(store.invalid, 2)
+                 dict(id="o5", action=SPLIT, parts=[[0, 0, 1, 1]]), dict(id="t2", action=SPLIT, parts=[[0, 0, 1, 1], [1, 0, 2, 1]]),
+                 dict(id="f3", action=NAME, name="y")]
+        self.assertEqual(store.update(10.0, items), 4)                  # 기한은 힌트 stamp(10초)부터. t1 이름은 받음(11-16)
+        self.assertEqual(store.invalid, 3)                              # 조각 1개, t 번호 나누기, f 번호 이름은 버림
+        self.assertEqual(store.snapshot(10.5, 640, 480)["names"]["t1"], ("x", 0.0))
         snap = store.snapshot(11.0, 640, 480)
         self.assertEqual(snap["names"]["o12"], ("our_amr", 0.7))            # 이름 키 = 힌트 id(조각 단위)
         self.assertEqual(snap["splits"][7][0], [630, 470, 640, 480])    # 180° 장착: 원본 → 내부 좌표
         self.assertEqual(snap["merges"][3], 4)
         snap = store.snapshot(12.5, 640, 480)                            # 2.5초: 나누기·합치기 끝, 이름은 남음
-        self.assertEqual((snap["splits"], snap["merges"], list(snap["names"])), ({}, {}, ["o12"]))
+        self.assertEqual((snap["splits"], snap["merges"], sorted(snap["names"])), ({}, {}, ["o12", "t1"]))
         store.update(12.6, [dict(id="o12", action=CLEAR_NAME)])
         self.assertEqual(store.snapshot(12.7, 640, 480)["names"]["o12"], (None, 0.0))
         # 조각마다 이름이 따로: o12-1 = our_amr, o12-2 = 이름 지움
@@ -887,6 +889,121 @@ class HintTests(unittest.TestCase):
         piece = next(o for o in apply_hints(self.entries(), debug, hints, stride=2)[0] if o.get("sub_id") == 1)
         box = obstacle_objects_3d(debug, [piece], [0.0, -1.0, 0.0])[0]
         self.assertEqual(box["points"], int(((debug["u"] >= 100) & (debug["u"] < 150)).sum()))
+
+    @staticmethod
+    def yolo(box, name="forklift", track=5, z=2.0, score=0.8):
+        return dict(kind="yolo", class_id=name, score=score, box_xyxy=list(box), track_id=track,
+                    position=[0.0, 0.0, z], position_source="obstacle_nearest", merged_clusters=0)
+
+    def test_yolo_names(self):
+        """YOLO 추적(t<n>)도 등록 이름을 받는다(사람 제외). 원래 종류는 yolo_class로 남고 kind는 yolo 그대로."""
+        from amr_vision.hints import apply_yolo_names
+        items = [self.yolo([0, 0, 100, 100]), self.yolo([200, 0, 300, 100], name="person", track=6),
+                 self.yolo([400, 0, 500, 100], track=8), self.yolo([0, 200, 50, 250], track=None)]
+        names = {"t5": ("our_amr", 0.7), "t6": ("someone", 0.9), "t8": (None, 0.0)}
+        self.assertEqual(apply_yolo_names(items, names), 1)
+        a, person, cleared, untracked = items
+        self.assertEqual((a["kind"], a["class_id"], a["score"], a["yolo_class"], a["yolo_score"]),
+                         ("yolo", "registered:our_amr", 0.7, "forklift", 0.8))
+        self.assertEqual(person["class_id"], "person")                   # 사람은 이름 안 받음
+        self.assertEqual((cleared["class_id"], cleared.get("hint_name")), ("forklift", True))   # 지움: YOLO 종류 그대로
+        self.assertEqual(untracked["class_id"], "forklift")
+        self.assertEqual(scene.detection_ids(items), ["t5", "t6", "t8", "f3"])   # id는 그대로
+
+    def test_name_carry(self):
+        """이름 넘겨주기: 이름 붙은 YOLO가 사라지고 1초 안에 같은 자리 장애물이 나오면 이름을 이어 붙이고, 반대 방향도 같다."""
+        from amr_vision.hints import NameCarry
+        carry = NameCarry(gap_s=1.0, carry_s=3.0)
+        named = self.yolo([100, 100, 200, 300])
+        named.update(class_id="registered:our_amr", score=0.7, yolo_class="forklift", yolo_score=0.8)
+        self.assertEqual(carry.step([named], 10.0, {"t5"}), 0)          # Jetson 이름(t5) 기억
+        # YOLO가 놓침 → 같은 자리 장애물 o12(이름 없음)가 이름을 이어받음
+        o12 = obstacle([110, 150, 190, 300], 2.1); o12["obstacle_track_id"] = 12
+        far = obstacle([400, 150, 450, 300], 2.0); far["obstacle_track_id"] = 13
+        self.assertEqual(carry.step([o12, far], 10.5, set()), 1)
+        self.assertEqual((o12["kind"], o12["class_id"], o12.get("name_carried")), ("registered", "registered:our_amr", True))
+        self.assertEqual(far["class_id"], "obstacle")                   # 다른 자리는 안 받음
+        # 다음 장에도 이어서 씀(Jetson이 o12에 판단을 보내기 전까지)
+        o12b = obstacle([112, 150, 192, 300], 2.1); o12b["obstacle_track_id"] = 12
+        carry.step([o12b], 11.0, set())
+        self.assertEqual(o12b["class_id"], "registered:our_amr")
+        # 넘겨받은 이름(o12)은 다른 번호로 다시 넘기지 않음: YOLO가 새 번호 t9로 잡고 o12가 사라져도 t9는 이름 없음
+        t9 = self.yolo([105, 100, 205, 300], track=9)
+        carry.step([t9], 11.5, set())
+        self.assertEqual(t9["class_id"], "forklift")
+        # 넘겨받은 이름은 처음 넘긴 시각(10.5초)부터 3초까지만
+        o12c = obstacle([112, 150, 192, 300], 2.1); o12c["obstacle_track_id"] = 12
+        carry.step([o12c], 12.0, set())
+        self.assertEqual(o12c["class_id"], "registered:our_amr")
+        o12d = obstacle([112, 150, 192, 300], 2.1); o12d["obstacle_track_id"] = 12
+        carry.step([o12d], 13.6, set())
+        self.assertEqual(o12d["class_id"], "obstacle")
+        # YOLO 쪽으로 넘기기(장애물 이름 → 새 YOLO 번호): 원래 YOLO 종류는 남음
+        carry5 = NameCarry()
+        src = obstacle([100, 100, 200, 300], 2.0); src.update(obstacle_track_id=3, kind="registered", class_id="registered:kiosk", score=0.6)
+        carry5.step([src], 0.0, {"o3"})
+        ty = self.yolo([105, 100, 205, 300], track=11)
+        carry5.step([ty], 0.4, set())
+        self.assertEqual((ty["class_id"], ty["yolo_class"], ty["kind"]), ("registered:kiosk", "forklift", "yolo"))
+        # Jetson 힌트(이름·지움)가 있는 번호는 넘겨받지 않음
+        carry2 = NameCarry()
+        src = obstacle([100, 100, 200, 300], 2.0); src.update(obstacle_track_id=1, kind="registered", class_id="registered:kiosk", score=0.6)
+        carry2.step([src], 0.0, {"o1"})
+        y = self.yolo([100, 100, 200, 300], track=3)
+        carry2.step([y], 0.5, {"t3"})
+        self.assertEqual(y["class_id"], "forklift")
+
+    def test_name_carry_not_when_source_visible_or_late(self):
+        from amr_vision.hints import NameCarry
+        carry = NameCarry(gap_s=1.0, carry_s=3.0)
+        src = obstacle([100, 100, 200, 300], 2.0); src.update(obstacle_track_id=1, kind="registered", class_id="registered:kiosk", score=0.6)
+        carry.step([src], 0.0, {"o1"})
+        # 원래 물체가 아직 보이면 같은 자리의 다른 항목에 넘기지 않음(같은 물체를 YOLO와 장애물이 둘 다 잡은 경우)
+        src2 = dict(src); y = self.yolo([100, 100, 200, 300], track=3)
+        carry.step([src2, y], 0.3, {"o1"})
+        self.assertEqual(y["class_id"], "forklift")
+        # 사라지고 1초 넘게 지나면 넘기지 않음
+        late = obstacle([100, 100, 200, 300], 2.0); late["obstacle_track_id"] = 4
+        carry.step([late], 1.5, set())
+        self.assertEqual(late["class_id"], "obstacle")
+        # 같은 화소 자리여도 거리가 0.5m 넘게 다르면 넘기지 않음(앞뒤 다른 물체)
+        carry2 = NameCarry()
+        s2 = obstacle([100, 100, 200, 300], 2.0); s2.update(obstacle_track_id=1, kind="registered", class_id="registered:kiosk", score=0.6)
+        carry2.step([s2], 0.0, {"o1"})
+        behind = obstacle([100, 100, 200, 300], 3.0); behind["obstacle_track_id"] = 5
+        carry2.step([behind], 0.4, set())
+        self.assertEqual(behind["class_id"], "obstacle")
+        # 큰 덩어리 안의 작은 물체(넓이 비 25% 미만)에는 넘기지 않음(겹침은 100%여도)
+        carry4 = NameCarry()
+        big = obstacle([100, 100, 340, 210], 2.0); big.update(obstacle_track_id=1, kind="registered", class_id="registered:curtain", score=0.6)
+        carry4.step([big], 0.0, {"o1"})
+        small = obstacle([240, 160, 340, 210], 2.0); small["obstacle_track_id"] = 6           # 100×50 / 240×110 ≈ 19%
+        carry4.step([small], 0.3, set())
+        self.assertEqual(small["class_id"], "obstacle")
+        # 사람에게는 넘기지 않음
+        carry3 = NameCarry()
+        s3 = obstacle([100, 100, 200, 300], 2.0); s3.update(obstacle_track_id=1, kind="registered", class_id="registered:kiosk", score=0.6)
+        carry3.step([s3], 0.0, {"o1"})
+        p = self.yolo([100, 100, 200, 300], name="person", track=2)
+        carry3.step([p], 0.4, set())
+        self.assertEqual(p["class_id"], "person")
+
+    def test_named_yolo_message(self):
+        """발행: 등록 이름 붙은 YOLO는 results[0] registered:<이름>, results[1] 원래 YOLO 종류."""
+        try:
+            from amr_vision.node import VisionNode
+            from std_msgs.msg import Header
+        except ImportError as exc:                                       # ROS 메시지가 없는 환경
+            self.skipTest(f"ROS 없음: {exc}")
+        a = self.yolo([0, 0, 100, 100]); a.update(class_id="registered:our_amr", score=0.7, yolo_class="forklift", yolo_score=0.8)
+        b = self.yolo([200, 0, 300, 100], track=6)
+        msg = VisionNode.detections_message(Header(), [a, b], 640, 480, 0)
+        r = [[(x.hypothesis.class_id, round(x.hypothesis.score, 2)) for x in d.results] for d in msg.detections]
+        self.assertEqual(r, [[("registered:our_amr", 0.7), ("forklift", 0.8)], [("forklift", 0.8)]])
+        self.assertEqual([d.id for d in msg.detections], ["t5", "t6"])
+        box = dict(method="points", center=[0.0, 0.0, 2.0], axes=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], size=[0.5, 0.5, 0.5])
+        m3 = VisionNode.objects3d_message(Header(), [a], ["t5"], [box], 0)
+        self.assertEqual([x.hypothesis.class_id for x in m3.detections[0].results], ["registered:our_amr", "forklift"])
 
     def test_label_grid_nearer_wins(self):
         from amr_vision.objects3d import label_grid

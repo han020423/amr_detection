@@ -176,6 +176,10 @@ amr_vision:
     hints_topic: /vlm_live/object_hints
     hints_name_age_s: 3.0
     hints_shape_age_s: 2.0
+    # 이름 넘겨주기(2026-11-16): 이름 붙은 물체가 사라지고 이 시간 안에 같은 자리(화소 상자 겹침 50%·넓이 비 25% 이상·위치 0.5m)에
+    # 이름 없는 YOLO·장애물이 나오면 같은 이름을 이어 붙임(사람 제외). Jetson이 그 번호에 이름·지움을 보내면 그 판단을 따름.
+    hints_carry_gap_s: 1.0
+    hints_carry_s: 3.0                  # 넘겨받은 이름 최대 유지(초). 0이면 넘겨주기 끔
 
     # 주행 보조 장애물 점구름(2026-11-10, 2D 라이다 보조: 라이다 높이 밖 낮은·높은 물체, 다리 사이 뚫린 물체).
     # sensor_msgs/PointCloud2(x·y·z float32 원본 광학 좌표 m + height float32 바닥 위 높이 m + label uint8 0 장애물/1 벽), BEST_EFFORT.

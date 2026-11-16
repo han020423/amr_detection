@@ -5,6 +5,7 @@ amr_vision_msgs/ObjectHintArray(header = 판단한 detections의 header)로 돌�
   dict(id="o12", action=NAME, name="our_amr", score=0.71) / dict(id="o12", action=CLEAR_NAME)
   dict(id="o7", action=SPLIT, parts=[[x1, y1, x2, y2], ...]) / dict(id="o3", action=MERGE, merge_with="o4")
   좌표는 /amr/vision/detections와 같은 원본 영상 화소. id는 장애물 추적 번호(o<n>, 나눈 조각 o<n>-<k>는 원래 번호 n으로 본다).
+  NAME·CLEAR_NAME은 YOLO 추적 번호(t<n>, 사람 제외)로도 온다(2026-11-16, 임베딩 세션·사용자 결정): 등록 이름이 YOLO 종류 대신 쓰인다.
 HintStore가 추적 번호별로 기억하고(이름 name_age_s, 나누기·합치기 shape_age_s), apply_hints가 매 프레임 장애물 목록에 반영한다.
 힌트가 늦게 와도 추적 번호로 이어지므로 박스는 IPC가 바로 내고 이름·나누기만 나중에 붙는다.
 """
@@ -22,6 +23,13 @@ def track_number(text):
         return None
     head = text[1:].split("-", 1)[0]
     return int(head) if head.isdigit() else None
+
+
+def yolo_number(text):
+    """"t5" → 5. YOLO 추적 번호가 아니면 None."""
+    if not isinstance(text, str) or not text.startswith("t"):
+        return None
+    return int(text[1:]) if text[1:].isdigit() else None
 
 
 def name_key(text):
@@ -48,7 +56,7 @@ class HintStore:
 
     def update(self, stamp_s, items):
         """힌트 항목(dict 목록) 반영. 기한은 stamp_s(판단한 detections 프레임 시각)부터 잰다.
-        반환: 반영한 항목 수. 장애물 번호가 아니거나 형식이 틀린 항목은 invalid로 센다."""
+        반환: 반영한 항목 수. 이름은 장애물(o) 또는 YOLO(t) 번호, 나누기·합치기는 장애물 번호만. 아니면 invalid로 센다."""
         count = 0
         with self.lock:
             self.received += 1
@@ -56,9 +64,10 @@ class HintStore:
                 number = track_number(item.get("id"))
                 action = item.get("action")
                 ok = number is not None
-                if ok and action == NAME and item.get("name"):
+                named_ok = ok or yolo_number(item.get("id")) is not None
+                if named_ok and action == NAME and item.get("name"):
                     self.names[name_key(item["id"])] = ((str(item["name"]), float(item.get("score") or 0.0)), stamp_s)
-                elif ok and action == CLEAR_NAME:
+                elif named_ok and action == CLEAR_NAME:
                     self.names[name_key(item["id"])] = ((None, 0.0), stamp_s)
                 elif ok and action == SPLIT and len(item.get("parts") or []) >= 2:
                     self.splits[number] = ([[float(v) for v in b] for b in item["parts"]], stamp_s)
@@ -83,6 +92,140 @@ class HintStore:
             return dict(names={k: v for k, (v, _) in self.names.items()},
                         splits={k: [internal(b) for b in v] for k, (v, _) in self.splits.items()},
                         merges={k: v for k, (v, _) in self.merges.items()})
+
+
+PERSON = "person"
+
+
+def yolo_key(entry):
+    """YOLO 항목의 이름 키 "t<추적>"(추적 번호 없으면 None)."""
+    return f"t{entry['track_id']}" if entry.get("track_id") is not None else None
+
+
+def any_key(entry):
+    """이름 넘겨주기용 키: YOLO "t<n>" / 장애물 "o<n>[-k]" / 없으면 None(f 번호는 장마다 바뀌어 이어 쓸 수 없음)."""
+    if entry.get("kind") == "yolo":
+        return yolo_key(entry)
+    return entry_key(entry) if entry.get("obstacle_track_id") is not None else None
+
+
+def name_yolo(entry, name, score, **extra):
+    """YOLO 항목에 등록 이름을 붙인다. 원래 YOLO 종류·점수는 yolo_class·yolo_score로 남긴다(발행 때 results[1])."""
+    if entry.get("yolo_class") is None:
+        entry.update(yolo_class=entry["class_id"], yolo_score=float(entry["score"]))
+    entry.update(class_id=f"registered:{name}", score=float(score), **extra)
+
+
+def apply_yolo_names(yolo, names):
+    """YOLO 항목(scene.merge 결과)에 t<n> 이름 힌트 반영(사람 제외). CLEAR_NAME이면 YOLO 종류 그대로(hint_name 표시만).
+    반환: 이름 붙은 항목 수. kind는 yolo 그대로 둔다(위치·화면·칸 번호는 YOLO 방식)."""
+    count = 0
+    for entry in yolo:
+        key = yolo_key(entry)
+        if key is None or entry["class_id"] == PERSON:
+            continue
+        named = names.get(key)
+        if named is None:
+            continue
+        entry["hint_name"] = True
+        if named[0] is not None:
+            name_yolo(entry, named[0], named[1])
+            count += 1
+    return count
+
+
+def box_area_ratio(a, b):
+    """두 화소 상자 넓이 비(작은 것 / 큰 것)."""
+    sa, sb = (a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])
+    big = max(sa, sb)
+    return float(min(sa, sb) / big) if big > 0 else 0.0
+
+
+def box_overlap(a, b):
+    """두 화소 상자의 겹침(교집합 / 작은 상자 넓이). YOLO 상자와 깊이 덩어리 상자는 크기가 달라 IoU 대신 쓴다."""
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return float(w * h / small) if small > 0 else 0.0
+
+
+class NameCarry:
+    """이름 넘겨주기(2026-11-16 사용자 결정). 이름 붙은 물체(YOLO t<n> 또는 장애물 o<n>)가 사라지고 gap_s 안에
+    같은 자리에 이름 없는 다른 항목이 나오면 같은 이름을 잠시 이어 붙인다. YOLO가 놓쳐 깊이 장애물만 남거나,
+    YOLO가 다시 잡아 새 추적 번호가 생겨도 Jetson이 그 번호를 다시 판단할 때까지(최대 carry_s) 이름이 끊기지 않게 한다.
+    같은 자리 = 화소 상자 겹침(작은 상자 기준) ≥ min_overlap, 두 상자 넓이 비(작은/큰) ≥ min_area_ratio,
+    위치(가장 가까운 점) 거리 ≤ max_dist_m. 넓이 비는 큰 덩어리 안의 작은 물체로 이름이 넘어가는 것을 막는다
+    (작은 상자 기준 겹침은 큰 상자 안에 들어가기만 하면 100%, 11-16 기록 재생 32건 중 2건).
+    넘기지 않는 경우: 사람, 원래 물체가 아직 보임(같은 물체를 둘이 잡은 것일 수 있음), 받는 쪽 번호에 Jetson 힌트(이름·지움)가 있음.
+    넘겨받은 이름은 carry_s가 지나면 끝. 넘겨받은 이름은 다른 번호로 다시 넘기지 않는다(한 번만, 11-16 사용자 결정:
+    큰 덩어리 → 본체 → 바닥 물체처럼 이어 넘기며 엉뚱한 물체로 번지는 것을 막음). 자리만 보므로 다른 물체가 바로 그 자리에 오면
+    잘못 넘어갈 수 있다."""
+
+    def __init__(self, gap_s=1.0, carry_s=3.0, min_overlap=0.5, max_dist_m=0.5, min_area_ratio=0.25):
+        self.gap_s, self.carry_s, self.min_overlap, self.max_dist_m = gap_s, carry_s, min_overlap, max_dist_m
+        self.min_area_ratio = min_area_ratio
+        self.memory = {}   # 키 → dict(name, score, box, position, seen_s, carried_since(넘겨받은 것이면 시각))
+
+    @staticmethod
+    def named(entry):
+        """이 항목의 등록 이름(없으면 None)."""
+        cls = entry.get("class_id") or ""
+        return cls[len("registered:"):] if cls.startswith("registered:") else None
+
+    def same_place(self, entry, m):
+        if box_overlap(entry["box_xyxy"], m["box"]) < self.min_overlap or box_area_ratio(entry["box_xyxy"], m["box"]) < self.min_area_ratio:
+            return False
+        p, q = entry.get("position"), m["position"]
+        if p is None or q is None or not all(np.isfinite(p)) or not all(np.isfinite(q)):
+            return True          # 거리가 없으면 화소 겹침만으로
+        return float(np.linalg.norm(np.subtract(p, q))) <= self.max_dist_m
+
+    def step(self, entries, now_s, hint_keys):
+        """entries: 이 장의 YOLO + 장애물 항목(이름 반영 뒤, 제자리 변경). hint_keys: Jetson 이름 힌트(이름·지움)가 있는 키.
+        반환: 이번 장에 넘겨받은 이름을 쓴 항목 수."""
+        present = {any_key(e) for e in entries} - {None}
+        used, carried = set(), 0
+        for entry in entries:
+            key = any_key(entry)
+            if key is None or key in hint_keys or self.named(entry) is not None or PERSON in (entry["class_id"], entry.get("yolo_class")):
+                continue
+            mine = self.memory.get(key)
+            if mine is not None and mine.get("carried_since") is not None and now_s - mine["carried_since"] <= self.carry_s:
+                source = mine                                   # 이미 넘겨받은 이름을 계속 씀
+            else:
+                best, source = 0.0, None
+                for k, m in self.memory.items():
+                    if k in present or k in used or now_s - m["seen_s"] > self.gap_s:
+                        continue
+                    if m.get("carried_since") is not None:
+                        continue                                # 넘겨받은 이름은 다시 넘기지 않음(한 번만)
+                    if self.same_place(entry, m):
+                        score = box_overlap(entry["box_xyxy"], m["box"])
+                        if score > best:
+                            best, source = score, dict(m, carried_since=now_s)
+                            source_key = k
+                if source is None:
+                    continue
+                used.add(source_key)
+            if entry.get("kind") == "yolo":
+                name_yolo(entry, source["name"], source["score"], name_carried=True)
+            else:
+                entry.update(kind="registered", class_id=f"registered:{source['name']}", score=float(source["score"]), name_carried=True)
+            self.memory[key] = dict(source, box=list(entry["box_xyxy"]), position=entry.get("position"), seen_s=now_s)
+            carried += 1
+        for entry in entries:
+            key, name = any_key(entry), self.named(entry)
+            if key is None or name is None or entry.get("name_carried"):
+                continue
+            if PERSON in (entry["class_id"], entry.get("yolo_class")):
+                continue
+            self.memory[key] = dict(name=name, score=float(entry["score"]), box=list(entry["box_xyxy"]),
+                                    position=entry.get("position"), seen_s=now_s, carried_since=None)
+        for key in [k for k, m in self.memory.items() if now_s - m["seen_s"] > max(self.gap_s, self.carry_s)]:
+            del self.memory[key]
+        return carried
 
 
 def entry_points(entry, debug):

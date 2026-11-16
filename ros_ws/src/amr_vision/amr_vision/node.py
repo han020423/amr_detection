@@ -44,7 +44,7 @@ from . import legacy_core as core
 from . import scene
 from . import orientation
 from dataclasses import replace
-from .hints import HintStore, apply_hints, entry_points
+from .hints import HintStore, NameCarry, apply_hints, apply_yolo_names, entry_points
 from .objects3d import floor_axes, footprint_near, label_grid, nearest_own_point, obstacle_objects_3d, yolo_objects_3d, yolo_points
 from .path_block import PathBlockConfig, PathBlockJudge, box_corners, measure as path_measure, objects_in_corridor
 from .obstacles import obstacle_cloud, ObstacleConfig, combine_mount, detect_obstacles, estimate_mount, floor_plane_optical
@@ -99,6 +99,7 @@ SCENE_DEFAULTS = dict(
     objects3d_enable=True, objects3d_topic="/amr/vision/objects3d", objects3d_min_points=20,
     object_labels_enable=True, object_labels_topic="/amr/vision/object_labels",
     hints_enable=False, hints_topic="/vlm_live/object_hints", hints_name_age_s=3., hints_shape_age_s=2.,
+    hints_carry_gap_s=1., hints_carry_s=3.,
     obstacle_points_enable=False, obstacle_points_topic="/amr/vision/obstacle_points", obstacle_points_max_rate_hz=15.,
     obstacle_points_voxel_m=.05, obstacle_points_max_range_m=4.,
     # 앞 통로 막힘 판정(path_block.py): 점구름 경로에서 점구름을 낼 때마다 판정해 낸다.
@@ -212,8 +213,9 @@ class VisionNode(Node):
                              "obstacle_track_confirm_frames(≥1)/detections_min_box_px(≥0) 확인")
         if not (0 <= s["detections_contain_ioa"] <= 1 and s["detections_contain_keep_front_m"] >= 0 and s["detections_min_area_m2"] >= 0):
             raise ValueError("detections_contain_ioa(0~1)·detections_contain_keep_front_m(≥0)·detections_min_area_m2(≥0) 확인")
-        if s["hints_enable"] and not (s["hints_name_age_s"] > 0 and s["hints_shape_age_s"] > 0):
-            raise ValueError("hints_name_age_s·hints_shape_age_s는 양수여야 합니다.")
+        if s["hints_enable"] and not (s["hints_name_age_s"] > 0 and s["hints_shape_age_s"] > 0
+                                      and s["hints_carry_gap_s"] >= 0 and s["hints_carry_s"] >= 0):
+            raise ValueError("hints_name_age_s·hints_shape_age_s는 양수, hints_carry_gap_s·hints_carry_s는 0 이상이어야 합니다.")
         if s["record_enable"] and not s["record_max_rate_hz"] > 0:
             raise ValueError("record_max_rate_hz는 양수여야 합니다.")
         weight = Path(s["model_path"]).expanduser().resolve()
@@ -332,6 +334,8 @@ class VisionNode(Node):
         self.hints = None
         if s["hints_enable"]:
             self.hints = HintStore(s["hints_name_age_s"], s["hints_shape_age_s"], self.rotation)
+            # 이름 넘겨주기: YOLO가 놓쳐 깊이 장애물만 남거나 새 추적 번호가 생겨도 Jetson이 다시 판단할 때까지 이름 유지(0이면 끔)
+            self.name_carry = NameCarry(s["hints_carry_gap_s"], s["hints_carry_s"]) if s["hints_carry_s"] > 0 else None
             self.hints_sub = self.create_subscription(ObjectHintArray, s["hints_topic"], self.on_hints, QoSProfile(
                 depth=5, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE,
                 history=HistoryPolicy.KEEP_LAST))
@@ -713,12 +717,16 @@ class VisionNode(Node):
         if self.hints is not None:
             # Jetson 힌트: 추적 번호로 이름·나누기·합치기를 붙인다(등록 비교 이름보다 우선). 바뀐 항목은 3D 상자를 다시 만든다.
             height, width = packet["color"].shape[:2]
-            obstacles, changed = apply_hints(obstacles, obstacle["debug"], self.hints.snapshot(now_s, width, height),
-                                             self.obstacle_config.stride)
+            snapshot = self.hints.snapshot(now_s, width, height)
+            obstacles, changed = apply_hints(obstacles, obstacle["debug"], snapshot, self.obstacle_config.stride)
             for entry, box3d in zip(changed, obstacle_objects_3d(obstacle["debug"], changed, up)):
                 entry["box3d"] = box3d
+            # YOLO 항목(t<n>, 사람 제외)도 등록 이름을 받는다(2026-11-16): class_id registered:<이름>, YOLO 종류는 results[1].
+            yolo_named = apply_yolo_names(yolo, snapshot["names"])
+            carried = self.name_carry.step(yolo + obstacles, now_s, set(snapshot["names"])) if self.name_carry is not None else 0
             stats.update(hints_received=self.hints.received, hints_invalid=self.hints.invalid,
-                         hints_applied_last=len(changed) + sum(1 for o in obstacles if o.get("hint_name")))
+                         hints_applied_last=len(changed) + sum(1 for o in obstacles if o.get("hint_name")) + yolo_named,
+                         names_carried_last=carried)
         if gallery is not None and gallery.names and obstacles:
             with self.registry_condition:
                 self.registry_job = dict(color=packet["color"], obstacles=[dict(o) for o in obstacles], time_s=now_s)
@@ -911,7 +919,7 @@ class VisionNode(Node):
         (YOLO 물체 + 깊이 장애물, 2026-11-11 제어 쪽 전달용으로 장애물 추가).
 
         항목마다 Detection3D: results[0] class_id = detections와 같은 이름(YOLO 종류 / obstacle / registered:<이름>),
-        score = 신뢰도(장애물 1, 등록 물체는 유사도). results[0].pose.pose.position = 상자 중심(= bbox.center.position,
+        score = 신뢰도(장애물 1, 등록 물체는 유사도). 등록 이름이 붙은 YOLO 물체는 results[1] = 원래 YOLO 종류·신뢰도. results[0].pose.pose.position = 상자 중심(= bbox.center.position,
         vision_msgs 관례: 물체의 고정 기준점, 2026-11-11 VLM 협의). 가장 가까운 거리는 /amr/vision/detections 위치(같은 id).
         원본 광학 좌표 m.
         bbox = 바닥 기준 상자: center.orientation = 상자 x·y·z축(z = 위(바닥 법선), x·y는 위에서 본 점 모양에 맞춰
@@ -937,6 +945,11 @@ class VisionNode(Node):
             point = result.pose.pose.position
             point.x, point.y, point.z = orientation.point_to_source(center, rotation)
             detection.results.append(result)
+            if entry.get("yolo_class") is not None:
+                second = ObjectHypothesisWithPose()
+                second.hypothesis.class_id, second.hypothesis.score = entry["yolo_class"], float(entry["yolo_score"])
+                second.pose.pose.position = deepcopy(point)
+                detection.results.append(second)
             message.detections.append(detection)
         return message
 
@@ -981,6 +994,12 @@ class VisionNode(Node):
             point = result.pose.pose.position
             point.x, point.y, point.z = orientation.point_to_source(entry["position"], rotation)
             detection.results.append(result)
+            if entry.get("yolo_class") is not None:
+                # 등록 이름이 붙은 YOLO 물체: results[0] registered:<이름>, results[1] 원래 YOLO 종류·신뢰도(같은 위치)
+                second = ObjectHypothesisWithPose()
+                second.hypothesis.class_id, second.hypothesis.score = entry["yolo_class"], float(entry["yolo_score"])
+                second.pose.pose.position = deepcopy(point)
+                detection.results.append(second)
             message.detections.append(detection)
         return message
 
