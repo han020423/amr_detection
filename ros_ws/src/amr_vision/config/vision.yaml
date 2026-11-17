@@ -66,7 +66,11 @@ amr_vision:
     # 바닥 위 높이 상한. 2026-10-28 1.8→1.0(사용자 결정, 노트북 기록 비교): 벽 높은 곳 액자·화분 윗잎·선반 윗부분처럼
     # AMR과 안 닿는 높이 박스 제거(박스/프레임 중앙 9→7). 임시값 — AMR 최대 높이(리프트·짐 포함)+여유로 다시 맞출 것
     # (Nav2 max_obstacle_height와 같은 방식). 벽 판정에 쓰는 점도 이 높이에서 잘린다.
+    # 2026-11-17: 이 값은 벽 찾기·장애물 점구름·막힘 판정에만 쓰고, 장애물 상자는 obstacle_box_max_height_m까지.
     obstacle_max_height_m: 1.0
+    # 장애물 상자(detections·objects3d) 높이 상한(2026-11-17 사용자 결정 1.5m). 벽은 위 1.0m 아래 점으로 지금처럼 찾고
+    # 찾은 벽 평면 위 윗부분(1.0~1.5m)은 벽에 붙인다. 점구름·막힘 판정은 1.0m 그대로. 0이면 obstacle_max_height_m과 같음.
+    obstacle_box_max_height_m: 1.5
     obstacle_voxel_m: 0.07              # Pires et al. 2022: 7cm. 클러스터 거리 허용치도 약 한 칸
     obstacle_voxel_min_points: 2
     obstacle_voxel_min_points_far: 1    # far_range_m보다 먼 voxel의 최소 점 수(먼 거리는 점 간격이 넓음). 2026-10-22 2→1

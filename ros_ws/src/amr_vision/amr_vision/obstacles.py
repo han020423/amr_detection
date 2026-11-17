@@ -27,7 +27,10 @@ class ObstacleConfig:
     min_range_m: float = 0.3            # 앞 방향 수평 거리 하한
     max_range_m: float = 5.0            # 앞 방향 수평 거리 상한
     min_height_m: float = 0.05          # 바닥 위 높이 하한(바닥 잡음 제거)
-    max_height_m: float = 1.8           # 바닥 위 높이 상한(천장·높은 선반 제외)
+    max_height_m: float = 1.8           # 바닥 위 높이 상한(천장·높은 선반 제외). 벽 찾기·점구름(막힘 판정)이 쓰는 높이
+    # 장애물 상자(덩어리)만 쓰는 높이 상한(2026-11-17 사용자 결정). 0이면 max_height_m과 같다. 더 높으면 벽은 max_height_m 아래
+    # 점으로 지금처럼 찾고, 찾은 벽 평면 위로 이어진 윗부분(max_height_m~이 값)은 벽에 붙이고, 나머지 윗점만 덩어리에 더한다.
+    box_max_height_m: float = 0.0
     voxel_m: float = 0.07
     voxel_min_points: int = 2           # 점이 이보다 적은 voxel은 잡음으로 버림
     # 먼 거리는 점 간격(거리×stride/fx)이 넓어 voxel당 점이 적다(4m·stride4·fx369 → 4.3cm 간격).
@@ -119,6 +122,7 @@ class ObstacleConfig:
             raise ValueError("obstacle_floor_height_min/max·track·hold 설정을 확인하세요.")
         if not (1 <= self.stride <= 16 and 0 < self.min_range_m < self.max_range_m and
                 self.min_height_m < self.max_height_m and 0.01 <= self.voxel_m <= 0.5 and
+                (self.box_max_height_m == 0 or self.box_max_height_m >= self.max_height_m) and
                 self.voxel_min_points >= 1 and self.voxel_min_points_far >= 1 and self.far_range_m > 0 and
                 self.cluster_min_voxels >= 1 and self.max_clusters >= 1 and
                 self.camera_height_m > 0 and abs(self.camera_pitch_deg) < 60 and abs(self.camera_roll_deg) < 30 and
@@ -376,8 +380,10 @@ def find_walls(centers, above, up, config, rng):
                     inside = (nk[:, 0] >= 0) & (nk[:, 1] >= 0) & (nk[:, 0] < region.shape[0]) & (nk[:, 1] < region.shape[1])
                     inside[inside] = region[nk[inside, 0], nk[inside, 1]]
                     wall_id[near[inside]] = number
+                along = centers[wall_id == number] @ across
                 walls.append(dict(normal=[float(x) for x in normal], width_m=width, fill=round(fill, 2),
-                                  height_range_m=[float(above[wall_id == number].min()), float(above[wall_id == number].max())]))
+                                  height_range_m=[float(above[wall_id == number].min()), float(above[wall_id == number].max())],
+                                  plane=(normal.copy(), offset, across.copy(), float(along.min()), float(along.max()))))
         else:
             inlier = np.abs(pts @ normals[best] + offsets[best]) <= config.wall_distance_m
         remaining = remaining[~inlier & (wall_id[remaining] < 0)]
@@ -414,7 +420,7 @@ def obstacle_cloud(depth_m, k, config, voxel_m=0.05, max_range_m=4.0, seed=0, pr
     floor, walls, stats). 높이는 이 프레임에 찾은 바닥 평면 기준(못 찾으면 장착값 바닥).
     """
     started = time.perf_counter()
-    cfg = replace(config, boxes_enable=False)
+    cfg = replace(config, boxes_enable=False, box_max_height_m=0.0)   # 점구름·막힘 판정은 max_height_m까지만
     res = detect_obstacles(depth_m, k, cfg, seed=seed, debug=True, prior=prior, time_s=time_s)
     d = res["debug"]
     use = d["keep"] & (d["forward"] <= max_range_m)
@@ -623,8 +629,11 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
         if config.floor_mode == "ransac":
             floor["source"] = "fixed_fallback"
     forward = level[:, 2]
-    keep = ((forward >= config.min_range_m) & (forward <= config.max_range_m) &
-            (above >= config.min_height_m) & (above <= config.max_height_m))
+    # 상자 높이 상한(box_max_height_m)이 더 높으면 keep은 그 높이까지, 벽 찾기는 keep_low(max_height_m까지)만 쓴다.
+    box_top = max(config.max_height_m, config.box_max_height_m) if config.boxes_enable else config.max_height_m
+    in_range = (forward >= config.min_range_m) & (forward <= config.max_range_m) & (above >= config.min_height_m)
+    keep = in_range & (above <= box_top)
+    keep_low = in_range & (above <= config.max_height_m)
     if config.person_exclude and people:
         person = np.zeros(len(points), bool)
         for item in people:
@@ -635,7 +644,9 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
                 inside &= np.abs(points[:, 2] - z) <= max(config.person_band_m, 0.1 * z)
             person |= inside
         keep &= ~person
+        keep_low &= ~person
     stats = dict(valid_points=int(points.shape[0]), kept_points=int(keep.sum()))
+    tall = box_top > config.max_height_m
     clusters, walls, wall_margins = [], [], []
     point_cluster = np.full(points.shape[0], -1, np.int32)  # debug용: 최종 덩어리 번호(가까운 순), 없으면 -1
     point_wall = np.full(points.shape[0], -1, np.int32)     # debug용: 벽 번호, 없으면 -1
@@ -646,25 +657,58 @@ def detect_obstacles(depth_m, k, config, seed=0, debug=False, prior=None, time_s
         if int(np.prod(shape)) > config.max_grid_cells:
             raise RuntimeError(f"장애물 격자가 너무 큽니다: {shape}. 범위 또는 voxel 설정 확인")
         linear = np.ravel_multi_index((keys - low).T, shape)
-        counts = np.bincount(linear, minlength=int(np.prod(shape)))
-        occupied = (counts >= config.voxel_min_points).reshape(shape)
-        if config.voxel_min_points_far != config.voxel_min_points:
-            # 수평 좌표 Z(앞 방향) 칸 중심이 far_range_m보다 먼 voxel은 먼 거리 기준을 쓴다.
-            forward_center = (np.arange(shape[2]) + low[2] + 0.5) * config.voxel_m
-            far = forward_center > config.far_range_m
-            occupied[:, :, far] = counts.reshape(shape)[:, :, far] >= config.voxel_min_points_far
+
+        def occupancy(counts, shape, low):
+            occupied = (counts >= config.voxel_min_points).reshape(shape)
+            if config.voxel_min_points_far != config.voxel_min_points:
+                # 수평 좌표 Z(앞 방향) 칸 중심이 far_range_m보다 먼 voxel은 먼 거리 기준을 쓴다.
+                forward_center = (np.arange(shape[2]) + low[2] + 0.5) * config.voxel_m
+                far = forward_center > config.far_range_m
+                occupied[:, :, far] = counts.reshape(shape)[:, :, far] >= config.voxel_min_points_far
+            return occupied
+
+        occupied = occupancy(np.bincount(linear, minlength=int(np.prod(shape))), shape, low)
         if config.wall_enable:
             wall_started = time.perf_counter()
-            cells = np.nonzero(occupied.ravel())[0]
-            centers = (np.stack(np.unravel_index(cells, shape), 1) + low + 0.5) * config.voxel_m
+            if tall and keep_low.any():
+                # 벽 찾기는 max_height_m 아래 점만으로 지금과 같은 격자·순서로 한다(상자 높이를 올려도 벽 결과 그대로).
+                keys_w = np.floor(level[keep_low] / config.voxel_m).astype(np.int64)
+                low_w = keys_w.min(0)
+                shape_w = tuple(int(s) for s in keys_w.max(0) - low_w + 1)
+                linear_w = np.ravel_multi_index((keys_w - low_w).T, shape_w)
+                occupied_w = occupancy(np.bincount(linear_w, minlength=int(np.prod(shape_w))), shape_w, low_w)
+            elif tall:
+                shape_w, low_w, occupied_w = shape, low, np.zeros(shape, bool)
+            else:
+                shape_w, low_w, occupied_w = shape, low, occupied
+            cells_w = np.nonzero(occupied_w.ravel())[0]
+            centers = (np.stack(np.unravel_index(cells_w, shape_w), 1) + low_w + 0.5) * config.voxel_m
             if plane is not None:
                 up, cell_above = np.asarray(plane[0], float), centers @ np.asarray(plane[0], float) + plane[1]
             else:
                 up, cell_above = UP, config.camera_height_m - centers[:, 1]
             cell_wall, found = find_walls(centers, cell_above, up, config, np.random.default_rng(seed + 1))
             voxel_wall = np.full(int(np.prod(shape)), -1, np.int32)
-            voxel_wall[cells] = cell_wall
-            occupied.ravel()[cells[cell_wall >= 0]] = False  # 벽 voxel은 장애물 덩어리에서 뺀다
+            if tall:
+                # 벽 칸을 상자 격자 번호로 옮긴다(같은 절대 7cm 칸).
+                abs_keys = np.stack(np.unravel_index(cells_w, shape_w), 1) + low_w
+                voxel_wall[np.ravel_multi_index((abs_keys - low).T, shape)] = cell_wall
+                # 벽 평면 위로 이어진 윗부분(max_height_m~box_top): 그 벽 평면에서 wall_absorb_m 안이고 벽 가로 범위(한 칸 넓힘) 안이면 벽.
+                high = np.nonzero(occupied.ravel() & (voxel_wall < 0))[0]
+                if len(high) and found:
+                    hc = (np.stack(np.unravel_index(high, shape), 1) + low + 0.5) * config.voxel_m
+                    h_above = hc @ np.asarray(plane[0], float) + plane[1] if plane is not None else config.camera_height_m - hc[:, 1]
+                    upper = h_above > config.max_height_m - config.voxel_m
+                    for number, wall in enumerate(found):
+                        n, off, across, s_min, s_max = wall["plane"]
+                        s = hc @ across
+                        hit = (upper & (voxel_wall[high] < 0) & (np.abs(hc @ n + off) <= config.wall_absorb_m)
+                               & (s >= s_min - config.voxel_m) & (s <= s_max + config.voxel_m))
+                        voxel_wall[high[hit]] = number
+                        stats["wall_upper_cells"] = stats.get("wall_upper_cells", 0) + int(hit.sum())
+            else:
+                voxel_wall[cells_w] = cell_wall
+            occupied.ravel()[voxel_wall >= 0] = False  # 벽 voxel은 장애물 덩어리에서 뺀다
             kept_index = np.nonzero(keep)[0]
             point_wall[kept_index] = voxel_wall[linear]
             distances_all = np.linalg.norm(points, axis=1)

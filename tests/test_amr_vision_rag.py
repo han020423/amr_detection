@@ -132,6 +132,32 @@ class ObstacleTests(unittest.TestCase):
             np.testing.assert_allclose(m, rot_axes.T, atol=1e-9)
             self.assertAlmostEqual(x * x + y * y + z * z + w * w, 1.0, places=9)
 
+    def test_box_height_above_wall_height(self):
+        """상자 높이 상한(box_max_height_m 1.5)만 올림: 벽은 1.0m 아래 점으로 그대로 찾고 벽 윗부분은 벽에 붙이며,
+        높은 물체 상자만 1.5m까지 커진다. 점구름(막힘 판정 입력)은 1.0m 그대로(2026-11-17)."""
+        depth = render(wall_x=0.8, ceiling=3.0, extra_boxes=((-0.7, -0.4, 2.5, 1.4),))   # 옆벽 + 높이 1.4m 키오스크 같은 상자
+        low = obstacles.ObstacleConfig(stride=2, max_height_m=1.0, wall_enable=True).validate()
+        tall = replace(low, box_max_height_m=1.5).validate()
+        a = obstacles.detect_obstacles(depth, K, low, debug=True)
+        b = obstacles.detect_obstacles(depth, K, tall, debug=True)
+        # 벽: 수·폭·높이 범위 같음, 윗부분(1.0~1.5m)은 벽 점으로 붙음(장애물 덩어리로 안 나옴)
+        self.assertEqual([(w["width_m"], w["height_range_m"]) for w in a["walls"]], [(w["width_m"], w["height_range_m"]) for w in b["walls"]])
+        self.assertEqual(len(a["walls"]), 1)
+        self.assertGreater(b["stats"]["wall_points"], a["stats"]["wall_points"])
+        self.assertGreater(b["stats"].get("wall_upper_cells", 0), 0)
+        self.assertEqual(len(a["clusters"]), len(b["clusters"]), (a["clusters"], b["clusters"]))
+        top = lambda r: max(c["height_range_m"][1] for c in r["clusters"])
+        self.assertLessEqual(top(a), 1.0 + 1e-6)
+        self.assertGreater(top(b), 1.3)                                  # 높은 상자는 1.4m까지
+        self.assertLessEqual(top(b), 1.5 + 1e-6)
+        # 점구름은 상자 높이와 무관(1.0m까지)
+        ca = obstacles.obstacle_cloud(depth, K, low, 0.05, 4.0)
+        cb = obstacles.obstacle_cloud(depth, K, tall, 0.05, 4.0)
+        np.testing.assert_allclose(ca["points"], cb["points"])
+        self.assertLessEqual(float(cb["heights"].max()), 1.0 + 1e-6)
+        with self.assertRaises(ValueError):
+            replace(low, box_max_height_m=0.8).validate()                # 상자 높이는 max_height_m 이상
+
     def test_boxes_off_keeps_floor_and_walls(self):
         # obstacle_boxes_enable false: 장애물 덩어리만 없고 바닥·벽(토픽 상자 포함)은 그대로.
         depth = render(wall_x=0.8)

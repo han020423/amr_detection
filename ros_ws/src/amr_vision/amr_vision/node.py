@@ -60,7 +60,7 @@ SCENE_DEFAULTS = dict(
     nested_merge_enable=True, nested_merge_min_overlap=.8, nested_merge_depth_margin_m=.3,
     nested_merge_max_container_area_ratio=.25, nested_merge_max_container_span_m=1.5, nested_merge_max_gap_m=.3,
     obstacle_boxes_enable=True, obstacle_stride=4, obstacle_min_range_m=.3, obstacle_max_range_m=5., obstacle_min_height_m=.05,
-    obstacle_max_height_m=1.8, obstacle_voxel_m=.07, obstacle_voxel_min_points=2,
+    obstacle_max_height_m=1.8, obstacle_box_max_height_m=0., obstacle_voxel_m=.07, obstacle_voxel_min_points=2,
     obstacle_voxel_min_points_far=2, obstacle_far_range_m=2.5,
     obstacle_cluster_min_voxels=8, obstacle_max_clusters=20, obstacle_floor_mode="ransac",
     camera_height_m=.55, camera_pitch_deg=0., camera_roll_deg=0., obstacle_ransac_iterations=60,
