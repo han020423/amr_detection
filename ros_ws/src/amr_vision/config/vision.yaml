@@ -8,6 +8,9 @@ amr_vision:
     status_topic: /amr/vision/status
     annotated_topic: /amr/vision/image_annotated
     device: intel:cpu
+    # YOLO(OpenVINO CPU) 추론 스레드 수 상한(2026-11-17). 0 = OpenVINO 기본(LATENCY: 물리 코어 거의 전부).
+    # 노트북(13700H)에서 기본값이면 노드가 약 6코어를 쓰며 같은 프로세스의 장면 처리와 서로 밀려 결과가 늦다. 결과는 같다.
+    inference_num_threads: 0
     confidence: 0.25
     min_depth_m: 0.3
     max_depth_m: 20.0
@@ -94,7 +97,9 @@ amr_vision:
     floor_recalibrate_service: /amr/vision/floor/recalibrate  # 카메라 각도를 바꾼 뒤 다시 추정
     obstacle_ransac_iterations: 60
     obstacle_ransac_distance_m: 0.03
-    obstacle_ransac_max_tilt_deg: 6.0   # Pires et al. 2022: ±6°
+    # 2026-11-18 6→8°(사용자 결정): 6°에서 바닥을 못 찾아 장착값 바닥을 쓰다 반짝이는 바닥을 장애물로 세던 장이 평면을 찾음.
+    # 기록 4개 689장: 바닥 판정 바뀐 59장 대부분 높이 0.44~0.51m로 정상, 나빠진 장 없음(experiments/obstacle_cloud/fake_block_compare.py).
+    obstacle_ransac_max_tilt_deg: 8.0   # Pires et al. 2022: ±6°에서 넓힘
     obstacle_ransac_height_tolerance_m: 0.15
     obstacle_ransac_min_points: 300
     # 바닥 찾기 옵션(2026-10-22 기록 비교 결과 둘 다 기본 off. reports/registered_object_rag_20261022 참고)
@@ -215,6 +220,10 @@ amr_vision:
     path_block_blind_keep_s: 3.0
     path_block_blind_margin_m: 0.15
     path_block_release_margin_m: 0.1   # 막힘 중에는 빈 틈이 need_gap+이 값 이상이어야 풀림(경계 깜빡임 방지)
+    # 2026-11-18 가짜 막힘 줄이기: 통로 안 장애물 칸들의 실제 면적 합 30cm² 이상이어야 장애물 있음(가는 다리·기둥 깊이 오류,
+    # 늘어진 케이블, 최소 거리 끝 잡음은 2~21cm²). 장애물이 사라져도 1초 동안 CAUTION 유지(깜빡임·block_id 남발 방지).
+    path_block_min_area_m2: 0.003
+    path_block_caution_keep_s: 1.0
 
     # 등록 물체 검색. 모델·기준값은 VLM 프로젝트 PoC 결과로 정한다.
     # 2026-10-28 사용자 지시("세 PC 같은 프로그램·같은 명령"): 개발 PC·노트북·테스트 PC 모두 같은 값으로 켬.

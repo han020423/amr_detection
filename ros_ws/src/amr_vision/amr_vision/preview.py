@@ -2,7 +2,7 @@
 
 노드 장면 worker가 segments(점 화소·물체 순서·3D 상자)를 만들고, 주 스레드 update_preview가 이 함수로 그린다.
 점은 numpy로 한 번에 칠한다(11-12 기록 178장 측정: 물체 점 약 1.1만 개·물체 6개에 장당 약 2ms).
-색: YOLO 물체 초록(2D 화면과 같음, 글씨 '종류 ID:번호 거리'), 등록 물체 분홍(이름 거리), 나머지 장애물은 팔레트(거리).
+색: YOLO 물체 초록(2D 화면과 같음, 글씨 '종류 검출점수 ID:번호 거리'), 등록 물체 분홍(이름 유사도 거리), 나머지 장애물은 팔레트(거리).
 """
 import math
 
@@ -38,6 +38,25 @@ def box_corners_px(box, k):
     if (corners[:, 2] <= 0.2).any():
         return None
     return np.stack([corners[:, 0] * k[0] / corners[:, 2] + k[2], corners[:, 1] * k[4] / corners[:, 2] + k[5]], 1).round().astype(np.int32)
+
+
+def entry_label(entry):
+    """화면 글씨(2026-11-17 사용자 요청: YOLO·등록 이름에 점수). YOLO = "종류 검출점수 ID:번호 거리",
+    등록 이름 = "registered:<이름> 유사도 거리"(YOLO 물체에 등록 이름이 붙었으면 원래 YOLO 종류·점수도 괄호로), 장애물 = 거리만."""
+    distance = math.sqrt(sum(t * t for t in entry["position"]))
+    dist = f"{distance:.1f}m" if math.isfinite(distance) else ""
+    score = f"{float(entry.get('score') or 0.0):.2f}"
+    if entry["kind"] == "yolo":
+        name = f"{entry['class_id']} {score}"
+        if entry.get("yolo_class") is not None:
+            name += f" ({entry['yolo_class']} {float(entry.get('yolo_score') or 0.0):.2f})"
+        if entry.get("track_id") is not None:
+            name += f" ID:{entry['track_id']}"
+    elif entry["kind"] == "registered":
+        name = f"{entry['class_id']} {score}"
+    else:
+        name = ""
+    return " ".join(x for x in (name, dist) if x)
 
 
 def draw_segments(canvas, segments, entries, boxes, k, stride, alpha=0.6):
@@ -77,12 +96,7 @@ def draw_segments(canvas, segments, entries, boxes, k, stride, alpha=0.6):
     for i in order:
         entry, color = entries[i], colors[i]
         x1, y1 = (int(round(t)) for t in entry["box_xyxy"][:2])
-        distance = math.sqrt(sum(t * t for t in entry["position"]))
-        if entry["kind"] == "yolo":
-            name = entry["class_id"] + (f" ID:{entry['track_id']}" if entry.get("track_id") is not None else "")
-        else:
-            name = entry["class_id"] if entry["kind"] == "registered" else ""
-        label = " ".join(x for x in (name, f"{distance:.1f}m" if math.isfinite(distance) else "") if x)
+        label = entry_label(entry)
         if not label:
             continue
         (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)

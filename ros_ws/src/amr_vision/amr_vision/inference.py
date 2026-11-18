@@ -39,7 +39,7 @@ def names_match(names, expected):
 
 
 def load_detector(model_path, backend, requested, confidence, ov_precision='auto',
-                  expected=core.EXPECTED_CLASSES):
+                  expected=core.EXPECTED_CLASSES, num_threads=0):
     """원본 PT 경로를 보존하고, OpenVINO는 정적 640 모델을 시작 시 검증한다.
 
 OpenVINO 컴파일과 첫 추론은 오래 걸릴 수 있다. 카메라 프레임 처리 안에서
@@ -90,12 +90,18 @@ OpenVINO 컴파일과 첫 추론은 오래 걸릴 수 있다. 카메라 프레�
         model.predict(np.zeros((480, 640, 3), np.uint8), imgsz=640, device=device,
                       conf=min(confidence, .1), iou=.7, max_det=300, rect=False,
                       quantize=32, augment=False, verbose=False)
-        if ov_precision == 'f32':
+        if ov_precision == 'f32' or num_threads:
             # Intel GPU 기본 FP16 계산에서 임계값 주변 결과가 달라질 수 있다.
             # 정확도 우선 비교에는 FP32 계산을 명시한다. 정밀도 지정은 코어/전력
             # 제한이 아니며, 동일한 전처리/NMS와 그래프를 그대로 사용한다.
-            model.predictor.model.backend.ov_compiled_model = ov_core.compile_model(
-                graph, target, {'PERFORMANCE_HINT': 'LATENCY', 'INFERENCE_PRECISION_HINT': 'f32'})
+            # num_threads(2026-11-17): CPU 추론 스레드 수 상한. LATENCY는 한 번 추론에 물리 코어를 거의 다 쓰므로
+            # 같은 프로세스의 장면 처리·점구름과 서로 밀린다(노트북 13700H에서 노드 약 6코어). 결과(그래프·전처리·NMS)는 같다.
+            config = {'PERFORMANCE_HINT': 'LATENCY'}
+            if ov_precision == 'f32':
+                config['INFERENCE_PRECISION_HINT'] = 'f32'
+            if num_threads and target.startswith('CPU'):
+                config['INFERENCE_NUM_THREADS'] = int(num_threads)
+            model.predictor.model.backend.ov_compiled_model = ov_core.compile_model(graph, target, config)
         compiled = model.predictor.model.ov_compiled_model
         actual = [str(d) for d in compiled.get_property('EXECUTION_DEVICES')]
         if not actual or any(d != target and not (target == 'GPU' and d.startswith('GPU.')) for d in actual):
@@ -105,7 +111,8 @@ OpenVINO 컴파일과 첫 추론은 오래 걸릴 수 있다. 카메라 프레�
                        requested_precision=ov_precision,
                        execution_device=','.join(actual), device_name=full_name,
                        inference_precision=str(compiled.get_property('INFERENCE_PRECISION_HINT')),
-                       performance_hint=str(compiled.get_property('PERFORMANCE_HINT')))
+                       performance_hint=str(compiled.get_property('PERFORMANCE_HINT')),
+                       inference_num_threads=int(compiled.get_property('INFERENCE_NUM_THREADS')) if target.startswith('CPU') else None)
         if quantization == 8:
             # INFERENCE_PRECISION_HINT는 남아 있는 float 연산의 기본값이다.
             # INT8 사용 여부는 실제 컴파일 그래프의 레이어 정밀도로 따로 확인한다.
@@ -217,11 +224,11 @@ class PersonFusionDetector:
         return [result]
 
 
-def load_fusion_detector(fine_path, coco_path, backend, requested, confidence, ov_precision='auto'):
+def load_fusion_detector(fine_path, coco_path, backend, requested, confidence, ov_precision='auto', num_threads=0):
     """두 모델을 같은 장치에서 열고 각각 검증한 뒤 결합 감지기를 돌려준다."""
-    fine, device, fine_details = load_detector(fine_path, backend, requested, confidence, ov_precision)
+    fine, device, fine_details = load_detector(fine_path, backend, requested, confidence, ov_precision, num_threads=num_threads)
     coco, coco_device, coco_details = load_detector(coco_path, backend, requested, confidence,
-                                                    ov_precision, expected='coco80')
+                                                    ov_precision, expected='coco80', num_threads=num_threads)
     if coco_device != device:
         raise RuntimeError(f'두 모델의 실행 장치가 다릅니다: {device} / {coco_device}')
     details = dict(fine_details)

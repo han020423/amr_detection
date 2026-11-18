@@ -105,7 +105,7 @@ SCENE_DEFAULTS = dict(
     # 앞 통로 막힘 판정(path_block.py): 점구름 경로에서 점구름을 낼 때마다 판정해 낸다.
     path_block_enable=False, path_block_topic="/amr/vision/path_block", path_block_ahead_m=.8, path_block_half_m=.45,
     path_block_need_gap_m=.9, path_block_min_points=5, path_block_lonely_m=.1, path_block_hold_s=1., path_block_blind_keep_s=3.,
-    path_block_blind_margin_m=.15, path_block_release_margin_m=.1,
+    path_block_blind_margin_m=.15, path_block_release_margin_m=.1, path_block_min_area_m2=0., path_block_caution_keep_s=0.,
     embedding_model_path="", embedding_device="intel:cpu", embedding_num_threads=2,
     record_enable=False, record_dir="~/amr_vision_records", record_max_rate_hz=1.)
 
@@ -141,7 +141,7 @@ class VisionNode(Node):
     def __init__(self):
         super().__init__("amr_vision")
         # person_fusion: wbf=기존 모델+COCO 사람 WBF 결합(이 전달본 기본), off=기존 모델 단독.
-        defaults = dict(model_path="", coco_model_path="", person_fusion="off", backend="pt", ov_precision="auto", device="auto", confidence=.25, min_depth_m=.3, max_depth_m=20.,
+        defaults = dict(model_path="", coco_model_path="", person_fusion="off", backend="pt", ov_precision="auto", inference_num_threads=0, device="auto", confidence=.25, min_depth_m=.3, max_depth_m=20.,
             roi_fraction=.4, sync_slop_ms=15., max_source_age_ms=500., stale_timeout_ms=1000.,
             depth_16u_scale_m=.001, publish_annotated=True, show_window=False, show_segments=True,
             snapshot_dir="~/amr_vision_ws/captures", color_topic="/camera/color/image_raw",
@@ -186,7 +186,8 @@ class VisionNode(Node):
             ahead_m=s["path_block_ahead_m"], half_m=s["path_block_half_m"], need_gap_m=s["path_block_need_gap_m"],
             min_points=s["path_block_min_points"], lonely_m=s["path_block_lonely_m"], hold_s=s["path_block_hold_s"],
             blind_keep_s=s["path_block_blind_keep_s"], blind_margin_m=s["path_block_blind_margin_m"],
-            release_margin_m=s["path_block_release_margin_m"]).validate()
+            release_margin_m=s["path_block_release_margin_m"], min_area_m2=s["path_block_min_area_m2"],
+            caution_keep_s=s["path_block_caution_keep_s"]).validate()
         if s["obstacle_points_enable"] and not (s["obstacle_points_max_rate_hz"] > 0 and s["obstacle_points_voxel_m"] > 0
                                                 and s["obstacle_points_max_range_m"] > 0):
             raise ValueError("obstacle_points_max_rate_hz·voxel_m·max_range_m은 0보다 커야 합니다.")
@@ -223,10 +224,10 @@ class VisionNode(Node):
             # 사람은 두 모델 결합, 나머지4종은 기존 모델. 결과 메시지 규격은 동일하다.
             self.model, self.device, self.inference_details = load_fusion_detector(
                 weight, Path(s["coco_model_path"]).expanduser().resolve(),
-                s["backend"], s["device"], s["confidence"], s["ov_precision"])
+                s["backend"], s["device"], s["confidence"], s["ov_precision"], num_threads=s["inference_num_threads"])
         else:
             self.model, self.device, self.inference_details = load_detector(
-                weight, s["backend"], s["device"], s["confidence"], s["ov_precision"])
+                weight, s["backend"], s["device"], s["confidence"], s["ov_precision"], num_threads=s["inference_num_threads"])
             self.inference_details["person_fusion"] = "off"
         # 전달본의 상태 토픽에는 긴 레이어 목록 대신 검증된 정수 연산 개수만 싣는다.
         # 모델 검증 자체는 loader에서 수행하며 객체/거리/추적 결과 규격은 바꾸지 않는다.
@@ -582,7 +583,8 @@ class VisionNode(Node):
         up, _ = floor_plane_optical(result["floor"], self.obstacle_config)
         axes = floor_axes(up)
         cam_h = result["floor"]["camera_height_m"] or self.obstacle_config.camera_height_m
-        m = path_measure(result["points"], result["labels"], axes, self.path_block_config, k, width, cam_h, up, height)
+        m = path_measure(result["points"], result["labels"], axes, self.path_block_config, k, width, cam_h, up, height,
+                         areas=result.get("areas"))
         j = self.path_judge.step(source_ns / 1e9, m)
         ids = []
         latest = self.path_objects

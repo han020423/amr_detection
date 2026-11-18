@@ -25,11 +25,17 @@ class PathBlockConfig:
     blind_margin_m: float = 0.15  # 사각 + 이 거리 안에서 사라지면 사각 유지
     release_margin_m: float = 0.1 # 막힘 중에는 빈 틈이 need_gap + 이 값 이상 벌어져야 풀림(경계에서 깜빡임 방지)
     gap_bin_m: float = 0.05
+    # 2026-11-18 가짜 막힘 줄이기. min_area_m2: 통로 안 장애물 점(칸)들이 덮는 실제 면적 합이 이 이상이어야 장애물 있음(0이면 안 봄).
+    #   칸 수만 세면 가는 검은 의자 다리·기둥의 거리를 0.3m대로 잘못 잰 점(실제 면적 약 20cm²)도 여러 칸에 걸쳐 5칸을 넘는다.
+    #   진짜 물체는 의자 다리 하나(2.5×40cm)도 약 100cm². 기록 4개에서 거리 오류·늘어진 케이블·최소 거리 끝 잡음은 2~21cm².
+    # caution_keep_s: 장애물이 마지막으로 보인 뒤 이 시간 동안 CAUTION 유지(CLEAR↔CAUTION 깜빡임·block_id 남발 방지, 0이면 끔).
+    min_area_m2: float = 0.0
+    caution_keep_s: float = 0.0
 
     def validate(self):
         if not (self.ahead_m > 0 and self.half_m > 0 and self.need_gap_m > 0 and self.min_points >= 1 and self.lonely_m > 0
                 and self.hold_s >= 0 and self.blind_keep_s >= 0 and self.blind_margin_m >= 0 and self.gap_bin_m > 0
-                and self.release_margin_m >= 0):
+                and self.release_margin_m >= 0 and self.min_area_m2 >= 0 and self.caution_keep_s >= 0):
             raise ValueError("path_block 설정(ahead·half·need_gap·min_points·lonely·hold·blind_keep·blind_margin)을 확인하세요.")
         return self
 
@@ -56,23 +62,25 @@ def blind_distance(k, height_m, up, forward_axis, image_w, image_h):
     return float(np.dot(forward_axis, ray * (height_m / down)))
 
 
-def measure(points, labels, axes, config, k, image_w, height_m, up, image_h):
+def measure(points, labels, axes, config, k, image_w, height_m, up, image_h, areas=None):
     """점구름 한 장 → 판정 재료. points: (N,3) 광학 좌표, labels: 0 장애물/1 벽, axes: floor_axes(up)(앞·왼쪽·위).
-    반환 dict(hit, cand, points, nearest, gap, half_view, blind, wall)."""
+    areas: 칸마다 실제 면적(m², obstacle_cloud). 주면 통로 안 면적 합이 config.min_area_m2 이상이어야 hit.
+    반환 dict(hit, cand, points, area, nearest, gap, half_view, blind, wall)."""
     half_view = config.ahead_m * min(k[2], image_w - k[2]) / k[0]
     blind = blind_distance(k, height_m, np.asarray(up, float), axes[0], image_w, image_h)
     P = np.asarray(points, np.float64).reshape(-1, 3)
     if len(P) == 0:
-        return dict(hit=False, cand=False, points=0, nearest=float("nan"), gap=2 * half_view, half_view=half_view, blind=blind, wall=False)
+        return dict(hit=False, cand=False, points=0, area=0.0, nearest=float("nan"), gap=2 * half_view, half_view=half_view, blind=blind, wall=False)
     lonely = np.fromiter((len(x) == 1 for x in cKDTree(P).query_ball_point(P, config.lonely_m)), bool, len(P))
     fl = P @ np.asarray(axes, float)[:2].T                       # (앞, 왼쪽)
     band = (~lonely) & (fl[:, 0] > 0) & (fl[:, 0] <= config.ahead_m)
     corr = band & (np.abs(fl[:, 1]) <= config.half_m)
     n = int(corr.sum())
     gap = free_gap(fl[band, 1], half_view, config.gap_bin_m)
-    hit = n >= config.min_points
+    area = float(np.asarray(areas, np.float64).reshape(-1)[corr].sum()) if areas is not None else float("nan")
+    hit = n >= config.min_points and (areas is None or area >= config.min_area_m2)
     lab = np.asarray(labels).reshape(-1)
-    return dict(hit=hit, cand=hit and gap < config.need_gap_m, points=n,
+    return dict(hit=hit, cand=hit and gap < config.need_gap_m, points=n, area=area,
                 nearest=float(fl[corr, 0].min()) if n else float("nan"), gap=gap, half_view=half_view, blind=blind,
                 wall=bool(n and (lab[corr] == 1).mean() > 0.5))
 
@@ -86,6 +94,7 @@ class PathBlockJudge:
     def __init__(self, config):
         self.config = config
         self.state, self.state_since, self.block_id = CLEAR, None, 0
+        self.last_hit = None
         self.cand_since, self.blocked, self.lost, self.last_near, self.blind_hold = None, False, None, None, False
 
     def step(self, t, m):
@@ -115,7 +124,11 @@ class PathBlockJudge:
                         self.blind_hold = True
                 if not self.blind_hold:
                     self.blocked, self.lost = False, None
-        state = BLOCKED if self.blocked else (CAUTION if m["hit"] else CLEAR)
+        if m["hit"]:
+            self.last_hit = t
+        # 장애물이 잠깐 안 보여도 caution_keep_s 동안은 CAUTION(CLEAR로 갔다 다시 오면 block_id가 새로 생김)
+        kept = self.last_hit is not None and t - self.last_hit <= c.caution_keep_s
+        state = BLOCKED if self.blocked else (CAUTION if m["hit"] or kept else CLEAR)
         if state != self.state or self.state_since is None:
             if self.state == CLEAR and state != CLEAR:
                 self.block_id += 1

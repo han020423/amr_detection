@@ -395,6 +395,27 @@ class PathBlockTests(unittest.TestCase):
         self.assertEqual(opened["state"], pb.CAUTION)
         self.assertFalse(opened["blind_hold"])
 
+    def test_min_area_and_caution_keep(self):
+        """가짜 막힘 줄이기(2026-11-18): 통로 안 면적 합이 작으면 장애물 아님, 사라져도 1초 동안 CAUTION 유지."""
+        from amr_vision import path_block as pb
+        cfg = pb.PathBlockConfig(min_area_m2=0.003, caution_keep_s=1.0).validate()
+        pts = self.wall_points(0.6, -0.5, 0.5)
+        run = lambda areas: pb.measure(pts, np.zeros(len(pts), np.uint8), self.AXES, cfg, K, 640, 0.3, self.UP, 480, areas=areas)
+        small = run(np.full(len(pts), 0.002 / len(pts)))           # 칸은 많아도 다 합쳐 20cm²(깊이 오류로 생긴 점 묶음)
+        self.assertFalse(small["hit"] or small["cand"])
+        self.assertLess(small["area"], 0.002)                      # 통로(±0.45m) 안 칸만 더함
+        big = run(np.full(len(pts), 0.0025))
+        self.assertTrue(big["hit"] and big["cand"])
+        self.assertTrue(run(None)["hit"])                          # 면적을 안 주면 칸 수만 봄(예전 그대로)
+        with self.assertRaises(ValueError):
+            pb.PathBlockConfig(min_area_m2=-1.0).validate()
+        judge = pb.PathBlockJudge(cfg)
+        m = lambda hit: dict(hit=hit, cand=False, nearest=0.6 if hit else float("nan"), blind=0.45, gap=1.2)
+        states = [judge.step(t, m(h)) for t, h in [(0.0, True), (0.4, False), (0.8, True), (1.0, False), (1.7, False), (1.9, False)]]
+        self.assertEqual([s["state"] for s in states], [pb.CAUTION] * 5 + [pb.CLEAR])
+        self.assertEqual(states[-2]["block_id"], 1)                # 깜빡여도 한 구간
+        self.assertEqual(judge.step(2.5, m(True))["block_id"], 2)
+
     def test_objects_in_corridor(self):
         from amr_vision import path_block as pb
         inside = pb.box_corners(dict(method="points", center=[0.0, 0.0, 0.6], axes=self.AXES.tolist(), size=[0.2, 0.2, 0.4]))
@@ -405,6 +426,17 @@ class PathBlockTests(unittest.TestCase):
 
 
 class PreviewTests(unittest.TestCase):
+    def test_entry_label_scores(self):
+        """화면 글씨에 YOLO 검출 점수·등록 이름 유사도(2026-11-17)."""
+        from amr_vision.preview import entry_label
+        yolo = dict(kind="yolo", class_id="person", score=0.873, track_id=3, position=[0.0, 0.0, 2.0])
+        self.assertEqual(entry_label(yolo), "person 0.87 ID:3 2.0m")
+        named = dict(yolo, class_id="registered:our_amr", score=0.71, yolo_class="forklift", yolo_score=0.8, track_id=5)
+        self.assertEqual(entry_label(named), "registered:our_amr 0.71 (forklift 0.80) ID:5 2.0m")
+        reg = dict(kind="registered", class_id="registered:kiosk", score=0.66, position=[0.0, 0.0, 1.5])
+        self.assertEqual(entry_label(reg), "registered:kiosk 0.66 1.5m")
+        self.assertEqual(entry_label(dict(kind="obstacle", class_id="obstacle", score=1.0, position=[0.0, 0.0, 3.0])), "3.0m")
+
     def test_draw_segments(self):
         # 화면 3D 분할: 물체 점은 그 물체 색(YOLO 초록, 등록 분홍, 장애물 팔레트)으로 칠하고, 3D 상자 선을 그리며,
         # 상자 없는 물체는 2D 사각형으로 대신한다.

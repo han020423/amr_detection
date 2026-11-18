@@ -417,7 +417,9 @@ def obstacle_cloud(depth_m, k, config, voxel_m=0.05, max_range_m=4.0, seed=0, pr
     detect_obstacles와 같은 바닥 찾기·높이 범위(min_height~max_height)·앞 거리 범위를 쓰고, 덩어리(박스)는 만들지 않는다.
     max_range_m: 앞 거리 상한(config.max_range_m보다 작으면 이 값). 칸마다 점들의 평균 하나, 벽 점이 섞인 칸은 벽.
     반환 dict(points=(N,3) float32 광학 좌표, heights=(N,) float32 바닥 위 높이(m, 칸 평균), labels=(N,) uint8 0 장애물/1 벽,
-    floor, walls, stats). 높이는 이 프레임에 찾은 바닥 평면 기준(못 찾으면 장착값 바닥).
+    areas=(N,) float32 칸에 든 화소들이 덮는 실제 면적(m², 화소마다 (z·stride/fx)²), floor, walls, stats).
+    높이는 이 프레임에 찾은 바닥 평면 기준(못 찾으면 장착값 바닥). areas는 막힘 판정이 깊이 오류로 생긴 작은 점 묶음
+    (가는 검은 다리·기둥의 거리를 0.3m대로 잘못 잰 것)을 거르는 데 쓴다(PointCloud2에는 싣지 않음).
     """
     started = time.perf_counter()
     cfg = replace(config, boxes_enable=False, box_max_height_m=0.0)   # 점구름·막힘 판정은 max_height_m까지만
@@ -434,11 +436,12 @@ def obstacle_cloud(depth_m, k, config, voxel_m=0.05, max_range_m=4.0, seed=0, pr
         cloud = np.stack([np.bincount(inverse, pts[:, i]) for i in range(3)], 1) / counts[:, None]
         heights = np.bincount(inverse, above) / counts
         labels = (np.bincount(inverse, wall) > 0).astype(np.uint8)
+        areas = np.bincount(inverse, (pts[:, 2] * cfg.stride / float(k[0])) ** 2)
     else:
-        cloud, heights, labels = np.zeros((0, 3)), np.zeros(0), np.zeros(0, np.uint8)
+        cloud, heights, labels, areas = np.zeros((0, 3)), np.zeros(0), np.zeros(0, np.uint8), np.zeros(0)
     stats = dict(res["stats"], cloud_points=int(len(cloud)), cloud_ms=(time.perf_counter() - started) * 1000.0)
     return dict(points=cloud.astype(np.float32), heights=heights.astype(np.float32), labels=labels,
-                floor=res["floor"], walls=res["walls"], stats=stats)
+                areas=areas.astype(np.float32), floor=res["floor"], walls=res["walls"], stats=stats)
 
 
 def split_touching(points, u, v, cell, group, shape, config, fx, first_new_id):
