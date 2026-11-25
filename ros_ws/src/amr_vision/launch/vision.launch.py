@@ -5,13 +5,15 @@ WBF로 합치고 나머지4종은 기존 모델 결과를 쓴다. person_fusion:
 카메라 토픽·깊이·추적·결과 메시지는 기존 프로그램과 같은 구성을 사용한다.
 
 카메라 방향(image_rotation_deg)은 장착에 따라 고정이므로 vision.yaml에서만 정한다.
+설정 파일은 컴퓨터 이름으로 고른다(amr_vision/robot_config.py: 리프트형 vision.yaml, 컨베이어형 vision_conveyor.yaml).
+params_file:=<파일>을 주면 그 파일을 쓴다. 컴퓨터 이름과 무관하게 정하려면 AMR_ROBOT=lift 또는 conveyor.
 장면 기능은 vision.yaml에서 켜거나 아래 인자로 덮어쓴다(비우면 vision.yaml 값):
   detections_enable:=true  registry_enable:=true  registry_threshold:=0.xx  record_enable:=true
 """
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler, EmitEvent, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo, RegisterEventHandler, EmitEvent, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
@@ -20,6 +22,8 @@ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from launch_ros.parameter_descriptions import ParameterValue
+
+from amr_vision.robot_config import LABELS, select
 
 # 비어 있지 않을 때만 vision.yaml을 덮어쓰는 장면 인자와 형식.
 SCENE_OVERRIDES = dict(detections_enable=bool, registry_enable=bool, record_enable=bool, obstacle_boxes_enable=bool, obstacle_points_enable=bool,
@@ -40,7 +44,22 @@ def as_type(name, text, kind):
     return kind(text)
 
 
+def choose_params(context):
+    """params_file:=가 있으면 그 파일, 없으면 컴퓨터 이름·AMR_ROBOT으로 고른 파일. 반환: (경로, 화면에 낼 문장 목록)."""
+    given = LaunchConfiguration("params_file").perform(context).strip()
+    if given:
+        path, lines = Path(given).expanduser(), [f"설정 파일(직접 지정): {given}"]
+    else:
+        robot, name, reason, warning = select()
+        path = Path(get_package_share_directory("amr_vision")) / "config" / name
+        lines = [f"로봇: {LABELS[robot]}({reason}), 설정 파일: {name}"] + ([f"주의: {warning}"] if warning else [])
+    if not path.is_file():
+        raise RuntimeError(f"설정 파일이 없습니다: {path}. colcon build를 다시 실행했는지 확인하세요.")
+    return str(path), lines
+
+
 def vision_node(context):
+    params_file, lines = choose_params(context)
     overrides = {}
     for name, kind in SCENE_OVERRIDES.items():
         text = LaunchConfiguration(name).perform(context).strip()
@@ -51,7 +70,7 @@ def vision_node(context):
     # YOLO 추론(OpenVINO)은 자체 스레드를 쓰므로 영향 없음. 되돌리려면 additional_env 줄을 지운다.
     node = Node(package="amr_vision", executable="vision_node", name="amr_vision", output="screen",
         additional_env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
-        parameters=[LaunchConfiguration("params_file"),
+        parameters=[params_file,
             {"model_path": ParameterValue(LaunchConfiguration("model_path"), value_type=str),
              "coco_model_path": ParameterValue(LaunchConfiguration("coco_model_path"), value_type=str),
              "person_fusion": ParameterValue(LaunchConfiguration("person_fusion"), value_type=str),
@@ -62,7 +81,7 @@ def vision_node(context):
             overrides])
     # Q/창닫기로 노드가 종료되면 이 launch가 시작한 카메라도 정상 종료한다.
     # 다른 터미널/서비스에서 실행된 카메라에는 영향을 주지 않는다.
-    return [node, RegisterEventHandler(OnProcessExit(target_action=node,
+    return [*(LogInfo(msg=line) for line in lines), node, RegisterEventHandler(OnProcessExit(target_action=node,
         on_exit=[OpaqueFunction(function=shutdown_if_running)]))]
 
 
@@ -75,7 +94,8 @@ def generate_launch_description():
         DeclareLaunchArgument("device", default_value="intel:cpu"),
         DeclareLaunchArgument("backend", default_value="openvino"),
         DeclareLaunchArgument("ov_precision", default_value="auto"),
-        DeclareLaunchArgument("params_file", default_value=str(share / "config/vision.yaml")),
+        DeclareLaunchArgument("params_file", default_value="",
+                              description="설정 파일. 비우면 컴퓨터 이름으로 리프트형·컨베이어형을 고름"),
         DeclareLaunchArgument("start_camera", default_value="false"),
         DeclareLaunchArgument("camera_rotation", default_value="180",
                               description="start_camera일 때 카메라 장착 방향: 180 = 뒤집어 닮(기본) / 0 = 바로 닮"),
