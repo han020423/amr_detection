@@ -118,6 +118,23 @@ def own_environment(domain):
     restart()
 
 
+def camera_problem(root='/sys/bus/usb/devices'):
+    """Orbbec 카메라가 이 PC(WSL)에 보이고 이 계정이 열 수 있는지. 문제가 있으면 고치는 방법."""
+    found = [d for d in Path(root).glob('*') if (d / 'idVendor').is_file() and (d / 'idVendor').read_text().strip() == '2bc5']
+    if not found:
+        text = '카메라가 안 보입니다. USB를 꽂았는지 확인하세요.'
+        if 'microsoft' in os.uname().release.lower():
+            text += ('\nWSL이면 Windows PowerShell에서 연결해야 합니다(BUSID는 usbipd list에서 Orbbec 줄).'
+                     '\n  usbipd detach --busid <BUSID>\n  usbipd attach --wsl --busid <BUSID>'
+                     '\n연결한 뒤 이 터미널에서 lsusb | grep 2bc5 에 나오면 다시 실행하세요.')
+        return text
+    for d in found:
+        node = f'/dev/bus/usb/{int((d / "busnum").read_text()):03d}/{int((d / "devnum").read_text()):03d}'
+        if not os.access(node, os.R_OK | os.W_OK):
+            return f'카메라({node})를 열 권한이 없습니다. 아래를 실행한 뒤 다시 하세요(카메라를 다시 연결할 때마다 필요할 수 있음).\n  sudo chmod 666 {node}'
+    return ''
+
+
 def camera_users():
     """카메라를 열고 있을 것으로 보이는 프로그램(읽기만 한다)."""
     out = []
@@ -325,6 +342,8 @@ def wait_ready(m, timeout_s, camera, log_path):
     last, on_since, again = '', None, 0
     while time.monotonic() - began < timeout_s:
         text = log_path.read_text(errors='replace') if camera is not None else ''
+        if text.count('Failed to initialize device') >= 2:
+            stop('카메라를 열지 못합니다. 카메라를 뽑았다 꽂고(WSL이면 다시 연결) 권한을 확인하세요.\n' + camera_problem() + '\n' + text[-600:])
         if camera is not None and camera.poll() is not None:
             stop(f'카메라 노드가 꺼졌습니다. USB 연결과 다른 프로그램의 카메라 사용을 확인하세요.\n{text[-1500:]}')
         rates = [m.hz(t) for t in NEEDED]
@@ -363,6 +382,10 @@ def record(a):
             own_environment(a.domain)
     own = bool(os.environ.get('AMR_REC_OWN'))
 
+    if own and not os.environ.get('AMR_REC_NO_USB_CHECK'):
+        problem = camera_problem()
+        if problem:
+            stop(problem)
     busy = camera_users() if own else []
     if busy:
         stop('다른 프로그램이 카메라를 쓰고 있어 열 수 없습니다. 그 프로그램을 끄고(제어라면 제어 담당이) 다시 실행하세요.\n'
