@@ -9,6 +9,7 @@
          python3 amr_record.py --rotation 180      카메라를 뒤집어 단 경우(기본은 회전 없음)
   방향   python3 amr_record.py look                사진 한 장만 찍어 영상이 바로 서 있는지 본다(녹화 전에 한 번)
   확인   python3 amr_record.py check <녹화 폴더>
+  보기   python3 amr_record.py video <녹화 폴더>    눈으로 볼 video.mp4(왼쪽 컬러, 오른쪽 깊이). 녹화가 끝나면 자동으로도 만든다
   재생   python3 amr_record.py play  <녹화 폴더>    카메라 대신 같은 토픽을 낸다(카메라는 꺼 둘 것)
 
 담는 것: 컬러(rgb8)·깊이(컬러에 정렬, 16UC1 mm) 영상과 각 camera_info, /tf·/tf_static, 있으면 /odom·/cmd_vel·/imu.
@@ -449,6 +450,7 @@ def record(a):
         camera_args=args if own else None, ros_domain_id=os.environ.get('ROS_DOMAIN_ID'), ready_hz=rates, problems=bad, disk=disk,
         extra_topics=list(extra)), ensure_ascii=False, indent=1), encoding='utf-8')
     check(folder)
+    video(folder)
 
 
 # ---------------------------------------------------------------- 읽기·확인
@@ -466,6 +468,35 @@ def open_bag(path):
     r = rosbag2_py.SequentialReader()
     r.open(rosbag2_py.StorageOptions(uri=str(path), storage_id='mcap'), rosbag2_py.ConverterOptions('', ''))
     return r, {t.name: t for t in r.get_all_topics_and_types()}
+
+
+def put_stamp(data, ns):
+    buf = bytearray(data)
+    struct.pack_into('<iI' if data[1] & 1 else '>iI', buf, 4, *divmod(ns, 1_000_000_000))
+    return bytes(buf)
+
+
+class ClockFix:
+    """녹화 중 PC 시계가 뒤로 튄 곳(WSL 시각 맞춤, 노트북 실측 -0.68초)을 이어 붙인다. 파일에 든 값은 그대로 두고 읽을 때만 고친다.
+    받은 시각은 모든 토픽이, 촬영 시각은 토픽마다 앞 프레임보다 줄면 튄 것으로 보고 한 프레임(33.3ms) 뒤로 잇는다."""
+    STEP, BACK = 33_333_333, 50_000_000
+
+    def __init__(self):
+        self.rec_last, self.rec_add, self.last, self.add, self.jumps = None, 0, {}, {}, []
+
+    def __call__(self, topic, data, t_rec, stamped):
+        if self.rec_last is not None and t_rec < self.rec_last - self.BACK:
+            self.jumps.append((t_rec - self.rec_last) / 1e6)
+            self.rec_add += self.rec_last - t_rec + self.STEP
+        self.rec_last = t_rec
+        if stamped:
+            raw = cdr_stamp(data)
+            if topic in self.last and raw < self.last[topic] - self.BACK:
+                self.add[topic] = self.add.get(topic, 0) + self.last[topic] - raw + self.STEP
+            self.last[topic] = raw
+            if self.add.get(topic):
+                data = put_stamp(data, raw + self.add[topic])
+        return data, t_rec + self.rec_add
 
 
 def save_preview(path, msg):
@@ -486,9 +517,10 @@ def check(folder):
     path = bag_path(folder)
     r, topics = open_bag(path)
     stamps, recv, first, valid, n_color = {t: [] for t in NEEDED}, {t: [] for t in NEEDED}, {}, [], 0
-    others = {}
+    others, fix = {}, ClockFix()
     while r.has_next():
         topic, data, t_rec = r.read_next()
+        data, t_rec = fix(topic, data, t_rec, topic in stamps)
         if topic not in stamps:
             others[topic] = others.get(topic, 0) + 1
             continue
@@ -543,11 +575,57 @@ def check(folder):
              '같이 담긴 것: ' + (', '.join(f'{k} {v}건' for k, v in sorted(others.items())) or '없음'),
              '결과: ' + ('정상. 객체탐지·VLM 입력으로 쓸 수 있습니다' if not problems else '문제 있음')]
     lines += ['  - ' + p for p in problems]
+    if fix.jumps:
+        lines.append(f'참고: 녹화 중 PC 시계가 {len(fix.jumps)}번 뒤로 튐({", ".join(f"{j / 1000:.2f}초" for j in fix.jumps[:5])}). 재생할 때 이어 붙이므로 다시 찍지 않아도 됩니다.')
     lines.append('preview_*.jpg로 영상이 바로 서 있는지 확인하세요(뒤집혀 있으면 --rotation을 바꿔 다시 촬영).')
     text = '\n'.join(lines)
     say('\n' + text)
     (folder / 'report.txt').write_text(text + '\n', encoding='utf-8')
     return not problems
+
+
+def video(folder):
+    """사람이 볼 mp4. 화질을 줄인 것이라 AI 시험에는 쓰지 않는다(시험은 play로 원본을 재생)."""
+    ensure_ros()
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        say('mp4는 만들지 못했습니다(python3-opencv 없음).')
+        return False
+    from rclpy.serialization import deserialize_message
+    folder = Path(folder).expanduser()
+    folder = folder.parent if folder.name == 'bag' else folder
+    r, topics = open_bag(bag_path(folder))
+    out, part, writer, shot, n = folder / 'video.mp4', folder / 'video_part.mp4', None, None, 0
+    say('볼 수 있는 영상을 만듭니다...')
+    while r.has_next():
+        topic, data, _ = r.read_next()
+        if topic not in (COLOR, DEPTH):
+            continue
+        msg = deserialize_message(data, msg_class(topics[topic].type))
+        if topic == DEPTH:
+            mm = np.frombuffer(msg.data, np.uint16).reshape(msg.height, msg.step // 2)[:, :msg.width]
+            shot = cv2.applyColorMap(255 - (np.clip(mm, 0, 5000) * (255 / 5000)).astype(np.uint8), cv2.COLORMAP_JET)
+            shot[mm == 0] = 0
+            continue
+        img = np.frombuffer(msg.data, np.uint8).reshape(msg.height, msg.step)[:, :msg.width * 3].reshape(msg.height, msg.width, 3)
+        img = img[:, :, ::-1] if msg.encoding == 'rgb8' else img
+        right = shot if shot is not None and shot.shape == img.shape else np.zeros_like(img)
+        if writer is None:
+            writer = cv2.VideoWriter(str(part), cv2.VideoWriter_fourcc(*'mp4v'), 30, (msg.width * 2, msg.height))
+            if not writer.isOpened():
+                say('mp4를 만들지 못했습니다.')
+                return False
+        writer.write(np.ascontiguousarray(np.hstack([img, right])))
+        n += 1
+    if writer is None:
+        say('컬러 영상이 없어 mp4를 만들지 않았습니다.')
+        return False
+    writer.release()
+    part.replace(out)
+    say(f'영상 {out} ({n}장, 왼쪽 컬러 / 오른쪽 깊이: 빨강 가까움, 파랑 멂, 검정 값 없음)')
+    return True
 
 
 # ---------------------------------------------------------------- 재생
@@ -583,11 +661,7 @@ def play(a):
     def shifted(name, data, shift):
         """촬영 시각만 shift(ns)만큼 옮긴 메시지."""
         if header[name]:
-            fmt = '<iI' if data[1] & 1 else '>iI'
-            sec, nsec = divmod(cdr_stamp(data) + shift, 1_000_000_000)
-            buf = bytearray(data)
-            struct.pack_into(fmt, buf, 4, sec, nsec)
-            return bytes(buf)
+            return put_stamp(data, cdr_stamp(data) + shift)
         if topics[name].type == 'tf2_msgs/msg/TFMessage':
             msg = deserialize_message(data, msg_class(topics[name].type))
             for tr in msg.transforms:
@@ -619,15 +693,18 @@ def play(a):
                 time.sleep(.05)
                 if q.qsize() and q.queue[-1] is None:
                     break
-            t0 = wall0 = None
+            t0 = None
+            fix, prev, shift, moved = ClockFix(), None, 0, 0
             sent, late, worst = 0, 0, 0.0
             while True:
                 item = q.get()
                 if item is None:
                     break
                 name, data, t_rec = item
+                data, t_rec = fix(name, data, t_rec, header[name] and name != '/tf_static')
                 if t0 is None:
-                    t0, wall0, mono0 = t_rec, time.time_ns(), time.monotonic_ns()
+                    t0, mono0 = t_rec, time.monotonic_ns()
+                    shift = time.time_ns() - t0 - int(a.start * 1e9)
                 if (t_rec - t0) / 1e9 < a.start and name != '/tf_static':
                     continue
                 due = mono0 + (t_rec - t0) - int(a.start * 1e9)
@@ -637,11 +714,17 @@ def play(a):
                 elif -wait > 20e6:
                     late += 1
                     worst = max(worst, -wait / 1e6)
-                pubs[name].publish(shifted(name, data, wall0 - t0 - int(a.start * 1e9)))
+                # 재생하는 동안 PC 시계가 튀면 새 시계에 맞춘다. 한 프레임의 네 토픽은 같은 값을 쓰도록 프레임 사이에서만 바꾼다.
+                if prev is None or t_rec - prev > 10_000_000:
+                    now = time.time_ns() - t_rec
+                    if abs(now - shift) > 100_000_000 and wait > 0:
+                        shift, moved = now, moved + 1
+                prev = t_rec
+                pubs[name].publish(shifted(name, data, shift))
                 sent += 1
                 if sent % 300 == 0:
                     print(f'\r  {(t_rec - t0) / 1e9:6.1f}초  보낸 {sent}건  늦은 {late}건   ', end='', flush=True)
-            say(f'\n{turn}번째 재생 끝: 보낸 {sent}건, 20ms 넘게 늦은 {late}건(최대 {worst:.0f}ms)')
+            say(f'\n{turn}번째 재생 끝: 보낸 {sent}건, 20ms 넘게 늦은 {late}건(최대 {worst:.0f}ms)' + (f', PC 시계 튐 {moved}번' if moved else ''))
             if not a.loop:
                 break
         time.sleep(.5)
@@ -655,10 +738,10 @@ def play(a):
 
 def main():
     argv = sys.argv[1:]
-    mode = argv[0] if argv and argv[0] in ('record', 'look', 'check', 'play') else 'record'
+    mode = argv[0] if argv and argv[0] in ('record', 'look', 'check', 'video', 'play') else 'record'
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if argv and argv[0] == mode:
-        p.add_argument('mode', choices=('record', 'look', 'check', 'play'))
+        p.add_argument('mode', choices=('record', 'look', 'check', 'video', 'play'))
     if mode in ('record', 'look'):
         p.add_argument('--seconds', type=float, help='이 시간이 지나면 끝냄(없으면 Enter까지)')
         p.add_argument('--name', default='', help='폴더 이름 뒤에 붙일 말')
@@ -678,6 +761,8 @@ def main():
         stop('카메라가 꽂힌 Ubuntu(ROS 2) PC에서 실행하세요.')
     if mode == 'check':
         sys.exit(0 if check(a.folder) else 1)
+    if mode == 'video':
+        sys.exit(0 if video(a.folder) else 1)
     a.look = mode == 'look'
     {'record': record, 'look': record, 'play': play}[mode](a)
 
