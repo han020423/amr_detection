@@ -6,7 +6,7 @@
 
   녹화   python3 amr_record.py                     Enter나 Ctrl+C로 끝냄
          python3 amr_record.py --seconds 50 --name demo1
-         python3 amr_record.py --rotation 0        카메라를 바로 단 경우(뒤집어 단 경우 180, 기본)
+         python3 amr_record.py --rotation 180      카메라를 뒤집어 단 경우(기본은 회전 없음)
   방향   python3 amr_record.py look                사진 한 장만 찍어 영상이 바로 서 있는지 본다(녹화 전에 한 번)
   확인   python3 amr_record.py check <녹화 폴더>
   재생   python3 amr_record.py play  <녹화 폴더>    카메라 대신 같은 토픽을 낸다(카메라는 꺼 둘 것)
@@ -89,9 +89,13 @@ def ensure_ros():
     os.execvp('bash', ['bash', '-c', 'source "$0" && exec python3 "$@"', str(setups[-1]), os.path.abspath(__file__), *sys.argv[1:]])
 
 
-def dds_profile():
-    path = Path(tempfile.gettempdir()) / f'amr_record_dds_{os.getuid()}.xml'
-    path.write_text(DDS_PROFILE, encoding='utf-8')
+def dds_profile(shm_only=False):
+    text = DDS_PROFILE
+    if shm_only:
+        # WSL에서는 127.0.0.1 탐색이 카메라보다 먼저 켠 프로그램에 안 닿았다(2026-11-25). 같은 PC라 공유 메모리만으로 찾고 받는다.
+        text = ''.join(line + '\n' for line in text.splitlines() if 'rec_udp</transport_id><type>' not in line).replace('<transport_id>rec_udp</transport_id>', '')
+    path = Path(tempfile.gettempdir()) / f'amr_record_dds_{os.getuid()}{"_shm" if shm_only else ""}.xml'
+    path.write_text(text, encoding='utf-8')
     os.environ['FASTRTPS_DEFAULT_PROFILES_FILE'] = os.environ['FASTDDS_DEFAULT_PROFILES_FILE'] = str(path)
 
 
@@ -106,10 +110,10 @@ def own_environment(domain):
     os.environ['AMR_REC_OWN'] = '1'
     os.environ['RMW_IMPLEMENTATION'] = 'rmw_fastrtps_cpp'
     os.environ['ROS_DOMAIN_ID'] = str(OWN_DOMAIN if domain is None else domain)
-    os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE'] = 'LOCALHOST'
-    os.environ['ROS_STATIC_PEERS'] = '127.0.0.1'
-    os.environ.pop('ROS_LOCALHOST_ONLY', None)
-    dds_profile()
+    os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE'] = 'SUBNET'  # 공유 메모리만 쓰므로 PC 밖으로 나가지 않는다
+    for name in ('ROS_STATIC_PEERS', 'ROS_LOCALHOST_ONLY', 'FASTDDS_BUILTIN_TRANSPORTS', 'ROS_DISCOVERY_SERVER'):
+        os.environ.pop(name, None)
+    dds_profile(shm_only=True)
     restart()
 
 
@@ -304,21 +308,46 @@ def stop_process(p, name, wait_s=20):
             say(f'  {name} 종료 대기 중...')
 
 
+def camera_state(text):
+    """카메라 노드 기록에서 어디까지 켜졌는지."""
+    if 'Initialize device cost' in text:
+        return '카메라 켜짐, 영상 기다리는 중'
+    if 'startDevice called' in text or 'Device Orbbec' in text:
+        return '카메라 설정 중'
+    return '카메라 찾는 중'
+
+
 def wait_ready(m, timeout_s, camera, log_path):
-    """네 토픽이 2초 동안 초당 27장 이상이면 준비 끝."""
-    end = time.monotonic() + timeout_s
-    while time.monotonic() < end:
+    """네 토픽이 2초 동안 초당 27장 이상이면 준비 끝. 카메라가 켜졌는데 영상이 안 보이면 수신을 새로 만든다(WSL 탐색 문제).
+    반환: (준비됨, Monitor)"""
+    began = time.monotonic()
+    last, on_since, again = '', None, 0
+    while time.monotonic() - began < timeout_s:
+        text = log_path.read_text(errors='replace') if camera is not None else ''
         if camera is not None and camera.poll() is not None:
-            tail = log_path.read_text(errors='replace')[-1500:]
-            stop(f'카메라 노드가 꺼졌습니다. USB 연결과 다른 프로그램의 카메라 사용을 확인하세요.\n{tail}')
-        rates = {t: m.hz(t) for t in NEEDED}
-        print('\r준비 중  ' + '  '.join(f'{t.split("/")[2]}/{t.split("/")[-1]} {r:4.1f}Hz' for t, r in rates.items()) + '   ', end='', flush=True)
-        if min(rates.values()) >= 27:
+            stop(f'카메라 노드가 꺼졌습니다. USB 연결과 다른 프로그램의 카메라 사용을 확인하세요.\n{text[-1500:]}')
+        rates = [m.hz(t) for t in NEEDED]
+        if min(rates) >= 27:
             say()
-            return True
+            return True, m
+        state = '영상 확인 중' if max(rates) > 0 else camera_state(text) if camera is not None else '영상 기다리는 중'
+        line = f'  {time.monotonic() - began:3.0f}초 {state} {min(rates):.0f}Hz'
+        print('\r' + line + ' ' * 8, end='', flush=True) if sys.stdout.isatty() else (say(line) if state != last else None)
+        last = state
+        if max(rates) == 0 and (camera is None or 'Initialize device cost' in text):
+            on_since = on_since or time.monotonic()
+            if time.monotonic() - on_since > 8 and again < 3:
+                again, on_since = again + 1, None
+                say(f'\n  영상이 안 보여 수신을 다시 만듭니다({again}번째)')
+                m.close()
+                import rclpy
+                rclpy.shutdown()
+                m = Monitor(NEEDED)
+        else:
+            on_since = None
         time.sleep(.3)
     say()
-    return False
+    return False, m
 
 
 def record(a):
@@ -337,6 +366,10 @@ def record(a):
     if busy:
         stop('다른 프로그램이 카메라를 쓰고 있어 열 수 없습니다. 그 프로그램을 끄고(제어라면 제어 담당이) 다시 실행하세요.\n'
              '카메라 노드가 켜져 있는 것이라면 그 노드와 같은 ROS_DOMAIN_ID의 터미널에서 실행하세요.\n  ' + '\n  '.join(busy))
+    def ended(*_):
+        raise KeyboardInterrupt
+    for sig in (signal.SIGTERM, signal.SIGHUP):  # 창을 닫아도 카메라를 끄고 녹화를 마무리한다
+        signal.signal(sig, ended)
     folder = Path(a.out).expanduser() / (datetime.now().strftime('%Y%m%d_%H%M%S') + (f'_{a.name}' if a.name else '_look' if a.look else ''))
     say(f'저장 위치 {folder}')
     disk = {} if a.look else disk_check(folder, a.seconds)
@@ -346,15 +379,15 @@ def record(a):
     args = dict(CAMERA_ARGS, color_rotation=a.rotation, depth_rotation=a.rotation)
     try:
         if own:
-            say(f'카메라를 켭니다(회전 {a.rotation}°)')
+            say(f'카메라를 켭니다({"회전 없음" if a.rotation == "0" else "180° 회전"}). 보통 15초쯤 걸립니다. 기다려 주세요.')
             camera = start_process(['ros2', 'launch', 'orbbec_camera', 'gemini_330_series.launch.py'] + [f'{k}:={v}' for k, v in args.items()], log)
         else:
             say(f'이미 켜진 카메라 노드를 녹화합니다(ROS_DOMAIN_ID={os.environ["ROS_DOMAIN_ID"]})')
         m = Monitor(NEEDED)
-        ready = wait_ready(m, 40, camera, log_path)
+        ready, m = wait_ready(m, 75, camera, log_path)
         rates = {t: round(m.hz(t), 1) for t in NEEDED}
         if any(t not in m.last for t in NEEDED):
-            stop('받지 못한 토픽: ' + ', '.join(t for t in NEEDED if t not in m.last))
+            stop('받지 못한 토픽: ' + ', '.join(t for t in NEEDED if t not in m.last) + f'\n카메라 기록 {log_path}의 끝부분:\n' + log_path.read_text(errors='replace')[-1200:])
         if not ready:
             say('  주의: 30fps가 나오지 않습니다. USB 3 포트에 직접 꽂고 다른 프로그램을 끄세요. ' + str(rates))
         from rclpy.serialization import deserialize_message
@@ -368,7 +401,7 @@ def record(a):
         if a.look:
             save_preview(folder / 'look.jpg', first[0])
             say(f'사진 {folder / "look.jpg"}' if (folder / 'look.jpg').exists() else '사진을 저장하지 못했습니다(python3-opencv 없음)')
-            say(f'회전 {a.rotation}°로 찍었습니다. 영상이 뒤집혀 있으면 --rotation {"0" if a.rotation == "180" else "180"}으로 녹화하세요.' if own
+            say(f'{"회전 없이" if a.rotation == "0" else "180° 돌려"} 찍었습니다. 영상이 뒤집혀 있으면 --rotation {"0" if a.rotation == "180" else "180"}으로 녹화하세요.' if own
                 else '이미 켜진 카메라 노드의 영상입니다. 방향은 그 노드의 설정을 따릅니다.')
             return
         if bad and not a.force:
@@ -630,7 +663,7 @@ def main():
         p.add_argument('--seconds', type=float, help='이 시간이 지나면 끝냄(없으면 Enter까지)')
         p.add_argument('--name', default='', help='폴더 이름 뒤에 붙일 말')
         p.add_argument('--out', default='~/amr_record', help='저장 위치')
-        p.add_argument('--rotation', choices=('0', '180'), default='180', help='카메라를 뒤집어 달면 180(기본), 바로 달면 0')
+        p.add_argument('--rotation', choices=('0', '180'), default='0', help='회전 없음 0(기본), 카메라를 뒤집어 달았으면 180')
         p.add_argument('--domain', type=int, help=f'ROS_DOMAIN_ID(기본: 켜진 카메라 노드는 환경값 또는 61에서 찾고, 직접 켤 때는 {OWN_DOMAIN})')
         p.add_argument('--no-camera', action='store_true', help='카메라를 켜지 않고 켜져 있는 것만 녹화')
         p.add_argument('--force', action='store_true', help='설정 문제가 있어도 녹화')
