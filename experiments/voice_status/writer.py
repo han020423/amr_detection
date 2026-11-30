@@ -311,6 +311,8 @@ class Writer:
                'tokens_out': info.get('gen'), 'parsed': d is not None, 'lang': self.lang}
         tmpl_pub = templates.public(purpose, f) if purpose else None
         tmpl_ctl = templates.control(f)
+        rec['public_tmpl'], rec['control_tmpl'] = tmpl_pub, tmpl_ctl
+        rec['facts_ko'] = facts_text if self.lang == 'ko' else render(f, purpose, 'ko')[0]
         if d is None:
             rec.update(public=tmpl_pub, control=tmpl_ctl, public_mode='template', control_mode='template', why='parse')
             rec['total_ms'] = rec['llm_ms']
