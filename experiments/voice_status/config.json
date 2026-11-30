@@ -1,0 +1,40 @@
+{
+  "_note": "AMR 상태 문장(WBS 4.2.4) 설정. 숫자 기준은 임시값이며 현장 값이 정해지면 여기만 바꾼다.",
+  "robot": {"serial": "HA-AMR-002", "type": "conveyor"},
+  "stale_s": 3.0,
+  "tick_hz": 10,
+  "drive": {"rpm_moving": 1.0, "rpm_zero_hold_s": 1.0},
+  "obstacle": {"near_m": 1.0, "ai_match_m": 0.6, "ai_lateral_m": 0.8},
+  "battery": {"low_pct": 40, "critical_pct": 20, "hysteresis_pct": 1},
+  "tilt_deg": 10.0,
+  "imu_unit": "deg",
+  "events": {"window_s": 600, "repeat_stop_count": 3, "same_place_m": 1.5},
+  "voice": {
+    "blocked_llm_after_s": 30,
+    "interval_s": {"1": 0, "2": 30, "3": 60, "4": 0, "5": 0, "6": 600},
+    "speech_char_s": 0.12
+  },
+  "llm": {
+    "where": "devpc",
+    "_where_options": "devpc(transformers, 이번 시험) | jetson_trt_edgellm | top800b_openvino_igpu (자리만, 아직 연결 안 함)",
+    "model": "hf:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+    "language": "ko",
+    "max_tokens": 160
+  },
+  "translator": {
+    "python": "C:/Users/RND-001/prj/vlm/.venv-translate/Scripts/python.exe",
+    "model": "C:/Users/RND-001/prj/vlm/models/quickmt_en_ko_ft2_20261119"
+  },
+  "places": {
+    "_note": "장소 이름 표. 위치 이름은 이 표가 있을 때만 쓴다. 좌표는 가상값.",
+    "radius_m": 3.0,
+    "table": [
+      {"name": "A동 입고장", "x": 0.0, "y": 0.0},
+      {"name": "1번 컨베이어", "x": 40.0, "y": 0.0},
+      {"name": "2번 컨베이어", "x": 40.0, "y": 20.0},
+      {"name": "B동 출고장", "x": 80.0, "y": 20.0},
+      {"name": "충전소", "x": 0.0, "y": 30.0},
+      {"name": "중앙 통로", "x": 20.0, "y": 10.0}
+    ]
+  }
+}
