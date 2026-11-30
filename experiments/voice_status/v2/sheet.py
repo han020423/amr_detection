@@ -9,6 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR_PATH = os.path.join(HERE, 'ko_translations.json')
+TUNED = {'O01', 'R01', 'X13'}  # 본 시험 전 지시문을 다듬을 때 LLM으로 돌려 본 상황
 
 
 def load(name):
@@ -67,7 +68,8 @@ def main():
         en = x.get(k + '_llm')
         tag = '' if mode == 'llm' else f" **[검사 탈락: {','.join((x.get('check_' + k) or {}).get('why', ['parse']))}]**"
         te, tk = x.get(k + '_tmpl'), x.get(k + '_tmpl_ko')
-        L.append(f"| {n} | {r['id']} {clock}<br>{esc(r['title'])}<br>({kind}) | {who} | {esc(en) if en else '(답 없음)'}{tag} | "
+        mark = '<br>**※지시문 다듬을 때 본 상황**' if r['id'] in TUNED else ''
+        L.append(f"| {n} | {r['id']} {clock}<br>{esc(r['title'])}<br>({kind}){mark} | {who} | {esc(en) if en else '(답 없음)'}{tag} | "
                  f"{esc(ko(en)) if en else ''} | {esc(te)}<br>/ {esc(tk)} |  |  |  |")
     open(os.path.join(HERE, '..', 'SCORING_SHEET_v2.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
     json.dump(sorted(need), open(os.path.join(HERE, 'ko_needed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
