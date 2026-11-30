@@ -1,0 +1,105 @@
+"""v2 입력 층: 토픽 → 칸 이름, 받은 시각, 종류별 '모름' 규칙.
+
+종류
+- stream: 계속 오는 값. stale_s(3초) 넘게 안 오면 모름.
+- latched: 가끔(바뀔 때) 오는 값. 마지막 값을 유지한다(QoS·주기는 AMR 답을 받으면 고침).
+- event: 사건(Empty·Header·transition). 온 시각 목록만 남긴다.
+메시지 형식은 가정이다. CONVERT만 바꾸면 사실 정리는 그대로 쓴다. String(JSON)은 data를 json.loads 한 dict로 받는다고 본다.
+"""
+
+S, L, E = 'stream', 'latched', 'event'
+TOPICS = {
+    # 경로·위치
+    '/frontier_sketch/candidate_plan': ('candidate_plan', L, 'nav_msgs/Path → [(x,y)] (채택 안 될 수 있음, 계산에 안 씀)'),
+    '/plan': ('plan', L, 'nav_msgs/Path → [(x,y)] 현재 구간'),
+    '/real_amr/saved_map/route_markers': ('markers', L, 'MarkerArray → [{id, type 0=목적지 2=경유지, x, y, yaw}]'),
+    '/real_amr/localization/pose': ('pose', S, 'PoseStamped → {x, y, yaw}'),
+    # 주행
+    '/real_amr/saved_map/route_status': ('route_status', S, 'JSON phase·busy·message·retry_pending·retry_count·power_state·*_ready (주기 가정 2Hz)'),
+    '/real_amr/saved_map/velocity_status': ('velocity_status', S, 'JSON holding·stopped·velocity[v, w]'),
+    '/real_amr/saved_map/geometry_hold': ('geometry_hold', L, 'Bool 주행 보류'),
+    '/real_amr/saved_map/perception_awake': ('perception_awake', L, 'Bool false=도착 후 휴면'),
+    '/amr_motor_state': ('motor', S, 'JSON status·armed·fault·stop_verified·timeout_latched·…·*_warning_count'),
+    '/rpm_topic_timeout': ('rpm_timeout', S, 'Bool'),
+    '/sensor_calibration/encoder_wheel_delta': ('encoder', S, 'Float64MultiArray [시각, 좌 실제 RPM, 우 실제 RPM]'),
+    '/lidar_icp/odom': ('odom', S, 'Odometry twist → [v, w]'),
+    # 위치 상태
+    '/real_amr/localization/status': ('loc_status', S, 'String TRACKING | WAITING_FOR_MAP_TO_BASE_TF | STALE_LOCALIZATION_TF | INVALID_LOCALIZATION_POSE …'),
+    '/real_amr/localization/matcher_status': ('matcher', L, 'String 정합 성공·거부·대기'),
+    '/lidar_icp/status': ('icp', L, 'String 초기화·추정·거부'),
+    '/real_amr/saved_map/localization_status': ('loc_init', L, 'JSON ready·message (시작 때만)'),
+    # 안전
+    '/mapex/collision_monitor_state': ('collision', L, 'CollisionMonitorState {action_type 0 없음 1 정지 2 감속 3 접근, polygon_name}'),
+    '/mapex/safety_router/status': ('safety_router', L, 'JSON mode nominal|recovery|stale_zero, monitor_stopped'),
+    '/frontier/path_stop_active': ('path_stop', L, 'Bool 경로 제동'),
+    '/frontier/path_stop_decelerate': ('decel_req', E, 'Header 감속 요청(정지 완료 아님)'),
+    '/frontier/replan_now': ('replan_req', E, 'Empty 재계획 요청'),
+    '/frontier/reverse_recovery_active': ('reverse_active', L, 'Bool 후진 복구 중'),
+    '/frontier/path_validation_diagnostic': ('path_diag', L, 'JSON 실패 원인·충돌 위치(필드 가변)'),
+    '/frontier/plan_policy': ('plan_policy', L, 'JSON 경로 유지·교체 판단과 사유'),
+    '/amr/safety/deceleration_stopped': ('decel_stopped', S, 'Bool 감속으로 정지 완료'),
+    '/amr/safety/emergency_stopped': ('estop_stopped', S, 'Bool 비상정지 후 정지 완료'),
+    '/amr/lidar_front_distance': ('lidar_front_m', S, 'Float64'),
+    '/amr/lidar_rear_distance': ('lidar_rear_m', S, 'Float64'),
+    '/amr/lidar_obstacle': ('lidar_obstacle', S, 'Bool'),
+    '/amr/depth_front_distance': ('depth_front_m', S, 'Float64'),
+    '/amr/depth_obstacle': ('depth_obstacle', S, 'Bool'),
+    '/amr/depth_valid': ('depth_valid', S, 'Bool'),
+    # 스테이션·동작
+    '/real_amr/saved_map/stations/state': ('stations', L, 'JSON editable·can_drive·message·result{success}·revision'),
+    '/follow_path/_action/status': ('follow_status', L, 'GoalStatusArray → 마지막 status (2 실행 4 성공 5 취소 6 실패)'),
+    '/follow_path/_action/feedback': ('follow_fb', S, '{distance_to_goal, speed}'),
+    '/navigate_to_pose/_action/feedback': ('nav_fb', S, '{distance_remaining, estimated_time_remaining} (오면 씀)'),
+    '/backup/_action/status': ('backup_status', L, '마지막 status'),
+    '/backup/_action/feedback': ('backup_fb', S, '{distance_traveled}'),
+    '/spin/_action/status': ('spin_status', L, '마지막 status'),
+    '/spin/_action/feedback': ('spin_fb', S, '{angular_distance_traveled} rad'),
+    '/wait/_action/status': ('wait_status', L, '마지막 status'),
+    '/wait/_action/feedback': ('wait_fb', S, '{time_left} s'),
+    # 진단
+    '/diagnostics': ('diagnostics', L, 'DiagnosticArray → [{name, level, message}]'),
+    '/rosout': ('rosout', E, 'ERROR만 → {name, msg}'),
+    '/transition_event': ('transition', E, '*/transition_event → {node, goal_state}'),
+    '/amr/imu/rpy': ('imu_rpy', S, '[roll, pitch, yaw] deg'),
+    # 가칭(지난번과 같음)
+    '/amr/battery': ('battery', S, '가칭 {percent, charging}'),
+    '/amr/lift_state': ('lift', S, '가칭 1호기 down|up|raising|lowering|error'),
+    '/amr/vision/detections': ('detections', S, '[{cls, name, dist_m, x_m}]'),
+    '/vlm_live/situation': ('vlm_text', L, 'VLM 4B 막힘 설명(영어 원문)'),
+}
+KIND = {v[0]: v[1] for v in TOPICS.values()}
+# 끊기면 '이상'으로 보일 계속 값(액션 피드백·odom·AI·VLM은 늘 오는 값이 아니라 뺌)
+WATCH = ['pose', 'route_status', 'motor', 'encoder', 'loc_status', 'battery', 'lidar_front_m', 'estop_stopped']
+SLOW_STALE_S = {'follow_fb': 1.5, 'nav_fb': 1.5, 'backup_fb': 1.5, 'spin_fb': 1.5, 'wait_fb': 1.5, 'detections': 3.0}
+CONVERT = {k: (lambda v: v) for k in TOPICS}
+
+
+class Inputs:
+    def __init__(self, stale_s=3.0, lift_present=False):
+        self.stale_s, self.lift_present = stale_s, lift_present
+        self.val, self.at, self.events = {}, {}, {}
+
+    def update(self, topic, msg, now):
+        key, kind, _ = TOPICS[topic]
+        v = CONVERT[topic](msg)
+        if kind == E:
+            self.events.setdefault(key, []).append((now, v))
+        else:
+            self.val[key], self.at[key] = v, now
+
+    def get(self, key, now):
+        if key not in self.at:
+            return None
+        if KIND[key] == L:
+            return self.val[key]
+        return self.val[key] if now - self.at[key] <= SLOW_STALE_S.get(key, self.stale_s) else None
+
+    def since(self, key, now, window):
+        return [(t, v) for t, v in self.events.get(key, []) if now - t <= window]
+
+    def new(self, key, t0, t1):
+        return [(t, v) for t, v in self.events.get(key, []) if t0 < t <= t1]
+
+    def missing(self, now):
+        keys = WATCH + (['lift'] if self.lift_present else [])
+        return [k for k in keys if self.get(k, now) is None]
