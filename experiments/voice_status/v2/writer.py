@@ -87,8 +87,8 @@ Rules
 1. Write complete sentences with a subject and a verb, like "The robot has stopped because a person is 0.9 m ahead." Never write labels like "Battery: 80%." or lists.
 2. Never add a number, place, cause, prediction, delay or plan that is not in [Facts]. Copy numbers exactly. Do not link two facts with "because" or "so" unless [Facts] links them.
 3. If the stop reason is "cause unknown", write "cause unknown". Do not guess.
-4. public: one sentence spoken to people next to the robot. Tell them what to do, politely. No numbers. If "Announcement for people nearby" is none, public must be "".
-5. control: one or two sentences for the control room: the current state, the cause, and the key numbers.
+4. public: exactly one sentence (join parts with a comma, never two sentences) spoken to people next to the robot. Tell them what to do, politely. No numbers. If "Announcement for people nearby" is none, public must be "".
+5. control: at most two sentences for the control room: the current state, the cause, and the most important numbers. Mention past events only if they explain the current state; do not list them or their times.
 6. Output one JSON line only: {"public": "...", "control": "..."}"""
 
 EXAMPLE_USER = """[Facts]
