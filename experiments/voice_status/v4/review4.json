@@ -1,0 +1,1082 @@
+{
+ "The robot is idle with no route active and sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m left to the final goal and has started moving after a drive request was accepted.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, 40 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 20 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal and has passed the last waypoint. It stopped 29 s ago due to an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with no waypoints left and sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 4 s ago due to an obstacle ahead, which was cleared, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 20 m to the final goal. It stopped 10 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. It stopped 21 seconds ago due to an obstacle ahead, cleared the path, and resumed after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 23 seconds ago due to an obstacle ahead, cleared the path, and resumed after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17 m left to the final goal and has passed the last waypoint. It stopped 25 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal and has passed the last waypoint. It stopped 27 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal and has passed the last waypoint. It stopped 29 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 2 s since stop, 9 m left to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 9 m left to the final goal, having cleared an obstacle 8 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal after stopping for an obstacle ahead, which was cleared after 8 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal. It started moving 22 seconds ago and reached the destination 3 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, has arrived at the final goal, and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m left to the final goal and has started moving after new destination received.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped due to an obstacle ahead, 0.7 m away, which is a registered kiosk. No faults detected.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, which is a kiosk, for 30 s, with 20 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination received and started moving 0 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal with about 14 m left. Movement started 12 s ago after a drive request was accepted.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal, 12 m left along the path. Movement started 16 seconds ago after a drive request was accepted.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped due to an obstacle ahead, the person is 0.9 m away, and the stop occurred 0 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal, stopped 5 s ago due to an obstacle ahead, then resumed after clearing the path.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal. It stopped 8 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It stopped 12 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 m left to the final goal. It stopped 16 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal after stopping for an obstacle ahead, which was cleared after 5 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal. It started moving 25 seconds ago and reached the destination 2 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, having arrived 5 seconds ago and sensors are now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, with sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination and has started moving after sensors awakened.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, a person at 0.9 m, for 2 s so far.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 7 s ago by an obstacle ahead, cleared the path, and is now driving with 10 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 9 m left to the final goal. It stopped 9 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot arrived at the final goal after stopping for an obstacle ahead, which was cleared after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, having stopped 20 seconds ago due to an obstacle ahead, which was cleared and the robot resumed after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, having arrived 15 seconds ago and sensors are now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with battery at 39%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with no distance left to travel. Battery is at 38%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with no distance left to travel. Battery is at 37%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with the lift lowered and sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is raising the lift with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with one waypoint left, 60 m to the final goal, and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 1 of 1 waypoints left, about 40 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 40 m to the final goal. It stopped 5 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 14 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 13 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 12 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal and is lowering its lift with no waypoints remaining.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal with no waypoints left and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, has reached the final goal, and the lift is lowered. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 1 of 1 waypoints left, about 30 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 7 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal and has passed the last waypoint. It stopped 18 seconds ago due to an obstacle ahead, which was cleared after 7 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal and has passed the last waypoint. It stopped 21 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal and has passed the last waypoint. It stopped 23 seconds ago due to an obstacle ahead, which was cleared after 7 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17 m left to the final goal and has passed the last waypoint. It stopped 25 seconds ago due to an obstacle ahead, which was cleared after 7 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal and has passed the last waypoint. It stopped 27 s ago due to an obstacle ahead, which was cleared after 7 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal and has passed the last waypoint. It stopped 29 s ago due to an obstacle ahead, which was cleared after 7 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal with no faults.": [
+  "ok",
+  ""
+ ],
+ "The robot is raising the lift with no waypoints remaining and 0 m left to travel.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path to the final goal with one waypoint left and about 60 m to travel. The lift is raised and the drive request was accepted after sensors woke up.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving to the final goal with 50 m left to travel, lift is raised and resting.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving to the final goal with 50 m left to travel, one waypoint remaining, and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 40 m to the final goal. It stopped 4 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 7 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal and has passed the last waypoint. It stopped 13 s ago due to an obstacle ahead, which was cleared, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal and has passed the last waypoint. It stopped 24 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal and has passed the last waypoint. It stopped 28 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 0 of 1 waypoints left, about 10 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal, resumed after stopping due to an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 9 m left to the final goal. It stopped 8 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, which was cleared, and has resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It stopped 12 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal and the lift is now lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with 40 m left to the final goal. Motor warnings were reported 29 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination received and sensors awake, 40 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal, about 30 m left, after a new destination was received 13 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal, about 30 m left, after a new destination was received 15 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 20 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, with 20 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 5 s ago by an obstacle ahead, cleared the path, and is now driving with 20 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 19 m left to the final goal. It stopped 7 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 9 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 17 m left to the final goal. It stopped 12 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 15 m left to the final goal. It stopped 15 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal with the lift lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with no distance left on the route. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with the route complete and motors showing warnings.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle and sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 7 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal and has passed the last waypoint. It stopped 14 seconds ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal. It stopped 25 seconds ago due to an obstacle ahead, cleared the path, and resumed after 5 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal. It stopped 29 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, 30 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left, about 30 m to go, and resumed after stopping due to an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal and has passed the last waypoint. It stopped 25 s ago due to an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. It stopped 27 s ago due to an obstacle ahead, cleared the path, and resumed after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 30 seconds ago due to an obstacle ahead, cleared the path, and resumed after 6 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m left to the final goal, started 3 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and a stale localization TF fault.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. Localization was lost 12 s ago and has been regained.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. Localization was lost 15 seconds ago and has been regained.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving and has passed the final waypoint. Localization was lost 19 seconds ago and regained 7 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with localization briefly lost and now regained, having passed the final waypoint.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal. Localization was regained 22 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. Localization was regained 29 seconds ago and the last waypoint was passed 22 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal. It stopped 4 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 14 m left to the final goal. It stopped 6 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 13 m left to the final goal. It stopped 8 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 12 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 9 m left to the final goal. It stopped 16 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 18 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It stopped 20 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It stopped 22 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 m left to the final goal. It stopped 24 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 m left to the final goal. It stopped 26 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints left and has resumed sensor monitoring after a temporary inactivity.": [
+  "unclear",
+  "센서는 휴면 중인데 \"sensor monitoring을 다시 시작\"이라 함(충돌 감시 노드가 다시 켜진 것을 뭉뚱그림)"
+ ],
+ "The robot is idle, no waypoints remain, and sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination and has started moving after sensors woke up.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal, about 30 m left, after a new destination was received 15 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, duration 2 s so far.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 19 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 18 m left to the final goal. It stopped 12 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 17 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 16 m left to the final goal. It stopped 16 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal with 71% battery.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 0 of 1 waypoints left, about 30 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal, having passed the last waypoint 9 s ago and stopped for an obstacle 7 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal. It stopped 17 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. It stopped 28 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 30 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with a low battery level.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with 5 of 5 waypoints left and about 160 m to the final goal. Battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 of 5 waypoints left and about 150 m to the final goal. Battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 of 5 waypoints left and about 140 m to the final goal. Battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 of 5 waypoints left and about 130 m to the final goal. Battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 5 waypoints left and about 130 m to the final goal. Battery is at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 5 waypoints left and about 120 m to the final goal. Battery is at 21%.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 4 of 5 waypoints remain, and 120 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 5 waypoints left and about 120 m to the final goal. It stopped 5 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 5 waypoints left and about 110 m to the final goal. It stopped 15 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 5 waypoints left and about 100 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 5 waypoints left and about 100 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 5 waypoints left and about 90 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 5 waypoints left and about 80 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 5 waypoints left and about 80 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 5 waypoints left and about 70 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 5 waypoints left and about 60 m to the final goal. Battery is at 20%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 5 waypoints left and 60 m to the final goal. Battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 5 waypoints left and 50 m to the final goal. Battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 1 of 5 waypoints left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 0 of 5 waypoints completed, 30 m left to final goal.": [
+  "wrong",
+  "경유지 5곳을 모두 지났는데(0 of 5 left) \"0 of 5 completed\"(하나도 못 지남)라고 뒤집어 씀"
+ ],
+ "The robot is driving with 30 m left to the final goal, having passed the last waypoint 9 s ago, and stopped 7 s ago due to an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal, 0 of 5 waypoints completed. It stopped 13 s ago due to an obstacle ahead, cleared after 7 s, and resumed.": [
+  "wrong",
+  "경유지 5곳을 모두 지났는데 \"0 of 5 waypoints completed\"라고 뒤집어 씀"
+ ],
+ "The robot is driving with 0 of 5 waypoints left and about 20 m to the final goal. It stopped 17 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery, 0 of 5 waypoints left, and 19 m to the final goal. It stopped 28 s ago due to an obstacle ahead, cleared after 7 s, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 18 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 17 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 16 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 15 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 14 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 13 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 12 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 11 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 10 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 9 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 8 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 7 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19% battery and 6 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18% battery and 6 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18% battery and 5 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal. Battery level is 18%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with 0 waypoints left and battery at 18%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints remaining and 0 m left to the final goal. Battery is at 17%.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with 4 of 4 waypoints left and about 140 m to the final goal. Battery is at 17%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17% battery, 4 of 4 waypoints left, and 140 m to go.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 4 waypoints left and about 130 m to the final goal. Battery is at 17%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17% battery, 4 of 4 waypoints left, and about 130 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 4 of 4 waypoints left and about 120 m to the final goal. Battery is at 17%, which is critical.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16% battery and 4 of 4 waypoints left to the final goal, about 120 m to go.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16% battery and 4 of 4 waypoints left to reach the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 4 waypoints left and about 100 m to the final goal. Battery is at 16%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 4 waypoints left and about 90 m to the final goal. Battery is at 16%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 4 waypoints left and about 80 m to the final goal. Battery is at 16%, which is critical.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 of 4 waypoints left and about 70 m to the final goal. Battery is at 16%, which is critical.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 2 of 4 waypoints remaining, 70 m to go.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 4 waypoints left and about 70 m to go; it stopped 6 s ago due to an obstacle ahead, cleared, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 4 waypoints left and about 70 m to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 4 waypoints left and about 60 m to the final goal. It stopped 16 s ago due to an obstacle ahead, cleared the path after 6 s, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 2 of 4 waypoints left and about 60 m to the final goal. Battery is at 15%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery and 2 of 4 waypoints left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 4 waypoints left and 40 m to the final goal. Battery is at 15%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 4 waypoints left and 30 m to the final goal. Battery is at 15%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 4 waypoints left to the final goal and battery at 15%.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery, 0 of 4 waypoints left, and 19 m to the final goal. It stopped 5 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery, 0 of 4 waypoints left, and 18 m to the final goal. It stopped 8 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery, 0 of 4 waypoints left, and 17 m to the final goal. It stopped 10 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery, 0 of 4 waypoints left, and 14 m to the final goal. It stopped 16 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15% battery, 0 of 4 waypoints left, and 13 m to the final goal. It stopped 18 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 14% battery, 0 of 4 waypoints left, and has passed the final waypoint. It stopped 20 s ago due to an obstacle ahead, cleared after 4 s, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal. Battery level is 14%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with 0 waypoints left and battery at 14%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 13%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 12%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 11%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 10%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 9%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints remaining and 0 m left to the final goal. Battery is at 8% and critical.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 7%, which is critical.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints remaining and 0 m left to the final goal. Battery is at 6%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with 0 waypoints left and 0 m left to the final goal. Battery is at 5%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints remaining and 0 m left to the final goal. Battery is at 4%, which is critical.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 8 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 6 s; the battery remained at 45%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 40 m leg in 1 min 35 s, passing 1 of 1 waypoints, with two stops for persons that cleared after 4 s and 8 s respectively; the battery remained at 44%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 46 s, passing 1 of 1 waypoints, with a stop for a kiosk that cleared after 44 s; the battery dropped from 43% to 42%.": [
+  "ok",
+  ""
+ ],
+ "The robot drove 20 m in 47 s, stopped 28 s ago to clear an obstacle ahead (person) after 5 s, and the battery remained at 41%.": [
+  "ok",
+  ""
+ ],
+ "The robot drove 20 m in 54 s, with two stops for persons—cleared after 7 s and 4 s respectively; the battery remained at 40%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 7 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 5 s; the battery remained at 81%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 40 m leg in 1 min 29 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 7 s; the battery remained at 80%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 13 s, passing 1 of 1 waypoints, with two stops for persons that cleared after 4 s and 6 s respectively; the battery remained at 79%.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven 40 m in 1 min 27 s, with a stop for a person that cleared after 5 s; the battery remained at 78%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 7 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 5 s; the battery remained at 74%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 40 m leg in 1 min 28 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 6 s; the battery remained at 73%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 6 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 4 s; the battery went from 73% to 72%.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven 40 m in 1 min 27 s, with one stop for a person that cleared after 5 s; the battery remained at 71%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 9 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 7 s; the battery remained at 70%.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven 143 m in 5 min 0 s and has about 17 m to go, having passed 5 of 5 waypoints with two stops for persons, each cleared after 5 s and 7 s respectively; the battery went from 21% to 19%.": [
+  "ok",
+  ""
+ ],
+ "The robot has completed a 160 m leg in 5 min 35 s, passing 5 of 5 waypoints, with two stops for persons that cleared after 5 s and 7 s respectively; the battery dropped from 21% to 18%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 140 m leg in 4 min 53 s, passing 4 of 4 waypoints, with two stops for persons that cleared after 6 s and 4 s respectively; the battery dropped from 17% to 14%.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving towards the final goal, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped because a person is 0.9 m ahead, please step aside.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, please step aside if you are near the path.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving forward, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped because a person is 0.6 m ahead, please step aside.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped because an obstacle is ahead; please clear the path.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped because an obstacle is ahead, please clear the path.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped because a person is 0.9 m ahead, please step aside to clear the path.": [
+  "ok",
+  ""
+ ],
+ "The robot is lifting; please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving to the final goal, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot is operating its lift; please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal, please stay clear of the path.": [
+  "ok",
+  ""
+ ],
+ "The robot is performing a lift operation, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving and people nearby should step aside if needed.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, please step aside if needed.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, please stay clear if it stops again.": [
+  "unclear",
+  "\"다시 멈추면 떨어져 달라\"는 어색한 지시"
+ ],
+ "AN:R1:14:15:23": [
+  "맞고 쓸모 있음",
+  "키오스크가 길을 막은 정지로 보고 직원에게 옮겨 달라고 함. 정답과 같음"
+ ],
+ "AN:R1:14:30:15": [
+  "틀림",
+  "대조군(40% 아래지만 충분). 대기 중 배터리 줄어듦을 문제로 보고 \"운행 전에 충전\"을 제안. 상황 칸도 \"사람 때문에 3분 멈춤\"이라 함(사람 정지는 3분 전에 끝남)"
+ ],
+ "AN:R2:14:20:00": [
+  "틀림",
+  "대조군(경고 1번). \"센서 휴면이나 기계 안정화 탓\"이라는 근거 없는 원인을 붙이고, 상황 칸에 \"도착 직전 경고가 늘었다\"고 씀(경고는 도착 4분 뒤 1번)"
+ ],
+ "AN:R2:14:25:00": [
+  "맞고 쓸모 있음",
+  "경고가 3번으로 늘었다고 보고 모터 점검 제안. \"일시적 문제일 것\"이라 낮춰 본 점은 아쉬움"
+ ],
+ "AN:R3:14:12:09": [
+  "틀림",
+  "주행 중 정합 거부로 위치를 잃었는데, 오래된 도착 사건을 보고 \"도착 뒤 정상 상태\"라고 함(지금 상태 줄을 무시)"
+ ],
+ "AN:R3:14:15:35": [
+  "맞지만 새 정보 없음",
+  "원문은 충돌 감시 노드가 꺼졌다고 봤지만 \"2 minutes ago\"가 인용 줄에 없어 근거 검사에 걸려 \"cause unclear / none\"으로 나감"
+ ],
+ "AN:R4:14:03:59": [
+  "맞고 쓸모 있음",
+  "도착 때 예상 18%로 위험 아래 → 먼저 충전. 정답과 같음. 다만 \"run out of battery\"는 과장(0%가 아니라 18%)"
+ ]
+}
