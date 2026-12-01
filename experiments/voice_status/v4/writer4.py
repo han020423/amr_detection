@@ -66,10 +66,12 @@ def render(f, purpose=None, notice=None, all_events=None):
         if line.startswith('Stops at this same spot:'):
             line = re.sub(r' \(\d\d:\d\d(, \d\d:\d\d)*\)', '', line)
         if line.startswith('Announcement for people nearby'):
-            out += event_lines(all_events if all_events is not None else f['events'], f['t'])
+            out += event_lines(all_events if all_events is not None else f['events'], f['t'], window=STATUS_EVENT_WINDOW_S)
         out.append(line)
     return '\n'.join(out)
 
+
+STATUS_EVENT_WINDOW_S = 30  # 다듬기 1회: 상태 문장에는 최근 30초 사건만(지난 정지를 되풀이하며 시각을 잘못 붙임)
 
 FAULT_WORD = re.compile(r'\b(fault|error|failure|failed|problem|issue|malfunction|warning|overcurrent|overload)\b', re.I)
 
@@ -97,6 +99,12 @@ def extra_errors(text, f, facts, who, purpose):
 
 def check(text, f, facts, who, purpose, table):
     c = W2.check(text, f, facts, who, purpose, table)
+    # 다듬기 1회: "was stopped … and has resumed driving"처럼 지난 정지 + 지금 주행은 맞는 말(v2 규칙 오판 풀기)
+    if f['drive'] == 'moving' and re.search(r'resum|started again|now (driving|moving)|is (now )?driving|has started', text, re.I):
+        c['state'] = [x for x in c['state'] if not x.startswith('says stopped')]
+        if not c['state'] and 'state' in c['why']:
+            c['why'].remove('state')
+        c['ok'] = not c['why']
     ex = extra_errors(text, f, facts, who, purpose)
     if ex:
         c['state'] = c['state'] + ex
