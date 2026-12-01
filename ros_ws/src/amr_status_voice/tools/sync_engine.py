@@ -1,0 +1,41 @@
+"""v6 엔진 파일을 experiments/voice_status에서 패키지(amr_status_voice/engine_v6)로 그대로 복사한다.
+
+엔진(사실 정리·말할 순간·지시문·검사·틀 문장)은 고치지 않고 복사만 한다. 고칠 일이 있으면 experiments 쪽을 고친 뒤 이것을 다시 돌린다.
+    python tools/sync_engine.py          # 복사
+    python tools/sync_engine.py --check  # 같은지만 확인(다르면 종료 코드 1)
+"""
+import filecmp
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PKG = os.path.join(HERE, '..', 'amr_status_voice', 'engine_v6')
+SRC = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..', 'experiments', 'voice_status'))
+FILES = ['v2/templates.py', 'v2/writer.py', 'v2/facts.py', 'v2/inputs.py', 'v2/llm.py', 'v2/config.json',
+         'v3/analyze.py',
+         'v4/engine4.py', 'v4/writer4.py', 'v4/summary4.py', 'v4/analyze4.py',
+         'v5/inputs5.py',
+         'v6/facts6.py', 'v6/inputs6.py', 'v6/engine6.py']
+
+
+def main():
+    check = '--check' in sys.argv
+    bad = []
+    for f in FILES:
+        s, d = os.path.join(SRC, f), os.path.join(PKG, f)
+        if check:
+            if not (os.path.exists(d) and filecmp.cmp(s, d, shallow=False)):
+                bad.append(f)
+            continue
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        shutil.copyfile(s, d)
+    if check:
+        print('같음' if not bad else '다름: ' + ', '.join(bad))
+        return 1 if bad else 0
+    print(f'{len(FILES)}개 복사: {SRC} → {os.path.normpath(PKG)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

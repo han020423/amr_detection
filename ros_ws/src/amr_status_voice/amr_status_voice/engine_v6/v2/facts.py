@@ -1,0 +1,404 @@
+"""v2 사실 정리(규칙, 10Hz).
+
+주행 상태: route_status.phase 우선, 없으면 실제 바퀴 RPM(encoder_wheel_delta). 충전·리프트·복구는 phase보다 앞.
+phase가 주행·회전인데 실제 바퀴가 1초 넘게 0이면 '정지'로 본다.
+정지 이유 순서: 비상정지 > 모터 오류 > 위치 잃음 > 안전 검사 정지 > 경로 제동 > 장애물 > 주행 보류 > 오래된 명령(stale_zero) > 모름.
+남은 거리: follow_path 피드백 > navigate 피드백 > /plan 길이 > 직선. 뒤 구간(남은 경유지→목적지)은 직선으로 더한다.
+"""
+import math
+
+PHASE = {'idle': 'idle', 'planning': 'planning', 'rotating': 'rotating', 'driving': 'moving', 'stopped': 'stopped',
+         'replanning': 'replanning', 'arrived': 'arrived', 'canceled': 'canceled', 'failed': 'failed'}
+NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'another AMR', 'AMR': 'another AMR', 'forklift': 'forklift',
+         'cart': 'cart', 'palletjack': 'pallet jack', 'person': 'person'}
+NODE_DOWN = {'inactive', 'unconfigured', 'finalized', 'errorprocessing'}
+GOAL_EXEC, GOAL_OK, GOAL_CANCEL, GOAL_ABORT = 2, 4, 5, 6
+
+
+def clock(t, start=(14, 0, 0)):
+    s = int(start[0] * 3600 + start[1] * 60 + start[2] + t)
+    return f'{s // 3600 % 24:02d}:{s // 60 % 60:02d}:{s % 60:02d}'
+
+
+def round_m(m):
+    if m is None:
+        return None
+    return int(round(m / 10.0) * 10) if m > 20 else int(round(m))
+
+
+def dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def path_len_from(path, p):
+    """경로 위 가장 가까운 점부터 끝까지 길이(+현재 위치에서 그 점까지)."""
+    if not path:
+        return None
+    i = min(range(len(path)), key=lambda k: dist(path[k], p))
+    return dist(p, path[i]) + sum(dist(path[k], path[k + 1]) for k in range(i, len(path) - 1))
+
+
+class FactBuilder:
+    def __init__(self, cfg, lift_present=False, places=None):
+        self.cfg = cfg
+        self.lift_present = lift_present
+        self.places = places or []
+        self.zero_since = None
+        self.drive = None
+        self.stop_since = None
+        self.level = None
+        self.events = []
+        self.prev = None
+        self.passed = set()
+        self.route_sig = None
+        self.arrived_sig = None
+        self.last_t = -1.0
+        self.warn_total = 0
+        self.down_nodes = set()
+
+    # ---------- 작은 판단 ----------
+    def _battery_level(self, pct):
+        b = self.cfg['battery']
+        raw = '정상' if pct >= b['low_pct'] else ('부족' if pct >= b['critical_pct'] else '위험')
+        if self.level is None or raw == self.level:
+            return raw
+        order = ['위험', '부족', '정상']
+        if order.index(raw) > order.index(self.level):
+            edge = b['critical_pct'] if self.level == '위험' else b['low_pct']
+            return raw if pct >= edge + b['hysteresis_pct'] else self.level
+        return raw
+
+    def _place(self, p):
+        if not self.places or not p:
+            return None
+        best = min(self.places, key=lambda q: dist((q['x'], q['y']), p))
+        return best['name'] if dist((best['x'], best['y']), p) <= self.cfg['places']['radius_m'] else None
+
+    def _obstacle(self, g):
+        near = self.cfg['obstacle']['near_m']
+        lf, lr, lo = g('lidar_front_m'), g('lidar_rear_m'), g('lidar_obstacle')
+        df, do, dv = g('depth_front_m'), g('depth_obstacle'), g('depth_valid')
+        cand = []
+        if lf is not None and (lf < near or (lo and (lr is None or lf <= lr))):
+            cand.append(('front', lf, 'lidar'))
+        elif lf is None and df is not None and dv is not False and (df < near or do):
+            cand.append(('front', df, 'depth'))
+        if lr is not None and (lr < near or (lo and lf is not None and lr < lf)):
+            cand.append(('rear', lr, 'lidar'))
+        if not cand:
+            return None
+        d, m, src = min(cand, key=lambda c: c[1])
+        return {'dir': d, 'dist_m': round(m, 1), 'src': src, 'what': None, 'what_src': None}
+
+    def _identify(self, ob, dets):
+        if ob is None or ob['dir'] != 'front':
+            return
+        if dets is None:
+            ob['what_src'] = 'no AI result'
+            return
+        o = self.cfg['obstacle']
+        hits = [d for d in dets if d['dist_m'] is not None and abs(d['dist_m'] - ob['dist_m']) <= o['ai_match_m'] and abs(d['x_m']) <= o['ai_lateral_m']]
+        for test, src in ((lambda d: d['cls'] == 'person', 'YOLO'), (lambda d: d['cls'] == 'registered', 'registered object'),
+                          (lambda d: d['cls'] in NAMES, 'YOLO')):
+            m = [d for d in hits if test(d)]
+            if m:
+                d = min(m, key=lambda d: d['dist_m'])
+                ob['what'] = NAMES.get(d['name'] or d['cls'], d['name'] or d['cls'])
+                ob['what_src'] = src
+                return
+
+    def _route(self, g, pose):
+        mk = g('markers')
+        if not mk:
+            return None
+        mk = sorted(mk, key=lambda m: m['id'])
+        wps = [m for m in mk if m['type'] == 2]
+        fin = [m for m in mk if m['type'] == 0]
+        final = (fin[-1]['x'], fin[-1]['y']) if fin else (wps[-1]['x'], wps[-1]['y'])
+        sig = (round(final[0], 2), round(final[1], 2))
+        if sig != self.route_sig:
+            self.passed = set()
+        r = self.cfg['route']['waypoint_radius_m']
+        newly = []
+        if pose:
+            for k, w in enumerate(wps):
+                if w['id'] not in self.passed and dist((w['x'], w['y']), (pose['x'], pose['y'])) <= r:
+                    # 앞 경유지도 지나간 것으로 본다
+                    for w2 in wps[:k + 1]:
+                        if w2['id'] not in self.passed:
+                            self.passed.add(w2['id'])
+                            newly.append(wps.index(w2) + 1)
+        left = [w for w in wps if w['id'] not in self.passed]
+        targets = [(w['x'], w['y']) for w in left] + [final]
+        rem, src = None, None
+        tail = sum(dist(targets[k], targets[k + 1]) for k in range(len(targets) - 1))
+        ff, nf, plan = g('follow_fb'), g('nav_fb'), g('plan')
+        # 지금 구간(/plan) 끝이 다음 목표점과 다르면(재계획한 우회 길) 그 사이를 직선으로 더한다
+        link = dist(plan[-1], targets[0]) if plan else 0.0
+        if ff and ff.get('distance_to_goal') is not None:
+            rem, src = ff['distance_to_goal'] + link + tail, 'follow_path feedback'
+        elif nf and nf.get('distance_remaining') is not None:
+            rem, src = nf['distance_remaining'], 'navigate feedback'
+        elif plan and pose:
+            rem, src = path_len_from(plan, (pose['x'], pose['y'])) + link + tail, 'path'
+        elif pose:
+            rem, src = dist((pose['x'], pose['y']), targets[0]) + tail, 'straight line'
+        near_final = pose is not None and dist(final, (pose['x'], pose['y'])) <= self.cfg['route']['arrive_radius_m']
+        return {'final': final, 'sig': sig, 'n_wp': len(wps), 'wp_left': len(left), 'passed_now': newly,
+                'remaining_m': round_m(rem), 'remaining_src': src, 'near_final': near_final,
+                'final_name': self._place(final), 'changed': self.route_sig is not None and sig != self.route_sig}
+
+    # ---------- 한 번 계산 ----------
+    def build(self, inp, now):
+        c = self.cfg
+        g = lambda k: inp.get(k, now)
+        rs = g('route_status') or None
+        phase = rs.get('phase') if rs else None
+        enc = g('encoder')
+        rpm = None if enc is None else max(abs(enc[1]), abs(enc[2]))
+        bat = g('battery')
+        lift = g('lift') if self.lift_present else None
+        motor = g('motor')
+        pose = g('pose')
+        estop, decel = g('estop_stopped'), g('decel_stopped')
+        coll, router = g('collision'), g('safety_router')
+        ob = self._obstacle(g)
+        dets = g('detections')
+        self._identify(ob, dets)
+        # 복구
+        rec = None
+        for name, st, fb in (('backup', 'backup_status', 'backup_fb'), ('spin', 'spin_status', 'spin_fb'), ('wait', 'wait_status', 'wait_fb')):
+            if g(st) == GOAL_EXEC:
+                f = g(fb) or {}
+                if name == 'backup':
+                    rec = {'kind': 'backup', 'dist_m': round(abs(f.get('distance_traveled', 0)), 1)}
+                elif name == 'spin':
+                    rec = {'kind': 'spin', 'deg': int(round(math.degrees(abs(f.get('angular_distance_traveled', 0)))))}
+                else:
+                    rec = {'kind': 'wait', 'left_s': int(round(f.get('time_left', 0)))}
+        if rec is None and g('reverse_active'):
+            rec = {'kind': 'backup', 'dist_m': None}
+        # 모터
+        m_fault = None
+        m_warn = 0
+        if motor:
+            if motor.get('fault') or motor.get('status') == 'fault':
+                m_fault = motor.get('fault') or 'fault'
+            elif motor.get('timeout_latched'):
+                m_fault = 'communication timeout'
+            m_warn = int(motor.get('ack_warning_count', 0)) + int(motor.get('encoder_warning_count', 0))
+        # 위치
+        loc = g('loc_status')
+        loc_lost = loc is not None and loc != 'TRACKING'
+        # 주행 상태
+        if rpm is not None and rpm > c['drive']['rpm_moving']:
+            self.zero_since = None
+        elif rpm is not None:
+            self.zero_since = now if self.zero_since is None else self.zero_since
+        wheels_zero = rpm is not None and self.zero_since is not None and now - self.zero_since >= c['drive']['rpm_zero_hold_s']
+        if bat and bat.get('charging'):
+            drive = 'charging'
+        elif lift in ('raising', 'lowering'):
+            drive = 'lift'
+        elif rec:
+            drive = 'recovering'
+        elif phase in PHASE:
+            drive = PHASE[phase]
+            if drive in ('moving', 'rotating') and wheels_zero:
+                drive = 'stopped'
+        elif rpm is None:
+            drive = 'unknown'
+        elif not wheels_zero and (rpm > c['drive']['rpm_moving'] or self.drive == 'moving'):
+            drive = 'moving'
+        else:
+            route_active = bool(g('markers')) and self.arrived_sig is None
+            drive = 'stopped' if (route_active or estop or ob) else 'idle'
+        reason = None
+        if drive == 'stopped':
+            if estop:
+                reason = 'estop'
+            elif m_fault:
+                reason = 'motor_fault'
+            elif loc_lost:
+                reason = 'loc_lost'
+            elif (coll and coll.get('action_type') == 1) or (router and router.get('monitor_stopped')):
+                reason = 'safety_stop'
+            elif g('path_stop'):
+                reason = 'path_brake'
+            elif ob or decel:
+                reason = ('obstacle_' + ob['dir']) if ob else 'obstacle_front'
+            elif g('geometry_hold'):
+                reason = 'hold'
+            elif router and router.get('mode') == 'stale_zero':
+                reason = 'stale_cmd'
+            else:
+                reason = 'unknown'
+        self.stop_since = (now if self.drive != 'stopped' or self.stop_since is None else self.stop_since) if drive == 'stopped' else None
+        # 경로
+        route = self._route(g, pose)
+        p = None
+        if dets is not None:
+            ps = [d for d in dets if d['cls'] == 'person']
+            ds = [d['dist_m'] for d in ps if d['dist_m'] is not None]
+            p = {'count': len(ps), 'nearest_m': round(min(ds), 1) if ds else None}
+        battery = None
+        if bat and bat.get('percent') is not None:
+            self.level = self._battery_level(bat['percent'])
+            battery = {'pct': int(math.floor(bat['percent'])), 'level': self.level, 'charging': bool(bat.get('charging'))}
+        # 이상
+        an = []
+        for k in inp.missing(now):
+            an.append({'kind': 'sensor_lost', 'what': k})
+        if g('rpm_timeout'):
+            an.append({'kind': 'rpm_timeout', 'what': 'RPM topic timeout'})
+        if g('depth_valid') is False:
+            an.append({'kind': 'depth_invalid', 'what': 'depth invalid'})
+        if m_fault:
+            an.append({'kind': 'motor_fault', 'what': f'motor {m_fault}'})
+        if m_warn >= c['motor_warn_count']:
+            an.append({'kind': 'motor_warn', 'what': f'{m_warn} motor warnings'})
+        if loc_lost:
+            an.append({'kind': 'loc_lost', 'what': f'localization {loc}'})
+        for d in g('diagnostics') or []:
+            if d.get('level', 0) >= 1:
+                an.append({'kind': 'diag', 'what': f"{d['name']} {'error' if d['level'] >= 2 else 'warning'}: {d.get('message', '')}"})
+        rpy = g('imu_rpy')
+        if rpy is not None and max(abs(rpy[0]), abs(rpy[1])) >= c['tilt_deg']:
+            an.append({'kind': 'tilt', 'what': f'tilt {round(max(abs(rpy[0]), abs(rpy[1])), 1)}°'})
+        for tr_t, tr in inp.since('transition', now, 1e9):
+            if tr['goal_state'] in NODE_DOWN:
+                self.down_nodes.add(tr['node'])
+            elif tr['goal_state'] == 'active':
+                self.down_nodes.discard(tr['node'])
+        for n in sorted(self.down_nodes):
+            an.append({'kind': 'node_down', 'what': f'{n} node down'})
+        st = g('stations') or {}
+        diag = g('path_diag')
+        f = {
+            't': now, 'clock': clock(now), 'phase': phase, 'drive': drive, 'reason': reason, 'recovery': rec,
+            'stopped_s': None if self.stop_since is None else int(now - self.stop_since),
+            'safety_zone': (coll or {}).get('polygon_name') if reason == 'safety_stop' else None,
+            'obstacle': ob, 'people': p, 'battery': battery, 'route': route, 'pose': pose,
+            'location': self._place((pose['x'], pose['y'])) if pose else None,
+            'lift': lift, 'lift_present': self.lift_present, 'anomalies': an,
+            'motor_fault': m_fault, 'motor_warn': m_warn, 'loc': loc, 'loc_lost': loc_lost,
+            'asleep': g('perception_awake') is False, 'retry_count': (rs or {}).get('retry_count'),
+            'route_message': (rs or {}).get('message'), 'path_fail': None,
+            'request_ok': st.get('can_drive', True) and (st.get('result') or {}).get('success', True),
+            'request_message': st.get('message') or None, 'stations_rev': st.get('revision'),
+            'vlm_text': g('vlm_text'), 'hold': bool(g('geometry_hold')),
+        }
+        if drive == 'failed' or (diag and diag.get('failed')):
+            f['path_fail'] = (diag or {}).get('reason') or f['route_message'] or 'path failed'
+        self._events(f, inp, now)
+        f['events'] = [e for e in self.events if now - e['t'] <= c['events']['window_s']]
+        f['replans_10min'] = sum(1 for e in f['events'] if e['kind'] == 'replan')
+        f['stop_repeat'] = self._repeat(f)
+        f['recent'] = [e for e in f['events'] if now - e['t'] <= c['events']['recent_s'] and e['kind'] in NOTICE_KINDS]
+        self.drive = drive
+        self.prev = f
+        self.last_t = now
+        return f
+
+    # ---------- 사건 ----------
+    def _add(self, f, kind, detail):
+        self.events.append({'t': f['t'], 'clock': f['clock'], 'kind': kind, 'detail': detail, 'pose': f['pose'], 'place': f['location']})
+
+    def _events(self, f, inp, now):
+        p = self.prev
+        t0 = self.last_t
+        for _ in inp.new('replan_req', t0, now):
+            if not (self.events and self.events[-1]['kind'] == 'replan' and now - self.events[-1]['t'] < 2):
+                self._add(f, 'replan', 'replan requested')
+        for _, e in inp.new('rosout', t0, now):
+            self._add(f, 'error', f"{e['name']}: {e['msg']}")
+        for _, tr in inp.new('transition', t0, now):
+            if tr['goal_state'] in NODE_DOWN:
+                self._add(f, 'node_down', f"{tr['node']} node went {tr['goal_state']}")
+            elif tr['goal_state'] == 'active':
+                self._add(f, 'node_up', f"{tr['node']} node active again")
+        if p is None:
+            if f['route']:
+                self.route_sig = f['route']['sig']
+                if f['drive'] == 'arrived' or f['route']['near_final']:
+                    self.arrived_sig = f['route']['sig']  # 도착한 채로 시작하면 도착 사건을 만들지 않음
+            return
+        d, pd = f['drive'], p['drive']
+        if d == 'replanning' and pd != 'replanning' and not (self.events and self.events[-1]['kind'] == 'replan' and now - self.events[-1]['t'] < 2):
+            self._add(f, 'replan', 'replanning')
+        if d == 'stopped' and pd != 'stopped':
+            what = f['obstacle']['what'] if f['obstacle'] and f['obstacle']['what'] else None
+            self._add(f, 'stop', REASON_EN[f['reason']] + (f' ({what})' if what else ''))
+        elif d == 'stopped' and pd == 'stopped' and f['reason'] != p['reason'] and self.events and self.events[-1]['kind'] == 'stop':
+            self.events[-1]['detail'] = REASON_EN[f['reason']]
+        if d == 'moving' and pd in START_FROM:
+            self._add(f, 'start', 'started moving')
+        if f['recovery'] and not p['recovery']:
+            r = f['recovery']['kind']
+            self._add(f, 'recovery_start', {'backup': 'backing up', 'spin': 'rotating in place', 'wait': 'waiting'}[r] + ' to recover')
+        if p['recovery'] and not f['recovery']:
+            self._add(f, 'recovery_end', 'recovery finished')
+        if f['path_fail'] and not p['path_fail']:
+            self._add(f, 'path_fail', f"path failed: {f['path_fail']}")
+        if f['loc_lost'] and not p['loc_lost']:
+            self._add(f, 'loc_lost', f"localization lost ({f['loc']})")
+        if p['loc_lost'] and not f['loc_lost'] and f['loc'] == 'TRACKING':
+            self._add(f, 'loc_regained', 'localization regained')
+        if f['asleep'] and not p['asleep']:
+            self._add(f, 'sleep', 'sensors asleep after arrival')
+        if p['asleep'] and not f['asleep']:
+            self._add(f, 'wake', 'sensors awake')
+        if f['stations_rev'] != p['stations_rev'] and f['stations_rev'] is not None:
+            if not f['request_ok']:
+                self._add(f, 'request_rejected', f"drive request rejected: {f['request_message'] or 'no reason given'}")
+            else:
+                self._add(f, 'request_ok', 'drive request accepted')
+        if d == 'canceled' and pd != 'canceled':
+            self._add(f, 'canceled', 'drive canceled')
+        r, pr = f['route'], p['route']
+        if r and r['changed']:
+            self._add(f, 'goal_changed', 'final goal changed')
+        if r:
+            for k in r['passed_now']:
+                self._add(f, 'waypoint', f"passed waypoint {k} of {r['n_wp']}")
+            if (r['near_final'] and f['drive'] not in ('moving', 'rotating') and self.zero_since is not None) or d == 'arrived':
+                if self.arrived_sig != r['sig']:
+                    self.arrived_sig = r['sig']
+                    self._add(f, 'arrive', 'arrived at final goal')
+            if r['sig'] != self.route_sig:
+                if self.route_sig is not None:
+                    self.arrived_sig = None
+                self.route_sig = r['sig']
+        if f['motor_warn'] > p['motor_warn']:
+            self._add(f, 'motor_warning', f"motor warnings {f['motor_warn']}")
+        if f['motor_fault'] and not p['motor_fault']:
+            self._add(f, 'error', f"motor {f['motor_fault']}")
+        if f['reason'] == 'estop' and p['reason'] != 'estop':
+            self._add(f, 'error', 'emergency stop')
+        if f['battery'] and p['battery'] and f['battery']['level'] != p['battery']['level']:
+            self._add(f, 'battery', f"battery {LEVEL_EN[f['battery']['level']]} {f['battery']['pct']}%")
+        if f['lift_present'] and f['lift'] != p['lift'] and f['lift'] in ('raising', 'lowering', 'error'):
+            self._add(f, 'lift', 'lift ' + f['lift'])
+        old = {(a['kind'], a['what']) for a in p['anomalies']}
+        for a in f['anomalies']:
+            if (a['kind'], a['what']) not in old and a['kind'] in ('diag', 'tilt', 'rpm_timeout', 'sensor_lost', 'depth_invalid'):
+                self._add(f, 'error', a['what'])
+
+    def _repeat(self, f):
+        if f['drive'] != 'stopped':
+            return None
+        stops = [e for e in f['events'] if e['kind'] == 'stop']
+        if not stops or not stops[-1]['pose']:
+            return None
+        cur = stops[-1]
+        same = [e for e in stops if e['pose'] and dist((e['pose']['x'], e['pose']['y']), (cur['pose']['x'], cur['pose']['y'])) <= self.cfg['events']['same_place_m']]
+        return {'count': len(same), 'clocks': [e['clock'][:5] for e in same]}
+
+
+REASON_EN = {'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
+             'path_brake': 'path brake', 'obstacle_front': 'obstacle ahead', 'obstacle_rear': 'obstacle behind', 'hold': 'drive on hold',
+             'stale_cmd': 'stale velocity command', 'unknown': 'cause unknown'}
+START_FROM = {'stopped', 'idle', 'arrived', 'charging', 'lift', 'recovering', 'canceled', 'failed', 'planning', 'replanning'}
+LEVEL_EN = {'정상': 'normal', '부족': 'low', '위험': 'critical'}
+NOTICE_KINDS = {'path_fail', 'loc_lost', 'loc_regained', 'sleep', 'wake', 'node_down', 'node_up', 'request_rejected', 'goal_changed',
+                'canceled', 'waypoint', 'recovery_end'}

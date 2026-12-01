@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>amr_status_voice</name><version>0.6.0</version>
+  <description>AMR 상태 안내(WBS 4.2.4): 관제 실시간 상태·구간 요약·주변 안내 문장(v6 엔진, LLM 선택)</description>
+  <maintainer email="dev@example.com">AMR Development Team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>launch_ros</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>std_msgs</exec_depend><exec_depend>geometry_msgs</exec_depend><exec_depend>nav_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend><exec_depend>action_msgs</exec_depend><exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend><exec_depend>lifecycle_msgs</exec_depend><exec_depend>sensor_msgs</exec_depend>
+  <!-- 없어도 노드는 돈다(그 토픽만 건너뜀) -->
+  <exec_depend>nav2_msgs</exec_depend><exec_depend>vision_msgs</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

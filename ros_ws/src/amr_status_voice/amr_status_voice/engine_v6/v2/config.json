@@ -1,0 +1,15 @@
+{
+  "_note": "v2 설정. 기준값은 임시값. 장소 이름 표는 없음(좌표만) → places.table 비어 있음.",
+  "stale_s": 3.0,
+  "tick_hz": 10,
+  "drive": {"rpm_moving": 1.0, "rpm_zero_hold_s": 1.0},
+  "obstacle": {"near_m": 1.0, "ai_match_m": 0.6, "ai_lateral_m": 0.8},
+  "battery": {"low_pct": 40, "critical_pct": 20, "hysteresis_pct": 1},
+  "tilt_deg": 10.0,
+  "motor_warn_count": 3,
+  "route": {"waypoint_radius_m": 0.5, "arrive_radius_m": 0.5},
+  "events": {"window_s": 600, "recent_s": 15, "same_place_m": 1.5},
+  "voice": {"interval_s": {"1": 0, "2": 0, "3": 30, "4": 0}, "speech_char_s": 0.07, "llm_voice_timeout_s": 8},
+  "llm": {"where": "devpc", "model": "hf:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507", "max_tokens": 160},
+  "places": {"radius_m": 3.0, "table": []}
+}

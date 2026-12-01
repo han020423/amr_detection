@@ -1,0 +1,259 @@
+"""AMR 상태 안내 노드(WBS 4.2.4). v6 엔진을 그대로 쓰고 실제 토픽을 받는다.
+
+내는 토픽(std_msgs/String, data = JSON {"text","lang","kind","priority","mode","stamp"})
+  /amr/voice/text        주변 안내(말할 문장)       + /amr/voice/text_plain(글만)
+  /amr/status/text       관제 실시간 상태 문장
+  /amr/status/summary    관제 구간·주기 요약
+mode: llm | template(틀 문장; LLM이 없거나 검사 탈락·시간 초과면 template, why에 이유)
+
+tick_mode
+  timer    : 실제 운용. 받은 시각을 그대로 넣고 tick_hz로 판단(노드 시계; use_sim_time이면 /clock)
+  lockstep : 시험용. 재생기가 한 칸(0.1초) 메시지를 다 보낸 뒤 /amr/status_voice/test/step [t, 보낸 수]를 보내면
+             받은 메시지를 그 시각으로 넣고 한 번 판단한 뒤 /amr/status_voice/test/done 으로 답한다(오프라인 v6과 같은 순서).
+"""
+import json
+import os
+import time
+
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from std_msgs.msg import Float64, Float64MultiArray, String
+
+from . import convert, core, llm_backends
+
+REL = {'reliable': ReliabilityPolicy.RELIABLE, 'best_effort': ReliabilityPolicy.BEST_EFFORT}
+DUR = {'volatile': DurabilityPolicy.VOLATILE, 'transient_local': DurabilityPolicy.TRANSIENT_LOCAL}
+
+
+def pairs(lst, sep='='):
+    out = {}
+    for x in lst or []:
+        if x and sep in x:
+            k, v = x.split(sep, 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+class StatusVoiceNode(Node):
+    def __init__(self, **kwargs):
+        super().__init__('amr_status_voice', **kwargs)
+        P = self.declare_parameter
+        P('lift_present', False)
+        P('tick_hz', 10.0)
+        P('tick_mode', 'timer')
+        P('engine_config', '')
+        P('engine_overrides', ['__none__'])  # "drive.rpm_moving=1.0" (값은 JSON)
+        P('llm.backend', 'none')
+        P('llm.model_path', '')
+        P('llm.worker_cmd', '')
+        P('llm.sync', False)  # 시험용: 오프라인처럼 LLM을 기다림
+        P('change_only.mode', 'latched')
+        P('change_only.max_age_s', 60.0)
+        P('change_only.keys', ['route_status', 'velocity_status'])
+        P('qos.reliability', 'best_effort')
+        P('qos.durability', 'volatile')
+        P('qos.depth', 10)
+        P('qos.overrides', ['__none__'])  # "/토픽=reliable,transient_local,10"
+        P('topics.remap', ['__none__'])  # "/원래이름=/실제이름" (배터리·리프트 가칭 등)
+        P('topics.types', ['__none__'])  # "/토픽=pkg/msg/Type" (예: 배터리를 std_msgs/msg/String JSON으로)
+        P('topics.disable', ['__none__'])
+        P('out.voice', '/amr/voice/text')
+        P('out.voice_plain', '/amr/voice/text_plain')
+        P('out.status', '/amr/status/text')
+        P('out.summary', '/amr/status/summary')
+        P('dump_path', '')  # 끝날 때 엔진 기록을 runs.jsonl 한 줄로(비교 시험)
+        P('dump_id', 'live')
+        P('dump_stage', 'live')
+        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        lst = lambda n: [x for x in g(n) if x != '__none__']  # noqa: E731
+
+        ov = {k: json.loads(v) for k, v in pairs(lst('engine_overrides')).items()}
+        self.cfg = core.load_config(g('engine_config') or None, ov)
+        core.set_change_only(g('change_only.mode'), g('change_only.max_age_s'), g('change_only.keys'))
+        self.model = None
+        try:
+            self.model = llm_backends.make(g('llm.backend'), g('llm.model_path'), g('llm.worker_cmd'), self.get_logger().info)
+        except Exception as e:
+            self.get_logger().error(f'LLM 백엔드를 못 만들었습니다. 틀 문장만 냅니다: {e!r}')
+        self.eng = core.LiveEngine(self.cfg, self.model, lift_present=g('lift_present'), sync_llm=g('llm.sync'),
+                                   log=self.get_logger().warn)
+        self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}), 바뀔 때만 오는 토픽: "
+                               f"{g('change_only.mode')} {g('change_only.max_age_s')}s")
+
+        # 구독
+        remap, types, disable = pairs(lst('topics.remap')), pairs(lst('topics.types')), set(lst('topics.disable'))
+        qos_ov = pairs(lst('qos.overrides'))
+        base = (g('qos.reliability'), g('qos.durability'), int(g('qos.depth')))
+        self.n_recv, self.n_skipped, self.buf = 0, 0, []
+        self.subs, self.missing_types = [], []
+        for tp, (key, typ, fm, _) in convert.table(core.TOPICS, types).items():
+            if tp in disable:
+                continue
+            cls = convert.load_type(typ)
+            if cls is None:
+                self.missing_types.append(f'{tp} ({typ})')
+                continue
+            real = remap.get(tp, tp)
+            rel, dur, depth = base
+            if real in qos_ov or tp in qos_ov:
+                parts = (qos_ov.get(real) or qos_ov.get(tp)).split(',')
+                rel, dur = parts[0] or rel, (parts[1] if len(parts) > 1 else dur) or dur
+                depth = int(parts[2]) if len(parts) > 2 else depth
+            qos = QoSProfile(depth=depth, reliability=REL[rel], durability=DUR[dur])
+            self.subs.append(self.create_subscription(cls, real, self._cb(tp, fm), qos))
+        if self.missing_types:
+            self.get_logger().warn('메시지 패키지가 없어 건너뛴 토픽(엔진은 "없음"으로 처리): ' + ', '.join(self.missing_types))
+        self.get_logger().info(f'구독 {len(self.subs)}개, QoS 기본 {base[0]}/{base[1]}/{base[2]}')
+
+        # 발행
+        out_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
+        self.pub_voice = self.create_publisher(String, g('out.voice'), out_qos)
+        self.pub_plain = self.create_publisher(String, g('out.voice_plain'), out_qos)
+        self.pub_status = self.create_publisher(String, g('out.status'), out_qos)
+        self.pub_summary = self.create_publisher(String, g('out.summary'), out_qos)
+        self.sent = {'status': 0, 'voice': 0, 'summary': 0}
+
+        self.mode = g('tick_mode')
+        self.last_wall, self.gap_max = None, 0.0  # 판단(tick) 사이 최대 간격(LLM이 막지 않는지)
+        self.t0 = self.get_clock().now()
+        if self.mode == 'lockstep':
+            rel_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
+            self.create_subscription(Float64MultiArray, '/amr/status_voice/test/step', self._on_step, rel_qos)
+            self.pub_done = self.create_publisher(Float64, '/amr/status_voice/test/done', rel_qos)
+            self.pending = None
+            self.create_timer(0.02, self._try_step)
+        else:
+            self.create_timer(1.0 / float(g('tick_hz')), self._on_timer)
+
+    # ---- 받기 ----
+    def _now(self):
+        return (self.get_clock().now() - self.t0).nanoseconds / 1e9
+
+    def _cb(self, topic, fm):
+        def cb(msg):
+            if topic == '/rosout' and getattr(msg, 'name', '').startswith('amr_status_voice'):
+                return  # 이 노드(와 시험 재생기)가 남긴 로그는 받지 않음
+            self.n_recv += 1
+            try:
+                v = fm(msg)
+            except Exception as e:
+                self.get_logger().warn(f'{topic} 변환 실패, 넘김: {e!r}', throttle_duration_sec=10.0)
+                return
+            if v is convert.SKIP:
+                self.n_skipped += 1
+                if self.mode == 'lockstep':
+                    self._try_step()
+                return
+            if self.mode == 'lockstep':
+                self.buf.append((topic, v))
+                self._try_step()
+            else:
+                self.eng.feed(topic, v, self._now())
+        return cb
+
+    # ---- 판단 ----
+    def _on_timer(self):
+        w = time.monotonic()
+        if self.last_wall is not None:
+            self.gap_max = max(self.gap_max, w - self.last_wall)
+        self.last_wall = w
+        self._tick(self._now())
+
+    def _on_step(self, msg):
+        self.pending = (float(msg.data[0]), int(msg.data[1]), time.monotonic())
+        self._try_step()
+
+    def _try_step(self):
+        if self.pending is None:
+            return
+        t, need, since = self.pending
+        if self.n_recv < need and time.monotonic() - since < 3.0:
+            return
+        if self.n_recv < need:
+            self.get_logger().warn(f't={t}: 받은 메시지 {self.n_recv} < 보낸 {need} (3초 기다린 뒤 진행)')
+        self.pending = None
+        if t < 0:  # 끝 신호
+            self._dump()
+            self.pub_done.publish(Float64(data=t))
+            return
+        buf, self.buf = self.buf, []
+        for tp, v in buf:
+            self.eng.feed(tp, v, t)
+        self._tick(t)
+        self.pub_done.publish(Float64(data=t))
+
+    def _tick(self, now):
+        try:
+            self.eng.tick(now)
+        except Exception as e:
+            self.get_logger().error(f'판단 중 오류(이번 tick 건너뜀): {e!r}', throttle_duration_sec=5.0)
+            return
+        self._publish()
+
+    # ---- 내기 ----
+    def _stamp(self):
+        return self.get_clock().now().nanoseconds
+
+    def _out(self, pub, text, kind, priority, mode, why=None, extra=None):
+        d = {'text': text, 'lang': 'en', 'kind': kind, 'priority': priority,
+             'mode': 'llm' if mode == 'llm' else 'template', 'stamp': self._stamp()}
+        if mode not in ('llm', 'template'):
+            d['why'] = why or mode
+        elif why:
+            d['why'] = why
+        if extra:
+            d.update(extra)
+        pub.publish(String(data=json.dumps(d, ensure_ascii=False)))
+
+    def _publish(self):
+        e = self.eng
+        for s in e.status_log[self.sent['status']:]:
+            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t']})
+        self.sent['status'] = len(e.status_log)
+        for v in e.voice_log[self.sent['voice']:]:
+            self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']})
+            self.pub_plain.publish(String(data=v['text']))
+        self.sent['voice'] = len(e.voice_log)
+        for m in e.summaries[self.sent['summary']:]:
+            self._out(self.pub_summary, m.get('out') or m['tmpl_en'], m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']})
+        self.sent['summary'] = len(e.summaries)
+
+    def _dump(self):
+        p = self.get_parameter('dump_path').value
+        if not p:
+            return
+        e = self.eng
+        if e.status_log:
+            e.status_log[-1].setdefault('shown_s', 0)
+        r = {'id': self.get_parameter('dump_id').value, 'stage': self.get_parameter('dump_stage').value,
+             'status': e.status_log, 'voice': e.voice_log, 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
+             'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
+             'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3)}
+        os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
+        with open(p, 'a', encoding='utf-8') as fo:
+            fo.write(json.dumps(r, ensure_ascii=False, default=str) + '\n')
+        self.get_logger().info(f'기록 저장: {p} (상태 {len(e.status_log)}, 안내 {len(e.voice_log)}, 요약 {len(e.summaries)})')
+
+    def destroy_node(self):
+        self.eng.close()
+        if self.model is not None and hasattr(self.model, 'close'):
+            self.model.close()
+        super().destroy_node()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = StatusVoiceNode()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
