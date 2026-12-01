@@ -69,12 +69,15 @@ mkdir -p ~/amr_status_voice_ws && cd ~/amr_status_voice_ws && colcon build --bas
 ```bash
 source ~/amr_status_voice_ws/install/setup.bash && ros2 launch amr_status_voice status_voice.launch.py
 ```
-LLM을 켤 때(개발 PC). WSL 파이썬에는 transformers가 없어서 Windows 쪽 `.venv`로 LLM 일꾼을 돌린다.
+LLM을 켤 때(개발 PC). WSL 파이썬에는 transformers가 없고 WSL에서 Windows 프로그램 실행 연동도 꺼져 있다. 그래서 Windows 쪽 `.venv`에서 LLM 서버를 먼저 띄우고(Git Bash 또는 PowerShell), 노드가 127.0.0.1:39511로 접속한다(WSL 미러 네트워크라 localhost가 같음).
+```bash
+/c/Users/RND-001/prj/amr_detection/.venv/Scripts/python.exe ros_ws/src/amr_status_voice/amr_status_voice/llm_worker.py --model C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 --listen 127.0.0.1:39511
+```
 ```bash
 ros2 launch amr_status_voice status_voice.launch.py config:=$HOME/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_devpc_llm.yaml
 ```
-- WSL에 transformers를 깔면 `llm.backend: hf_inproc`(노드 안) 또는 `hf_worker`에 `worker_cmd`를 비우고(WSL 파이썬 일꾼) 쓸 수 있다. 이때 `model_path`는 `/mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507`이다.
-- LLM은 콜백을 막지 않는다. 실시간·요약 요청은 일꾼 스레드에서 한 줄로 차례로 돌고, 답이 오면 다음 판단(0.1초) 때 반영한다.
+- WSL에 transformers를 깔면 `llm.backend: hf_inproc`(노드 안)나 `hf_worker`(노드가 띄우는 별도 프로세스, `worker_cmd` 비움)도 쓸 수 있다. 이때 `model_path`는 `/mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507`이다.
+- LLM은 콜백을 막지 않는다. 실시간·요약 요청은 일꾼 스레드에서 차례로 돌고, 답이 오면 다음 판단(0.1초) 때 반영한다. LLM 서버가 없거나 끊기면 틀 문장으로 계속 간다.
 - 출력 확인:
 ```bash
 ros2 topic echo /amr/status/text
@@ -82,18 +85,21 @@ ros2 topic echo /amr/status/text
 
 ### 재생 시험(가상 운행을 실제 메시지로)
 
-다른 장비와 섞이지 않게 도메인을 따로 쓴다.
+- 개발 PC WSL은 Hyper-V 방화벽이 들어오는 통신을 막고 도메인 61 포트(UDP 22650–22859)만 열어 둔다. 그래서 다른 도메인(시험용 79)에서는 같은 WSL 안 프로세스끼리도 ROS 통신이 안 된다.
+- 도메인 61은 IPC·젯슨과 이어져 있어 시험에 쓰지 않는다. 그래서 노드와 재생기를 한 프로세스(같은 DDS 참여자)에 넣는 `replay_check`로 시험한다. 메시지 타입·QoS·변환·구독·발행은 실제와 같다.
 ```bash
-export ROS_DOMAIN_ID=79 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/replay_check.sh <결과 폴더> R1 A
 ```
+- 단계는 A, B, C, E, F, A_stream, A_latched다. LLM은 `--param llm.backend=llm_server`로 켜고, `--param llm.sync=true`면 오프라인처럼 LLM을 기다린다. 실제 시간으로 돌릴 때는 `--mode realtime --until 200`을 붙인다.
+- 노드 기록과 오프라인 v6 결과(`experiments/voice_status/v6/run6.py`)를 비교한다. 시험 결과는 `experiments/voice_status/RESULT_20261201_v7_ros.md`에 있다.
 ```bash
-ros2 run amr_status_voice status_voice_node --ros-args -p tick_mode:=lockstep -p dump_path:=/tmp/sv/runs.jsonl -p dump_id:=R1 -p dump_stage:=A
+python tools/compare_offline.py <노드 runs.jsonl> <오프라인 runs.jsonl>
 ```
+- 노드와 재생기를 다른 프로세스로 돌릴 수 있는 곳(방화벽이 열린 장비)에서는 아래처럼 띄운다. 노드에는 `-p tick_mode:=lockstep`을 준다.
 ```bash
-ros2 run amr_status_voice replay --exp /mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/experiments/voice_status --run R1 --stage A
+ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --stage A
 ```
-- 저장된 기록은 `experiments/voice_status/v6/compare6.py`로 오프라인 v6 결과와 비교한다(시험 결과는 `experiments/voice_status/RESULT_20261201_v7_ros.md`).
-- `test/test_convert_roundtrip.py`: 가상 운행 65개의 모든 토픽 값이 실제 메시지를 거쳐도 같은지 확인한다.
+- `test/test_convert_roundtrip.py`: 가상 운행 65개의 모든 토픽 값(+ 운행에 없는 토픽은 예시 값)이 실제 메시지를 거쳐도 같은지 확인한다.
 - `test/test_engine_copy.py`: `engine_v6/`가 experiments v6과 같은지 확인한다. 엔진을 고칠 때는 experiments 쪽을 고친 뒤 `python tools/sync_engine.py`로 복사한다.
 
 ## LLM 백엔드
@@ -102,7 +108,8 @@ ros2 run amr_status_voice replay --exp /mnt/c/Users/RND-001/prj/amr_detection/.c
 |---|---|
 | none | 틀 문장만 |
 | hf_inproc | 노드 안 transformers(v6 시험 코드 그대로). 노드 파이썬에 torch·transformers 필요 |
-| hf_worker | 별도 프로세스 일꾼(`llm_worker.py`, 줄 단위 JSON). 개발 PC는 Windows .venv 파이썬 |
+| hf_worker | 노드가 띄우는 별도 프로세스 일꾼(`llm_worker.py`, 줄 단위 JSON). 노드 쪽 파이썬에 transformers 필요 |
+| llm_server | 이미 떠 있는 일꾼 서버(`llm_worker.py --listen`)에 TCP로 접속. 개발 PC 기본, 다른 장비(젯슨)에 LLM을 둘 때도 같은 방식 |
 | jetson_edge_llm | 자리만. 아직 연결하지 않아 틀 문장만 낸다 |
 | openvino | 자리만(TOP800B). 아직 연결하지 않아 틀 문장만 낸다 |
 

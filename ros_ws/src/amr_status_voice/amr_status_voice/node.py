@@ -16,6 +16,7 @@ import os
 import time
 
 import rclpy
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import Float64, Float64MultiArray, String
@@ -47,6 +48,7 @@ class StatusVoiceNode(Node):
         P('llm.backend', 'none')
         P('llm.model_path', '')
         P('llm.worker_cmd', '')
+        P('llm.server', '127.0.0.1:39511')  # backend llm_server
         P('llm.sync', False)  # 시험용: 오프라인처럼 LLM을 기다림
         P('change_only.mode', 'latched')
         P('change_only.max_age_s', 60.0)
@@ -73,7 +75,8 @@ class StatusVoiceNode(Node):
         core.set_change_only(g('change_only.mode'), g('change_only.max_age_s'), g('change_only.keys'))
         self.model = None
         try:
-            self.model = llm_backends.make(g('llm.backend'), g('llm.model_path'), g('llm.worker_cmd'), self.get_logger().info)
+            self.model = llm_backends.make(g('llm.backend'), g('llm.model_path'), g('llm.worker_cmd'), self.get_logger().info,
+                                           g('llm.server'))
         except Exception as e:
             self.get_logger().error(f'LLM 백엔드를 못 만들었습니다. 틀 문장만 냅니다: {e!r}')
         self.eng = core.LiveEngine(self.cfg, self.model, lift_present=g('lift_present'), sync_llm=g('llm.sync'),
@@ -116,7 +119,11 @@ class StatusVoiceNode(Node):
 
         self.mode = g('tick_mode')
         self.last_wall, self.gap_max = None, 0.0  # 판단(tick) 사이 최대 간격(LLM이 막지 않는지)
-        self.t0 = self.get_clock().now()
+        # 엔진 시각: 단조 시계(시스템 시각이 NTP·WSL 보정으로 튀어도 '몇 초 전'·끊김 판단이 흔들리지 않게).
+        # use_sim_time이면 ROS 시계(/clock)를 쓴다.
+        self.sim = bool(self.get_parameter('use_sim_time').value)
+        self.steady = Clock(clock_type=ClockType.STEADY_TIME)
+        self.t0 = (self.get_clock() if self.sim else self.steady).now()
         if self.mode == 'lockstep':
             rel_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
             self.create_subscription(Float64MultiArray, '/amr/status_voice/test/step', self._on_step, rel_qos)
@@ -124,11 +131,11 @@ class StatusVoiceNode(Node):
             self.pending = None
             self.create_timer(0.02, self._try_step)
         else:
-            self.create_timer(1.0 / float(g('tick_hz')), self._on_timer)
+            self.create_timer(1.0 / float(g('tick_hz')), self._on_timer, clock=None if self.sim else self.steady)
 
     # ---- 받기 ----
     def _now(self):
-        return (self.get_clock().now() - self.t0).nanoseconds / 1e9
+        return ((self.get_clock() if self.sim else self.steady).now() - self.t0).nanoseconds / 1e9
 
     def _cb(self, topic, fm):
         def cb(msg):

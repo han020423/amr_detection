@@ -1,4 +1,4 @@
-# 개발 PC(WSL) LLM 설정 예: Windows 쪽 .venv(torch·transformers 있음)에서 일꾼을 돌리고 노드는 WSL. 나머지는 status_voice.yaml과 같음.
+# 개발 PC(WSL) LLM 설정 예: Windows 쪽 .venv(torch·transformers 있음)에서 llm_worker.py --listen 127.0.0.1:39511 서버를 먼저 띄우고 노드(WSL)가 접속. 나머지는 status_voice.yaml과 같음.
 amr_status_voice:
   ros__parameters:
     lift_present: false
@@ -8,9 +8,10 @@ amr_status_voice:
     engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
 
     llm:
-      backend: hf_worker         # 개발 PC: Windows .venv 파이썬으로 일꾼(WSL에 transformers 없을 때)
-      model_path: "C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507"
-      worker_cmd: "/mnt/c/Users/RND-001/prj/amr_detection/.venv/Scripts/python.exe C:/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/ros_ws/src/amr_status_voice/amr_status_voice/llm_worker.py"
+      backend: llm_server        # 개발 PC: Windows 쪽 LLM 서버에 접속(README)
+      model_path: ""             # llm_server는 서버 쪽에서 모델을 정함
+      worker_cmd: ""
+      server: 127.0.0.1:39511
       sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
 
     change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)

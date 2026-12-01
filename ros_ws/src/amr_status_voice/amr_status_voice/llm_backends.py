@@ -5,12 +5,14 @@
 | none | LLM 없이 틀 문장만 |
 | hf_inproc | 노드 프로세스 안에서 transformers(v6 시험과 같은 코드 v2/llm.py HFText). 노드 파이썬에 torch·transformers 필요 |
 | hf_worker | 별도 프로세스(llm_worker.py)에서 transformers. 노드와 줄 단위 JSON으로 주고받음. 일꾼 명령을 설정으로 바꿈 |
+| llm_server | 이미 떠 있는 일꾼 서버(llm_worker.py --listen)에 TCP로 접속. 개발 PC는 Windows .venv에서 띄움, 나중에 다른 장비(젯슨)도 같은 방식 |
 | jetson_edge_llm | 자리만(젯슨 Edge-LLM). 아직 연결 안 함 → 틀 문장으로 |
 | openvino | 자리만(TOP800B OpenVINO). 아직 연결 안 함 → 틀 문장으로 |
 """
 import json
 import os
 import shlex
+import socket
 import subprocess
 import sys
 import threading
@@ -67,7 +69,56 @@ class WorkerLLM:
             self.p.kill()
 
 
-def make(backend, model_path='', worker_cmd='', log=print):
+class ServerLLM:
+    """llm_worker.py --listen 서버에 접속. 끊기면 다음 요청 때 다시 접속한다."""
+
+    def __init__(self, address, log=print, timeout_s=60.0):
+        self.address, self.log, self.timeout_s = address, log, timeout_s
+        self.lock = threading.Lock()
+        self.sock = None
+        self._connect()
+
+    def _connect(self):
+        host, port = self.address.rsplit(':', 1)
+        self.sock = socket.create_connection((host, int(port)), timeout=10.0)
+        self.sock.settimeout(self.timeout_s)
+        self.fi = self.sock.makefile('r', encoding='utf-8')
+        self.fo = self.sock.makefile('w', encoding='utf-8')
+        hello = json.loads(self.fi.readline() or 'null')
+        if not hello or not hello.get('ready'):
+            raise RuntimeError(f'LLM 서버 응답 이상: {hello}')
+        self.name = hello.get('name', 'server')
+
+    def chat(self, system, user, max_tokens=160, shots=()):
+        with self.lock:
+            try:
+                if self.sock is None:
+                    self._connect()
+                self.fo.write(json.dumps({'system': system, 'user': user, 'max_tokens': max_tokens, 'shots': list(shots)}) + '\n')
+                self.fo.flush()
+                line = self.fi.readline()
+            except OSError:
+                self.sock = None
+                raise
+        if not line:
+            self.sock = None
+            raise RuntimeError('LLM 서버 연결 끊김')
+        r = json.loads(line)
+        if 'error' in r:
+            raise RuntimeError(r['error'])
+        return r['text'], r['info']
+
+    def memory_mb(self):
+        return None
+
+    def close(self):
+        try:
+            self.sock.close()
+        except Exception:
+            pass
+
+
+def make(backend, model_path='', worker_cmd='', log=print, server=''):
     """설정으로 백엔드를 만든다. 못 만들면 None(틀 문장만)과 이유를 남긴다."""
     if backend in ('none', '', None):
         return None
@@ -80,6 +131,8 @@ def make(backend, model_path='', worker_cmd='', log=print):
     if backend == 'hf_worker':
         cmd = worker_cmd or f'{sys.executable} {os.path.join(os.path.dirname(__file__), "llm_worker.py")}'
         return WorkerLLM(cmd, model_path, log)
+    if backend == 'llm_server':
+        return ServerLLM(server or '127.0.0.1:39511', log)
     if backend in ('jetson_edge_llm', 'openvino'):
         log(f'LLM 백엔드 {backend}는 아직 연결하지 않았습니다. 틀 문장만 냅니다.')
         return None

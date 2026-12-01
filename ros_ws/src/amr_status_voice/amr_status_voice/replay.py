@@ -109,11 +109,10 @@ class Replayer(Node):
                 self._wait_done(ex, t)
             else:
                 until = w0 + (i + 1) * 0.1 / a.speed
-                while True:
-                    left = until - time.monotonic()
-                    if left <= 0:
-                        break
-                    ex.spin_once(timeout_sec=left)
+                # 대기 시간을 매번 바꿔 spin_once를 부르면 rclpy가 대기 집합을 매번 새로 만들어 한 번에 콜백 하나만 처리한다(밀림).
+                # 같은 값(5ms)으로 불러 준비된 콜백을 차례로 처리하게 한다.
+                while time.monotonic() < until:
+                    ex.spin_once(timeout_sec=0.005)
             if i % 3000 == 0:
                 self.get_logger().info(f'{a.run}/{a.stage} t={t:.0f}s 보낸 메시지 {sent}')
         if a.mode == 'lockstep':
@@ -161,6 +160,13 @@ def check_main():
         params.append(Parameter(k, value=v))
     node = StatusVoiceNode(parameter_overrides=params)
     rp = Replayer(a)
+    # 노드가 낸 토픽을 실제로 받아 세고 처음 몇 개를 남김(출력 형식 확인)
+    from std_msgs.msg import String
+    heard = {}
+    for name in ('out.voice', 'out.voice_plain', 'out.status', 'out.summary'):
+        tp = node.get_parameter(name).value
+        heard[tp] = []
+        rp.create_subscription(String, tp, lambda m, tp=tp: heard[tp].append(m.data), 100)
     ex = SingleThreadedExecutor()
     ex.add_node(node)
     ex.add_node(rp)
@@ -174,7 +180,9 @@ def check_main():
         while time.monotonic() < t_end:
             ex.spin_once(timeout_sec=0.1)
         node._dump()
-    node.get_logger().info(f'받은 메시지 {node.n_recv}(넘김 {node.n_skipped}), {time.monotonic() - t0:.0f}초')
+    for tp, xs in heard.items():
+        node.get_logger().info(f'출력 {tp}: {len(xs)}개' + (f', 처음: {xs[0][:200]}' if xs else ''))
+    node.get_logger().info(f'받은 메시지 {node.n_recv}(넘김 {node.n_skipped}), {time.monotonic() - t0:.0f}초, 판단 간격 최대 {node.gap_max:.3f}초')
     node.destroy_node()
     rp.destroy_node()
     rclpy.shutdown()

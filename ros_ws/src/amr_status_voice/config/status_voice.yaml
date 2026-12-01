@@ -8,9 +8,10 @@ amr_status_voice:
     engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
 
     llm:
-      backend: none              # none | hf_inproc | hf_worker | jetson_edge_llm(자리만) | openvino(자리만)
+      backend: none              # none | hf_inproc | hf_worker | llm_server | jetson_edge_llm(자리만) | openvino(자리만)
       model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
       worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
+      server: 127.0.0.1:39511    # llm_server 주소(llm_worker.py --listen)
       sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
 
     change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
