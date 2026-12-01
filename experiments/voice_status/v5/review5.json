@@ -1,0 +1,994 @@
+{
+ "The robot is stopped due to an obstacle ahead, a person detected at 0.9 m, with 11 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It stopped 15 s ago due to an obstacle ahead, which was cleared, and it resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 m left to the final goal. It stopped 17 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 1 s since stop, 10 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 19 m left to the final goal. It stopped 8 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has started planning a path. Drive request was accepted and sensors are awake.": [
+  "ok",
+  ""
+ ],
+ "The robot has started moving after a drive request was accepted 3 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving after a drive request was accepted 15 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, cause is a person 0.9 m away.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 6 s, and is now driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after sensors went asleep 15 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot has started planning a path. A drive request was accepted and sensors have awakened.": [
+  "ok",
+  ""
+ ],
+ "The robot was moving, stopped due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.6 m away, duration 1 s.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 8 s, and is now driving with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived. It stopped 27 s ago due to an obstacle ahead, cleared the path after 8 s, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived with no route set. It started moving 22 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after having started moving 24 seconds ago, and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead 0.7 m, type kiosk, not cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, which is a kiosk, for 30 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, sensors are asleep after arrival, and no route is active.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m away, duration 1 s.": [
+  "ok",
+  ""
+ ],
+ "The robot was moving, stopped 5 s ago due to an obstacle ahead, then resumed after clearing the path.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived. It stopped 28 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after moving 28 seconds ago and sensors are now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot has started planning a path. A drive request was accepted 0 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, duration 1 s.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 7 s ago by an obstacle ahead, cleared the path, and has resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, a person is 0.9 m in front, and has not been cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived. It stopped 15 s ago due to an obstacle ahead, cleared the path after 4 s, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with battery at 39% and sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot has not driven any distance in 6 min 16 s, with one stop for a person that cleared after 6 s; the battery went from 45% to 44%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 12 min 59 s, with three stops for persons that cleared after 6 s, 4 s, and 8 s respectively; the battery went from 45% to 43%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 19 min 53 s, with four stops for obstacles: a person cleared after 6 s, a person after 4 s, a person after 8 s, and a kiosk after 44 s; the battery dropped from 45% to 41%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 25 min 48 s, with five stops for obstacles including persons and a kiosk, each cleared after 6 s, 4 s, 8 s, 44 s, and 5 s respectively; the battery dropped from 45% to 40%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot is moving, please stay clear if it stops.": [
+  "unclear",
+  "어색한 지시"
+ ],
+ "The robot is planning a path; the lift was raised 8 seconds ago and is now resting up.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving after a lift raise and sensor awakening, with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, lift is raised, and movement started 12 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared the path, and is now driving again.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived with the lift raised and resting.": [
+  "ok",
+  ""
+ ],
+ "The robot is in lift lowering mode with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived and the lift is now lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, the lift is lowered, and sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, with the lift lowered and sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot has started moving after a drive request was accepted and sensors woke up.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, started 12 s ago after a drive request was accepted 15 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 7 s, and is now driving with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived with the lift lowered and resting.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.6 m in front, duration 1 s so far.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared the person, and is now driving again.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped due to an obstacle ahead, cleared the path, and is now lowering the lift.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path after motor warnings 1 occurred 29 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with sensors asleep after arrival and the lift lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with sensors asleep after arrival; lift is lowered and resting.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with motor warnings present.": [
+  "ok",
+  ""
+ ],
+ "The robot has not driven any distance in 6 min 25 s, with one stop for a person that cleared after 5 s; the battery went from 81% to 80%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 12 min 10 s, with two stops for persons that cleared after 5 s and 7 s respectively; the battery went from 81% to 79%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 19 min 41 s, with four stops for persons, each cleared within 5 to 7 seconds; the battery dropped from 81% to 78%.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has stopped with cause unknown, 60 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m left to the final goal and started after an unknown stop 3 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 50 m left to the final goal. It stopped 13 s ago with cause unknown and resumed after 3 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped at the final goal with an unknown cause and has not been cleared yet.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot was stopped 3 s ago with cause unknown, then started again after clearing.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 24 seconds ago due to an obstacle ahead, cleared the path, and resumed after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17 m left to the final goal. It stopped 26 s ago due to an obstacle ahead, cleared the path, and resumed after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal. It stopped 28 s ago due to an obstacle ahead, cleared the path, and resumed after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 3 seconds since stop, 9 m left to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped with an unknown cause and has not cleared the obstruction yet.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot is driving with 60 m left to the final goal. It stopped 3 s ago with cause unknown, then started again.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped due to an obstacle ahead, 0.7 m away, which is a registered kiosk. The route has no remaining waypoints.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination received 4 s ago and stopped 4 s ago with cause unknown, then started again.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is person at 0.9 m, route has 11 m left to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped with cause unknown and has not cleared the obstacle yet.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot is driving with a new destination received 3 s ago, stopped for cause unknown, then resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped with cause unknown after arriving at the final goal.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot is idle at the final goal with a battery level of 39%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with a battery level of 38%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with a battery level of 37%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 8 s, passing 1 of 1 waypoints, with two stops: one for a person cleared after 6 s and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot completed a 40 m leg in 1 min 35 s, passing 1 of 1 waypoints, with three stops: one for a person cleared after 4 s, one for a person cleared after 8 s, and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot completed a 60 m leg in 2 min 46 s, passing 1 of 1 waypoints, with two stops: one for a kiosk cleared after 44 s and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot drove 20 m in 47 s with two stops: one for a person cleared after 5 s and one with unknown cause not yet cleared; the battery remained at 41%.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot completed a 20 m leg in 54 s with three stops: one for a person cleared after 7 s, one for a person cleared after 4 s, and one with unknown cause not yet cleared; the battery remained at 40%.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot is idle with the lift lowered and no route active.": [
+  "ok",
+  ""
+ ],
+ "The robot is raising the lift, with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped with cause unknown, 60 m left to the final goal, lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left, about 60 m to go, and started after an unknown stop.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left, about 50 m to the final goal. It stopped 13 s ago with cause unknown, started again after 3 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped with cause unknown, 2 seconds since stop, lift is lowering.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot has stopped at the final goal with an unknown cause, and the lift is lowered.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot is driving with one waypoint left, resumed after an unknown stop.": [
+  "ok",
+  ""
+ ],
+ "The robot has stopped at the final goal with an unknown cause, and it has not been cleared yet.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot has stopped with cause unknown, having been at this spot twice in the last 10 min.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 50 m left to the final goal. It stopped 13 s ago with cause unknown, started again after 3 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 4 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal and stopped with an unknown cause. Lift is currently lowering.": [
+  "wrong_rule",
+  "주행 단계가 없어 도착 뒤 대기·리프트 내림을 \"원인 모를 정지, 안 풀림\"으로 표시(규칙이 만든 정지 사건)"
+ ],
+ "The robot was stopped for cause unknown, cleared after 3 s, and is now driving with 40 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with a new destination received 13 s ago and stopped for an unknown cause, restarted after 3 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal. It started moving 27 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 14 m left to the final goal. It stopped 17 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 13 m left to the final goal. It stopped 19 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 12 m left to the final goal. It stopped 21 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal. It stopped 23 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal. It stopped 25 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 9 m left to the final goal. It stopped 27 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 29 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It started moving 26 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It started moving 27 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 m left to the final goal. It started moving 29 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 4 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 3 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 2 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 1 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with 3 motor warnings.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 7 s, passing 1 of 1 waypoints, with two stops: one for a person cleared after 5 s and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot completed a 40 m leg in 1 min 29 s, passing 1 of 1 waypoints, with two stops: one for a person cleared after 7 s and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot completed a 60 m leg in 2 min 13 s, passing 1 of 1 waypoints, with three stops: one for a person cleared after 4 s, one for a person cleared after 6 s, and one with unknown cause not yet cleared.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot has driven 40 m in 1 min 27 s with two stops: one for a person cleared after 5 s and one with unknown cause not yet cleared; the battery remained at 78%.": [
+  "wrong_rule",
+  "주행 단계가 없어 규칙이 도착해서 멈춘 것을 \"원인 모를 정지\"로 셈. 요약에 그대로 들어감"
+ ],
+ "The robot is moving forward, please stay clear if needed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 50 m left to the final goal, having started moving 10 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 50 m left to the final goal, having started moving 12 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, the person is 0.9 m away, and has not been cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 20 s ago due to an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal after passing the last waypoint.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal after passing the last waypoint.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal after passing the last waypoint.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 0 of 1 waypoints left and about 3 m to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 0 of 1 waypoints left and about 2 m to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 0 of 1 waypoints left and about 1 m left to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, with no waypoints remaining and zero meters left to travel. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal. It stopped 4 s ago due to an obstacle ahead, which was cleared, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 20 m to the final goal. It stopped 10 s ago due to an obstacle ahead, which was cleared after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 20 m left to the final goal and has passed the last waypoint. It stopped 19 s ago due to an obstacle ahead, which was cleared after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. It stopped 21 s ago due to an obstacle ahead, cleared the path, and resumed after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. It stopped 23 s ago due to an obstacle ahead, cleared the path, and resumed after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17 m left to the final goal. It stopped 25 s ago due to an obstacle ahead, cleared the path, and resumed after 4 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal. It stopped 28 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal. It stopped 30 seconds ago due to an obstacle ahead, which was cleared after 4 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.6 m away, 2 seconds since stop.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 9 m left to the final goal, having stopped and cleared an obstacle 8 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, which was cleared, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped due to an obstacle ahead, 0.7 m away, which is a registered kiosk. No further waypoints remain.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal, having started moving 2 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 18 m left to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 17 m left to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal, having started moving 7 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 14 m left to the final goal. Battery level is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path to the final goal with about 20 m left. A drive request and new destination were received 0 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal with 13 m left on the path. Movement started 15 seconds ago after a drive request was accepted.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, stopped for 2 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal after stopping due to an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal. It stopped 7 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 9 m left to the final goal. It stopped 9 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, having arrived 5 s ago and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal, having arrived 20 seconds ago and sensors are now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal with 13 m left on the path. Movement started 13 s ago after a drive request was accepted.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, not cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 7 s ago by an obstacle ahead, cleared the path, and is now moving again with 10 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 8 m left to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 7 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m in front, not cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal. It stopped 20 seconds ago due to an obstacle ahead, which was cleared after 4 seconds, and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal. Sensors went asleep after arrival 10 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 8 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 6 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 40 m leg in 1 min 35 s, passing 1 of 1 waypoints, with two stops for persons that cleared after 4 s and 8 s respectively.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 46 s, passing 1 of 1 waypoints, with a stop for a kiosk that cleared after 44 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot drove 20 m in 47 s, stopped 28 s ago to clear an obstacle ahead of a person, and cleared it after 5 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot drove 20 m in 54 s with two stops for persons, cleared after 7 s and 4 s respectively, and had no replans or faults.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at its destination, please feel free to move around.": [
+  "unclear",
+  "어색한 지시"
+ ],
+ "The robot has arrived at its destination, please proceed with caution.": [
+  "ok",
+  ""
+ ],
+ "The robot is raising the lift with no route or location set.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with 1 of 1 waypoints left and about 60 m to the final goal. The lift was raised 8 seconds ago and sensors have just awakened.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 40 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal and has passed the last waypoint. It stopped 20 seconds ago due to an obstacle ahead, which was cleared.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 9 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving and has about 2 m left to the final goal, with the lift raised and resting up.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving and has about 1 m left to the final goal, with the lift raised and resting up.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal and is lowering its lift.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal with 0 of 1 waypoints left and 0 m left to travel. The lift is now lowered and the robot is resting.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with no waypoints left and 0 m left to travel. The lift is lowered and sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 30 m left to the final goal, following the path, after a drive request and new destination were accepted 13 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving to the final goal with 30 m left to travel, following the path, after a drive request and new destination were accepted 15 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m in front, 30 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 20 m to the final goal. It stopped 9 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 19 m left to the final goal. It stopped 21 s ago due to an obstacle ahead, cleared the path, and resumed after 7 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal and has passed the last waypoint. It stopped 28 s ago due to an obstacle ahead, which was cleared after 7 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 3 m left to the final goal and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving and has about 2 m left to the final goal, with the lift lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving and has about 1 m left to the final goal, with the lift lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is planning a path with one waypoint left and about 60 m to the final goal. The lift was raised 9 seconds ago and sensors woke up 1 second ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 4 s ago due to an obstacle ahead, which was cleared, and has resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 10 s ago due to an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving toward the final goal, about 30 m left, after a drive request and new destination were received 15 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 20 m left to the final goal, lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 14 m left to the final goal. It stopped 17 s ago due to an obstacle ahead, cleared the path, and resumed driving.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 13 m left to the final goal. It stopped 19 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 9 m left to the final goal. It stopped 26 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 8 m left to the final goal. It stopped 28 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It started moving 25 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 5 m left to the final goal. It started moving 29 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 4 m left to the final goal, lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 2 m left to the final goal, lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 1 m left to the final goal, lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with sensors asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot has completed a 60 m leg in 2 min 7 s, passing 1 of 1 waypoints, with one stop for a person that cleared after 5 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot has completed a 40 m leg in 1 min 29 s, passing 1 of 1 waypoints, with a stop for a person that cleared after 7 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot completed a 60 m leg in 2 min 13 s, passing 1 of 1 waypoints, with two stops for persons that cleared after 4 s and 6 s respectively.": [
+  "ok",
+  ""
+ ],
+ "The robot drove 40 m in 1 min 27 s, stopped 46 s ago to clear an obstacle ahead of a person, and cleared it after 5 s; no replans or faults occurred.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with unknown localization and unknown battery.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 6 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m away, event occurred 1 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 4 s ago by an obstacle ahead, cleared the path, and has resumed driving. Localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.6 m away, localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 8 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, 0.7 m away, type kiosk, localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 5 s ago by an obstacle ahead, cleared the path, and has resumed driving. Localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 7 s ago by an obstacle ahead, cleared, and resumed movement. Localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead, a person is 0.9 m in front, and it has not been cleared yet.": [
+  "ok",
+  ""
+ ],
+ "The robot has not driven any distance in 6 min 16 s, with one stop for a person that cleared after 6 s; no replans or faults.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 12 min 59 s, with three stops for persons, each cleared after 6 s, 4 s, and 8 s respectively; no replans or faults now.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 19 min 53 s and has made four stops for obstacles: a person cleared after 6 s, a person cleared after 4 s, a person cleared after 8 s, and a kiosk cleared after 44 s.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 25 min 48 s and has made 5 stops for obstacles, including a person and a kiosk, all cleared without replans or faults.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has started moving, please stay clear.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving with unknown localization and unknown battery.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 5 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 7 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared the path, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with localization unknown and battery unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with unknown localization, battery, and lift status. Three motor warnings occurred 0 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot has not driven any distance in 6 min 25 s, with one stop for a person that cleared after 5 s; no replans or faults.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 12 min 10 s, with two stops for persons that cleared after 5 s and 7 s respectively; no replans or faults now.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot has not driven any distance in 19 min 41 s and has made four stops for persons, each cleared within 4 to 7 seconds; no replans or faults are present.": [
+  "wrong_rule",
+  "위치 토픽이 없어 규칙이 달린 거리를 0 m로 넣었고, 도착을 못 잡아 구간이 안 끝남. LLM은 그 사실을 옮김"
+ ],
+ "The robot's drive state and localization are unknown, with an obstacle detected 0.9 m ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot's drive state and localization are unknown, with an obstacle detected 0.6 m ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot's drive state and localization are unknown, with an obstacle 0.7 m ahead identified as a kiosk.": [
+  "ok",
+  ""
+ ],
+ "The robot's drive state and localization are unknown with 3 motor warnings.": [
+  "ok",
+  ""
+ ]
+}
