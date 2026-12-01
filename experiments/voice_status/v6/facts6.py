@@ -272,7 +272,8 @@ class FactBuilder:
             else:
                 reason = 'unknown'
             if drive_src == 'stop_signal' and not flag and self.prev and self.prev['drive'] == 'stopped':
-                reason = self.prev['reason']  # v6: 신호가 꺼지고 1초 기다리는 동안은 앞 이유 유지
+                reason = self.prev['reason']  # v6: 신호가 꺼지고 1초 기다리는 동안은 앞 이유·물체 유지
+                ob = ob or self.prev['obstacle']  # (라이다가 먼저 비면 '다른 물체로 정지'로 보여 정지 안내가 다시 나가고 출발 안내가 밀림)
         self.stop_since = (now if self.drive != 'stopped' or self.stop_since is None else self.stop_since) if drive == 'stopped' else None
         # 경로(위에서 계산)
         p = None
