@@ -1,0 +1,702 @@
+{
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 5 s ago due to an obstacle ahead, cleared the path after 4 s, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped for an obstacle ahead with a person 0.9 m away, 30 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 15 m left to the final goal and has passed the last waypoint. It stopped 30 seconds ago due to an obstacle ahead, which was cleared after 7 seconds.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal after stopping for an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 17 m left to the final goal. It stopped 11 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 6 m left to the final goal. It stopped 13 s ago due to an obstacle ahead, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 16 m left to the final goal. It stopped 12 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 15 m left to the final goal. It stopped 14 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 14 m left to the final goal. It stopped 16 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with about 13 m left to the final goal. It stopped 18 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 12 m left to the final goal. It stopped 20 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 11 m left to the final goal. It stopped 22 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 10 m left to the final goal. It stopped 24 s ago due to an obstacle ahead, cleared the path, and resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It started moving 25 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle due to a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 60 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 50 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 50 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with one waypoint left and a drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected 0.9 m away; drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with one waypoint left, 40 m to go, but has a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. It passed the final waypoint and had a previous stop due to an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 0 of 1 waypoints left, and about 20 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 19 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 18 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 17 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 16 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle, has reached the final goal, and has a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal with no waypoints left. Drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 1 of 1 waypoints left, and about 40 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 30 m to final goal, stopped 4 s ago due to obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. It passed the final waypoint and was previously stopped by an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 13 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 12 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with drive phase signal lost, 11 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 0 of 1 waypoints left, and about 10 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped at an obstacle ahead with a person detected, drive phase signal lost, and 9 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 9 m to final goal, 0 waypoints left.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 8 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal with drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 60 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 50 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost, 0 of 1 waypoints left, and about 30 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped due to an obstacle ahead with a kiosk detected 0.7 m away; drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped for an obstacle ahead, with a kiosk 0.7 m in front, and a drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault and 0 of 1 waypoints left.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status shows 18 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status shows 17 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 16 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status is active, 15 m left to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 14 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 13 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status is active, 12 m to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped due to an obstacle ahead with a person detected 0.9 m away; drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, route status updated 21 s ago.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle, arrived at the final goal, and has a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal, having arrived 5 seconds ago and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status shows 11 m left to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault and was stopped 7 s ago due to an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped for an obstacle ahead with a person detected at 0.9 m, drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal. The cause is a drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal, having stopped 20 seconds ago due to an obstacle ahead, which was cleared after 4 seconds, and sensors are now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with drive phase signal lost. Route status confirmed after arrival.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle with no movement, battery at 39%, and a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is moving, please stay clear if it approaches you.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle with a drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is in lift operation with a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 1 of 1 waypoints left, about 40 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with one waypoint left, 40 m to go, and a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with one waypoint left, 30 m to go, and a drive phase signal lost fault.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot has arrived at the final goal and is lowering the lift. Fault: drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal with no waypoints left. A drive phase signal loss occurred 10 seconds ago.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle with no waypoints left and no movement planned. Fault: drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 20 m to the final goal. A drive phase signal loss occurred after stopping due to an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with the drive phase signal lost; it passed the final waypoint and had a previous stop due to an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with the drive phase signal lost, 13 m to the final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with the drive phase signal lost, 0 of 1 waypoints completed.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle at the final goal with no waypoints left. A drive phase signal loss occurred 3 s ago.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is at the final goal with no waypoints left and drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with the drive phase signal lost, having passed the final waypoint.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with the drive phase signal lost; it had stopped 28 s ago due to an obstacle ahead and resumed after clearing it.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is stopped for an obstacle ahead with a drive phase signal lost, 0 of 1 waypoints left, 10 m to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, 10 m to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. The robot stopped 8 s ago due to an obstacle ahead and resumed after clearing the path.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle with no waypoints left and drive phase signal lost.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status is active, 40 m left to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status is active, 30 m left to final goal.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault. Route status was last updated 27 s ago.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is driving with a drive phase signal lost fault, and was previously stopped by an obstacle ahead.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is idle with the route complete and drive phase signal lost, showing 3 motor warnings.": [
+  "wrong_rule",
+  "설정 탓: 바뀔 때만 오는 route_status를 stream(3초)으로 봐서 '주행 단계 신호 끊김'이 사실 글에 들어감. LLM은 그대로 옮김"
+ ],
+ "The robot is moving, please stay clear if needed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the destination with no faults.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving at the destination, sensors are now asleep until the next command.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving; sensors are asleep until the next command.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived after stopping for an obstacle ahead, which was cleared after 8 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the destination. It started moving 22 seconds ago and completed the route 3 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving and sensors are now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving at the destination; sensors are asleep until the next command.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived after stopping for an obstacle ahead, which was cleared after 5 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the destination. It started moving 25 seconds ago and completed the route 2 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived after stopping due to an obstacle ahead, which was cleared and the robot resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving, with sensors now asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 2 min 8 s with one stop for a person that cleared after 6 s; the battery remained at 45%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 1 min 35 s with two stops for persons, each cleared after 4 s and 8 s respectively; the battery remained at 44%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 2 min 46 s with one stop for a kiosk that cleared after 44 s; the battery went from 43% to 42%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 47 s with one stop for a person that cleared after 5 s; the battery remained at 41%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 54 s with two stops for persons, cleared after 7 s and 4 s respectively; the battery remained at 40%.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived, please proceed safely.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived, please stay clear of the area.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at its destination and is now lowering a lift with no route set.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the destination and the lift is now lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving and has its lift lowered. Sensors are now asleep until the next command.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving at the destination, with sensors now asleep.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle after arriving, with sensors asleep until the next command.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived after stopping for an obstacle ahead, which was cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at its destination, previously stopped due to an obstacle ahead and cleared after 6 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at its destination and is now lowering the lift. The lift was lowering 2 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 2 min 7 s with one stop for a person that cleared after 5 s; the battery remained at 81%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 1 min 29 s with one stop for a person that cleared after 7 s; the battery remained at 80%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 2 min 13 s with two stops for persons, each cleared after 4 s and 6 s respectively; the battery remained at 79%.": [
+  "ok",
+  ""
+ ],
+ "The robot completed the leg in 1 min 27 s with one stop for a person that cleared after 5 s; the battery remained at 78%.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, waiting for a drive request, with 60 m left to the final goal.": [
+  "wrong",
+  "LLM 탓: 사실 글은 '대기 + 0초 전 주행 요청 받음'인데 '주행 요청을 기다린다'고 풀어 씀(실제로는 요청 받고 출발 전). v6 출발 전 '대기' 규칙과 겹친 말"
+ ],
+ "The robot is stopped for an obstacle ahead, cause is a person 0.9 m away, 1 of 1 waypoints left, about 30 m to final goal.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 1 of 1 waypoints left and about 30 m to the final goal. It stopped 4 s ago due to an obstacle ahead, cleared the path, and resumed movement.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal after stopping for an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, waiting for a drive request, with a new destination received and about 20 m left to the final goal.": [
+  "wrong",
+  "LLM 탓: 위와 같음(요청·새 목적지를 받았는데 '요청을 기다린다')"
+ ],
+ "The robot has started moving towards the final goal after a new destination was received.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal after stopping to clear an obstacle ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, has 1 of 1 waypoints left, and is about 60 m from the final goal. The lift was raised 8 seconds ago and the drive request was accepted 0 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 60 m left to the final goal and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle at the final goal with no waypoints left and the lift is lowered.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving to the final goal with 1 of 1 waypoints left and has started moving 3 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, has one waypoint left, and is about 60 m from the final goal. The lift was raised 8 seconds ago and a new destination was received just now.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving to the final goal with 1 of 1 waypoints left, 50 m to go, and the lift is raised.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with 7 m left to the final goal. It stopped 11 s ago due to an obstacle ahead, which was cleared, and has resumed.": [
+  "ok",
+  ""
+ ],
+ "The robot has arrived at the final goal and the lift is lowered. No faults detected.": [
+  "ok",
+  ""
+ ],
+ "The robot is idle, with 40 m left to the final goal. Motor warnings were reported 29 seconds ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, cause is a person 0.9 m away, localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, cause is a person, location is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped due to an obstacle ahead, the person is 0.9 m away, and localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven an unknown distance in 2 min 8 s with one stop for a person that cleared after 6 s; the leg ended after 30 s of idle time due to missing route data.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven an unknown distance in 1 min 35 s with two stops for persons, each cleared after 4 s and 8 s respectively, and has been idle for 30 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has been idle for 30 s after driving unknown distance in 2 min 46 s, with one stop for a kiosk that cleared after 44 s; no replans or faults.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven an unknown distance in 47 s with one stop for a person that cleared after 5 s; no position data is available.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven unknown distance in 54 s with two stops for persons, cleared after 7 s and 4 s respectively; no position data is available.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven an unknown distance in 2 min 7 s with one stop for a person that cleared after 5 s; the leg ended with no position data.": [
+  "ok",
+  ""
+ ],
+ "The robot has been idle for 30 s after driving unknown distance in 1 min 29 s, with one stop for a person that cleared after 7 s; no replans or faults.": [
+  "ok",
+  ""
+ ],
+ "The robot has driven an unknown distance in 2 min 13 s with two stops for persons, each cleared after 4 s and 6 s respectively, and has been idle for 30 s.": [
+  "ok",
+  ""
+ ],
+ "The robot has been idle for 30 s after driving unknown distance in 1 min 27 s, with one stop for a person that cleared after 5 s; no replans or faults.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 8 s, and is now driving with unknown battery and no route.": [
+  "ok",
+  ""
+ ],
+ "The robot started moving 22 seconds ago, but route and location are unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 6 s, and is now driving with unknown battery and no route.": [
+  "ok",
+  ""
+ ],
+ "The robot started moving 24 s ago, but route and location are unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, cause is a person 0.6 m away, localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 10 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot started moving 20 seconds ago, but route and location are unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot has started moving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 7 s, and is now driving with unknown battery and no route.": [
+  "ok",
+  ""
+ ],
+ "The robot started moving 23 seconds ago, but route and location are unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 9 s, and is now driving with unknown battery and no route.": [
+  "ok",
+  ""
+ ],
+ "The robot is stopped by an obstacle ahead, a person at 0.9 m, and localization is unknown.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving with unknown battery and unknown location after repeated stops due to obstacles ahead.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, please stay clear if you are near the path.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 8 s ago by an obstacle ahead, cleared after 7 s, and is now moving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, but location and route data are unknown. Movement started 23 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped by an obstacle ahead, cleared after 9 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, but location and route data are unknown. Movement started 21 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 7 s ago by an obstacle ahead, cleared after 6 s, and is now driving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, but location and route data are unknown. Movement started 24 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot was stopped 9 s ago by an obstacle ahead, cleared after 8 s, and is now moving with unknown battery and location.": [
+  "ok",
+  ""
+ ],
+ "The robot is driving, but location and route data are unknown. Movement started 22 s ago.": [
+  "ok",
+  ""
+ ],
+ "The robot is moving, and people nearby should be aware.": [
+  "ok",
+  ""
+ ]
+}
