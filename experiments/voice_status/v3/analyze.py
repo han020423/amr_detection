@@ -161,7 +161,6 @@ def facts_lines(f, all_events, hist, inp, now, trigger, vlm=True):
     for e in ev:
         L.append(f"Event {ago(now - e['t'])}: {e['detail']}")
     L.append(f"Analysis trigger: {TRIGGER_EN.get(trigger, trigger)}")
-    L += NOTES
     return L
 
 
@@ -182,7 +181,7 @@ Output one JSON line only:
 {"situation": "...", "diagnosis": "...", "evidence": [line numbers], "confidence": "high|medium|low", "action": "..."}
 Rules
 1. situation: one or two complete sentences stating the current state and stop cause as written in [Facts]. No guesses here.
-2. diagnosis: one sentence giving the most likely underlying cause, combining several facts if they fit together. Use hedging words such as "likely" or "appears". List in evidence the line numbers you relied on. Every number in the diagnosis must appear in those lines. If the facts do not support any cause, write "cause unclear" and evidence []. If the facts show no problem, say that no problem is evident.
+2. diagnosis: one sentence giving the most likely underlying cause, combining several facts if they fit together. Use hedging words such as "likely" or "appears". List in evidence the 2 to 4 [Facts] line numbers you relied on. Every number in the diagnosis must appear in those lines. The cause must be visible in the cited lines: do not bring in localization, sensor, software or other problems unless a cited line shows them. Prefer saying what the facts mean for the operation (for example whether the battery will last to the goal, or whether the same obstacle keeps coming back) over guessing hidden root causes. If the facts do not support any cause, write "cause unclear" and evidence []. If the facts show no problem, say that no problem is evident and set action to "none". If an earlier problem has already passed and the robot is now operating normally, also say that no problem is evident.
 3. confidence: how strongly the cited lines support the diagnosis.
 4. action: one short suggestion for the control room operator, for example rerouting, asking staff to clear an aisle, charging first, checking on site, relocalizing, restarting a node, or contacting maintenance. Write "none" if nothing is needed.
 5. For time, use only the "ago" expressions written in [Facts]. Never write clock times or new durations."""
@@ -267,7 +266,8 @@ def parse(raw):
 
 
 def run_llm(llm, lines):
-    user = '[Facts]\n' + numbered(lines)
+    user = ('[Facts]\n' + numbered(lines) + '\n\n[Reference notes: general meaning of signals, not facts about this robot; never cite them]\n'
+            + '\n'.join(NOTES))
     t0 = time.perf_counter()
     raw, info = llm.chat(SYS, user, 220, shots=[(EX_USER, EX_ANSWER)])
     return raw, info, round((time.perf_counter() - t0) * 1e3)
