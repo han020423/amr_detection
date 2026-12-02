@@ -1,4 +1,4 @@
-"""v6 엔진을 노드에서 쓰는 부분(ROS 없이도 돈다).
+"""v6 엔진(+ v8 문장 품질 고침)을 노드에서 쓰는 부분(ROS 없이도 돈다).
 
 - engine_v6/: experiments/voice_status의 v6 엔진 파일 복사본(tools/sync_engine.py). 고치지 않는다.
 - 여기서 하는 일
@@ -16,7 +16,8 @@ import threading
 import time
 
 ENGINE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engine_v6')
-sys.path.insert(0, os.path.join(ENGINE_DIR, 'v6'))
+sys.path.insert(0, os.path.join(ENGINE_DIR, 'v8'))
+import engine8  # noqa: E402  (v6 엔진 + v8 문장 품질 고침: 사실 글 표현·지시문)
 import engine6  # noqa: E402
 import engine4  # noqa: E402  (engine6이 v4 경로를 넣음)
 import inputs5  # noqa: E402
@@ -92,7 +93,7 @@ class LLMWorker:
         self.q.put(None)
 
 
-class LiveEngine(engine6.Engine):
+class LiveEngine(engine8.Engine):
     def __init__(self, cfg, model=None, lift_present=False, sync_llm=False, log=print):
         super().__init__(cfg, model, lift_present)
         self.sync_llm = sync_llm or model is None
@@ -117,7 +118,7 @@ class LiveEngine(engine6.Engine):
         self.job = job
         self.want_llm = False
         # 사실 글은 지금 만든다(v6과 같은 시각의 사건 목록). 일꾼은 그 사본으로 LLM만 돌린다.
-        w = W.Writer(self.model)
+        w = engine8.Writer8(self.model)
         w.all_events = copy.deepcopy(self.fb.events)
         fs = copy.deepcopy(f)
 

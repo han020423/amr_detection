@@ -94,7 +94,7 @@ ros2 launch amr_status_voice status_voice.launch.py config:=$HOME/amr_status_voi
 | 6 | 배터리·리프트 실제 이름·타입 | 가칭. `topics.remap`·`topics.types` |
 | 7 | `/wheel_rpm_left·right`, `/amr/imu/rpy` 타입 | Float64·Float64MultiArray 가정 |
 | 8 | 출발 순간 주행 단계(driving)가 바퀴 RPM보다 먼저 오는지 | 시험 실행기가 밀렸을 때 한 번, 출발 직전 0.1초 "원인 모를 정지" 사건이 생겼다(고친 뒤 재현 안 됨). 실제 메시지 순서가 그렇다면 v6 규칙(주행 단계 driving + 바퀴 0이 1초 → 정지)이 출발 때 잠깐 정지로 볼 수 있다 |
-| 9 | 노드 CPU·메모리(LLM 없이)와 LLM 위치 | IPC는 GPU가 없다. 젯슨에 `llm_worker.py --listen` 같은 서버를 두거나 Edge-LLM·OpenVINO 백엔드를 붙인다(자리만 있음) |
+| 9 | 노드 CPU·메모리(LLM 없이)와 LLM 위치 | 시험용 IPC(0.250) 기준으로는 GPU가 없다. 실제 TOP800B는 Arc 내장 GPU가 있어 OpenVINO 백엔드 후보다(지금 자리만). 젯슨에 `llm_worker.py --listen` 같은 서버를 두는 방법도 있다 |
 | 10 | ROS_DOMAIN_ID·DDS | 제어·AI 통합 원안(AI Fast DDS)과 맞춘다. IPC는 개발 PC WSL 같은 방화벽 문제는 없을 것이나 다른 프로세스와 실제로 통신되는지 먼저 본다 |
 | 11 | 제어 3.3.7(음성)·ACS가 출력 토픽을 받는지 | `/amr/voice/text_plain`은 글만, 나머지는 JSON |
 

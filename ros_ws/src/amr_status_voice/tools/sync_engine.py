@@ -1,4 +1,4 @@
-"""v6 엔진 파일을 experiments/voice_status에서 패키지(amr_status_voice/engine_v6)로 그대로 복사한다.
+"""v6 엔진 + v8 문장 품질 고침(engine8) 파일을 experiments/voice_status에서 패키지(amr_status_voice/engine_v6)로 그대로 복사한다.
 
 엔진(사실 정리·말할 순간·지시문·검사·틀 문장)은 고치지 않고 복사만 한다. 고칠 일이 있으면 experiments 쪽을 고친 뒤 이것을 다시 돌린다.
     python tools/sync_engine.py          # 복사
@@ -16,7 +16,8 @@ FILES = ['v2/templates.py', 'v2/writer.py', 'v2/facts.py', 'v2/inputs.py', 'v2/l
          'v3/analyze.py',
          'v4/engine4.py', 'v4/writer4.py', 'v4/summary4.py', 'v4/analyze4.py',
          'v5/inputs5.py',
-         'v6/facts6.py', 'v6/inputs6.py', 'v6/engine6.py']
+         'v6/facts6.py', 'v6/inputs6.py', 'v6/engine6.py',
+         'v8/engine8.py']
 
 
 def main():

@@ -124,6 +124,6 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 | 5 | `/amr/vision/detections` 위치 좌표(광학 z=앞, x=옆) | 카메라를 뒤집어 달아도 엔진은 \|x\|만 써서 괜찮다. z가 앞거리인지만 본다 |
 | 6 | 배터리·리프트 실제 토픽 이름과 타입 | 지금은 가칭이다. `topics.remap`·`topics.types`로 바꾼다 |
 | 7 | `/wheel_rpm_left·right`, `/amr/imu/rpy` 타입 | Float64·Float64MultiArray 가정 |
-| 8 | 노드 CPU·메모리(LLM 없이), LLM을 어디서 돌릴지 | IPC는 GPU가 없다. 젯슨 Edge-LLM 또는 OpenVINO 백엔드를 붙여야 한다(자리만 있음) |
+| 8 | 노드 CPU·메모리(LLM 없이), LLM을 어디서 돌릴지 | 시험용 IPC(0.250) 기준으로는 GPU가 없다. 실제 TOP800B는 Arc 내장 GPU가 있어 OpenVINO 백엔드 후보다. 젯슨 Edge-LLM도 후보다(둘 다 지금 자리만) |
 | 9 | ROS_DOMAIN_ID·DDS(Fast DDS/Cyclone) | 제어·AI 통합 원안(AI Fast DDS)과 맞춘다 |
 | 10 | 노드가 내는 토픽을 제어 3.3.7(음성)·ACS가 받는지 | `/amr/voice/text_plain`은 글만, 나머지는 JSON |
