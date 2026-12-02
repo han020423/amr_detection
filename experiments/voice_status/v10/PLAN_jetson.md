@@ -11,7 +11,7 @@
 3. 젯슨 out/sv_mem_*.jsonl(남은 메모리), tegrastats(GPU 사용률) 함께 기록.
 
 ## B. 객체탐지 + VLM과 같이
-1. 노트북(amr@192.168.0.6): 11/27과 같은 재생 — 녹화 재생 → amr vision → ipc.launch headless(ACS 없음, block_trigger:=path_block). 막힘이 여러 번 나오는 11/25 컨베이어 녹화.
+1. 노트북(amr@192.168.0.17): 11/27과 같은 재생 — 녹화 재생 → amr vision → ipc.launch headless(ACS 없음, block_trigger:=path_block). 막힘이 여러 번 나오는 11/25 컨베이어 녹화.
 2. 젯슨: 운영 jetson.launch(2B 이름 + 4B 막힘 설명), peer = 노트북.
 3. 젯슨: `vlm_monitor.py 180 base` (LLM 없이 3분) → 같은 재생 구간 다시 → LLM 서버 켜고 `vlm_monitor.py 180 withllm` 동안 개발 PC `bench_jetson.py --cond B --rounds 3`.
 4. 비교: 2B 이름 시간·4B 막힘 설명 시간(LLM 없을 때 vs 있을 때), LLM 시간(A vs B), 남은 메모리 최솟값, GPU 사용률.
