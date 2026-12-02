@@ -111,7 +111,7 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 | hf_worker | 노드가 띄우는 별도 프로세스 일꾼(`llm_worker.py`, 줄 단위 JSON). 노드 쪽 파이썬에 transformers 필요 |
 | llm_server | 이미 떠 있는 일꾼 서버(`llm_worker.py --listen`)에 TCP로 접속. 개발 PC 기본, 다른 장비(젯슨)에 LLM을 둘 때도 같은 방식 |
 | fixed | 시험용. 늘 빈 답을 바로 돌려줘 LLM 없이 사실 글이 오프라인과 같은지 비교할 때 쓴다(문장은 틀 문장) |
-| jetson_edge_llm | 자리만. 아직 연결하지 않아 틀 문장만 낸다 |
+| jetson_edge_llm | 젯슨에서 `sv_llm_server.py`(Edge-LLM, Qwen3-4B INT4)를 띄우고 노드가 TCP로 접속(`llm.server: 192.168.0.26:39511`). 규약은 llm_server와 같다 |
 | openvino | 자리만(TOP800B). 아직 연결하지 않아 틀 문장만 낸다 |
 
 ## IPC에서 확인할 것
