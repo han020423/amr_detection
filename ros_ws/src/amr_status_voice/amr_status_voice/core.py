@@ -18,6 +18,8 @@ import time
 ENGINE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engine_v6')
 sys.path.insert(0, os.path.join(ENGINE_DIR, 'v8'))
 import engine8  # noqa: E402  (v6 엔진 + v8 문장 품질 고침: 사실 글 표현·지시문)
+sys.path.insert(0, os.path.join(ENGINE_DIR, 'v9'))
+import check9  # noqa: E402,F401  (v9 검사 오판 2가지 고침: 지난 사람 정지, lift + 동작 말)
 import engine6  # noqa: E402
 import engine4  # noqa: E402  (engine6이 v4 경로를 넣음)
 import inputs5  # noqa: E402

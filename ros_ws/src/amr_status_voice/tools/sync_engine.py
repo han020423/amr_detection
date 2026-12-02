@@ -17,7 +17,8 @@ FILES = ['v2/templates.py', 'v2/writer.py', 'v2/facts.py', 'v2/inputs.py', 'v2/l
          'v4/engine4.py', 'v4/writer4.py', 'v4/summary4.py', 'v4/analyze4.py',
          'v5/inputs5.py',
          'v6/facts6.py', 'v6/inputs6.py', 'v6/engine6.py',
-         'v8/engine8.py']
+         'v8/engine8.py',
+         'v9/check9.py']
 
 
 def main():
