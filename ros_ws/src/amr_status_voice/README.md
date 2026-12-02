@@ -1,6 +1,6 @@
 # amr_status_voice: AMR 상태 안내 노드 (WBS 4.2.4)
 
-AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시험 v6(태그 `voice-v6-20261201`)과 같다. 사실 정리·말할 순간·지시문·검사·틀 문장은 고치지 않았다.
+AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시험 v6(태그 `voice-v6-20261201`)에 v8 문장 품질 고침(사실 글 표현·지시문, `RESULT_20261202_v8.md`)을 더한 것이다. 사실 정리·말할 순간·지시문·검사·틀 문장은 고치지 않았다.
 
 | 내는 토픽 | 내용 |
 |---|---|
@@ -110,6 +110,7 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 | hf_inproc | 노드 안 transformers(v6 시험 코드 그대로). 노드 파이썬에 torch·transformers 필요 |
 | hf_worker | 노드가 띄우는 별도 프로세스 일꾼(`llm_worker.py`, 줄 단위 JSON). 노드 쪽 파이썬에 transformers 필요 |
 | llm_server | 이미 떠 있는 일꾼 서버(`llm_worker.py --listen`)에 TCP로 접속. 개발 PC 기본, 다른 장비(젯슨)에 LLM을 둘 때도 같은 방식 |
+| fixed | 시험용. 늘 빈 답을 바로 돌려줘 LLM 없이 사실 글이 오프라인과 같은지 비교할 때 쓴다(문장은 틀 문장) |
 | jetson_edge_llm | 자리만. 아직 연결하지 않아 틀 문장만 낸다 |
 | openvino | 자리만(TOP800B). 아직 연결하지 않아 틀 문장만 낸다 |
 
