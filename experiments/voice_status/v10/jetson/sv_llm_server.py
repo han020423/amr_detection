@@ -32,13 +32,16 @@ def mem_logger(path, stop):
 
 
 class Model:
-    def __init__(self, path=MODEL, vision=False):
+    def __init__(self, path=MODEL, vision=False, context_cache=False):
         from experimental.server import LLM, SamplingParams
         self.SP = SamplingParams
         t = time.time()
         kw = dict(max_image_tokens=768, max_image_tokens_per_image=768) if vision else {}  # 이미지도 받는 모델(Qwen3.5)은 c26_jetson과 같은 값
+        if context_cache:  # 12/03: 앞부분이 같은 입력(지시문·예시)의 KV를 재사용(Edge-LLM context cache, 기본 꺼짐)
+            kw['context_cache_config'] = {'enabled': True}
         self.m = LLM(model=str(path), cache_dir=str(H / 'engines'), engine_cache_max_size_gb=12, max_input_len=4096,
                      max_kv_cache_capacity=4096, max_batch_size=1, **kw)
+        self.reuse = context_cache
         print('load', round(time.time() - t, 1), flush=True)
         self.sys_role = True
         self.name = Path(path).name + '(edge-llm)'
@@ -56,7 +59,7 @@ class Model:
         return [{'role': 'user', 'content': tx(system + '\n\n' + user)}]
 
     def chat(self, system, user, max_tokens, shots):
-        sp = self.SP(max_tokens=max_tokens, temperature=0, top_k=-1, seed=1, reuse_context=False)
+        sp = self.SP(max_tokens=max_tokens, temperature=0, top_k=-1, seed=1, reuse_context=self.reuse)
         try:
             r = self.m.chat(self._msgs(system, user, shots), sp)
         except Exception as e:
@@ -73,12 +76,13 @@ def main():
     ap.add_argument('--listen', default='0.0.0.0:39511')
     ap.add_argument('--model', default=str(MODEL), help='모델 폴더(12/03: Qwen3-1.7B_int4_awq, qwen35_08b 복사본)')
     ap.add_argument('--vision', action='store_true', help='이미지도 받는 모델(글로만 씀)')
+    ap.add_argument('--context-cache', action='store_true', help='앞부분 KV 재사용 켜기(reuse_context=True)')
     a = ap.parse_args()
     (H / 'out').mkdir(exist_ok=True)
     tag = time.strftime('%H%M%S')
     stop = threading.Event()
     threading.Thread(target=mem_logger, args=(H / 'out' / f'sv_mem_{tag}.jsonl', stop), daemon=True).start()
-    m = Model(a.model, a.vision)
+    m = Model(a.model, a.vision, a.context_cache)
     m.chat('Answer briefly.', 'Say ok.', 4, [])
     log = open(H / 'out' / f'sv_req_{tag}.jsonl', 'w')
     host, port = a.listen.rsplit(':', 1)
@@ -100,6 +104,12 @@ def main():
                         t0 = time.perf_counter()
                         text, info = m.chat(r['system'], r['user'], r.get('max_tokens', 160), [tuple(x) for x in r.get('shots', [])])
                         res = {'text': text, 'info': info, 'ms': round((time.perf_counter() - t0) * 1e3)}
+                        if m.reuse:
+                            try:
+                                cc = m.m.get_context_cache_metrics()
+                                res['info']['cache'] = {k: getattr(cc, k) for k in dir(cc) if not k.startswith('_') and isinstance(getattr(cc, k), (int, float))}
+                            except Exception as e:  # 지표가 없으면 시간만
+                                res['info']['cache'] = repr(e)[:80]
                     except Exception as e:
                         res = {'error': repr(e)}
                     log.write(json.dumps({'t': round(time.time(), 2), **{k: v for k, v in res.items() if k != 'text'}}) + '\n')
