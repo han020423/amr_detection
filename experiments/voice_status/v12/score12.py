@@ -64,6 +64,9 @@ def main():
     base, v8 = baseline()
     rv12p = os.path.join(HERE, 'review12.json')
     rv12 = json.load(open(rv12p, encoding='utf-8')) if os.path.exists(rv12p) else {}
+    rv13p = os.path.join(HERE, '..', 'v13', 'review13.json')  # v13 주변 다듬기 판정(같은 키 형식)
+    if os.path.exists(rv13p):
+        rv12.update(json.load(open(rv13p, encoding='utf-8')))
     for name in sys.argv[1:]:
         rows = [json.loads(l) for l in open(os.path.join(RES, 'v12_fast', f'{name}.jsonl'), encoding='utf-8')]
         sts = [r for r in rows if r['kind'] == 'status']
