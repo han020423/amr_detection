@@ -27,7 +27,7 @@ def pick(xs, n):
     return [xs[int(i * step)] for i in range(n)]
 
 
-def samples():
+def samples(n_plain=45, n_pub=15, n_sum=10):
     rs = [json.loads(l) for l in open(os.path.join(HERE, '..', 'results', 'v8_q4b', 'runs.jsonl'), encoding='utf-8')]
     st_plain, st_pub, sums = [], [], []
     for r in rs:
@@ -38,8 +38,8 @@ def samples():
         for m in r['summaries']:
             if m.get('raw'):
                 sums.append((r['id'], m))
-    status = pick(st_plain, 45) + pick(st_pub, 15)
-    return status, pick(sums, 10)
+    status = pick(st_plain, n_plain) + pick(st_pub, n_pub)
+    return status, pick(sums, n_sum)
 
 
 class Client:
@@ -65,8 +65,9 @@ def main():
     ap.add_argument('--cond', required=True)
     ap.add_argument('--rounds', type=int, default=1)
     ap.add_argument('--gap', type=float, default=0.0, help='요청 사이 쉬는 초(0 = 쉬지 않고)')
+    ap.add_argument('--n', default='45,15,10', help='표본 수: 주변 없는 관제, 주변 있는 관제, 요약(12/03 모델 비교: 140,60,99)')
     a = ap.parse_args()
-    status, sums = samples()
+    status, sums = samples(*[int(x) for x in a.n.split(',')])
     # v9 검사용 사실(f): 같은 운행을 LLM 없이 돌려 되살림
     cfg = json.load(open(os.path.join(HERE, '..', 'v2', 'config.json'), encoding='utf-8'))
     pool = {s.id: s for s in R.run8.build()}

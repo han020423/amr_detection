@@ -32,15 +32,16 @@ def mem_logger(path, stop):
 
 
 class Model:
-    def __init__(self):
+    def __init__(self, path=MODEL, vision=False):
         from experimental.server import LLM, SamplingParams
         self.SP = SamplingParams
         t = time.time()
-        self.m = LLM(model=str(MODEL), cache_dir=str(H / 'engines'), engine_cache_max_size_gb=12, max_input_len=4096,
-                     max_kv_cache_capacity=4096, max_batch_size=1)
+        kw = dict(max_image_tokens=768, max_image_tokens_per_image=768) if vision else {}  # 이미지도 받는 모델(Qwen3.5)은 c26_jetson과 같은 값
+        self.m = LLM(model=str(path), cache_dir=str(H / 'engines'), engine_cache_max_size_gb=12, max_input_len=4096,
+                     max_kv_cache_capacity=4096, max_batch_size=1, **kw)
         print('load', round(time.time() - t, 1), flush=True)
         self.sys_role = True
-        self.name = 'Qwen3-4B-Instruct-2507_int4_awq(edge-llm)'
+        self.name = Path(path).name + '(edge-llm)'
 
     def _msgs(self, system, user, shots):
         tx = lambda s: [{'type': 'text', 'text': s}]  # noqa: E731
@@ -70,12 +71,14 @@ class Model:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--listen', default='0.0.0.0:39511')
+    ap.add_argument('--model', default=str(MODEL), help='모델 폴더(12/03: Qwen3-1.7B_int4_awq, qwen35_08b 복사본)')
+    ap.add_argument('--vision', action='store_true', help='이미지도 받는 모델(글로만 씀)')
     a = ap.parse_args()
     (H / 'out').mkdir(exist_ok=True)
     tag = time.strftime('%H%M%S')
     stop = threading.Event()
     threading.Thread(target=mem_logger, args=(H / 'out' / f'sv_mem_{tag}.jsonl', stop), daemon=True).start()
-    m = Model()
+    m = Model(a.model, a.vision)
     m.chat('Answer briefly.', 'Say ok.', 4, [])
     log = open(H / 'out' / f'sv_req_{tag}.jsonl', 'w')
     host, port = a.listen.rsplit(':', 1)
