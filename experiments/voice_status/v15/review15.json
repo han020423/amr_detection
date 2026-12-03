@@ -1,0 +1,1318 @@
+{
+ "V15:control:R1:0.0:The robot is idle with no waypoints and no sensing until next command. The battery is normal at 46%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:43.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:69.0:The robot is driving with a person 0.9 m ahead, and 1 waypoint left. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:99.0:The robot has started again after an obstacle ahead (person) was cleared, with all 1 waypoint passed and about 30 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:121.1:The robot is driving with about 19 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:125.1:The robot is driving with about 17 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:131.0:The robot is driving with about 14 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:135.0:The robot is driving with about 12 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:141.1:The robot is driving with all 1 waypoint passed and about 9 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:145.1:The robot is driving with about 7 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:151.0:The robot is driving with all 1 waypoint passed and about 4 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:155.0:The robot is driving with about 2 m left to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:181.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:421.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:444.0:The robot is driving with 1 waypoint left and about 20 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:457.0:The robot is driving with about 18 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:468.1:The robot is driving with about 13 m left to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:473.0:The robot is driving with about 10 m left to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:476.5:The robot is driving with 0 waypoints left and about 9 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:524.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:822.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 43%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:862.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 43%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:882.0:The robot is driving with all 1 waypoints passed and about 20 m to the final goal. The battery is normal at 43%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:938.8:The robot is moving with 1 waypoint passed and about 19 m to the final goal. The battery is normal at 42%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:944.0:The robot is driving with all 1 waypoint passed and about 16 m to the final goal. The battery is normal at 42%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:948.0:The robot is driving with about 14 m left to the final goal. The battery is normal at 42%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:998.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 42%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1244.0:The robot is driving with a person 0.9 m ahead, 11 m left to the final goal. The battery is normal at 41%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1640.0:The robot is idle with about 0 m left to the final goal. The battery is normal at 40%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:2415.1:The robot is idle with about 0 m left to the final goal. The battery is low at 37%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:47.0:The robot is idle with no route and is currently lifting up. The battery is normal at 81%.": [
+  "wrong",
+  "리프트 올라가 쉬는데 \"currently lifting up\""
+ ],
+ "V15:control:R2:63.1:The robot is moving with the lift up and resting, and about 50 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:95.0:The robot is driving with a person 0.9 m ahead, 1 person near, and about 40 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:127.0:The robot is driving with the lift up and about 20 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:138.1:The robot is driving with about 19 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:144.0:The robot is driving with about 16 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:148.0:The robot is driving with about 14 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:154.1:The robot is driving with about 11 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:160.0:The robot is driving with about 8 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:164.0:The robot is driving with about 6 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:170.1:The robot is driving with about 3 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:174.1:The robot is driving with about 1 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:208.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:446.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:474.2:The robot is driving with 1 waypoint left and about 20 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:485.6:The robot is driving with the lift down and about 19 m to the final goal. The battery is normal at 80%. The robot started again after an obstacle was cleared 7 s ago and has passed waypoint 1 of 1.": [
+  "wrong",
+  "21초 전 정지(7초 뒤 풀림)인데 \"cleared 7 s ago\""
+ ],
+ "V15:control:R2:492.0:The robot is driving with the lift down and about 16 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:496.3:The robot is driving with 1 waypoint passed and about 14 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:545.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:791.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:811.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:845.0:The robot is driving with the lift up and about 30 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:860.1:The robot is driving with the lift up and about 20 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:871.1:The robot is driving with about 17 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:875.1:The robot is driving with about 15 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:881.0:The robot is driving with about 12 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:885.0:The robot is driving with about 10 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:896.8:The robot is driving with the lift up and about 8 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:900.1:The robot is driving with the lift up and about 6 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:944.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1244.1:The robot is driving with 30 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1272.0:The robot is driving with a person 0.9 m ahead, 1 person near, and about 20 m to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1283.1:The robot is driving with 17 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1287.1:The robot is driving with 15 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1293.0:The robot is driving with 12 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1297.0:The robot is driving with 10 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1339.1:The robot is idle with 0 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:45.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:90.9:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:109.0:The robot is driving with about 20 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:180.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:380.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:414.0:The robot has started again after an obstacle ahead (person) was cleared, with all 1 waypoint passed and about 20 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:430.5:The robot is driving with about 12 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:434.0:The robot is driving with about 10 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:440.1:The robot is driving with about 7 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:444.1:The robot is driving with about 5 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:450.0:The robot is driving with about 2 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:694.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:714.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:736.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 72%. The localization was lost (STALE_LOCALIZATION_TF) but has since been regained.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:751.1:The robot is driving with about 30 m to the final goal. The battery is normal at 72%. The localization was lost (STALE_LOCALIZATION_TF) and then regained. The robot has passed waypoint 1 of 1.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:758.1:The robot is driving with about 20 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:769.1:The robot is driving with about 17 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:773.1:The robot is driving with about 15 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:935.0:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 72%. The collision_monitor node is inactive.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:951.9:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1403.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1423.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:5.9:The robot is idle with no route and no sensing until next command. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:43.1:The robot is driving with 5 waypoints left and about 150 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:83.1:The robot is driving with 5 waypoints left and about 130 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:103.0:The robot is driving with 4 waypoints left and about 120 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:122.5:The robot is driving with 4 waypoints left and about 120 m to the final goal. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:149.0:The robot is driving with 4 waypoints left and about 100 m to the final goal. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:173.1:The robot is driving with 3 waypoints left and about 90 m to the final goal. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:198.0:The robot is driving with 2 waypoints left and about 80 m to the final goal. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:229.0:The robot is driving with 2 waypoints left and about 60 m to the final goal. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:249.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:269.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:299.8:The robot has passed all 5 waypoints. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:317.0:The robot is driving with all 5 waypoints passed and about 20 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:357.8:The robot is driving with all 5 waypoints passed and about 5 m to the final goal. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:566.1:The robot is driving with 4 waypoints left and about 130 m to the final goal. The battery is critical at 17%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:586.0:The robot is driving with 4 waypoints left and about 120 m to the final goal. The battery is critical at 17%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:626.0:The robot is driving with 4 waypoints left and about 100 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:646.1:The robot is driving with 3 waypoints left and about 90 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:686.1:The robot is driving with 3 waypoints left and about 70 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:705.9:The robot is driving with 2 waypoints left and about 70 m to the final goal. The battery is critical at 15%. The robot has stopped because a person is 0.9 m ahead, which was cleared after 6 s, and the robot is starting again.": [
+  "unclear",
+  "지난 정지를 지금처럼(\"has stopped … is starting again\")"
+ ],
+ "V15:control:R4:713.0:The robot is driving with 2 waypoints left and about 60 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:762.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:777.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:803.8:The robot is driving with 2 waypoints left and about 20 m to the final goal. The battery is critical at 15%.": [
+  "wrong",
+  "경유지 4개 모두 지났는데 \"2 waypoints left\""
+ ],
+ "V15:control:R4:811.2:The robot is driving with all 4 waypoints passed and about 18 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:817.1:The robot is driving with all 4 waypoints passed and about 15 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1172.5:The robot is idle with all 4 waypoints passed and about 0 m to the final goal. The battery is critical at 11%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1405.9:The robot is idle with all 4 waypoints passed and about 0 m to the final goal. The battery is critical at 9%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1755.9:The robot is idle with all 4 waypoints passed and about 0 m to the final goal. The battery is critical at 6%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:33.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:70.9:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:76.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:434.9:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:438.0:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:812.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 43%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1245.6:The robot has stopped because a person is 0.9 m ahead, with 1 s passed and 11 m left to the final goal. The battery is normal at 41%.": [
+  "unclear",
+  "\"with 1 s passed\" 어색"
+ ],
+ "V15:control:R1:1602.5:The robot has stopped because a person is 0.9 m ahead, with 10 m left to the final goal. The battery is normal at 40%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1620.9:The robot has stopped because a person is 0.9 m ahead, with the battery at 40% (normal). The robot is now clearing the obstacle and will start again.": [
+  "wrong",
+  "\"now clearing the obstacle and will start again\": 사실 글에 없는 예측"
+ ],
+ "V15:control:R2:51.0:The robot is driving with the lift up and resting, about 60 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:96.8:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:101.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:436.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:466.0:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is normal at 80%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:472.0:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:770.0:The robot is lifting with the lift going up and about 0 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:781.0:The robot is driving with the lift up and about 60 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:832.7:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:893.0:The robot is driving with the lift up and about 10 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:916.0:The robot is lifting with the lift going down and about 0 m to the final goal. The battery is normal at 79%.": [
+  "unclear",
+  "\"lifting with the lift going down\""
+ ],
+ "V15:control:R2:1273.8:The robot has stopped because a person is 0.9 m ahead, with all 3 waypoints passed and about 20 m left to the final goal. The battery is normal at 78%.": [
+  "fabricated",
+  "경유지 정보 없는데 \"all 3 waypoints passed\"(예시 베낌)"
+ ],
+ "V15:control:R2:1278.0:The robot is driving with 20 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:84.9:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:89.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:390.0:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:395.0:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:684.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1393.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1461.0:The robot is driving with about 30 m to the final goal. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:33.0:The robot is driving with 5 waypoints left and about 160 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:115.3:The robot has stopped because a person is 0.9 m ahead, with 4 waypoints left and about 120 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:307.0:The robot is driving with all 5 waypoints passed and about 30 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:368.0:The robot has arrived at the final goal. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:699.6:The robot has stopped because a person is 0.9 m ahead, with 2 waypoints left and about 70 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:703.0:The robot is driving with 2 waypoints left and about 70 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:0.0:The robot is idle with no waypoints left and no place name. The battery is normal at 46%.": [
+  "unclear",
+  "\"no place name\" 군말"
+ ],
+ "V15:control:R1:69.0:The robot is driving with a person 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:99.0:The robot is driving with 0 waypoints left and about 30 m to the final goal. The battery is normal at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:476.5:The robot is driving with 0 people nearby and about 9 m left to the final goal.": [
+  "wrong",
+  "사람 2명(0.6m 앞)인데 \"0 people nearby\""
+ ],
+ "V15:control:R1:524.1:The robot is idle with 0 m left to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:998.1:The robot is idle with 0 m left to the final goal. The battery is normal at 42%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1244.0:The robot is driving with a person 0.9 m ahead, and about 11 m to the final goal. The battery is normal at 41%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1640.0:The robot is idle with 0 m left to the final goal. The battery is normal at 40%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:47.0:The robot is idle with 7 s until the next command before sensing begins. The lift is going up.": [
+  "wrong",
+  "리프트 쉬는데 \"lift is going up\", \"7 s until the next command\" 지어냄"
+ ],
+ "V15:control:R2:63.1:The robot is driving with 1 waypoint left and about 50 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:95.0:The robot is driving with a person 0.9 m ahead, with 1 waypoint left and about 40 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:208.1:The robot is idle with 0 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:446.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:474.2:The robot is driving with 1 waypoint left and about 20 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:485.6:The robot is driving with 1 waypoint passed and about 19 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:492.0:The robot is driving with the lift down and about 16 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:496.3:The robot is driving with 1 waypoint passed and about 14 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:545.1:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:900.1:The robot is driving with the lift up and about 6 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:944.1:The robot is idle with 0 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1272.0:The robot is driving with a person 0.9 m ahead, with 20 m left to the final goal. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:180.1:The robot is idle with 0 m left to the final goal. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:414.0:The robot is driving with about 20 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:461.0:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:736.1:The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:751.1:The robot is driving with about 30 m to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:782.3:The robot is driving with about 13 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:786.1:The robot is driving with about 11 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:935.0:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 72%. The collision_monitor node went inactive.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:951.9:The robot is idle with 0 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1453.4:The robot is driving with 0 people nearby and about 30 m to the final goal.": [
+  "wrong",
+  "사람 2명(0.6m 앞)인데 \"0 people nearby\""
+ ],
+ "V15:control:R3:1527.0:The robot is idle with all 1 waypoints passed and about 0 m to the final goal. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:5.9:The robot is idle with no waypoints left and no place name. The battery is low at 21%.": [
+  "unclear",
+  "\"no place name\" 군말"
+ ],
+ "V15:control:R4:299.8:The robot is driving with 0 waypoints left and about 30 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:388.1:The robot is idle with 0 m left to the final goal. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:705.9:The robot is driving with 2 waypoints left and about 70 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1245.6:The robot has stopped because a person is 0.9 m ahead, with 11 m left to the final goal. The battery is normal at 41%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1602.5:The robot has stopped because a person is 0.9 m ahead, with 10 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1620.9:The robot has stopped because a person is 0.9 m ahead, with 5 m left to the final goal. The battery is normal at 40%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:51.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:436.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:466.0:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is normal at 8%.": [
+  "wrong",
+  "배터리 80%를 \"8%\"로"
+ ],
+ "V15:control:R2:770.0:The robot is lifting with the lift going up and about 0 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:781.0:The robot is driving with 1 waypoint left and about 60 m to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:916.0:The robot is lifting with the lift going down and about 0 m to the final goal.": [
+  "unclear",
+  "\"lifting with the lift going down\""
+ ],
+ "V15:control:R3:390.0:The robot has stopped because a person is 0.9 m ahead, with 1 waypoint passed and about 30 m left to the final goal. The battery is normal at 73%.": [
+  "wrong",
+  "1 of 1 남음인데 \"1 waypoint passed\""
+ ],
+ "V15:control:R3:779.0:The robot is driving with about 15 m left to the final goal. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:public:R1:894.0:The robot has stopped because a kiosk is in front, please clear the path.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:69.0:The robot is driving with a person 0.9 m ahead and about 40 m to the final goal. The battery is at 45%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:181.1:The robot is idle at the final goal with no people nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:444.0:The robot is driving with 1 waypoint left and about 20 m to the final goal. The obstacle ahead of a person was cleared 4 s ago.": [
+  "wrong",
+  "10초 전 정지(4초 뒤 풀림)인데 \"cleared 4 s ago\""
+ ],
+ "V15:control:R1:476.5:The robot is driving with a person 0.6 m ahead and about 9 m to the final goal. People nearby include two, nearest at 0.6 m.": [
+  "unclear",
+  "\"People nearby include two\" 어색"
+ ],
+ "V15:control:R1:524.1:The robot is idle at the final goal with no people nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:998.1:The robot is idle at the final goal with no people nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1244.0:The robot is driving with a person 0.9 m ahead and about 11 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1275.1:The robot has arrived at the final goal with about 0 m left to travel. The battery is 41% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1578.0:The robot is planning a path to the final goal, about 20 m left. A new destination was received and drive request accepted.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1612.6:The robot is driving with about 8 m left to the final goal. The obstacle ahead of a person was cleared 7 s ago.": [
+  "wrong",
+  "11초 전 정지(7초 뒤 풀림)인데 \"cleared 7 s ago\""
+ ],
+ "V15:control:R1:1640.0:The robot is idle at the final goal with no one nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1655.1:The robot is idle at the final goal with no one nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:2415.1:The robot is idle with no people nearby and about 0 m left to the final goal. The battery is low at 37%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:47.0:The robot is idle with the lift up and resting. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:63.1:The robot is driving with the lift up and about 50 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:95.0:The robot is driving with the lift up and about 40 m left to the final goal. A person is 0.9 m ahead.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:127.0:The robot is driving with the lift up and about 20 m to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:138.1:The robot is driving with the lift up and about 19 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:144.0:The robot is driving with the lift up and about 16 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:148.0:The robot is driving with the lift up and about 14 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:154.1:The robot is driving with the lift up and about 11 m left to the final goal. The lift is resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:160.0:The robot is driving with the lift up and about 8 m left to the final goal. The lift is resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:164.0:The robot is driving with the lift up and about 6 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:170.1:The robot is driving with the lift up and about 3 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:174.1:The robot is driving with the lift up and about 1 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:208.1:The robot is idle with the lift down and resting, at the final goal with no distance left. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:446.1:The robot is driving with the lift down and resting, about 30 m left to the final goal. One waypoint remains.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:474.2:The robot is driving with 1 waypoint left and about 20 m to the final goal. The lift is down and resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:485.6:The robot is driving with the lift down and resting, about 19 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:492.0:The robot is driving with the lift down and resting, about 16 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:496.3:The robot is driving with the lift down and resting, about 14 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:545.1:The robot is idle with the lift down and resting, having arrived at the final goal. Sensors are asleep until next command.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:791.1:The robot is driving with the lift up and about 50 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:811.0:The robot is driving with the lift up and about 40 m left to the final goal. One waypoint remains.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:845.0:The robot is driving with the lift up and about 30 m left to the final goal. The lift is resting and all waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:860.1:The robot is driving with the lift up and about 20 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:871.1:The robot is driving with the lift up and about 17 m left to the final goal. All waypoints have been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:875.1:The robot is driving with the lift up and about 15 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:881.0:The robot is driving with the lift up and about 12 m left to the final goal. The lift is resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:885.0:The robot is driving with the lift up and about 10 m left to the final goal. The lift is resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:896.8:The robot is driving with the lift up and about 8 m left to the final goal. The robot had stopped 10 s ago due to an obstacle ahead of a person, which was cleared and the robot resumed driving.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:900.1:The robot is driving with the lift up and about 6 m left to the final goal. The robot had stopped 13 s ago due to an obstacle ahead of a person, which was cleared and the robot resumed driving.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:944.1:The robot is idle with the lift down and resting. The route is at 0 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1244.1:The robot is driving with the lift down and resting, about 30 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1272.0:The robot is driving with the lift down and resting, and a person is 0.9 m ahead. The route has about 20 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1283.1:The robot is driving with about 17 m left to the final goal and the lift down, resting. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1287.1:The robot is driving with about 15 m left to the final goal and the lift down, resting. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1293.0:The robot is driving with about 12 m left to the final goal and the lift down, resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1297.0:The robot is driving with about 10 m left to the final goal and the lift down, resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1303.1:The robot is driving with about 7 m left to the final goal and the lift down, resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1339.1:The robot is idle with the lift down and resting, having arrived at the final goal. Sensors are asleep until next command.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:90.9:The robot is driving with about 30 m left to the final goal and 1 waypoint left. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:180.1:The robot is idle at the final goal with no one nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:461.0:The robot is idle at the final goal with no people nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:736.1:The robot is driving with about 30 m left to the final goal and 1 waypoint left. Localization was lost 12 s ago and has been regained.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:751.1:The robot is driving with about 30 m left to the final goal. Localization was lost 27 s ago and regained 15 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:782.3:The robot is driving with about 13 m left to the final goal. The obstacle ahead of a person was cleared 4 s ago and the robot resumed movement.": [
+  "wrong",
+  "7초 전 정지(4초 뒤 풀림)인데 \"cleared 4 s ago\""
+ ],
+ "V15:control:R3:786.1:The robot is driving with about 11 m left to the final goal. The battery is 72% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:951.9:The robot is idle at the final goal with no one nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1150.0:The robot is idle at the final goal with no one nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1453.4:The robot is driving with a person 0.6 m ahead and two people nearby, nearest 0.6 m. About 30 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1527.0:The robot is idle at the final goal with no people nearby. Sensors are asleep after arrival.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:43.1:The robot is driving with about 150 m to the final goal and 5 waypoints left. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:83.1:The robot is driving with about 130 m to the final goal and 5 waypoints left. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:173.1:The robot is driving with about 90 m to the final goal and 3 waypoints left. The battery is low at 20%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:299.8:The robot is driving with a person 0.9 m ahead and about 30 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:317.0:The robot is driving with about 20 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:357.8:The robot is driving with about 5 m to the final goal. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:388.1:The robot is idle at the final goal with all 5 waypoints passed. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:686.1:The robot is driving with about 70 m to the final goal and 3 waypoints left. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:803.8:The robot is driving with a person 0.6 m ahead, two people nearby, and about 20 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:811.2:The robot is driving with about 18 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:817.1:The robot is driving with about 15 m left to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:869.1:The robot is idle at the final goal with all 4 waypoints passed. The battery is critical at 14%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1172.5:The robot is idle at the final goal with all 4 waypoints passed. The battery is critical at 11%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1405.9:The robot is idle with all 4 waypoints passed and about 0 m left to the final goal. The battery is critical at 9%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:1755.9:The robot is idle with all 4 waypoints passed and about 0 m left to the final goal. The battery is critical at 6%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:70.9:The robot has stopped because a person is 0.9 m ahead. The route has about 40 m left to the final goal and 1 waypoint left.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:76.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The obstacle ahead of a person was cleared 6 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:161.0:The robot has arrived at the final goal with about 0 m left to travel. The battery is 45% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:434.9:The robot has stopped because a person is 0.9 m ahead, with about 30 m left to the final goal. The battery is normal at 44%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:438.0:The robot is driving with 1 waypoint left and about 30 m to the final goal. The robot stopped 4 s ago due to an obstacle ahead of a person, then resumed movement.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:478.3:The robot has stopped because a person is 0.6 m ahead, with about 9 m left to the final goal. All 1 waypoint has been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:504.0:The robot has arrived at the final goal with no one nearby. Battery is 44% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:894.0:The robot has stopped because a kiosk is 0.7 m ahead, about 20 m from the final goal. All 1 waypoint has been passed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:978.0:The robot has arrived at the final goal with about 0 m left to travel. The battery is 42% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1245.6:The robot has stopped because a person is 0.9 m ahead. The route has about 11 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1273.0:The robot has arrived at the final goal with no one nearby. The battery is 41% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1602.5:The robot has stopped because a person is 0.9 m ahead. The route has about 10 m to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1624.0:The robot is driving with about 5 m left to the final goal. The robot stopped twice 22 s and 4 s ago due to a person ahead, both cleared and resumed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R1:1635.0:The robot has arrived at the final goal with no one nearby. The battery is 40% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:51.0:The robot is driving with the lift up and about 60 m left to the final goal. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:96.8:The robot is stopped because a person is 0.9 m ahead. The lift is up and resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:101.0:The robot is driving with the lift up and about 40 m left to the final goal. The robot had stopped 5 s ago due to a person ahead but has since resumed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:178.0:The robot has arrived at the final goal with the lift up and resting. The battery is normal at 81%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:436.0:The robot is driving with the lift down and resting, about 40 m left to the final goal. One waypoint remains.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:466.0:The robot is stopped for 1 s because a person is 0.9 m ahead. The lift is down and resting, with about 30 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:472.0:The robot is driving with 1 waypoint left and about 30 m to the final goal. The lift is down and resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:770.0:The robot is operating the lift going up and is at the final goal with 0 m left on path.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:781.0:The robot is driving with the lift up and about 60 m left to the final goal. The battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:832.7:The robot is stopped because a person is 0.9 m ahead. The lift is up and resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:889.3:The robot is stopped for 2 s because a person is 0.6 m ahead, with the lift up and resting. The route has about 10 m left to the final goal.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:893.0:The robot is driving with the lift up and about 10 m left to the final goal. The robot had stopped 6 s ago due to an obstacle ahead of a person, which was cleared and the robot resumed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:914.0:The robot has arrived at the final goal with the lift up and resting. Battery is normal at 79%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:916.0:The robot is operating the lift going down and has arrived at the final goal. The battery is 79% (normal).": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1273.8:The robot is stopped because a person is 0.9 m ahead. The lift is down and resting.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1278.0:The robot is driving with about 20 m left to the final goal and the lift down, resting. The stop due to a person ahead was cleared 5 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R2:1319.0:The robot has arrived at the final goal with the lift down and resting. The battery is normal at 78%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:84.9:The robot has stopped because a person is 0.9 m ahead. The route has about 40 m to the final goal and 1 waypoint left.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:89.0:The robot is driving with 1 waypoint left and about 40 m to the final goal. The obstacle ahead of a person was cleared 5 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:160.0:The robot has arrived at the final goal with about 0 m left and all 1 waypoint passed. The battery is normal at 74%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:390.0:The robot has stopped because a person is 0.9 m ahead, with about 30 m left to the final goal. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:395.0:The robot is driving with about 30 m left to the final goal and 1 waypoint left. The robot stopped for 6 s due to an obstacle ahead of a person, then resumed.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:456.0:The robot has arrived at the final goal with about 0 m left to travel. The battery is normal at 73%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:779.0:The robot is driving with about 15 m left to the final goal. The obstacle ahead of a person was cleared 4 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:810.0:The robot has arrived at the final goal with about 0 m left to travel. The battery is normal at 72%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1058.0:The robot is driving with about 40 m left to the final goal. The battery is normal at 71%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1100.0:The robot is driving with about 20 m left to the final goal. The obstacle ahead of a person was cleared 5 s ago.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1145.0:The robot has arrived at the final goal with about 0 m left to travel. The battery is normal at 71%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1461.0:The robot is driving with about 30 m left to the final goal. The robot stopped 7 s ago due to a person ahead, then resumed driving.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R3:1522.0:The robot has arrived at the final goal with about 0 m left and all 1 waypoint passed. The battery is normal at 70%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:33.0:The robot is driving with about 160 m to the final goal and 5 waypoints left. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:115.3:The robot has stopped because a person is 0.9 m ahead, with about 120 m to the final goal. The battery is low at 21%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:302.2:The robot has stopped because a person is 0.9 m ahead, with all 5 waypoints passed and about 30 m to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:307.0:The robot is driving with about 30 m left to the final goal. The battery is critical at 19%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:368.0:The robot has arrived at the final goal with all 5 waypoints passed. The battery is critical at 18%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:699.6:The robot has stopped because a person is 0.9 m ahead, with about 70 m to the final goal. The battery is critical at 16%.": [
+  "ok",
+  ""
+ ],
+ "V15:control:R4:806.6:The robot has stopped because a person is 0.6 m ahead, with all 4 waypoints passed and about 20 m to the final goal. The battery is critical at 15%.": [
+  "ok",
+  ""
+ ]
+}
