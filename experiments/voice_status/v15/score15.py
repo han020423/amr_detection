@@ -55,6 +55,19 @@ def table(name):
                 if j is None and who == 'control':
                     j = auto(text, facts)
                 out[(who, r['run'], r['t_run'])] = (text, j)
+    else:  # v18에서 추가: v15 판(review15 판정) → 같은 글이면 v14·v13 판정 → 자동 맞음
+        _, v8 = S14.j13_table()
+        rv = rv15()
+        refs = [table('v14_17b_test'), table('v13_test')]
+        for r in S14.load(name):
+            for who, text, facts in items(r, v8):
+                key = (who, r['run'], r['t_run'])
+                j = (rv.get(f"V15:{who}:{r['run']}:{r['t_run']}:{text}") or [None])[0]
+                if j is None:
+                    j = next((tb[key][1] for tb in refs if key in tb and tb[key][0] == text), None)
+                if j is None and who == 'control':
+                    j = auto(text, facts)
+                out[key] = (text, j)
     _TABLES[name] = out
     return out
 
