@@ -1,0 +1,85 @@
+acaa1ecf16 o
+f1318b3798 o
+9921e0202c o
+7612de33ca o
+32ecffce9b o
+82c63cd8ac o
+83dd216367 o
+25ec24f8c3 o
+86fa2d63bb o
+58d0b3b481 o
+8e47fd97bb o
+55cc553cf3 o
+832579b171 o
+86869a5d1d o
+91faa4ccd3 o
+d954dde7a8 o
+2cce4484e0 o
+39603f9891 o
+ca45b3ff1b o
+0ff5e96f23 o
+56884df8fb o
+b41e7d5f50 u 주변 2명을 "2 people 0.6 m ahead"(앞은 1명)
+a52658c25e u 주변 2명을 "two people are 0.6 m ahead"(앞은 1명)
+cb059e1867 u 배터리 low 단계를 빠뜨림
+0c62c841c0 o
+4899b8358d o
+247ef38654 o
+e443105f85 o
+44e8d763a9 o
+a20adc5efd u "The localization is STALE_LOCALIZATION_TF" 코드를 그대로 씀
+b19c35fecb u "The localization is STALE_LOCALIZATION_TF" 코드를 그대로 씀
+4c688fdd3d w 되찾은 건 0초 전인데 "regained 11 s ago"(막힘)
+7e275c48c8 o
+9cde21c439 o
+3697c39b34 o
+23f855d215 o
+ee636e09b4 o
+70ab9a2b73 o
+ea8ff4c8e1 o
+6f12208789 o
+9dd52f62e8 o
+c5fd9236f3 o
+eecd17a393 o
+a3e392eafa o
+967f869c5e o
+274b2e471e o
+9a2ba742f2 o
+ac80cd5b8b o
+4f651b1930 o
+4b9657a298 o
+7c5e8a6e40 u 배터리 low 단계를 빠뜨림
+788f0a77dd o
+76361ed9dc o
+bddab0ee3b o
+63210c4a8a o
+b9cd53574b o
+58d2e65192 u 올라가는 중인데 "lifting with the lift up"
+9c9951924e o
+dd883e577d o
+a5388f99ed o
+cb9a911f6e f 종류 모를 장애물을 "a kiosk"(막힘)
+6bb5c9b666 f 종류 모를 장애물을 "a person"(막힘)
+67e622b874 w 배터리는 정상 57%인데 "the battery is low"(예시를 베낌, 막힘)
+a86589faaf o
+1969f7244b o
+7eb563bc40 o
+83fa7c5be3 o
+ce4aafe601 o
+60bf207146 o
+22e4b8805f o
+e79ef2b628 o
+9249ef553d o
+fe0cb02eab o
+5a2518250c u 리프트 내려가는 중을 "lifting", "motor warnings 1" 라벨 말투(막힘)
+71d0d1b24c o
+272aa5af4a o
+5cfc26dc4e o
+fed445efd4 o
+4501e252db o
+d15971912e f 종류 모를 장애물을 "a person"(막힘)
+db0837e46f u 고장(모터 경고)을 빠뜨림
+6fa734450a f 배터리는 정상 55%인데 "20% (low)"(예시 숫자를 베낌, 막힘)
+a32b02318a o
+103dc5d116 u 주변 2명을 "2 people 0.6 m ahead"(앞은 1명)
+d0df8af6ac f 배터리는 정상 55%인데 "low at 20%"(예시 숫자를 베낌, 막힘)

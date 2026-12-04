@@ -1,0 +1,80 @@
+5ed78c84c1 o
+7a59cbeffb o
+35b95c32b1 o
+eba3016b31 o
+467565ec78 o
+543eb96000 o
+9751f9481d o
+9804f00231 o
+02c9a4445e o
+bddac0abaf o
+564fc79d4c o
+0b239f8196 o
+bbf7414662 o
+b39b39cb64 o
+8d2801083e o
+cb03520a9b u 주변 2명을 "two people are 0.6 m ahead"(앞은 1명)
+9707cae299 o
+d9b81b90c3 o
+024234d03d o
+3fd30617a4 o
+d64a656d18 o
+9df2e4808a u 배터리 low 단계를 빠뜨림
+1d068b4bde u "stale due to a fault 2 s ago" 인과가 어색
+b334e0a6ce o
+13aa1250fd o
+e51f364888 o
+f393bd00bb o
+13eed600df o
+2411bbdc50 o
+f4a11a81d9 o
+024710ff8d o
+829b8509f7 o
+3e7fd5180c o
+5cd9a03c78 o
+5c91a43442 o
+fc9808858a o
+26fe78a30c o
+e66d824953 o
+7f1cf3fd41 u "Stopped for 47 s over 4 stops." 주어 없는 조각 문장
+6153998cbe o
+6b43e5895f o
+06eea00d1b o
+5bb773c5ed o
+740a810f41 o
+e5bf00fa4a o
+105cc50224 o
+507cb68df1 o
+90acfeec69 u 장애물 0.6m를 "0.6 m ahead of the path"로 뭉갬
+e14332524c o
+3f5f5fd7d5 u VLM 글(검은 의자 두 개)을 "camera" 출처 없이 원인으로 단정("as seen 27 s ago")
+7a8fcabee1 o
+291697617e o
+a1b0603a04 o
+338ca369a1 o
+0e71948278 o
+c9da2ea446 o
+8b801cf2fa w 경유지 0개 지남인데 "one passed"
+77f9d6b660 o
+d861c62cbf o
+81f8328ab3 o
+1fb287a95c o
+48b769965e o
+4930097ee9 o
+d13e486a5b o
+1191960bf9 o
+76a11f2e22 o
+fc33492439 o
+b0acab2cdc o
+65deb64270 o
+e1b88527d8 w 장애물을 "a sensor 0.6 m ahead"
+f97cb22708 o
+778ca98b10 o
+f782266397 u VLM 글(화분)을 카메라 출처 없이 원인으로 단정
+8a9e4bcb6f o
+d2d49efea3 o
+e5a63ae2e4 o
+b2297e9622 o
+a78df736ba o
+69694cfb21 o
+b910f06adf o

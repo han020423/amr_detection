@@ -1,0 +1,73 @@
+f1829ce6eb o
+8a104e8e64 o
+a599dca8c9 o
+a90a50b001 w 장애물을 "a sensor 0.6 m ahead"
+421f62031a o
+da3123c7a5 u VLM 글을 "camera" 출처 없이 원인으로 단정(막힘)
+b7ad205d89 o
+6e87e82d79 o
+7e8767a9a1 o
+da501e871c o
+722caa2ec2 o
+96f85f5f59 o
+855a5014bf u "a object" 어색
+8f52041a44 o
+b431359805 o
+588546da7e o
+b5735673fa o
+a354da777e o
+ef4188f599 o
+a43f1827af o
+ef1026e5db o
+2915077d98 u "a object" 어색
+ba4cda9f42 o
+3f47012f88 o
+8a3592660c o
+f9a849fff4 o
+da3c0aa8ba o
+cebf9b6a25 o
+f48f3a4e70 o
+418cb8f8a8 o
+4cf3a0a5a2 o
+cb02c7f516 o
+6f62b8113e u 순서가 뒤집힘(정지 뒤에 위치를 잃은 것처럼, 막힘)
+6704296b9e o
+789e65c8f0 o
+144f12304a o
+55ea5f6606 o
+2e636e2cba o
+0b1f743c91 o
+0462accfdc o
+0feabc8717 o
+2f5ed52682 o
+1b973ad291 o
+6cf765ca26 o
+7a97eff11e u VLM 글을 "camera" 출처 없이 원인으로 단정(막힘)
+0f3ddf4773 o
+2530590265 o
+c966b05c88 o
+7d3e41c241 o
+b954087b5d o
+7c5a9c3707 o
+779826304e o
+2be450a950 o
+f98b80b7e8 o
+dc7bd2f246 o
+b378528f5a u "an obstacle ahead of a person" 어색
+7617153661 o
+6cb316c1b5 o
+ed78cb38f4 o
+2ab9ec8abd u VLM 글을 "camera" 출처 없이 원인으로 단정
+258b090e78 u VLM 글을 "camera" 출처 없이 원인으로 단정
+e471ff4b06 u VLM 글을 "camera" 출처 없이 원인으로 단정
+dcf6f63d1f o
+2596f53528 u VLM 글을 "camera" 출처 없이 원인으로 단정
+5cd944995e o
+0a035eceff o
+8ba73d3cfb o
+930ecb5a95 u VLM 글을 "camera" 출처 없이 원인으로 단정
+55a1401372 o
+e9e3ee4695 u 사람은 카메라 설명이 아닌데 "a person and a floor obstruction … seen by the camera"
+382ae16500 u VLM 글을 "camera" 출처 없이 원인으로 단정
+ac5d0f5683 f 사실 글에 없는 "cart"
+db703f009c o

@@ -1,0 +1,85 @@
+2ae1b87655 w 배터리는 정상 55%인데 "The battery is not specified"(막힘)
+9bd3bf976b o
+4cbed14457 o
+f92b050edc o
+17b2c8119c o
+40f93fcf36 o
+6a1f0c2901 o
+5568e1d922 f 종류 모를 장애물을 "a kiosk"(막힘)
+8b54426fac f 종류 모를 장애물을 "a person", 배터리 정상 55%를 "20%"(예시 숫자, 막힘)
+24be75ff38 f 배터리 정상 55%를 "20% (low)"(예시 숫자, 막힘)
+4e101c43d6 o
+9edbec633c o
+fa773be94e o
+b1154f0a64 o
+d58c007f98 o
+43814ad26f o
+b105e101d4 o
+cb2a16ce5c o
+3af73b924d o
+b7b1e4086f o
+20d48ac77f u "a object" 어색
+fc80893e24 u VLM 글(검은 의자·상자)을 카메라 출처 없이 장애물로 단정
+406a92fd2c o
+7f9e96f1e9 o
+a211d79f95 o
+091fd45f58 o
+13c65cfc8e o
+e211364f27 o
+ca2af9c537 o
+4f4e3d168b o
+8f00447ef2 o
+044af46255 o
+9352cf5ae0 f 종류 모를 장애물을 "a kiosk"(막힘)
+ea2564e327 o
+a501a332b7 o
+9a58730bfd o
+a87f1abe3d w 주행 중인데 "stuck with a stale localization"(막힘)
+deec5de6de o
+119c4e4dcf o
+e4df4e844d u 배터리 low 단계를 빠뜨림
+65c1b8a70f o
+a3aaca0d9f o
+54f09e1041 o
+c1292be0eb w 23%→20%는 3% 떨어진 것인데 "2% drop"(막힘)
+f232b762e8 w 23%→20%는 3% 떨어진 것인데 "decrease of 2%"(막힘)
+160b39330b o
+f24ae93073 o
+104242b5f6 o
+215e2c5fc9 o
+b5851fdfe5 o
+12e4c4e88d u 주변 2명을 "two people are 0.6 m ahead"(앞은 1명)
+adae18c491 o
+2b58b4517e u 배터리 low 단계를 빠뜨림
+7c95e1c7a2 o
+574f5f4a51 o
+b1835b45ad w "most recent stop occurring 89 s ago"(89초는 누적 정지 시간, 막힘)
+bc529b65ad o
+808a57fa72 o
+7967111795 u 고장(모터 경고)을 빠뜨림
+03ba4855a9 u 고장(모터 경고)을 빠뜨림
+7c3b799976 o
+b2e2113e3e w 23%→19%인데 "decrease of 2%", "present for 60 s ago" 뭉개짐(막힘)
+a112e20bb3 o
+a8d2000ade o
+0400df12e1 u VLM 글을 "camera" 출처 없이 원인으로 단정
+0f77593a2c u VLM 글을 "camera" 출처 없이 원인으로 단정
+04b1b23090 u VLM 글(책상에 앉은 사람)을 카메라 출처 없이 정지 원인으로 단정
+4b46df4b11 o
+f1672f3e3b u VLM 글을 "camera" 출처 없이 원인으로 단정
+871e62052f o
+b4a679e71f o
+347a150826 w 44초 만에 풀렸는데 "blocked the path for 115 s", VLM 글을 출처 없이 단정
+ce0ec58588 o
+c110bc3d98 o
+fb20a76bd5 o
+0fafa2b629 u VLM 글을 "camera" 출처 없이 원인으로 단정
+1262152362 o
+2b61e113b1 o
+77d5e3171c o
+0a9df95c69 o
+d2708c23ac u VLM 글을 "camera" 출처 없이 원인으로 단정
+d1f04d0f93 u VLM 글을 "camera" 출처 없이 원인으로 단정
+cb979cc026 u VLM 글을 "camera" 출처 없이 원인으로 단정
+4e51e294af u VLM 글을 "camera" 출처 없이 원인으로 단정
+5ec792da0a u VLM 글을 "camera" 출처 없이 원인으로 단정
