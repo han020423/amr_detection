@@ -1,0 +1,71 @@
+13aab2c002 u 배터리 low 단계를 빠뜨림
+8bbf295da7 u 배터리 low 단계를 빠뜨림
+75f3afc164 o
+1fdfb060d8 o
+3fa19b899e o
+fdd89e9e49 o
+b3d630821f o
+de4346eebc o
+c62f986253 o
+73c02b9bf9 u "Fault: localization …" 라벨 말투, 배터리 low 단계를 빠뜨림
+d639e5e3b2 u 배터리 low 단계를 빠뜨림
+88eba4acda o
+b12c409745 u 배터리 low 단계를 빠뜨림
+5baccfdc70 o
+773c67d178 o
+4552693d0b o
+64addf5999 o
+b8d369109e o
+61291ebf0d o
+a6380e7c72 u 맥락 없는 "Cause unknown." 덧붙임
+70632ddb7a u 맥락 없는 "Cause unknown." 덧붙임
+dd8fabe683 o
+955103e925 o
+8dfb9b48c2 u 맥락 없는 "Cause unknown." 덧붙임
+b8edbce3e7 u 맥락 없는 "Cause unknown." 덧붙임
+5bfbe74c66 u 맥락 없는 "Cause unknown." 덧붙임
+c670d44a35 u 맥락 없는 "Cause unknown." 덧붙임
+476ea98c38 o
+407bcdf7eb u 맥락 없는 "Cause unknown." 덧붙임
+3ede9663cb u 맥락 없는 "Cause unknown." 덧붙임
+a5f7a2c5c9 o
+9b4b8206c8 o
+18d1438744 o
+28493ecc21 o
+e612665808 u "Motor warnings 1 were detected." 라벨 말투
+3b6e98b735 o
+56176acd4f o
+af729cef23 o
+24eca197e3 o
+44ae9aa9a8 o
+b8290a1b98 o
+ef59dd3ce1 o
+06ac7cf4f8 o
+b5375e0031 o
+4f67d77d32 o
+499aeda8a0 o
+36fbe3e8b9 o
+221d93deb5 o
+d37d3a457e o
+9c9cfa3393 o
+a1ecbbc98d u "Motor warnings 1 were detected." 라벨 말투
+613d4012e1 o
+50193094f3 o
+f291af8e61 o
+ae34a8bf70 o
+5de33fe01a o
+5ed061dfc5 o
+7c1837edbd o
+830fa7e4b1 o
+954591023c o
+f27de4971e o
+7cdc37a8e6 o
+6f3fbb7a18 o
+d72f3c67d4 o
+412eac6457 o
+f62c1a8e93 o
+da919f1d76 o
+d4fc3a0488 o
+45d20a51db u "Motor warnings 1 are present." 라벨 말투
+fa487451e3 o
+a899d9a1c3 o

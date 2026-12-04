@@ -1,0 +1,71 @@
+b6a03fd46e o
+be433cc275 o
+ad684c25fd o
+8a27830c26 o
+39445dd1dd o
+122455c990 o
+a68eb3e291 o
+e13b9e7485 o
+2894118c81 o
+c95452f012 o
+9e9a4e5f9f o
+bb1df25eef o
+959fc9a8c3 o
+ccf6c90960 u 추정 주행(assumed)을 확정처럼, 맥락 없는 "Cause unknown." 덧붙임
+6efa5efe37 o
+68bb8c7cdc u 맥락 없는 "Cause unknown." 덧붙임
+0bbdf63a29 u 추정 주행(assumed)을 확정처럼 "is driving"
+bd3f0f6f4e o
+5d80f29044 o
+7a9ed0f52d u 맥락 없는 "Cause unknown." 덧붙임
+ee298bb0f8 o
+b671def3cd u 맥락 없는 "Cause unknown." 덧붙임
+4e4a189ec3 u 맥락 없는 "Cause unknown." 덧붙임
+ac60ff6fba o
+ad9fa1ee26 o
+ec7617df35 u "The route is none." 어색
+6e8f6a4da5 u "The route is none." 어색
+cf6d10d54d o
+881d10d00a o
+1774bbc154 o
+4387c077e7 u 맥락 없는 "Cause unknown." 덧붙임
+552bd09ebb w 리프트는 11초 전 올라가기 시작해 지금 쉬는데 "has been going up for 11 s", 출발은 0초 전인데 "started moving 3 s ago"(막힘)
+1f4d49a8cf u "The route is now none." 어색
+45dcea8172 u 맥락 없는 "Cause unknown." 덧붙임
+325d0e6ec3 u 맥락 없는 "Cause unknown." 덧붙임
+d81e72f1c1 u 맥락 없는 "Cause unknown." 덧붙임
+33e50f0066 o
+d218f38604 o
+27cfcf8191 o
+b77c049ba6 o
+1ff40560cc u "no place name" 군말
+f01be48b0a o
+3021ce18eb o
+295480897a o
+8df9045e16 o
+f183f7896b u 맥락 없는 "Cause unknown." 덧붙임
+c88453da2d o
+7773ecf7ee u 맥락 없는 "Cause unknown." 덧붙임
+d39938de56 o
+a55a0bf9b9 o
+f9d8d8f9d9 o
+4164e211a8 o
+b470d3cccf o
+313a33416a o
+8dfadb0e86 o
+ea5ad61df7 o
+d75a950f95 o
+9d5eeef3f2 o
+721daffaba w 풀린 건 23초 전인데 "cleared 4 s ago"(막힘)
+8431523960 o
+0e7bbd33aa o
+58ce374332 o
+9b15549941 o
+90a762e269 o
+8dbc852a33 u "no place name" 군말
+2be9dae157 o
+bc34cc766b o
+42d87bfb2a u 맥락 없는 "Cause unknown." 덧붙임
+50939ca807 o
+225464689f u 맥락 없는 "Cause unknown." 덧붙임
+b51cc5ab28 o

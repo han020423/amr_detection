@@ -1,0 +1,164 @@
+4931ce6d7a u "obstacle ahead 0.7 m, type kiosk" 라벨 말투
+a7d4e6ffe1 o
+cb2a37ddc1 o
+d520d45857 o
+169722a34c o
+46737dde46 o
+8e50ec5207 o
+255912720c o
+98165e7185 o
+463b4da0cd o
+68e3e8f2de o
+098afe5948 o
+e2a13387ad o
+c8fc342495 o
+8e93e32a27 o
+abab542eed o
+7b3b7e9f43 o
+34ff709dbf u "was localized lost … localized again" 어색
+65609cd0d9 o
+56e5c24946 o
+4e48fca65b o
+ad630f281e o
+a4c4383b87 o
+fb9c2332d2 o
+b3f8b501fd o
+a01c200855 o
+88eb3bfc79 o
+e1260f8662 w 잃은 건 15초 전·되찾은 건 4초 전인데 "lost and regained 15 s ago"
+300cfee3d5 w 11초 잃었다가 4초 전 되찾았는데 "regained localization after 4 s"
+3350e5922c w 잃은 건 26초 전·되찾은 건 15초 전인데 "lost and regained 26 s ago"
+2090f078ec w 11초 잃었다가 15초 전 되찾았는데 "regained localization after 15 s"
+6cf584bd7e w 잃은 건 28초 전·되찾은 건 17초 전인데 "lost and regained 28 s ago"
+5c6ca0acc3 o
+715a89bef7 o
+5db76ee390 o
+23effc3cf1 o
+6e171ebc8c u 배터리 low 단계를 빠뜨림
+0eba241f5f o
+7084a65712 o
+8a83d91c0f o
+09ad896391 o
+d8eebf0845 o
+d0a95d53b6 o
+360a1e18f2 u 멈춘 적 없는데 "is driving again"
+7a9312ef1f o
+50f7d28125 w 잃은 건 15초 전·되찾은 건 4초 전인데 "lost and regained 15 s ago"
+6b1564d0b3 w 잃은 건 15초 전·되찾은 건 4초 전인데 "lost and then regained 15 s ago"
+b7c45713aa u 멈춘 적 없는데 "is driving again"
+3c1807ca88 o
+84af082395 u "type person (YOLO)" 라벨을 그대로 옮김
+805bf53d08 w 잃은 건 28초 전인데 "was lost 17 s ago"(막힘)
+48e2fb9193 o
+0627277a9b o
+cbf93bfc53 o
+c536b32cf2 o
+30fac28e92 o
+a6c28fd3cd w 19초 전에 이미 되찾았는데 "is now relocalizing after 19 s"(막힘)
+59a8a0a719 w 19초 전에 이미 되찾았는데 "is now relocalizing after 19 s"
+4f35afb87b o
+e79f23dfee o
+87f781cf17 o
+0776c572aa o
+ab4429ac6d o
+decc703010 o
+05173a2d90 o
+b69423fa86 o
+92b10d5bb1 w 리프트는 쉬는데 "is lifting down"(막힘)
+66dfa21617 u "The motor warnings 3 are still active" 라벨 말투
+df0831f6fc o
+ce1f6e4de8 u "is about 20 m left" 어색, 네 문장
+2eaef838de o
+d05684b387 o
+a4da809b59 o
+8635911686 o
+b8f31887cf o
+5970e784c0 o
+9a1782b2d0 o
+66c8ae5501 o
+a59c64a7ec o
+54f93e5645 o
+38bab88020 o
+83e8777c15 u "The motor warnings 3 are still active" 라벨 말투
+af6434aa69 o
+765dfaee10 o
+a25351f2b1 o
+1a24177ba7 o
+887f08f22a o
+51938bfd23 o
+0f68302987 o
+bf0844162b o
+9be8ee9f3f o
+cb758b6b55 o
+cdb94ce9ca o
+e2262a4b31 o
+262fa5798c o
+a0ac9e41ce o
+744b8542f0 o
+47e4ec39b4 o
+33d5a45acd o
+10dc8bd39f o
+47332390e8 o
+f60aa35ddb o
+f7b2f7bf8e o
+fa0509aa8e o
+b4e39c67a4 o
+ad792a1d63 o
+de93504c61 u "is about 20 m left" 어색, 네 문장
+65a958d36b o
+f17dcff285 o
+23564bb23c o
+e2951dad09 o
+b09c699e25 o
+8ae55ecf66 o
+5c9512fedb o
+96995f3b03 o
+3bcf604ad9 u "The motor warnings 3 are still active" 라벨 말투
+086cc583fe u 추정 주행(assumed)을 확정처럼, "motor warnings 3" 라벨 말투
+5e9e5fe8d4 u "has 3 motor warnings and is unknown. It was last known …" 뭉개짐
+ecfd4c8738 o
+3cd29c7ed5 o
+bf6b23d3bd o
+20adb178be o
+55b81f195b o
+fb1790f44e o
+1fdb62ef3a o
+3188f39b97 o
+57cdb414a5 o
+825b6fd8b7 o
+9730a2144f f "about to reach its final position" 예측 지어냄
+80f180b6c7 u 올라가는 중인데 "with the lift up"(이미 올라간 것처럼)
+3d8983fa87 o
+cba4fc7cde o
+86253234b5 o
+471db9c315 o
+98a5e8d4d5 o
+06367abca3 o
+2c315af7fb o
+3c114b6e8b o
+2c6df0e0cd o
+03bf164341 o
+5195d063ce o
+048030f177 o
+ea62e20471 o
+bb9ce94c44 w 20m 남았는데 "now at the final goal", 쉬는 리프트를 "lifting up"(막힘)
+2f4ed8bbb9 w 20m 남았는데 "is now at the final goal"(재요청 답, 나감)
+9bbc90b6b3 o
+e62b9cda6a o
+7d23614db3 o
+d61b5a45d4 o
+7fc0a50ad7 o
+b157b2b520 o
+bd8e694f0b o
+1cc4662ccc o
+6f9d94d6db o
+71ed239f9f o
+048047004d o
+20039fda19 o
+1bca540566 o
+6909237439 o
+954b0b6249 o
+62b6776525 o
+7bf97233a9 o
+423b7f77b0 o
+621d4a7e2f o

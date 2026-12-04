@@ -1,0 +1,109 @@
+5c114b454d o
+a1db49bce8 o
+356516b384 o
+b33242bba8 o
+b45b2c48bf o
+e225f31933 u "The waypoints are 3 left with 0 passed out of 3" 라벨 말투
+9e96fb852d o
+e814a0d9b3 o
+3430118abb w 경유지 3개 남았는데 "1 waypoint left"
+287c4386e0 o
+b0e952c167 o
+f514f0c1b8 o
+5f0ad83934 o
+7b16168dc0 o
+7d629ba470 o
+76e160a96d o
+f5c3f16a63 o
+ad0ff9f4a3 o
+f7a3bc6e56 o
+9c9712c37e u 주변 2명을 "2 people ahead"로 씀
+690eee4bae o
+55e2dd94ab u "type person (YOLO)" 라벨을 그대로 옮김
+da3e75a38b o
+8b0edccc7b o
+2bbee1e213 o
+c1b473a9cf o
+cd75d631a0 o
+c99d98d678 o
+c097a07061 o
+9e02e77fa0 o
+126fb855b8 o
+a858f0ca0e o
+6d06c09b24 o
+b956b7a458 o
+1cc8d47ad1 o
+1f733f76fd o
+5780bb161b o
+399f1ff11f o
+282bc95f1c o
+7a48a4c691 o
+8ce816eeb0 o
+cd87ab4809 o
+99df67c5a8 w 배터리는 47%(정상)인데 "The battery is unknown"(뺀 줄을 모름이라고 함)
+824c4000bc o
+16a35a35ab o
+92389fb135 o
+8c68947ed0 o
+929aa34850 o
+c07f2ba589 o
+ab30c1d986 o
+8137295c4d o
+0742366df5 o
+fa073b31ab o
+3bc63c7252 o
+a7439ec709 o
+5c8be00cff o
+c0dcbc40c7 o
+758917a7dd o
+67ef81642c o
+7d8f357ec4 o
+2beae58b08 w 리프트는 올라가 쉬는데 "is lifting up"
+6ca2325baf w 리프트는 올라가 쉬는데 "is lifting up"
+d8efb59862 o
+5d788c3260 o
+c700ff5aa8 o
+7b3529fc0e o
+eab8e2eed7 o
+05e7704f9b o
+efed296c75 o
+8b36821d64 o
+16b685a7ce o
+7d355186fa u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+66cd2a1a06 u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+77e58c01a6 o
+423cfe07e9 o
+7f2af02fac o
+f474d1e0ca o
+e5a53b9487 o
+831634facb o
+f032607071 o
+40ea8c3d11 o
+609118a9c7 o
+98ca541744 u "The motor warnings 1 occurred" 라벨 말투
+a8ddec7f5f u "motor warnings 1 ago" 뭉개짐
+77afa50de6 o
+43fc2ee606 u "has been experiencing motor warnings 25 s ago" 어색
+083a790fbb u "motor warnings 1 ago" 뭉개짐
+15c313c905 o
+e04a8c3c3d u "The robot is about 14 m left" 어색
+8392f21278 w 리프트는 내려가 쉬는데 "currently lifting down"
+c04ef1ca6e w 리프트는 내려가 쉬는데 "is lifting down"
+b9b73f8196 o
+8a9601c573 o
+33157e490b o
+1e10f737a1 o
+8e14b2eae2 u 21초 전 재출발을 "is starting again"(지금처럼)으로 씀
+f93de82e0f o
+1d9a968c54 w 지금 막 정지했는데 "is now restarting"
+22f10e8665 o
+36999e45b1 o
+89dbe75cd4 o
+d73ae1d310 o
+67b294376b o
+88822fdbe1 o
+a5ee9084b8 o
+a722e34489 o
+b889b45029 o
+e4498a67ae o
+9c5848151f o

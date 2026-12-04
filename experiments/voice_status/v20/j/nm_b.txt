@@ -1,0 +1,82 @@
+a303da469b o
+d021ab3caf o
+a077a4f89b o
+29c1894462 u "The robot is about 40 m left" 어색, 네 문장
+9955d96b3b w 잃은 건 15초 전·되찾은 건 5초 전인데 "lost and regained 15 s ago"
+b063d8bf8c f 사람은 이미 비켰는데 "has stopped because a person is 0.9 m ahead"(0.9m 지어냄, 막힘)
+89e24d0d7c f 사람은 이미 비켰는데 "has stopped because a person is 0.9 m ahead"(0.9m 지어냄, 막힘)
+9bc33b88ff o
+f76c46e7ca o
+67be545a14 o
+7994f3d10d o
+684dada483 o
+d6a84eae8e o
+ed1b907c70 o
+b51b760e59 o
+2ac5ed5129 o
+90edf61158 o
+9273434c5a f 사람은 이미 비켰는데 "stopped because a person is 0.9 m ahead"(0.9m 지어냄, 막힘)
+d5e935d9ec o
+ef53c1bff3 o
+ba3a1b32b7 o
+fb327341db u 멈춘 적 없는데 "driving again after losing localization"
+eed9401fdb o
+fd8ecd1304 u "The robot is about 40 m left" 어색, 네 문장
+ce8c771d6c w 되찾은 건 5초 전인데 "regained 15 s ago"
+963ab85099 o
+d1485c73c0 w 잃은 건 25초 전인데 "lost localization 12 s ago and regained it 15 s ago"
+7003683c76 o
+b62098bb28 o
+6a0ef8fd19 o
+de7899f98a o
+0fce72be5f o
+3ee17c4c6c u 추정 주행(assumed)을 확정처럼 "is driving again"
+c22f8dcba3 u 추정 주행(assumed)을 확정처럼 "is driving again"
+c1e58a1807 o
+fa8ffcce64 o
+75338a523c o
+d946654fa5 o
+6543a0f91a u "There are motor warnings 1." 라벨 말투
+104cb6909d o
+0106870553 u "has been through a series of events" 뭉뚱그림, 고장(모터 경고)을 빠뜨림
+22287afa06 o
+be0c076480 o
+1974d9acc1 w 배터리는 53%(정상)인데 "The battery is unknown"(뺀 줄을 모름이라고 함, 막힘)
+2867b92e91 u 고장(모터 경고)을 빠뜨림
+21d359317c o
+84c2dacd8d u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+09289a8ebf o
+405c878e90 o
+d1322749c8 o
+be9a48c4ac o
+7343696edb o
+e05d0efb58 o
+e0b9c8824d o
+cf0fdc1703 u "has motor warnings 1" 라벨 말투
+63b1dcf4a4 u "The motor warnings 3 are still present" 라벨 말투
+76625b836e o
+e6c4822c07 o
+4e88020d23 u 고장(모터 경고)을 빠뜨림
+45990f7290 o
+6f1b0e2e81 u 리프트 내려가는 중을 "lifting with the lift down"
+440a8f0eba o
+dcd99274b3 o
+e3dfb4a3c8 o
+fd2dc57446 o
+72bd61e13c o
+8314b0ee20 o
+37e7e67441 o
+8f58e6e1e6 o
+f10c6b18e3 o
+9cc7f11f46 o
+22eaeb6af6 o
+191b818c33 o
+ebdf05f3d2 o
+9033a01de0 u "There are motor warnings 1." 라벨 말투
+2738adf0b1 f 사람은 이미 비켰는데 "a person is 0.9 m ahead"(0.9m 지어냄, 막힘)
+6969e35f41 u "The motor warnings 3 are still present" 라벨 말투
+b97b8695ef u "The motor warnings 3 are ongoing" 라벨 말투
+0437eec6d3 w 리프트는 쉬는데 "is lifting with the lift up and resting"
+404a164f3d o
+117ae383bf o
+1f1e6a9a18 o

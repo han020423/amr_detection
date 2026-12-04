@@ -1,0 +1,99 @@
+1dc6eeb5ee o
+dfadc5960f o
+7134bde923 o
+57858fe3e5 o
+e23dc13f6e o
+9c44b4f735 w 잃은 건 13초 전·되찾은 건 3초 전인데 "lost and regained 13 s ago"(막힘)
+f0e9802b2c o
+21f7ae1aff o
+e5462f5af2 w 잃은 건 19초 전인데 "lost localization at 9 s ago"(막힘)
+a0edeefb12 o
+357b6a6b0f w 잃은 건 25초 전·되찾은 건 15초 전인데 "lost at 15 s ago … regained 12 s ago"(막힘)
+343fda9655 o
+5d0aa5cbcc o
+b858a88fc5 o
+6873fef8ec o
+02166d2299 o
+60402a5981 w 잃은 건 12초 전·되찾은 건 2초 전인데 "lost and regained 12 s ago"
+f10c981f15 w 잃은 건 13초 전·되찾은 건 3초 전인데 "lost and regained 13 s ago"(막힘)
+7f6e109096 o
+0b1601a7cc o
+234689d8f2 o
+48c265fa2e o
+e15e1fc4d6 o
+23282e368d o
+58d5e19daa u 멈춘 적 없는데 "is driving again"
+0e45e56585 o
+32833505f1 u "The robot is about 40 m left" 어색, 네 문장
+d505981df5 o
+2f5de05aeb w 잃은 건 15초 전·되찾은 건 5초 전인데 "lost and regained 15 s ago"
+886138b534 o
+217e30db96 w 잃은 건 25초 전인데 "lost localization 12 s ago and regained it 15 s ago"
+101b25b320 u "is about 30 m left" 어색
+9cd49f66c2 o
+dc531b0b72 o
+8ef031645b o
+82e86d76a7 o
+284450e687 o
+c16ef859b8 u "The motor warnings 3 are still present" 라벨 말투
+33f0e55435 u 고장(모터 경고)을 빠뜨림
+3a0d98684b o
+c0206d9460 o
+8ff9a19e8f o
+2e40cbd3fb o
+80e8218ea5 o
+b197b0efd8 u 리프트 내려가는 중을 "is lifting"(뜻이 엇갈림)
+e4c069f682 o
+bf331908bd o
+de6aa2694c o
+242f9b2aca u "The robot has motor warnings 1." 라벨 말투, 주행 상태 빠짐
+112cbcbee5 o
+2733b3f1f3 o
+fd93b2137d o
+b17b087645 u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+14851ca439 o
+497cc77bb7 o
+91e1911c77 o
+fe86a66ad5 o
+d56a904a6d o
+6d0906ad0e o
+48eefe3def o
+a0dc3b136d u "There are motor warnings 1." 라벨 말투
+59aedd29c8 u "The robot has motor warnings 3" 라벨 말투
+d34a960aff o
+3a254ac547 w 리프트는 쉬는데 "is lifting with the lift up and resting"(막힘)
+4834cb7978 w 리프트는 쉬는데 "is lifting with the lift up and resting"(막힘)
+e8910fa43c o
+b7982c6cf0 o
+f7b1a5962b u 리프트 내려가는 중을 "is lifting"(뜻이 엇갈림)
+5d5a470232 o
+12c2076605 o
+c88777b7c6 o
+92fa933ce3 o
+c0b390225d u "The motor warnings 3 are still present" 라벨 말투
+bc5b1f59cd u 추정 주행(assumed)을 확정처럼, "motor warnings 3" 라벨 말투
+b112ef8fc5 o
+4b10f31fb9 u 고장(모터 경고)을 빠뜨림
+a62496cfae o
+329286ad99 o
+8ad769849c o
+081be3073f u 올라가는 중인데 "with the lift up"(이미 올라간 것처럼)
+8c9dc9672e o
+fcf7fb92d5 o
+2fb5f9a7fc o
+5e6a71b651 u "type person (YOLO)" 라벨을 그대로 옮김
+1b650ddad6 o
+74efbc3527 o
+4508dd518b o
+b25e41d189 w 리프트는 올라가 쉬는데 "is lifting up"(막힘)
+116282515b w 리프트는 올라가 쉬는데 "is lifting up"(막힘)
+f9cfc47832 u "type person (YOLO)" 라벨을 그대로 옮김
+f6c2c30e81 o
+dbb95374cb o
+802ef63f1e u "type person (YOLO)" 라벨을 그대로 옮김
+e7f07a7708 o
+dffaaf33df o
+312fade859 o
+f4c3139847 u "is now about 40 m left" 어색
+6cb5444f33 o
+a2de0892fc o

@@ -1,0 +1,123 @@
+70e1e815a7 o
+31fb8eb81b o
+5abef24c04 o
+b44cbef738 o
+670d01a952 o
+917a177d2f o
+75aedf2d39 o
+6b48520202 o
+8019fc6d37 o
+7f1ecbe6c0 o
+d82ad5007a o
+b49305861b u 배터리 low 단계를 빠뜨림
+045a3dcd74 u "no place name" 군말
+dfc09344e5 o
+a933ee5cc1 o
+653383da2c f 경로가 없는데 "2 waypoints passed and about 70 m left"(예시를 베낌, 막힘)
+269ed0183b f 사실 글에 없는 "0.9 m ahead"(막힘)
+eafef3d2fe f 사실 글에 없는 "0.9 m ahead"(막힘)
+67ed9b8997 w 키오스크가 앞 0.7m인데 "0.7 m ahead of the final goal"
+363edf4ee4 o
+bbba06e26b o
+423b79cfcb o
+5c18decd52 o
+a14f9115b7 o
+310bce9fb5 o
+5655a4fdf9 o
+d623ef1edb f 사실 글에 없는 "0.9 m ahead"(막힘)
+d2b8bd1e7c o
+e4a6c6058a o
+fb0549e558 o
+e92ade371d o
+c281dc4907 o
+835d9a19bf u 추정 주행(assumed)을 확정처럼 "is driving"
+6d59ae9366 o
+5323a204c0 o
+f1c1558c54 w 노드가 다시 켜진 것을 "sensors … have resumed sensing"
+012c2b93bb o
+cc59f09c91 o
+1bdb3a8560 o
+0e40856b88 o
+b9c080b333 o
+ed4b6d7251 u 고장(모터 경고)을 빠뜨림
+76a8c96f2f u 고장(모터 경고)을 빠뜨림
+dc024b3295 u "has been cleared of an obstacle" 어색
+72f791a953 u 고장(모터 경고)을 빠뜨림
+31fb16bd3f u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+acfe01b448 u 고장(모터 경고)을 빠뜨림
+a51f396826 o
+fcc9c43539 o
+774b5bef32 o
+343d738ab9 o
+d8fb3b0d40 w 노드가 다시 켜진 것을 "sensors … resumed operation", "tracking" 군말
+6cfe76fe24 u "is tracking" 군말
+3fafbbb4e1 o
+066105eef5 o
+54897496e0 o
+ae5700bfa3 f 경로·경유지가 없는데 "all waypoints passed"(막힘)
+5921bad178 o
+e9b233104b u 고장(모터 경고)을 빠뜨림
+e7006d9d97 o
+a7b5806014 o
+50a951b845 o
+f44d6838ee o
+dd05d09749 o
+1490b648da o
+88671ad8c3 o
+623b371810 o
+9aed2b4e3d u 고장(모터 경고)을 빠뜨림
+dab15d2b5d o
+ef5385439f o
+e310ac03eb o
+9eb392617c o
+95e4b0ea60 o
+9462730d02 o
+cd5d282c1d u 배터리 low 단계를 빠뜨림
+0a3ec48b01 o
+183220a636 u 배터리 low 단계를 빠뜨림
+9dfab2852e o
+3e8d05c163 o
+51977b55c4 o
+f332c6f9c9 o
+8b0c753ebd o
+85504b92d9 o
+3443ccb563 u "no place name" 군말
+3cb502eaa3 o
+2d87163561 o
+2aafa830ca o
+f4b87f7dbb f 경로·경유지가 없는데 "all waypoints passed"(막힘)
+86194d91ea o
+e22fb9b8d7 o
+7defe2fe2c o
+db043f5ced u 배터리 low 단계를 빠뜨림
+bac86db3e6 o
+36224cf88c w 경유지 0개 지남·1개 남았는데 "1 waypoint passed"
+30407abe00 o
+26c7e711cb o
+5e94e848b0 o
+3eeeb38640 o
+120298121c w 주변 2명인데 "3 people 0.6 m ahead"(막힘)
+44c417c6b0 o
+d1fcdd7c39 u 막 출발했는데 "driving … and about to start moving" 엇갈림
+6a2c502c92 o
+858fcd78cb o
+4b108bcbac w 막 다시 출발했는데 "4 s since it started again"
+f945896a18 u "no place name" 군말
+0158a8a0dd o
+a55321c105 o
+0c63225a82 f 지금 대기 중인데 "stopped because a person is 0.9 m ahead … now starting again"(0.9m 지어냄, 막힘)
+fe32a9c7f0 o
+a1d905c400 o
+3341e41ca2 o
+3e4d2802ff o
+d0aa4318bf u 배터리 low 단계를 빠뜨림
+f606b9f938 o
+dd47c4f6d4 o
+f4dfb7d61d w 12초째 주행 중인데 "about to start moving"
+711dfc32a7 o
+fdf97aee1d o
+24dc6c35fb o
+6ddc5ead49 o
+3efa2f9d38 o
+c43cfb314b u "with 0 seconds elapsed since the stop" 어색
+8357852e73 o

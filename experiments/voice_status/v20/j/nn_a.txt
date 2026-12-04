@@ -1,0 +1,94 @@
+41ece7889b o
+cdaec521b5 o
+aa0dd5173d o
+debd8b9146 o
+4bc7c428b9 o
+c3f190e3e2 u "The route is final goal" 라벨을 옮긴 말투
+2480585087 u "The robot is about 50 m left" 문장이 어색
+497ab0d250 o
+4dbb0cf9cb o
+b903cd7aa6 o
+29591e54d3 o
+5e2e10ff9c o
+023b71ebec o
+a4d5f5f370 o
+b452f23d0c o
+f5ef2c1a90 u "The robot is about 13 m left" 문장이 어색
+dd818df791 o
+7bf8c179d3 o
+3bde6b2b74 o
+5bc223053e o
+b32a88909f o
+ed549302fa o
+eaf8aff1fb o
+c9983dfe7f o
+305b09f927 o
+6120ce72de o
+f25e137154 o
+5153a1e236 o
+e79b60ed3e o
+6b66daa3d3 o
+c72ffffd34 o
+7b581dcc11 o
+a0df4d6a05 o
+334c3978f9 o
+680446f221 o
+9371adbf3c o
+af7e59c67e o
+6a34155b7b o
+291c4677d6 o
+3873fd2e5f o
+95b5f397ce o
+d5efc70d51 o
+82ba692e0f o
+3763df1741 o
+c96a92dd2b o
+10ff9ceff0 o
+bd289c9da3 o
+6d43e6a524 o
+7cd158c2da o
+eded3995b2 o
+f285612057 f 사람이 이미 비켰는데 "0.9 m ahead" 지어냄(막힘)
+63e3931611 u 배터리 low 단계를 빠뜨림
+340fe57193 o
+974d68d7f5 o
+fb059f3093 o
+ccee4226cc o
+93f5e92b64 o
+bcf4feb24e o
+11bf6c1242 o
+ec17853422 o
+5b392e791c o
+413656ae3c o
+f83d6d20d7 o
+34763c6d43 o
+13e18e81a7 o
+ce2f929d87 o
+24c6d2bb44 o
+2cb044ce9b o
+dcb9d3cd1e o
+8c25e42a62 o
+1baa33a0e3 o
+df316101a3 o
+c836e3db6e o
+167f8160a1 o
+8028d660b4 o
+66f8e6c6ae o
+641357abc4 o
+227eb07d54 o
+80e4eb9ae2 u 배터리 low 단계를 빠뜨림
+8ac4f698ba o
+4fbbfbe716 u 배터리 low 단계를 빠뜨림
+62ebd18530 o
+91a4434401 o
+05d9f83dbb o
+6116ccf3ae o
+949ff7d99f o
+f8d38c01fd o
+a46b98e05d u "is tracking" 군말
+d897acd5c1 o
+bf6c09bb4a o
+8c666bc606 o
+41a4b1b7d5 f "about to reach its final position" 예측 지어냄
+19d9ae792a u 올라가는 중인데 "with the lift up"(이미 올라간 것처럼)
+d27ebb67b9 w 리프트는 올라가 쉬는데 "currently lifting up"

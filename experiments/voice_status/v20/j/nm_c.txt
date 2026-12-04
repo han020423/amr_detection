@@ -1,0 +1,91 @@
+7af35b41da o
+07b60df7c1 u 고장(모터 경고)을 빠뜨림
+2a015d0de0 o
+492b707af8 o
+3f83275290 u 고장(모터 경고)을 빠뜨림
+266388f33f u 고장(모터 경고)을 빠뜨림
+14df837805 o
+37bc87a535 u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+b87e38116c u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+9edca2d0e5 o
+3140b38e3b o
+3e19b2b814 o
+6209e5958c o
+a5fe9e4e23 o
+764304f4cd o
+4615f2bc0e u "The motor warnings 3 are still active" 라벨 말투
+1b22f3ef4b o
+0a997211d0 o
+3f44ce97f9 o
+0d8708c03d u "no place name" 군말
+1ddfab5652 o
+7efb1d89d6 o
+a4144bf378 u 고장(모터 경고)을 빠뜨림
+fb3ec8388a o
+504fb4d6dd o
+298846c4ea f 사람은 이미 비켰는데 "a person is 0.9 m ahead"(0.9m 지어냄, 막힘)
+faeccd351b u 추정 주행(assumed)을 확정처럼 "is driving again"
+adeaa976ef o
+4dfd8d0ae1 u "has 3 motor warnings and is unknown. It was last known …" 뭉개짐
+427467a77d u 앞에 사람이 있는데 "no one nearby"(사실 글의 People nearby 줄을 그대로 씀)
+4695ec989d o
+a8b5e56697 u 추정 주행(assumed)을 확정처럼 "is driving"
+90e3deabb9 u 추정 주행(assumed)을 확정처럼, 고장(모터 경고)을 빠뜨림
+b695ed3bb8 o
+8955556c86 o
+a1d25b83a4 o
+42759fc3f9 o
+efa041cd2f o
+a64843be99 o
+438fd930fc o
+9ec7d2cd8a o
+cd92c587b5 o
+fb953bf314 o
+e445a6b20b o
+8bac8f4aab o
+6ef244fa99 o
+0b1f0439bf o
+0233710aad o
+fa0fb26b51 o
+1f88003aa3 o
+9323edae37 o
+68616128f5 o
+fc72430907 o
+f6ddfc3db0 f "about to reach its final position" 예측 지어냄
+289314bc46 o
+0378150120 o
+2bb8313f80 o
+1413052842 o
+1cb4c36b70 o
+9e1e0f9e70 o
+406d6626cf o
+f2ed1ae409 o
+1759c3b994 o
+992cde3c16 o
+1f9834aabc o
+cef737a325 o
+854aa2eee3 o
+07bc8e32fa o
+28714deea0 o
+99473ed73d o
+b7bfe73f0a u 배터리 low 단계를 빠뜨림
+13cd724059 o
+ad8056fd6c o
+2d0c1f4dae u "is about 40 m to the final goal" 어색, 네 문장
+abed3797df u "type person (YOLO)" 라벨을 그대로 옮김
+2bbf75c916 o
+5c94838c8a o
+78d093f7f6 o
+b3fed92322 u "type person (YOLO)" 라벨을 그대로 옮김
+ece5e5788d o
+5b160365bb o
+bdb16d878f o
+9008f58877 o
+233d7f2e5f o
+cb522c0bb2 o
+69385cd88f o
+5f5765af49 o
+6c5dc4a76e o
+633cd76468 o
+653f3af9cc o
+175d8147d8 u 배터리 low 단계를 빠뜨림

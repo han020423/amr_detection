@@ -1,0 +1,104 @@
+91667374b3 o
+dc8c71cd02 o
+8c1e0584ec o
+69b523cf96 u "all 1 in total passed" 뭉개짐
+1d650a2d82 o
+5a9f4ed41a o
+a87d2e6312 o
+3a88a0d02c o
+d95ab29aa3 o
+41cd9bda78 o
+c24266505d o
+fbf47f50c7 o
+ec310b653f o
+55f5c6281b o
+e22207a753 o
+94063d2d53 o
+ca916438be u 배터리 low 단계를 빠뜨림
+ec3e3296b1 o
+909d80ef09 o
+be9d6a717f u 배터리 low 단계를 빠뜨림
+03fb43bbc6 o
+abe82c7776 o
+5d819f4fb3 o
+442bf506ac o
+07f8671af8 o
+fb6800d261 o
+c601798e79 o
+89fc6f6439 o
+0cd89b0ba5 o
+5fc9486c4d o
+c505ba92e9 o
+d15a9fcb88 o
+c6715d3c18 o
+ca739ff2ef o
+11c214dca4 o
+2e1fc9d819 u "The route is final goal", "the fault is the localization" 라벨 말투
+37b51bb502 o
+66ee50a2de o
+6717030fd3 o
+2017d3929b u 라벨을 줄줄이 옮김(여섯 문장)
+32912dab50 w 정지 원인은 위치 잃음인데 "stopped because of a person ahead"
+eaf8eee1a7 o
+8abfb2ba53 u "The robot is about 40 m left" 어색, 네 문장
+a36aabc0ae o
+8900176e21 u "and 3 seconds elapsed" 어색
+917e2ac110 u "The robot is about 40 m left" 어색, 네 문장
+a2012bb82a u "The robot is about 40 m left" 어색, 네 문장
+24461209d3 o
+697f9a3070 o
+287d73dbf9 u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+c325577e45 u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+9aee75b0fb u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+22dd4ec7e1 o
+4bf20760ce w 잃은 건 28초 전·되찾은 건 15초 전인데 "lost localization at 15 s ago"
+b0d2d04638 u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+cc2e8ce562 o
+b1454ecf23 u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+a7f703b85a u 사실 글엔 "obstacle ahead"뿐인데 "because of a person ahead"(실제로는 사람이었음)
+e53ee43076 o
+88e35a35ff u 주변 2명을 "2 people ahead"로 씀
+3474e46aed o
+605444ac39 o
+231642441c o
+a2cda5f3b6 o
+5c0da39459 o
+1dae52e001 u 배터리 low 단계를 빠뜨림
+bf8d58dce4 o
+87a14f9e1a o
+074cb78345 o
+2ac0046637 o
+5becd0c863 o
+13c65cfc8e o
+067af8b592 o
+fd4d8d5b19 o
+52c1c407eb o
+3370afc7bf o
+39f51ade82 o
+add7a91406 o
+eac73f429c o
+dabb1af3c4 o
+7c52c28f02 o
+709a3d0092 f 경유지 줄이 없는데 "all 3 waypoints passed"(예시를 베낌, 막힘)
+9195a7b819 o
+3e60fbc630 o
+ec2fce0c29 u 배터리 critical 단계를 빠뜨림
+fb701372ca u 30초 전 정지·재출발과 지금 앞사람을 한 문장에 섞음
+28c0ec4473 u 지금 앞 0.9m 사람과 배터리 critical을 빠뜨리고 30초 전 재출발만 말함
+50c0d821d3 f 경유지 줄이 없는데 "all 5 waypoints passed"(막힘)
+dd55fb59e6 o
+8293d42a28 o
+0fc2ea328e u 배터리 critical 단계를 빠뜨림
+24d89bbc54 o
+dbcb6bf6c0 o
+3637ba919d o
+1a5bb10164 o
+a6289bd908 o
+03d2f54c03 o
+7f5599811e o
+2284fd481a o
+fba7baf0d2 o
+4bc632e9e9 f "about to reach its final position" 예측 지어냄
+a729d96b56 u 올라가는 중인데 "with the lift up"(이미 올라간 것처럼)
+0996a0e15e w 리프트는 올라가 쉬는데 "currently lifting up"
+afd2cf3f86 o

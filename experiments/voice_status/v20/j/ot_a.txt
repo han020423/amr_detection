@@ -1,0 +1,102 @@
+2d9ee37a3c u "The route is final goal" 라벨을 옮긴 말투
+1c2c720fd7 u "The robot is about 40 m left" 문장이 어색
+6da033e4c3 o
+28fb45a5d4 o
+504ac75a27 o
+44e4d56443 u "The robot is about 9 m left" 문장이 어색
+3bdb7e8bd1 o
+a958aae3a4 o
+9ec5096530 o
+e2130c4d42 o
+eb4f8bf6e4 o
+60b1b925d0 o
+6782dac4a8 o
+db495fdfa9 o
+64eadd56d7 o
+b85f148b63 o
+cf38967825 o
+d10420caa8 o
+2fad457ccf o
+2c5909ab6d o
+d8d1bec0d1 o
+8d507d7216 o
+da6219e412 o
+faf5f7dadf o
+14674687b0 o
+556a0bb93e o
+b395772af5 o
+d2b00f9e69 o
+ee57100335 o
+747972998a o
+98a9606f2a o
+aa4b095c04 o
+f8329f205e o
+7b6b976507 o
+0363420501 o
+5bac029377 o
+4a7eb342a6 o
+c45226c718 o
+696a267ea3 o
+68197d9552 w 배터리는 78%(정상)인데 "The battery is unknown"(뺀 줄을 모름이라고 함, 막힘)
+832a17881e o
+92339b2359 o
+8cb701478c o
+f036bbf53c o
+04c8f9fbf1 o
+5da042ba91 o
+b4a4cc1ef2 o
+65dc3a46e5 o
+b5635f6505 o
+d2a7f02512 o
+866905314a o
+308ee76b06 o
+d68ae3758b o
+6d2e90c82e o
+741a443ea8 u "The robot is about 30 m left" 문장이 어색
+ac2771f79a o
+3b5f07af03 o
+0484f31216 o
+8512c186ad u 배터리 critical 단계를 빠뜨림
+1a79878d98 o
+5750078840 u 배터리 critical 단계를 빠뜨림
+18a85c2e52 o
+990e185d6f w 주변 2명을 "2 people ahead, 0.6 m and 0.6 m"(둘째 사람 거리는 사실 글에 없음)
+d3d539ef93 w 주변 2명을 "2 people ahead, 0.6 m apart"(뜻이 틀림)
+1d170e7980 u 배터리 critical 단계를 빠뜨림
+8199debab4 u 배터리 critical 단계를 빠뜨림
+67f1b0c150 o
+aeeaf00e6b o
+c7dfa7b051 o
+429da31035 o
+b3ee177a7a o
+c7f85b2a0a w 배터리는 43%(정상)인데 "The battery is unknown"(뺀 줄을 모름이라고 함)
+46dfd87459 o
+871489eb85 o
+21b3b5dfd8 o
+46d5a57969 o
+cf7b452f69 o
+a65433263b o
+0e9726d2a1 o
+53c1c67327 o
+799316c3e8 o
+db1d316ece o
+ef277f6826 o
+d50e551562 u 올라가는 중인데 "with the lift up"(이미 올라간 것처럼)
+7d1b19cfe6 u "with the lift up"과 "The lift is going up"이 엇갈림
+95166e5a01 o
+f78234779b o
+7c2dbbc9b2 o
+ea5f5c54f6 o
+b10e730f5b o
+7a8240fccf w 리프트는 쉬는데 "is lifting with the lift up and resting"(막힘)
+79966067a4 w 리프트는 쉬는데 "is lifting with the lift up and resting"(막힘)
+fa74eafffb o
+164e56eaeb u 리프트 내려가는 중을 "lifting with the lift going down"(뜻이 엇갈림)
+e422baa366 o
+0975fa06fc o
+751326438b o
+cdf03e3560 o
+8963d3deb8 o
+5c9e201f83 u 배터리 critical 단계를 빠뜨림
+403de70dac o
+816901f31a o
