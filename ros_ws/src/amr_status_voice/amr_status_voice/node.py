@@ -254,6 +254,8 @@ class StatusVoiceNode(Node):
         self.get_logger().info(f'기록 저장: {p} (상태 {len(e.status_log)}, 안내 {len(e.voice_log)}, 요약 {len(e.summaries)})')
 
     def destroy_node(self):
+        if self.mode != 'lockstep':  # timer 모드: dump_path가 있으면 끝날 때 기록 저장(현장·리허설 기록용, 기본은 꺼짐)
+            self._dump()
         self.eng.close()
         if self.model is not None and hasattr(self.model, 'close'):
             self.model.close()

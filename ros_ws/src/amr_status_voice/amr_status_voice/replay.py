@@ -6,6 +6,9 @@ realtime: 실제 시간으로 보낸다(--speed 배속, --until 초까지). 노�
 
   ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --stage A        # 노드와 다른 프로세스
   ros2 run amr_status_voice replay_check --exp ... --run R1 --stage A --dump <runs.jsonl>     # 노드와 한 프로세스(개발 PC WSL)
+12/07 가짜 AMR 발행기(실제 배치 리허설): 시나리오 파일과 토픽 고르기
+  ros2 run amr_status_voice replay --exp <exp> --scen-file <exp>/v23/scen_rehearsal.py --run REH --mode realtime       --exclude /amr/vision/detections,/vlm_live/situation --window /amr/vision/detections@925-980 --cut <토픽,...>@<t0>-<t1> --t0-file <파일>
+  --exclude: 안 냄(카메라·AI 쪽이 실제로 내는 토픽), --window: 그 구간에만 냄, --cut: 그 구간에 안 냄(끊김 시험), 여러 번 가능.
 개발 PC WSL은 Hyper-V 방화벽이 도메인 61 포트만 열어 둬서 다른 도메인에서는 프로세스끼리 통신이 안 된다. 그래서 replay_check는
 노드와 재생기를 한 프로세스(같은 DDS 참여자)에 넣어 돌린다. 메시지 타입·QoS·변환·구독은 실제와 같다.
 """
@@ -36,7 +39,22 @@ def args_parser():
     ap.add_argument('--speed', type=float, default=1.0)
     ap.add_argument('--until', type=float, default=None)
     ap.add_argument('--reliability', default='reliable')
+    ap.add_argument('--scen-file', default='', help='build()로 운행 목록을 내는 시나리오 파일(가짜 AMR 리허설)')
+    ap.add_argument('--exclude', default='', help='안 낼 토픽(쉼표)')
+    ap.add_argument('--window', action='append', default=[], help='토픽,...@t0-t1: 그 구간에만 냄')
+    ap.add_argument('--cut', action='append', default=[], help='토픽,...@t0-t1: 그 구간에 안 냄')
+    ap.add_argument('--t0-file', default='', help='시나리오 0초의 벽시계(epoch 초)를 적을 파일')
     return ap
+
+
+def _spans(items):
+    out = {}
+    for it in items:
+        tps, span = it.rsplit('@', 1)
+        a, b = (float(x) for x in span.split('-'))
+        for tp in tps.split(','):
+            out.setdefault(tp.strip(), []).append((a, b))
+    return out
 
 
 class Replayer(Node):
@@ -46,14 +64,22 @@ class Replayer(Node):
         sys.path.insert(0, os.path.join(a.exp, 'v5'))
         sys.path.insert(0, os.path.join(a.exp, 'v4'))
         from run5 import build, keep, rename  # 가상 운행·단계·이름 바꾸기(v5/v6 시험과 같은 것)
+        if a.scen_file:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('scen_extra', a.scen_file)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            build = mod.build
         self.sc = next(s for s in build() if s.id == a.run)
+        self.exclude = {x.strip() for x in a.exclude.split(',') if x.strip()}
+        self.windows, self.cuts = _spans(a.window), _spans(a.cut)
         self.rename = rename
         self.base = a.stage.split('_')[0]
         self.change_only = '_' in a.stage
         qos = QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE if a.reliability == 'reliable' else ReliabilityPolicy.BEST_EFFORT)
         self.pubs = {}
         for tp, (key, typ, fm, tm) in convert.table(core.TOPICS).items():
-            if not keep(tp, self.base):
+            if not keep(tp, self.base) or (tp in self.exclude and tp not in self.windows):
                 continue
             cls = convert.load_type(typ)
             if cls is None:
@@ -89,11 +115,19 @@ class Replayer(Node):
         if a.until is not None:
             n = min(n, int(a.until * 10) + 1)
         w0 = time.monotonic()
+        if a.t0_file:
+            with open(a.t0_file, 'w') as fo:
+                fo.write(f'{time.time():.3f}\n')
+
+        def off(tp, t):
+            if tp in self.windows and not any(x <= t < y for x, y in self.windows[tp]):
+                return True
+            return any(x <= t < y for x, y in self.cuts.get(tp, ()))
         for i in range(n):
             t = i / 10
             for topic, msg in sc.messages(t, i):
                 for tp, m in self.rename(topic, msg, self.base):
-                    if tp not in self.pubs:
+                    if tp not in self.pubs or off(tp, t):
                         continue
                     if self.change_only and tp in CHANGE_TOPICS:
                         k = json.dumps(m, sort_keys=True, default=str)
@@ -178,8 +212,7 @@ def check_main():
     if a.mode != 'lockstep':  # 실시간: 남은 LLM 답을 조금 기다린 뒤 저장
         t_end = time.monotonic() + 15
         while time.monotonic() < t_end:
-            ex.spin_once(timeout_sec=0.1)
-        node._dump()
+            ex.spin_once(timeout_sec=0.1)  # 기록은 node.destroy_node()가 저장
     for tp, xs in heard.items():
         node.get_logger().info(f'출력 {tp}: {len(xs)}개' + (f', 처음: {xs[0][:200]}' if xs else ''))
     node.get_logger().info(f'받은 메시지 {node.n_recv}(넘김 {node.n_skipped}), {time.monotonic() - t0:.0f}초, 판단 간격 최대 {node.gap_max:.3f}초')
