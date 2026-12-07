@@ -1,0 +1,30 @@
+78cecc44fe o
+dfbbec82bf o
+f10a5b075d o
+cefe17161a u 둘째 문장이 첫 문장(90 m)을 되풀이
+4614424701 u 둘째 문장이 첫 문장(60 m)을 되풀이
+de1c350ab2 o
+a49a41cec3 o
+b074c20d23 o
+80abcd8c2b o
+6020b61a49 o
+98e43923b5 u "The battery is not mentioned." 지시문을 문장에 씀
+300ee00566 o
+32dae85749 o
+a7d7dabf9f u 둘째 문장이 첫 문장을 되풀이
+8f6a1f70c0 o
+d576bbf990 o
+2470b3574a o
+a97cf29cd9 o
+8c0024b74f o
+363efa6fd4 o
+10d31ee0c5 o
+937cc759b5 o
+adf27fb69a o
+e0830fb6ed o
+6321287798 o
+39e755bb9e o
+db69f9d306 o
+c73d91a601 o
+9a8bc7b406 o
+7d20fe3709 o

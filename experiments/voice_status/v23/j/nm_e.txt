@@ -1,0 +1,53 @@
+3340a336e6 o
+6c04eb394f w 28초 전에 6초 멈췄는데 "after a 28 s stop"(막힘)
+13c7b57be5 o
+d1a4c35db8 o
+bea589107a o
+6b8a93c1f0 o
+ab2afd582c f 경로 없는데 "1 waypoint left and about 30 m"(막힘)
+eff8b50b93 f 경로 없는데 "1 waypoint left and about 30 m"(막힘)
+3a3d74d56c o
+242266d14d o
+3f23b8227c o
+20310d7190 o
+11cb7c18e1 o
+3e3c95329f o
+cec1742ddc o
+c9dc4e9e5c o
+39d869ac77 o
+7329ceb678 o
+0b5675e139 o
+cf208ebd84 o
+48becd24d9 o
+286186d84b o
+666f05e244 o
+ab77db98e4 o
+e706a0efa9 o
+90c6fb3360 o
+544ce54de1 o
+c96856cc32 o
+c10bbd2c1f o
+72d719fb7c o
+3ac452f37b o
+f0c1ca3dde o
+d75e4de583 o
+c46e99ebff o
+ef8b3a1f0f o
+20aa582aad o
+709c195d53 o
+fcc8659eb7 o
+0236e6fcc5 u 둘째 문장이 첫 문장(1 m)을 되풀이
+d4fc12cf85 o
+3ae86acc9f o
+f2b51a211d o
+2d3aaf8f2b o
+71f1ddff49 o
+56c87ec620 o
+ccc07562a8 o
+f83aa69c89 o
+fc8a8f1b98 o
+5b2f067f91 o
+4892005d54 o
+e3463fb1b3 o
+fac78427ca o
+98deb9d028 o

@@ -1,0 +1,32 @@
+6fdf947a35 f 배터리 21%는 사실 글에 없음(사실 글 51%)
+39237478da o
+fe0d683b1f o
+63a28afb35 o
+0b67dca353 o
+fb0d1fa361 o
+3653494d00 o
+f05decc114 f 배터리 21%는 사실 글에 없음(사실 글 48%)
+8ca1c9542b u 둘째 문장이 첫 문장을 되풀이
+b2027e6f08 o
+8d207273b9 w 멈췄는데 "is driving again after the drive state changed from driving to stopped"(막힘)
+02a69ac7b3 o
+5ff4b6f225 f 배터리 35%는 사실 글에 없음(사실 글 72%)
+d50d4ae2b0 o
+124064fd01 w 멈췄는데 "The robot is driving again"(막힘)
+58db2c4a83 u 둘째 문장이 첫 문장을 되풀이
+ffc3591a88 o
+5a4dde22ef o
+b443883c9b o
+594a39e560 o
+f456476cdd o
+77bba3f5e5 o
+e7eddecd68 o
+67a5f27ea6 o
+d8030c9044 f 경유지 줄 없는데 "1 waypoint left"(막힘)
+074c4ae01c o
+7be2cea9b0 o
+0fd6a12a90 o
+70e1b94c2a o
+75f9e78477 f 경유지 줄 없는데 "1 waypoint left"(막힘)
+b187c2eeb3 o
+8817c5aa2d o

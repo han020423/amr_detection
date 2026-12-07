@@ -1,0 +1,89 @@
+805f29633e o
+d5f5ace4a0 o
+17a3d6afb0 o
+cbe44558e2 o
+89ec9bc0e5 o
+35a5c09392 o
+d048d9694b o
+9c0a2e0170 w 11초 전에 8초 멈췄는데 "stopping for 11 s"
+b20ba50d26 o
+eeb71afaad o
+f04b7a3059 o
+6c05d2eab8 o
+89f27274f9 o
+23be450540 o
+8ffa54c015 o
+c2ecb4acb0 o
+324ca8e78b o
+904f494694 o
+3140197902 w 8초 전에 5초 멈췄는데 "stopping for 8 s"
+4d44ccf85d w 23초 전에 5초 멈췄는데 "stopping for 23 s"
+75b5356b8b o
+6fdfe482eb o
+84be8ef7fb o
+8de91ac556 o
+adbf31ead9 o
+0f5ad3eb41 o
+47b2074e6d o
+cc1d0f97f1 o
+551260d386 o
+baefbc9630 o
+fad5408888 o
+fcfe9237ec o
+22900e0e25 o
+07b251855f o
+d63d6a463e o
+9a1ba13f99 o
+f7f4bd2df0 o
+2b560c651a o
+64d838bcde o
+bd5b6ab99a o
+b85c5f87e6 o
+26b3ec52a2 o
+7b63d348bf o
+d1b37ebded u 지금 앞 사람 0.9m를 지난 멈춤 이유로 섞음
+4c2aad4c2d o
+8850212ef6 o
+5831782379 w 모터 경고 0초 전인데 "rose 1 s ago"(막힘)
+f84cc5e160 o
+a14ae89931 o
+cb146e3a71 o
+0e1fd4bcd1 o
+33d7fbe0c1 o
+e7657d7b8a o
+aa54cdcd33 o
+bb678343cd o
+a71de85de3 w 11초 전에 6초 멈췄는데 "stopping for 11 s"
+996283ce0e o
+11d9e9a51c o
+1ffa1430ae o
+603242fcff o
+b1d389513c o
+41ec445060 o
+9c80558b72 o
+d7011e118e o
+31da7d4414 u 위치 잃음 때문 정지를 "due to a person"
+b12b40c381 o
+f7e736b684 o
+26e0ae1a64 o
+1c8094799a o
+ce8b154ba9 o
+da0b3dfa91 w 7초 전에 4초 멈췄는데 "stopping for 7 s"
+ffadcb4a23 w 22초 전에 4초 멈췄는데 "stopping for 22 s"
+4c6207e52b o
+618d93da95 o
+e144b008fa o
+7b801e2620 o
+f3a25d9299 o
+6d4b9ca763 o
+b3c14ea820 o
+eb69fa3d38 o
+4bb434cf70 o
+014167b6d4 o
+8148711af2 o
+20fa05478e o
+3604cc9ddc o
+6e77efee1c w 6초 전에 5초 멈췄는데 "stopping for 6 s"(막힘)
+b25704de3b u 지금 앞 사람 0.9m를 지난 멈춤 이유로 섞음
+bd3f2d2b42 o
+e87f0bbbdf o

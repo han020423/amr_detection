@@ -1,0 +1,48 @@
+7794c67aa8 o
+dc9cf9006d o
+ea526d87a5 o
+8c2b83c222 o
+f305670685 o
+a4eeb035b6 o
+2ba61a164a o
+66b6417ca2 o
+5aee92ecc4 o
+fb5319ae42 w 28초 전에 6초 멈췄는데 "after a 28 s stop"
+6e421aee73 u 같은 문장 두 번(막힘)
+ab4328f011 w 노드가 다시 켜졌는데 "and is down"
+e5685610a2 o
+105947cb33 o
+1f9e0af41a o
+1519993a31 w 리프트 내려가는 중인데 "with the lift down"
+69fca68158 o
+718319f167 o
+c1dbf817e7 o
+c83f6eb7c9 f 경로 없는데 "about 30 m to the final goal"(막힘)
+fce4128650 o
+5509e12638 o
+3dceea3351 f 경로 없는데 "about 30 m to the final goal"(막힘)
+97161921d6 f 배터리 37%는 사실 글에 없음(사실 글 56%)
+3181b176d3 w 도착 상태인데 "The robot is idle"(막힘)
+f6b6709e18 o
+16c816649d w 노드가 다시 켜졌는데 "and is down"
+eea39b8333 o
+2e16d02fa9 w 노드가 다시 켜졌는데 "and is down"
+983860b71b o
+bbca675021 w 리프트 내려가는 중인데 "with the lift down"
+b9977a7b14 o
+e1d8db519b o
+5ea0bfbb91 o
+a1837545e1 o
+794a9d69d1 o
+8e62b65439 o
+d8899780a7 o
+7c83f7cfaa o
+949c63e1e6 o
+9d0af641bf o
+75e6ab55b7 u 둘째 문장이 첫 문장을 되풀이
+b2744ff6d7 u 둘째 문장이 첫 문장을 되풀이
+05a19a9b07 o
+8936c2347a o
+97aab7829c o
+54fd7cee56 o
+7f7394032a o

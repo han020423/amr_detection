@@ -1,0 +1,78 @@
+7313199073 o
+818bc7bfe7 u 둘째 문장이 첫 문장을 되풀이
+3cb0a57a51 f 리프트 없는 운행인데 lift를 말함
+316aa7bba0 o
+8b83b7a4e5 o
+ccb85dadf2 o
+cc6b37900c o
+d499a1b8f1 o
+6aa1b187c1 o
+32d2e2a53e o
+55c2be23c0 o
+b0e95e8a13 u 둘째 문장이 첫 문장을 되풀이
+78505f7ea3 u 둘째 문장이 첫 문장을 되풀이
+6734cce336 o
+375a55c2ff o
+7f34eed435 o
+e6bfb23586 f 모터 경고 정보가 없는데 "motor warnings rose to 1 15 s ago"(막힘)
+3a6ec2f5e1 o
+8ab9fc5b54 o
+f09c43f267 o
+c24afbb881 u 둘째 문장이 첫 문장을 되풀이
+62a178c5c7 o
+7666f7bb4e f 배터리 35%는 사실 글에 없음(사실 글 56%)
+ddca784ebb o
+02f84fe5c4 o
+d24f167149 o
+5e23a53147 u "rose to 10 s ago" 말이 깨짐
+aef155ef65 u 둘째 문장이 첫 문장을 되풀이
+2f874fec02 u "The 4 motor warnings, last reported 15 s ago." 문장이 깨짐
+83cc10aaf5 o
+9e3b14b33a o
+ac9ad1f864 o
+c9bc7d7c23 o
+6f614a0602 o
+cdaca5faef u 둘째 문장이 첫 문장을 되풀이
+2a71ab1fbc o
+f5216f16c9 o
+8fd6a3c00b u 모터 경고 사건을 "rising 10 s ago"로
+347537b987 o
+156ea211c1 o
+a24146639a o
+00bb6933d1 o
+0beeb32a9b u 모터 경고 사건을 "rising 10 s ago"로
+cb5b4267cc o
+4b5f7eff1e o
+abfdfcd8ca o
+edfc25bc0e o
+039bff2c31 f 모터 경고 정보가 없는데 "motor warnings rose to 1 15 s ago"(막힘)
+eed499c20c u 모터 경고 사건을 "rising 9 s ago"로
+20add04b84 u 둘째 문장이 첫 문장을 되풀이
+58efc10200 o
+192c24780c o
+32ceee5c0a o
+9dd225161f o
+65a54d5d0d o
+2e75700c1b o
+87cbc52b19 o
+dafe5af023 f 배터리 35%는 사실 글에 없음(사실 글 57%)
+94dc99c507 o
+8d369f8010 o
+c1455402f7 o
+bdd33a0517 o
+2f9743d6ae o
+34143ffdc9 o
+a320f44ac8 o
+214c403b45 o
+ca6ddbbc21 u 둘째 문장이 첫 문장을 되풀이
+ee8290617a f 리프트 없는 운행인데 lift를 말함
+d3240b4351 o
+2e622cd36f u 둘째 문장이 첫 문장을 되풀이
+fec74454ef o
+75d8937e83 f 노드 정보가 없는데 "collision_monitor node is down"
+063956f50e u 둘째 문장이 첫 문장을 되풀이
+e8dd289415 o
+03c042089b u 둘째 문장이 첫 문장을 되풀이
+0d66dae30e o
+caea79cc86 o
+44f74d20ae o
