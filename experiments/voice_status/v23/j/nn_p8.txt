@@ -1,0 +1,30 @@
+263583e041 o
+ba55b8b998 o
+046546dbe2 u 둘째 문장이 첫 문장(90 m)을 되풀이
+d287ab95b6 o
+bb1e2b9c6c f 배터리 21%는 사실 글에 없음(사실 글 48%)
+5a1fb9dfe7 o
+af41c56c61 o
+dd6a5d3b2d o
+d7e6aed22c o
+fb0fa51686 o
+e6bfe8a105 o
+8a363ccd02 o
+1374c6474f o
+e2fe9f5899 o
+0f23f27dc8 o
+8b33e6ee7b o
+3df3df7056 o
+3b227d0067 o
+fe297e33f9 o
+ee0bc5e9bf o
+f6ae326108 o
+dddaf68cc5 o
+130014c4be o
+1f4c01dd8a o
+70eeed01c6 w 위치 잃음 정지(6초 전)를 "a stop due to a person 11 s ago"로
+3d18c39928 u 위치 잃음 때문 정지를 "a stop due to a person"
+cf748f7a5d u 위치 잃음 때문 정지를 "a stop due to a person"
+19b2b7b075 o
+89e12efc76 o
+bfa9c7b7f4 o
