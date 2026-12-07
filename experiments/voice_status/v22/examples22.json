@@ -1,0 +1,786 @@
+[
+{
+"id": 0,
+"run": "TUNE8:A",
+"t": 0.0,
+"feat": [
+"bat:lowcrit",
+"drive:idle",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: low, 23%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with no route. The battery is low at 23%.",
+"src": "claude"
+},
+{
+"id": 1,
+"run": "TUNE8:A",
+"t": 20.0,
+"feat": [
+"bat:lowcrit",
+"drive:planning a path",
+"wp:left"
+],
+"facts": "Drive state: planning a path\nPeople nearby: 0\nBattery: low, 22%\nRoute: final goal (no place name), 3 of 3 waypoints left (0 passed), about 100 m left (straight line)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 0 s ago: drive request accepted\nEvent 0 s ago: sensors awake\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is planning a path with 3 waypoints left and about 100 m to the final goal. The battery is low at 22%.",
+"src": "llm"
+},
+{
+"id": 3,
+"run": "TUNE8:A",
+"t": 163.0,
+"feat": [
+"bat:lowcrit",
+"drive:driving",
+"ob:person",
+"wp:left"
+],
+"facts": "Drive state: driving\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.9 m\nBattery: low, 21%\nRoute: final goal (no place name), 1 of 3 waypoints left (2 passed), about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 21 s ago: passed waypoint 2 of 3\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with a person 0.9 m ahead and about 30 m to the final goal. The battery is low at 21%.",
+"src": "llm"
+},
+{
+"id": 4,
+"run": "TUNE8:A",
+"t": 165.3,
+"feat": [
+"bat:lowcrit",
+"drive:stopped",
+"ob:person",
+"wp:left"
+],
+"facts": "Drive state: stopped for 1 s\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.9 m\nBattery: low, 21%\nRoute: final goal (no place name), 1 of 3 waypoints left (2 passed), about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 23 s ago: passed waypoint 2 of 3\nEvent 1 s ago: stopped: obstacle ahead (person), not cleared yet (1 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is low at 21%.",
+"src": "llm"
+},
+{
+"id": 5,
+"run": "TUNE8:A",
+"t": 171.0,
+"feat": [
+"bat:lowcrit",
+"drive:driving",
+"ev:restart",
+"wp:left"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: low, 21%\nRoute: final goal (no place name), 1 of 3 waypoints left (2 passed), about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 29 s ago: passed waypoint 2 of 3\nEvent 7 s ago: stopped: obstacle ahead (person), cleared after 7 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving again after a 7 s stop for a person ahead, with 1 waypoint left and about 30 m to the final goal. The battery is low at 21%.",
+"src": "claude"
+},
+{
+"id": 6,
+"run": "TUNE8:A",
+"t": 190.0,
+"feat": [
+"bat:lowcrit",
+"drive:driving",
+"ev:restart"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: low, 21%\nRoute: final goal (no place name), all 3 waypoints passed, about 20 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 26 s ago: stopped: obstacle ahead (person), cleared after 7 s, robot started again\nEvent 0 s ago: passed waypoint 3 of 3\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with all 3 waypoints passed and about 20 m to the final goal, after a 7 s stop for a person 26 s ago. The battery is low at 21%.",
+"src": "claude"
+},
+{
+"id": 8,
+"run": "TUNE8:A",
+"t": 232.0,
+"feat": [
+"bat:lowcrit",
+"drive:arrived"
+],
+"facts": "Drive state: arrived\nPeople nearby: 0\nBattery: low, 20%\nRoute: final goal (no place name), all 3 waypoints passed, about 0 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 0 s ago: arrived at final goal\nAnnouncement for people nearby: robot arrived",
+"answer": "The robot has arrived at the final goal. The battery is low at 20%.",
+"src": "llm"
+},
+{
+"id": 9,
+"run": "TUNE8:A",
+"t": 237.0,
+"feat": [
+"bat:lowcrit",
+"drive:idle"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: low, 20%\nRoute: final goal (no place name), all 3 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 5 s ago: arrived at final goal\nEvent 0 s ago: sensors asleep after arrival\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle at the final goal. The battery is low at 20%.",
+"src": "llm"
+},
+{
+"id": 10,
+"run": "TUNE8:C",
+"t": 20.0,
+"feat": [
+"bat:lowcrit",
+"drive:waiting to start",
+"wp:left"
+],
+"facts": "Drive state: waiting to start (drive request accepted, not moving yet)\nPeople nearby: 0\nBattery: low, 22%\nRoute: final goal (no place name), 3 of 3 waypoints left (0 passed), about 100 m left (straight line)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 0 s ago: drive request accepted\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot has accepted a drive request and has not started moving yet, with 3 waypoints left and about 100 m to the final goal. The battery is low at 22%.",
+"src": "claude"
+},
+{
+"id": 11,
+"run": "TUNE15:A",
+"t": 0.0,
+"feat": [
+"bat:lowcrit",
+"drive:idle",
+"lift:rest",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: low, 38%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: lowered (resting down)\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with the lift down and resting. The battery is low at 38%.",
+"src": "llm"
+},
+{
+"id": 12,
+"run": "TUNE15:A",
+"t": 25.0,
+"feat": [
+"bat:lowcrit",
+"drive:lift in operation",
+"lift:moving",
+"route:none"
+],
+"facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: low, 37%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raising\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 0 s ago: lift raising\nAnnouncement for people nearby: lift operation",
+"answer": "The robot is not driving while the lift is going up. The battery is low at 37%.",
+"src": "claude"
+},
+{
+"id": 17,
+"run": "TUNE15:A",
+"t": 107.0,
+"feat": [
+"bat:lowcrit",
+"drive:stopped",
+"lift:rest",
+"ob:person"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.9 m\nBattery: low, 37%\nRoute: final goal (no place name), all 1 waypoints passed, about 20 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 12 s ago: passed waypoint 1 of 1\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.9 m ahead, with the only waypoint passed and about 20 m to the final goal. The battery is low at 37%.",
+"src": "llm"
+},
+{
+"id": 18,
+"run": "TUNE15:A",
+"t": 340.0,
+"feat": [
+"bat:lowcrit",
+"drive:driving",
+"ev:restart",
+"lift:rest"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: low, 35%\nRoute: final goal (no place name), all 1 waypoints passed, about 12 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 22 s ago: passed waypoint 1 of 1\nEvent 4 s ago: stopped: obstacle ahead (person), cleared after 4 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving again after a 4 s stop for a person ahead, with the lift up and about 12 m to the final goal. The battery is low at 35%.",
+"src": "claude"
+},
+{
+"id": 20,
+"run": "TUNE15:A",
+"t": 268.0,
+"feat": [
+"bat:lowcrit",
+"drive:lift in operation",
+"lift:moving"
+],
+"facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: low, 35%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raising\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 0 s ago: lift raising\nAnnouncement for people nearby: lift operation",
+"answer": "The robot is at the final goal and not driving while the lift is going up. The battery is low at 35%.",
+"src": "claude"
+},
+{
+"id": 21,
+"run": "TUNE15:A",
+"t": 178.0,
+"feat": [
+"bat:lowcrit",
+"drive:idle",
+"lift:rest"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: low, 36%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: lowered (resting down)\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 15 s ago: arrived at final goal\nEvent 13 s ago: lift lowering\nEvent 0 s ago: sensors asleep after arrival\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle at the final goal with the lift down and resting. The battery is low at 36%.",
+"src": "llm"
+},
+{
+"id": 23,
+"run": "TUNE15:A",
+"t": 336.0,
+"feat": [
+"bat:lowcrit",
+"drive:stopped",
+"lift:rest",
+"ob:person",
+"people:2+"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.6 m (lidar), type person (YOLO)\nPeople nearby: 2, nearest 0.6 m\nBattery: low, 35%\nRoute: final goal (no place name), all 1 waypoints passed, about 12 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 18 s ago: passed waypoint 1 of 1\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and about 12 m to the final goal. The battery is low at 35%.",
+"src": "claude"
+},
+{
+"id": 25,
+"run": "TUNE18:A",
+"t": 0.0,
+"feat": [
+"drive:idle",
+"lift:rest",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: normal, 58%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: lowered (resting down)\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with no route and the lift down and resting.",
+"src": "llm"
+},
+{
+"id": 29,
+"run": "TUNE18:A",
+"t": 56.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"lift:rest",
+"wp:left"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: STALE_LOCALIZATION_TF\nLift: raised (resting up)\nFaults: localization STALE_LOCALIZATION_TF\nEvent 26 s ago: lift raising\nEvent 18 s ago: drive request accepted\nEvent 18 s ago: sensors awake\nEvent 15 s ago: started moving\nEvent 0 s ago: localization lost (STALE_LOCALIZATION_TF)\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with the lift up, 1 waypoint left and about 30 m to the final goal. Localization was lost 0 s ago.",
+"src": "claude"
+},
+{
+"id": 30,
+"run": "TUNE18:A",
+"t": 65.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"wp:left"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 27 s ago: drive request accepted\nEvent 27 s ago: sensors awake\nEvent 24 s ago: started moving\nEvent 9 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 0 s ago: localization regained\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with the lift up, 1 waypoint left and about 30 m to the final goal. Localization was lost 9 s ago and regained 0 s ago.",
+"src": "claude"
+},
+{
+"id": 31,
+"run": "TUNE18:A",
+"t": 80.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 20 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 24 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 15 s ago: localization regained\nEvent 0 s ago: passed waypoint 1 of 1\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with the lift up and resting, and the only waypoint has been passed. Localization was lost 24 s ago and regained 15 s ago.",
+"src": "llm"
+},
+{
+"id": 32,
+"run": "TUNE18:A",
+"t": 85.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"ob:registered"
+],
+"facts": "Drive state: driving\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 18 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 29 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 20 s ago: localization regained\nEvent 5 s ago: passed waypoint 1 of 1\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with a kiosk 0.7 m ahead and about 18 m to the final goal. Localization was lost 29 s ago and regained 20 s ago.",
+"src": "claude"
+},
+{
+"id": 33,
+"run": "TUNE18:A",
+"t": 86.0,
+"feat": [
+"drive:stopped",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"ob:registered"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 18 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 30 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 21 s ago: localization regained\nEvent 6 s ago: passed waypoint 1 of 1\nEvent 0 s ago: stopped: obstacle ahead (kiosk), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a kiosk is 0.7 m ahead, with the only waypoint passed and about 18 m to the final goal. Localization was lost 30 s ago and regained 21 s ago.",
+"src": "llm"
+},
+{
+"id": 35,
+"run": "TUNE18:A",
+"t": 116.0,
+"feat": [
+"blocked",
+"drive:stopped",
+"lift:rest",
+"ob:registered"
+],
+"facts": "Drive state: stopped for 30 s\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nBlocked for: 30 s (over 30 s)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 18 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 30 s ago: stopped: obstacle ahead (kiosk), not cleared yet (30 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead, with about 18 m to the final goal. The lift is up and resting.",
+"src": "claude"
+},
+{
+"id": 37,
+"run": "TUNE18:A",
+"t": 162.0,
+"feat": [
+"drive:arrived",
+"lift:rest"
+],
+"facts": "Drive state: arrived\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 0 s ago: arrived at final goal\nAnnouncement for people nearby: robot arrived",
+"answer": "The robot has arrived at the final goal with the lift up and resting.",
+"src": "llm"
+},
+{
+"id": 38,
+"run": "TUNE18:A",
+"t": 167.0,
+"feat": [
+"drive:idle",
+"lift:rest"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 5 s ago: arrived at final goal\nEvent 0 s ago: sensors asleep after arrival\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle at the final goal with the lift up and resting.",
+"src": "llm"
+},
+{
+"id": 39,
+"run": "TUNE18:A",
+"t": 227.0,
+"feat": [
+"drive:idle",
+"lift:rest",
+"node"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: normal, 56%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nSensors: asleep after arrival (no sensing until next command)\nFaults: collision_monitor node down\nEvent 0 s ago: collision_monitor node went inactive\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle at the final goal with the lift up and resting. The collision_monitor node went inactive 0 s ago and is down.",
+"src": "claude"
+},
+{
+"id": 41,
+"run": "TUNE18:A",
+"t": 381.0,
+"feat": [
+"drive:stopped",
+"lift:rest",
+"ob:person",
+"people:2+"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.6 m (lidar), type person (YOLO)\nPeople nearby: 2, nearest 0.6 m\nBattery: normal, 56%\nRoute: final goal (no place name), all 1 waypoints passed, about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 2 s ago: passed waypoint 1 of 1\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and about 30 m to the final goal. The lift is up and resting.",
+"src": "claude"
+},
+{
+"id": 42,
+"run": "TUNE18:A",
+"t": 386.0,
+"feat": [
+"drive:driving",
+"ev:restart",
+"lift:rest"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 56%\nRoute: final goal (no place name), all 1 waypoints passed, about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 7 s ago: passed waypoint 1 of 1\nEvent 5 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving again after a 5 s stop for a person ahead, with the lift up and about 30 m to the final goal.",
+"src": "claude"
+},
+{
+"id": 43,
+"run": "TUNE18:A",
+"t": 442.0,
+"feat": [
+"drive:driving",
+"lift:rest",
+"motor"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 55%\nRoute: final goal (no place name), all 1 waypoints passed, about 2 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: 3 motor warnings\nEvent 0 s ago: motor warnings 3\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with the lift up and about 2 m to the final goal. There are 3 motor warnings, the last reported 0 s ago.",
+"src": "claude"
+},
+{
+"id": 44,
+"run": "TUNE18:A",
+"t": 447.0,
+"feat": [
+"drive:arrived",
+"lift:rest",
+"motor"
+],
+"facts": "Drive state: arrived\nPeople nearby: 0\nBattery: normal, 55%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: 3 motor warnings\nEvent 5 s ago: motor warnings 3\nEvent 0 s ago: arrived at final goal\nAnnouncement for people nearby: robot arrived",
+"answer": "The robot has arrived at the final goal with the lift up and resting. There are 3 motor warnings, the last reported 5 s ago.",
+"src": "claude"
+},
+{
+"id": 45,
+"run": "TUNE18:A",
+"t": 449.0,
+"feat": [
+"drive:lift in operation",
+"lift:moving",
+"motor"
+],
+"facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: normal, 55%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: lowering\nFaults: 3 motor warnings\nEvent 7 s ago: motor warnings 3\nEvent 2 s ago: arrived at final goal\nEvent 0 s ago: lift lowering\nAnnouncement for people nearby: lift operation",
+"answer": "The robot is at the final goal and not driving while the lift is going down. There are 3 motor warnings, the last reported 7 s ago.",
+"src": "claude"
+},
+{
+"id": 46,
+"run": "TUNE18:A",
+"t": 462.0,
+"feat": [
+"drive:idle",
+"lift:rest",
+"motor"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: normal, 55%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: lowered (resting down)\nSensors: asleep after arrival (no sensing until next command)\nFaults: 3 motor warnings\nEvent 20 s ago: motor warnings 3\nEvent 15 s ago: arrived at final goal\nEvent 13 s ago: lift lowering\nEvent 0 s ago: sensors asleep after arrival\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle at the final goal with the lift down and resting. There are 3 motor warnings, the last reported 20 s ago.",
+"src": "claude"
+},
+{
+"id": 47,
+"run": "TUNE18:C",
+"t": 38.0,
+"feat": [
+"drive:waiting to start",
+"lift:rest",
+"wp:left"
+],
+"facts": "Drive state: waiting to start (drive request accepted, not moving yet)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 40 m left (straight line)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 8 s ago: lift raising\nEvent 0 s ago: drive request accepted\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot has accepted a drive request and has not started moving yet, with 1 waypoint left and about 40 m to the final goal. The lift is up and resting.",
+"src": "claude"
+},
+{
+"id": 48,
+"run": "TUNE18:E",
+"t": 0.0,
+"feat": [
+"bat:unknown",
+"drive:idle",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with no route, and the battery level is unknown.",
+"src": "claude"
+},
+{
+"id": 49,
+"run": "TUNE18:E",
+"t": 41.0,
+"feat": [
+"bat:unknown",
+"drive:driving",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving with no route and the battery level is unknown.",
+"src": "llm"
+},
+{
+"id": 50,
+"run": "TUNE18:E",
+"t": 85.0,
+"feat": [
+"bat:unknown",
+"drive:driving",
+"loc:unknown",
+"ob:registered",
+"route:none"
+],
+"facts": "Drive state: driving\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with a kiosk 0.7 m ahead and no route. The battery level is unknown.",
+"src": "claude"
+},
+{
+"id": 52,
+"run": "TUNE18:E",
+"t": 116.0,
+"feat": [
+"bat:unknown",
+"blocked",
+"drive:stopped",
+"loc:unknown",
+"ob:registered",
+"route:none"
+],
+"facts": "Drive state: stopped for 30 s\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nBlocked for: 30 s (over 30 s)\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 30 s ago: stopped: obstacle ahead (kiosk), not cleared yet (30 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead. There is no route, and the battery level is unknown.",
+"src": "claude"
+},
+{
+"id": 54,
+"run": "TUNE18:E",
+"t": 381.0,
+"feat": [
+"bat:unknown",
+"drive:stopped",
+"loc:unknown",
+"ob:person",
+"people:2+",
+"route:none"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.6 m (lidar), type person (YOLO)\nPeople nearby: 2, nearest 0.6 m\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby. The battery level is unknown.",
+"src": "claude"
+},
+{
+"id": 55,
+"run": "TUNE18:E",
+"t": 386.0,
+"feat": [
+"bat:unknown",
+"drive:driving",
+"ev:restart",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 5 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving again after stopping for 5 s because of a person ahead.",
+"src": "llm"
+},
+{
+"id": 56,
+"run": "TUNE18:E",
+"t": 442.0,
+"feat": [
+"bat:unknown",
+"drive:driving",
+"loc:unknown",
+"motor",
+"route:none"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: 3 motor warnings\nEvent 0 s ago: motor warnings 3\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with no route. There are 3 motor warnings, the last reported 0 s ago.",
+"src": "claude"
+},
+{
+"id": 57,
+"run": "TUNE18:E",
+"t": 447.0,
+"feat": [
+"bat:unknown",
+"drive:idle",
+"loc:unknown",
+"motor",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: 3 motor warnings\nEvent 5 s ago: motor warnings 3\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with no route. There are 3 motor warnings, the last reported 5 s ago.",
+"src": "claude"
+},
+{
+"id": 60,
+"run": "TUNE18:B",
+"t": 56.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"lift:rest",
+"route:none"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 57%\nRoute: none\nLocation: no place name\nLocalization: STALE_LOCALIZATION_TF\nLift: raised (resting up)\nFaults: localization STALE_LOCALIZATION_TF\nEvent 26 s ago: lift raising\nEvent 18 s ago: drive request accepted\nEvent 18 s ago: sensors awake\nEvent 15 s ago: started moving\nEvent 0 s ago: localization lost (STALE_LOCALIZATION_TF)\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with no route and the lift up. Localization was lost 0 s ago.",
+"src": "claude"
+},
+{
+"id": 61,
+"run": "TUNE18:B",
+"t": 65.0,
+"feat": [
+"drive:driving",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"route:none"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 57%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 27 s ago: drive request accepted\nEvent 27 s ago: sensors awake\nEvent 24 s ago: started moving\nEvent 9 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 0 s ago: localization regained\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is driving with the lift up and resting. Localization was lost 9 s ago and regained 0 s ago.",
+"src": "llm"
+},
+{
+"id": 63,
+"run": "TUNE18:B",
+"t": 86.0,
+"feat": [
+"drive:stopped",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"ob:registered",
+"route:none"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 30 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 21 s ago: localization regained\nEvent 0 s ago: stopped: obstacle ahead (kiosk), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a kiosk is 0.7 m ahead, with no route and the lift up. Localization was lost 30 s ago and regained 21 s ago.",
+"src": "claude"
+},
+{
+"id": 64,
+"run": "TUNE18:B",
+"t": 116.0,
+"feat": [
+"blocked",
+"drive:stopped",
+"lift:rest",
+"ob:registered",
+"route:none"
+],
+"facts": "Drive state: stopped for 30 s\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nBlocked for: 30 s (over 30 s)\nPeople nearby: 0\nBattery: normal, 57%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 30 s ago: stopped: obstacle ahead (kiosk), not cleared yet (30 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead, with no route and the lift up and resting.",
+"src": "claude"
+},
+{
+"id": 66,
+"run": "TUNE18:B",
+"t": 227.0,
+"feat": [
+"drive:idle",
+"lift:rest",
+"node",
+"route:none"
+],
+"facts": "Drive state: idle\nPeople nearby: 0\nBattery: normal, 56%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nSensors: asleep after arrival (no sensing until next command)\nFaults: collision_monitor node down\nEvent 0 s ago: collision_monitor node went inactive\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot is idle with no route and the lift up. The collision_monitor node went inactive 0 s ago and is down.",
+"src": "claude"
+},
+{
+"id": 68,
+"run": "TUNE18:B",
+"t": 381.0,
+"feat": [
+"drive:stopped",
+"lift:rest",
+"ob:person",
+"people:2+",
+"route:none"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.6 m (lidar), type person (YOLO)\nPeople nearby: 2, nearest 0.6 m\nBattery: normal, 56%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and the lift up. There is no route.",
+"src": "claude"
+},
+{
+"id": 72,
+"run": "TUNE18:B",
+"t": 449.0,
+"feat": [
+"drive:lift in operation",
+"lift:moving",
+"motor",
+"route:none"
+],
+"facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: normal, 55%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: lowering\nFaults: 3 motor warnings\nEvent 7 s ago: motor warnings 3\nEvent 2 s ago: arrived (route status or action succeeded)\nEvent 0 s ago: lift lowering\nAnnouncement for people nearby: lift operation",
+"answer": "The robot is not driving while the lift is going down, with no route. There are 3 motor warnings, the last reported 7 s ago.",
+"src": "claude"
+},
+{
+"id": 75,
+"run": "TUNE18:D",
+"t": 30.0,
+"feat": [
+"bat:unknown",
+"drive:lift in operation",
+"lift:moving",
+"route:none"
+],
+"facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raising\nSensors: asleep after arrival (no sensing until next command)\nFaults: none\nEvent 0 s ago: lift raising\nAnnouncement for people nearby: lift operation",
+"answer": "The robot is not driving while the lift is going up, with no route. The battery level is unknown.",
+"src": "claude"
+},
+{
+"id": 82,
+"run": "TUNE18:D",
+"t": 86.0,
+"feat": [
+"bat:unknown",
+"drive:stopped",
+"ev:loc_lost",
+"ev:loc_regained",
+"lift:rest",
+"ob:registered"
+],
+"facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: unknown\nRoute: final goal (no place name), all 1 waypoints passed, about 18 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 30 s ago: localization lost (STALE_LOCALIZATION_TF)\nEvent 21 s ago: localization regained\nEvent 6 s ago: passed waypoint 1 of 1\nEvent 0 s ago: stopped: obstacle ahead (kiosk), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+"answer": "The robot has stopped because a kiosk is 0.7 m ahead, with about 18 m to the final goal. Localization was lost 30 s ago and regained 21 s ago.",
+"src": "claude"
+},
+{
+"id": 91,
+"run": "TUNE18:D",
+"t": 386.0,
+"feat": [
+"bat:unknown",
+"drive:driving",
+"ev:restart",
+"lift:rest"
+],
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: unknown\nRoute: final goal (no place name), all 1 waypoints passed, about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 7 s ago: passed waypoint 1 of 1\nEvent 5 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is driving again after a 5 s stop for a person ahead, with the lift up and about 30 m to the final goal.",
+"src": "claude"
+},
+{
+"id": 96,
+"run": "TUNE18:F",
+"t": 0.0,
+"feat": [
+"bat:unknown",
+"drive:unknown",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: unknown\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot's drive state is unknown, with no route and an unknown battery level.",
+"src": "claude"
+},
+{
+"id": 97,
+"run": "TUNE18:F",
+"t": 126.0,
+"feat": [
+"bat:unknown",
+"drive:assumed",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: driving (assumed: the stop signal cleared; no wheel speed or route status data)\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is probably driving, but this is assumed because there is no wheel speed or route status data. There is no route.",
+"src": "claude"
+},
+{
+"id": 98,
+"run": "TUNE18:F",
+"t": 386.0,
+"feat": [
+"bat:unknown",
+"drive:stopped",
+"loc:unknown",
+"ob:person",
+"route:none"
+],
+"facts": "Drive state: stopped for 6 s\nStop reason: obstacle ahead\nObstacle: ahead 0.6 m (lidar), type person (YOLO)\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 6 s ago: stopped: obstacle ahead (person), not cleared yet (6 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot has been stopped for 6 s because a person is 0.6 m ahead. There is no route.",
+"src": "llm"
+},
+{
+"id": 99,
+"run": "TUNE18:F",
+"t": 387.0,
+"feat": [
+"bat:unknown",
+"drive:assumed",
+"ev:restart",
+"loc:unknown",
+"route:none"
+],
+"facts": "Drive state: driving (assumed: the stop signal cleared; no wheel speed or route status data)\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 7 s ago: stopped: obstacle ahead (person), cleared after 7 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+"answer": "The robot is probably driving again after a 7 s stop for a person ahead, but this is assumed without wheel speed or route status data.",
+"src": "claude"
+},
+{
+"id": 100,
+"run": "TUNE18:F",
+"t": 417.1,
+"feat": [
+"bat:unknown",
+"drive:unknown",
+"loc:unknown",
+"motor",
+"route:none"
+],
+"facts": "Drive state: unknown\nPeople nearby: 0\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 15 s ago: motor warnings 1\nAnnouncement for people nearby: none (control screen update only)",
+"answer": "The robot's drive state is unknown, with no route. The motor warnings rose to 1 15 s ago.",
+"src": "claude"
+}
+]

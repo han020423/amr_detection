@@ -1,0 +1,30 @@
+1dac8065d8 o
+7b8522497c f 배터리 42%(보통)인데 "low at 35%"(예시에서 옮김 추정, 막힘)
+5afb072d6d f 리프트 없는데 "The lift is up and resting"(막힘)
+163dc28acc o
+38952afe72 o
+41adb7c21f o
+82f7b80754 o
+ac83176c6b o
+8523ed843e o
+20bb9a9e05 o
+7a40fa70b7 o
+2f410d70f7 o
+6342c8ecd8 o
+c85267995b o
+fb01f63657 o
+e579789a81 o
+c23a9b4aca o
+9ff4f9b597 o
+df6a38ccc1 o
+840fc5ec2c o
+28d7b3ebfe o
+6e4aca3c7a o
+a960e83b22 o
+fa9f9f02ea o
+8af83ea8ae o
+6a85b7b6a9 o
+2db30bbfe3 o
+27d82447dd o
+5fe9aec0bf o
+2f18178c88 w 22초 전에 8초 멈췄는데 "after a 22 s stop"

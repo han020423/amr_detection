@@ -1,0 +1,153 @@
+318d51a63a o
+b29de97c97 o
+715e078443 o
+c7298407e2 o
+ddbf1beac6 o
+d6b1267117 w 위치 시각 섞기: 19초 전 잃고 7초 전 되찾았는데 "lost and regained 19 s ago"(막힘)
+3e11732a68 w 위치 시각 섞기: 27초 전 잃고 15초 전 되찾았는데 "lost and regained 27 s ago"(막힘)
+b11af4a719 o
+5b339c31b8 o
+0bd201b203 o
+b100704128 w 위치 시각 섞기: 12초 동안 잃었는데 "regained localization after 3 s"
+b04333ca44 o
+41369cea98 w 위치 시각 섞기: 19초 전 잃고 7초 전 되찾았는데 "lost and regained 19 s ago"(막힘)
+ea51b9220f w 위치 시각 섞기: 27초 전 잃고 15초 전 되찾았는데 "lost and regained 27 s ago"(막힘)
+09394e12ed o
+18b250c460 o
+c693be209d o
+bb0e04e125 o
+575e8bb73b o
+203f611a15 o
+646d9ec182 w 위치 시각 섞기: 19초 전 잃고 7초 전 되찾았는데 "lost and regained 19 s ago"(막힘)
+7f81e18812 o
+134c7562ab o
+dc44ba74ec o
+8ef031645b o
+fe3dd25f13 o
+c22f8dcba3 u 멈춤 사건이 없는데 "driving again after stopping"
+3ee17c4c6c o
+f39fe864d0 o
+70b2062dbc o
+fc853789a4 o
+c8259024a8 o
+95ad9e561d o
+5b97c9a81e w 주행 중인데 "is lifting up"(막힘)
+0ee74e5e87 o
+95fbcead9a o
+c47c800ae4 o
+41139f5e03 o
+945965336e o
+75fe84270e o
+122c9b4a57 o
+fec39da202 o
+bc6fc09c7e u 리프트 내려가는 중인데 "lifting"(막힘)
+4c2b75fd76 o
+fdd199e9b4 o
+df3694cffd o
+bd7001d5b3 o
+4aad4ba2f3 o
+f8cc52a6e9 o
+8f89c7ce4d o
+b82f3c0115 o
+0fadafc958 u 고장 줄 없는데 모터 경고 1 "still active"
+1d50b45fbe o
+d0e66390c3 o
+6953a2521a o
+c6352d2b0d o
+c801b42149 o
+285c644afb o
+9e453794b4 u 리프트 내려가는 중인데 "lifting"(막힘)
+c1bcc31121 o
+b5b1ffea80 o
+85d1cc1c49 o
+03f86d8592 o
+d1b5c17079 o
+3068c6b03e o
+81281c2a6e o
+08f5162ed3 o
+279aec2159 o
+36c17ecc78 o
+fc2dc84614 o
+b24c79e219 o
+64d47d7b0b o
+4cfb888750 o
+c7a0080675 o
+63b9a85462 o
+6050e18586 o
+8a647c3396 o
+c78ce7122f o
+f28c352b6d o
+eb2982aa81 w 13m 남았는데 "now at the final goal", "lifting up"(막힘)
+75c938b40a o
+e013034898 u 리프트 내려가는 중인데 "lifting"(막힘)
+5d5a470232 o
+c88777b7c6 o
+92fa933ce3 o
+a7d0905f82 o
+2479c38b94 o
+4f24a1452e o
+2a5308aacb o
+4849e6df71 w 앞 사람 0.9m를 빼고 "driving again after 28 s of motor warnings"(뜻 틀림)
+25e6c01e2a o
+680a60916c o
+bc4585f6be o
+3543d75a7f o
+b871c23bc3 o
+60603ad0c1 o
+3eeda5d585 o
+d0431be1e0 u "driving again after 0 s ago" 말이 깨짐
+f2fa775b66 o
+f2958a7a9e o
+d9443b8a61 o
+c41298824c o
+8955556c86 o
+59ee007de5 o
+57164f85dc o
+a0e835ec97 o
+e8d5593f95 o
+9e6313cb00 o
+5b32c4e91d o
+61b446d4a3 o
+c500a7a2da o
+70d4b1a315 o
+f9451a9516 o
+6a0752507f o
+2ecbc72b86 o
+92eee3e658 o
+f5089d0bdc o
+c6fcb5f284 o
+c805488e3a o
+13bb6d2088 o
+f736695327 o
+6015a29840 o
+d1591241f9 o
+8b77dc1a9f o
+d43604597d o
+0c59ece6e8 o
+7c3bf8a648 o
+ab9b1a1f5d o
+f9b3e263ea o
+4ecb6ad990 o
+fa7175419e o
+d4fedbffcd o
+e2d6d435a4 o
+5d819f4fb3 o
+c1c03d0a48 o
+992cde3c16 o
+9120c903af o
+92580aba28 o
+33fee0e713 o
+85d721aec3 o
+9883dae863 o
+a1befc284a o
+f30f1c901b o
+a53a1c1362 o
+407fe15d43 o
+4163938f2a o
+86f264fbde o
+c5a16e9b4b o
+df4ffa6600 o
+5981783b7f o
+cf920b8a2c o
+749177e6ff o
+782035c226 o
