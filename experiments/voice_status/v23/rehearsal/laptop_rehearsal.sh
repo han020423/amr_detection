@@ -40,7 +40,7 @@ for t,r in S.CAM_STARTS:
   k=0; while read T R; do
     W=$(python3 -c "import time;print(max(0,$T0+$T-time.time()))"); sleep $W; cam $R $k; k=$((k+1))
   done < $OUT/cam_plan.txt
-  FAKE=${PIDS[2]}; while kill -0 $FAKE 2>/dev/null; do sleep 2; done
+  FAKE=${PIDS[4]}; while kill -0 $FAKE 2>/dev/null; do sleep 2; done
   sleep 20
 fi
 log END

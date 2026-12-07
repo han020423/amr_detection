@@ -97,8 +97,27 @@ def main():
             lat.append({'t': t, 'kind': kind, 'det': det, 'lat_s': round(o['wall'] - tw, 2), 'mode': d['mode'], 'text': d['text']})
         else:
             miss.append((t, kind, det))
-    res['voice'] = lat
-    res['voice_missing'] = miss
+    res['voice_wall'] = lat
+    res['voice_wall_missing'] = miss
+    # 노트북 WSL 시스템 시계가 튀어(600초에 약 7초) 벽시계 비교는 틀어진다 → 노드 단조 시계(voice t) 기준으로 다시 잰다.
+    # 노드 t → 시나리오 초: 처음 상태 출력에서 (발행 stamp − t)를 잰 값(시작 직후엔 단조·시스템 시계가 같음). 가짜 AMR도 단조 시계로 보낸다.
+    nr0 = load_jsonl(os.path.join(a.lap, 'node_runs.jsonl'))
+    st0 = [json.loads(o['data']) for o in out if o['topic'] == '/amr/status/text'][:20]
+    if nr0 and st0:
+        off = st0[5]['stamp'] / 1e9 - st0[5]['t'] - t0
+        vs = [dict(v, ts=round(v['t'] + off, 2)) for v in nr0[-1]['voice']]
+        lat2, miss2, used2 = [], [], set()
+        for t, kind, det in ev:
+            cand = [(i, v) for i, v in enumerate(vs) if i not in used2 and v['kind'] == kind and t - 0.5 <= v['ts'] <= t + 10]
+            if cand:
+                i, v = cand[0]
+                used2.add(i)
+                lat2.append({'t': t, 'kind': kind, 'det': det, 'lat_s': round(v['ts'] - t, 2), 'mode': v['mode'], 'text': v['text']})
+            else:
+                miss2.append((t, kind, det))
+        res['voice'] = lat2
+        res['voice_missing'] = miss2
+        res['voice_dropped'] = nr0[-1].get('dropped')
     res['voice_extra'] = [json.loads(o['data']) | {'wall_rel': round(o['wall'] - t0, 1)} for i, o in enumerate(voice) if i not in used]
     # 노드 기록
     nr = load_jsonl(os.path.join(a.lap, 'node_runs.jsonl'))
