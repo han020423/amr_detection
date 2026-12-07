@@ -82,16 +82,18 @@ class LLMWorker:
 
     def __init__(self, model, log=print):
         self.model, self.log = model, log
-        self.q = queue.Queue()
+        self.q = queue.PriorityQueue()  # (우선, 순번, 일): 주변 안내 0이 관제·요약 1보다 먼저(12/07 고침3). 같은 우선이면 들어온 순서
+        self.seq = 0
         self.th = threading.Thread(target=self._run, daemon=True)
         self.th.start()
 
-    def submit(self, fn):
-        self.q.put(fn)
+    def submit(self, fn, prio=1):
+        self.seq += 1
+        self.q.put((prio, self.seq, fn))
 
     def _run(self):
         while True:
-            fn = self.q.get()
+            fn = self.q.get()[2]
             if fn is None:
                 return
             try:
@@ -100,7 +102,7 @@ class LLMWorker:
                 self.log(f'LLM 일꾼 오류: {e!r}')
 
     def stop(self):
-        self.q.put(None)
+        self.submit(None, 9)
 
 
 def set_summary(version='v23_bprime', no_battery_example=True):
@@ -111,10 +113,41 @@ def set_summary(version='v23_bprime', no_battery_example=True):
         SM.write = lambda llm, lines, kind, n_stops: C23.summary_write(llm, lines, kind, n_stops, no_battery_example)
 
 
+# ---- 12/07 리허설 뒤 고침 3가지(각각 설정으로 켬, 기본 끔) ----
+# 1 people_debounce·min_interval_s: 관제 LLM 요청 줄이기. 사람 수는 2초 넘게 유지돼야 바뀐 것으로, 거리는 1m 경계를 넘을 때만 바꿈.
+#   같은 '큰 상태'(주행·정지 이유·장애물·배터리 단계·고장·리프트·경로 실패·복구)면 관제 LLM 요청 사이 최소 간격.
+# 2 ai_rosout_separate: AI 노드(/rosout 이름이 AI_NODES로 시작)의 ERROR는 로봇 사건에서 빼고 'AI 처리 지연' 상태로만 셈(상태 JSON ai_delay).
+# 3 voice_first: 주변 안내를 LLM 요청 줄 맨 앞에. 안내가 생기면 다음 관제 요청에 묶지 않고 주변 호출만 따로 우선 0으로 일꾼에 넣는다
+#   (대기 중인 관제·요약보다 먼저, 이미 돌고 있는 호출은 끊지 않음 — 그 기다린 시간을 llm_log 'wait_running_ms'로 남김).
+# (나중 후보, 이번 시험에서 안 씀) voice_prebuilt: 시작 때 주변 안내 종류별 문장을 LLM으로 미리 만들어 두고 바로 냄.
+AI_NODES = ('amr_vision', 'ipc_vlm', 'event_translator', 'jetson_vlm', 'jetson_objects', 'jetson_situation', 'vlm_', 'camera')
+MAJOR_IDX = (0, 1, 2, 3, 4, 5, 12, 14)  # engine4.state_key: drive, reason, obstacle, battery, anomalies, lift, path_fail, recovery
+PEOPLE_DEBOUNCE_S, PEOPLE_NEAR_M = 2.0, 1.0
+SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice_seeds.json')
+
+
 class LiveEngine(engine8.Engine):
     def __init__(self, cfg, model=None, lift_present=False, sync_llm=False, log=print,
-                 prompt_version='v23_bprime', ago_check=True, summary_no_battery_example=True, public_reuse=64):
+                 prompt_version='v23_bprime', ago_check=True, summary_no_battery_example=True, public_reuse=64,
+                 people_debounce=False, min_interval_s=0.0, ai_rosout_separate=False, voice_prebuilt=False, voice_seeds='',
+                 voice_first=False):
         super().__init__(cfg, model, lift_present)
+        self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
+        self.people_debounce, self.min_interval_s = people_debounce, float(min_interval_s or 0)
+        self.ai_rosout_separate, self.ai_errors, self.ai_errors_n = ai_rosout_separate, [], 0
+        self._pp = {'shown': None, 'cand': None, 'cand_t': 0.0, 'init': False}
+        self._last_req, self.gated_n = (-1e9, None), 0
+        self.prebuilt, self.prebuilt_log, self.prebuilt_used = {}, [], 0
+        self.voice_prebuilt = bool(voice_prebuilt) and model is not None
+        if people_debounce:
+            _build = self.fb.build
+
+            def build(inp, now):
+                f = _build(inp, now)
+                f['people_raw'] = f['people']
+                f['people'] = self._debounce_people(f['people'], now)
+                return f
+            self.fb.build = build
         from . import writer23  # 순환 import 피하려고 여기서
         self.prompt_version, self.ago_check = prompt_version, ago_check
         self.pub_cache = writer23.PublicCache(public_reuse)
@@ -126,9 +159,178 @@ class LiveEngine(engine8.Engine):
         self.lock = threading.Lock()
         self.done_summaries = []
         self.log = log
+        if voice_prebuilt and self.writer is not None and hasattr(self.writer, 'calls'):
+            self._build_prebuilt(voice_seeds or SEEDS)
+
+    # ---- 1: 사람 디바운스·최소 간격 ----
+    def _debounce_people(self, raw, now):
+        st = self._pp
+        if not st['init']:
+            st.update(shown=raw, init=True)
+            return raw
+        shown = st['shown']
+
+        def cnt(p):
+            return -1 if p is None else p['count']
+        if cnt(raw) != cnt(shown):  # 후보는 사람 수로 기억(사람 없음 None은 -1)
+            if st['cand'] == cnt(raw):
+                if now - st['cand_t'] >= PEOPLE_DEBOUNCE_S:
+                    st.update(shown=raw, cand=None)
+            else:
+                st.update(cand=cnt(raw), cand_t=now)
+            return st['shown']
+        st['cand'] = None
+        if raw and shown and raw.get('nearest_m') is not None and shown.get('nearest_m') is not None:
+            if (raw['nearest_m'] < PEOPLE_NEAR_M) != (shown['nearest_m'] < PEOPLE_NEAR_M):
+                st['shown'] = raw
+        elif raw != shown:
+            st['shown'] = raw
+        return st['shown']
+
+    def _major(self, key):
+        last = self._last_req[1]
+        return last is None or any(key[i] != last[i] for i in MAJOR_IDX)
+
+    def _gate(self, now, key):
+        """관제만 바뀌었을 때 최소 간격 안이면 False(want_llm은 그대로 두어 간격이 지나면 보냄). 주변 안내 기다림이 있으면 늘 보냄."""
+        if any(q['wait_llm'] and not q.get('asked') for q in self.queue):
+            return True
+        if self.min_interval_s > 0 and not self._major(key) and now - self._last_req[0] < self.min_interval_s:
+            if not getattr(self, '_gated_once', False):
+                self.gated_n += 1  # 막힌 요청 수(같은 기다림을 한 번만 셈)
+                self._gated_once = True
+            return False
+        self._gated_once = False
+        return True
+
+    # ---- 2: AI 노드 rosout ----
+    def feed(self, topic, msg, now):
+        if self.ai_rosout_separate and topic == '/rosout' and isinstance(msg, dict) and str(msg.get('name', '')).startswith(AI_NODES):
+            self.ai_errors.append((now, msg.get('name'), str(msg.get('msg', ''))[:120]))
+            self.ai_errors_n += 1
+            self.ai_errors = [e for e in self.ai_errors if now - e[0] <= 60]
+            return
+        return super().feed(topic, msg, now)
+
+    def ai_state(self, now):
+        """AI 처리 지연 상태(최근 30초 AI 노드 ERROR 수·마지막 것). 로봇 사건과 따로 낸다."""
+        rec = [e for e in self.ai_errors if now - e[0] <= 30]
+        return {'errors_30s': len(rec), 'last': f'{rec[-1][1]}: {rec[-1][2]}' if rec else None,
+                'state': 'AI processing delay' if rec else 'ok'}
+
+    # ---- 3: 주변 안내 미리 만들기 ----
+    @staticmethod
+    def voice_key(kind, f):
+        if kind == 'lift':
+            return f"lift:{f.get('lift')}"
+        if kind == 'obstacle_stop':
+            ob = f.get('obstacle') or {}
+            return f"obstacle_stop:{ob.get('dir') or 'front'}:{ob.get('what') or 'obstacle'}"
+        return kind
+
+    def _build_prebuilt(self, path):
+        import json
+        try:
+            seeds = json.load(open(path, encoding='utf-8'))
+        except (OSError, ValueError) as e:
+            self.log(f'주변 안내 씨앗 못 읽음({path}): {e!r}')
+            return
+        for sd in seeds:
+            try:
+                call = [c for c in self.writer.calls(sd['facts'], sd['purpose']) if c[0] == 'public'][0]
+                raw, _ = self.model.chat(call[1], call[2], call[4], shots=call[3])
+                pc = self.writer.parse({'public': raw, 'control': 'x'})
+                txt = pc[0].strip() if pc else ''
+                ok = bool(txt) and not any(ch.isdigit() for ch in txt) and txt.count('.') <= 1
+            except Exception as e:
+                txt, ok = repr(e), False
+            self.prebuilt_log.append({'key': sd['key'], 'text': txt, 'ok': ok})
+            if ok:
+                self.prebuilt[sd['key']] = txt
+        self.log(f"주변 안내 미리 만들기: {len(self.prebuilt)}/{len(seeds)}개 " + '; '.join(f'{k}={v}' for k, v in self.prebuilt.items()))
+
+    def _request(self, kind, f, now):
+        n0 = len(self.queue)
+        super()._request(kind, f, now)
+        if not (self.voice_prebuilt or self.voice_first) or kind not in engine4.LLM_VOICE or len(self.queue) <= n0:
+            return
+        q = self.queue[-1]
+        if q['kind'] != kind or q['t'] != now or not q['wait_llm']:
+            return
+        if self.voice_first:
+            return self._voice_job(q, f, now)
+        txt = self.prebuilt.get(self.voice_key(kind, f))
+        if not txt:
+            q['prebuilt_key'] = self.voice_key(kind, f)  # 없는 조합: LLM 답이 오면 저장(_finish)
+            return
+        facts = engine8.render8(f, kind, None, self.fb.events)
+        ok, _ = C23.check_public(txt, f, facts, kind)
+        if ok:
+            q.update(text=txt, mode='llm', wait_llm=False, prebuilt=True)
+            self.prebuilt_used += 1
+
+    def _voice_job(self, q, f, now):
+        """3 voice_first: 주변 호출만 우선 0으로 일꾼에 넣음(관제 요청에 묶지 않음). 답은 다음 tick에 검사해 반영."""
+        q['asked'] = True
+        w = self._make_writer()
+        facts = engine8.render8(f, q['kind'], None, self.fb.events)
+        fs = copy.deepcopy(f)
+        rec = {'kind': 'voice', 'purpose': q['kind'], 't_start': round(now, 2), 'clock': f['clock'], 'facts': facts, 'pending': True}
+        self.llm_log.append(rec)
+        rec['idx'] = len(self.llm_log) - 1
+        sub = time.monotonic()
+
+        def run():
+            t_run = time.monotonic()
+            rec['wait_running_ms'] = round((t_run - sub) * 1e3)  # 이미 돌던 호출(관제·요약)이 끝나기를 기다린 시간
+            try:
+                _, sys_, user, shots, mt = [c for c in w.calls(facts, q['kind']) if c[0] == 'public'][0]
+                key = (sys_, user, __import__('json').dumps(shots, ensure_ascii=False))
+                raw = self.pub_cache.get(key)
+                rec['reused'] = raw is not None
+                if raw is None:
+                    raw, _ = self.model.chat(sys_, user, mt, shots=shots)
+                    self.pub_cache.put(key, raw)
+                pc = w.parse({'public': raw, 'control': 'x'})
+                txt = pc[0].strip() if pc else ''
+                ok, why = C23.check_public(txt, fs, facts, q['kind']) if txt else (False, ['parse'])
+                rec.update(raw=raw, public_llm=txt, check_public={'ok': ok, 'why': why})
+            except Exception as e:
+                txt, ok = '', False
+                rec['error'] = repr(e)
+                self.log(f'주변 LLM 실패, 틀 문장으로: {e!r}')
+            rec['llm_ms'] = round((time.monotonic() - t_run) * 1e3)
+            with self.lock:
+                self.done_voices.append((q, rec, txt if ok else None))
+        self.worker.submit(run, prio=0)
+
+    def _apply_voices(self, now):
+        with self.lock:
+            done, self.done_voices = self.done_voices, []
+        for q, rec, txt in done:
+            rec['t_done'] = round(now, 2)
+            rec.pop('pending', None)
+            if not any(x is q for x in self.queue) or not q['wait_llm']:
+                rec['used'] = 'late_or_dropped'  # 이미 틀 문장(시간 초과)으로 나갔거나 더 급한 안내에 밀림
+                continue
+            rec['used'] = 'yes'
+            q.update(text=txt or q['text_tmpl'], mode='llm' if txt else 'template_fallback', wait_llm=False,
+                     llm_idx=rec['idx'])
+
+    def _finish(self, now, key):
+        job = self.job
+        q = next((q for q in self.queue if q['wait_llm'] and q['kind'] == job['purpose'] and q.get('asked')), None) if job else None
+        super()._finish(now, key)
+        # 3: 없는 조합이었으면 검사를 통과한 LLM 주변 답을 저장(다음부터 바로 씀). 숫자 든 문장은 저장 안 함.
+        if q and q.get('prebuilt_key') and q.get('mode') == 'llm' and q.get('text') and not any(c.isdigit() for c in q['text']):
+            self.prebuilt.setdefault(q['prebuilt_key'], q['text'])
+            self.prebuilt_log.append({'key': q['prebuilt_key'], 'text': q['text'], 'ok': True, 'learned_t': round(now, 2)})
 
     # 실시간 상태·주변 안내 LLM
     def _start(self, now, f, key):
+        if not self._gate(now, key):
+            return
+        self._last_req = (now, key)
         if self.sync_llm:
             return super()._start(now, f, key)
         wait = next((q for q in self.queue if q['wait_llm'] and not q.get('asked')), None)
@@ -193,6 +395,8 @@ class LiveEngine(engine8.Engine):
             if self.done_summaries:
                 self.summaries.extend(self.done_summaries)
                 self.done_summaries = []
+        if self.voice_first:
+            self._apply_voices(now)
         return super().tick(now)
 
     def close(self):

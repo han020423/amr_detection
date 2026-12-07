@@ -14,6 +14,14 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 - AI 입력: `/amr/vision/detections`(YOLO 종류·등록 이름)만 받는다. VLM 설명(`/vlm_live/situation`)은 기본으로 구독하지 않는다(`inputs.vlm: true`로 켬).
 - 판 바꾸기: `llm.prompt_version`으로 고른다(아래 표). 젯슨 LLM은 1.7B INT4 AWQ(`--context-cache`)를 기본으로 한다.
 
+**12/07 리허설 뒤 고침 3가지(0.24.0, 각각 설정으로 켬, 기본 끔, 결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)**
+| 고침 | 설정 | 하는 일 |
+|---|---|---|
+| 1 관제 요청 줄이기 | `llm.people_debounce: true`, `llm.min_interval_s: 5.0` | 사람 수는 2초 넘게 유지돼야 바뀐 것으로, 거리는 1m 경계를 넘을 때만 바꾼다. 큰 상태(주행·정지 이유·장애물·배터리 단계·고장·리프트·경로 실패·복구)가 같으면 관제 LLM 요청 사이를 5초 띄운다(그 사이는 틀 문장). 큰 상태가 바뀌거나 주변 안내를 기다리면 바로 부른다. |
+| 2 AI 노드 오류 따로 | `inputs.ai_rosout_separate: true` | `/rosout` ERROR 중 AI 노드(`amr_vision`, `ipc_vlm`, `event_translator`, `jetson_*`, `vlm_*`, `camera*`)는 로봇 사건(사실 글 Event)에서 뺀다. 대신 관제 상태 JSON에 `ai_delay {"state": "AI processing delay"|"ok", "errors_30s", "last"}`를 붙인다(바뀌면 상태를 다시 냄). |
+| 3 주변 안내를 줄 맨 앞에 | `llm.voice_first: true` | 주변 안내가 생기면 다음 관제 요청에 묶지 않고 주변 호출만 따로 LLM 일꾼 줄 맨 앞(우선 0)에 넣는다. 대기 중인 관제·요약보다 먼저 돌고, 이미 돌고 있는 호출은 끊지 않는다(그 기다린 시간은 기록 `llm` 항목 `kind: voice`의 `wait_running_ms`). |
+| (나중 후보, 12/07 시험 안 함) 주변 안내 미리 만들기 | `llm.voice_prebuilt: true`(`llm.voice_seeds`) | 노드 시작 때 출발·도착·리프트 올림/내림·사람/키오스크/장애물 정지 문장을 LLM(B′ 주변 지시문)으로 7개 만들어 두고(약 7초), 그 순간에 LLM을 기다리지 않고 바로 낸다(지금 사실로 주변 검사 통과할 때). 없는 조합(다른 등록 이름·뒤쪽 장애물 등)은 예전처럼 LLM을 부르고, 검사를 통과한 숫자 없는 답은 저장해 다음부터 쓴다. 비상정지·모터 오류·후진은 원래 틀 문장이라 바로 나간다. |
+
 | `llm.prompt_version` | 내용 | 새 표본 나간 관제 틀린 말 | 결과 문서 |
 |---|---|---|---|
 | `v23_bprime`(기본) | ④ 문장형(정지 문장 w1) + ① 예시 골라 넣기 + D·S·E·C, 나눠 부르기 | 0.6% | RESULT_20261207_v23_options.md |

@@ -19,9 +19,15 @@ amr_status_voice:
       ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
       summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
       public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+      people_debounce: false     # 고침1: 사람 수는 2초 넘게 유지돼야 바뀜, 거리는 1m 경계를 넘을 때만(관제 LLM 요청 줄이기)
+      min_interval_s: 0.0        # 고침1: 같은 큰 상태(주행·정지·장애물·배터리 단계·고장·리프트)면 관제 LLM 요청 최소 간격(초, 0이면 끔, 시험값 5)
+      voice_first: false         # 고침3: 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 먼저, 돌고 있는 호출은 끊지 않음)
+      voice_prebuilt: false      # 나중 후보(12/07 시험 안 함): 시작 때 주변 안내 문장을 LLM으로 미리 만들어 두고 바로 냄
+      voice_seeds: ""            # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
 
     inputs:
       vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
+      ai_rosout_separate: false  # 고침2: AI 노드(amr_vision·ipc_vlm 등) /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
 
     change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
       mode: latched              # latched | stream(3초)

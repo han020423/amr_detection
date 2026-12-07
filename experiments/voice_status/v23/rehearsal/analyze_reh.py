@@ -78,11 +78,12 @@ def main():
     ap.add_argument('jet')
     ap.add_argument('--base', default='')
     ap.add_argument('--json', default='')
+    ap.add_argument('--until', type=float, default=1e9, help='시나리오 초까지만 셈(12/07 고침 판 20분 비교)')
     a = ap.parse_args()
     t0 = float(open(os.path.join(a.lap, 't0.txt')).read().split()[0])
-    out = load_jsonl(os.path.join(a.lap, 'outputs.jsonl'))
+    out = [o for o in load_jsonl(os.path.join(a.lap, 'outputs.jsonl')) if o['wall'] <= t0 + a.until + 15]
     voice = [o for o in out if o['topic'] == '/amr/voice/text']
-    ev = scenario_events()
+    ev = [e for e in scenario_events() if e[0] <= a.until]
     res = {'t0': t0}
     # 주변 안내: 사건마다 같은 종류의 첫 안내(사건 뒤 10초 안)까지 늦음
     lat, miss = [], []
@@ -112,7 +113,8 @@ def main():
             if cand:
                 i, v = cand[0]
                 used2.add(i)
-                lat2.append({'t': t, 'kind': kind, 'det': det, 'lat_s': round(v['ts'] - t, 2), 'mode': v['mode'], 'text': v['text']})
+                lat2.append({'t': t, 'kind': kind, 'det': det, 'lat_s': round(v['ts'] - t, 2), 'mode': v['mode'], 'text': v['text'],
+                             'wait_s': v.get('wait_s')})  # wait_s: 안내 요청 → 말함(노드 안 줄). lat_s − wait_s ≈ 사건 → 요청(감지)
             else:
                 miss2.append((t, kind, det))
         res['voice'] = lat2
@@ -123,7 +125,33 @@ def main():
     nr = load_jsonl(os.path.join(a.lap, 'node_runs.jsonl'))
     if nr:
         r = nr[-1]
-        L = [x for x in r['llm'] if x.get('kind') == 'status']
+        tu = a.until - (off if nr0 and st0 else 0)  # 시나리오 초 → 노드 t
+        L = [x for x in r['llm'] if x.get('kind') == 'status' and x.get('t_start', 0) <= tu]
+        span_min = min(a.until, max([x['t_start'] for x in L] or [1]) + (off if nr0 and st0 else 0)) / 60
+        res['control_req_per30'] = round(len(L) / span_min * 30) if span_min > 0 else None
+        res['voice_purpose_req'] = sum(1 for x in L if x.get('purpose'))
+        # 관제 문장 갱신 늦음: 틀 문장(상태 바뀜·숫자 낡음)이 나온 뒤 같은 상태의 LLM 문장이 나오기까지(다른 틀이 끼면 그 틀부터 다시)
+        S = [s for s in r['status'] if s['t'] <= tu]
+        upd, pend = [], None
+        for s in S:
+            if s['mode'] == 'template' and pend is None:
+                pend = s['t']
+            elif s['mode'] == 'llm' and pend is not None:
+                upd.append(s['t'] - pend)
+                pend = None
+        res['control_update_s'] = {'n': len(upd), 'med': round(st.median(upd), 2) if upd else None,
+                                   'p90': round(sorted(upd)[int(len(upd) * .9)], 2) if upd else None}
+        res['llm_status_share'] = round(sum(s['mode'] == 'llm' for s in S) / max(1, len(S)), 2)
+        res['opts'] = {k: r.get(k) for k in ('prebuilt_used', 'gated_n', 'ai_errors_n')}
+        V = [x for x in r['llm'] if x.get('kind') == 'voice' and x.get('t_start', 0) <= tu]  # 고침3 주변 따로 호출
+        if V:
+            w = [x['wait_running_ms'] for x in V if x.get('wait_running_ms') is not None]
+            m = [x['llm_ms'] for x in V if x.get('llm_ms') is not None]
+            res['voice_calls'] = {'n': len(V), 'wait_running_ms_med': st.median(w) if w else None, 'wait_running_ms_max': max(w) if w else None,
+                                  'llm_ms_med': st.median(m) if m else None, 'reused': sum(bool(x.get('reused')) for x in V),
+                                  'used': collections.Counter(x.get('used') for x in V),
+                                  'check_fail': sum(1 for x in V if not (x.get('check_public') or {}).get('ok'))}
+        res['prebuilt'] = r.get('prebuilt')
         dur = [x['t_done'] - x['t_start'] for x in L if x.get('t_done') is not None and x.get('t_start') is not None]
         res['llm'] = {'n': len(L), 'modes': collections.Counter(x.get('control_mode') for x in L),
                       'done_minus_start_med_s': round(st.median(dur), 2) if dur else None,

@@ -3,8 +3,8 @@ from glob import glob
 from setuptools import find_packages, setup
 
 # amr_status_voice/engine_v6/는 experiments/voice_status 엔진(v2~v9)·문장 판(v12~v23) 복사본(tools/sync_engine.py). 고치지 않는다.
-setup(name='amr_status_voice', version='0.23.0', packages=find_packages(exclude=['test']),
-      package_data={'amr_status_voice': ['engine_v6/*/*.py', 'engine_v6/*/*.json']},
+setup(name='amr_status_voice', version='0.24.0', packages=find_packages(exclude=['test']),
+      package_data={'amr_status_voice': ['engine_v6/*/*.py', 'engine_v6/*/*.json', 'voice_seeds.json']},
       data_files=[('share/ament_index/resource_index/packages', ['resource/amr_status_voice']),
                   ('share/amr_status_voice', ['package.xml', 'README.md']),
                   ('share/amr_status_voice/launch', glob('launch/*.launch.py')),

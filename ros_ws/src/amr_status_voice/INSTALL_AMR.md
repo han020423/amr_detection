@@ -57,6 +57,10 @@ source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice
 | 요약 | `ros2 topic echo /amr/status/summary` | 도착 때 |
 | LLM 끊김 | 젯슨 `stop.sh` | 노드는 계속, 출력 `mode: template`, `why`에 연결 끊김 → `start.sh` 뒤 다음 요청부터 `llm` |
 
+## 12/07 고침 설정(0.24.0, 기본 끔) — 켤지 여부는 `experiments/voice_status/RESULT_20261207_v23_opts.md` 결론을 따른다
+- `llm.people_debounce: true` + `llm.min_interval_s: 5.0`(고침1), `inputs.ai_rosout_separate: true`(고침2), `llm.voice_first: true`(고침3)를 `status_voice_amr.yaml`에서 켠다.
+- `llm.voice_prebuilt`(미리 만들기)는 나중 후보라 켜지 않는다.
+
 ## 알려진 문제 (12/07 리허설, 고치기 전)
 - 실제 카메라에서는 관제 LLM 요청이 2초마다 1번꼴로 많다(사람 거리 흔들림·AI 노드 ERROR 로그). 그래서 LLM 주변 안내가 2~7초 늦고, VLM 4B가 1.5배 느려진다. 틀 문장 안내는 1.3초 안이다. 고칠 방법은 RESULT_20261207_v23_rehearsal.md의 "고칠 것" 참고.
 - LLM 서버는 한 번에 한 접속만 받는다. IPC가 갑자기 사라지면(절전·네트워크) 서버가 그 접속을 붙잡는다. 그때는 `status.sh`가 "접속 안 됨"이면 `stop.sh` 뒤 `start.sh`.

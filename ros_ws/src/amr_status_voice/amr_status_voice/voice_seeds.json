@@ -1,0 +1,16 @@
+[
+ {"key": "start", "purpose": "start",
+  "facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 60 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 3 s ago: drive request accepted\nEvent 3 s ago: sensors awake\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving"},
+ {"key": "arrive", "purpose": "arrive",
+  "facts": "Drive state: arrived\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 0 s ago: arrived at final goal\nAnnouncement for people nearby: robot arrived"},
+ {"key": "lift:raising", "purpose": "lift",
+  "facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: normal, 41%\nRoute: none\nLocation: no place name\nLocalization: TRACKING\nLift: raising\nFaults: none\nEvent 0 s ago: lift raising\nAnnouncement for people nearby: lift operation"},
+ {"key": "lift:lowering", "purpose": "lift",
+  "facts": "Drive state: lift operating\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), all 1 waypoints passed, about 0 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: lowering\nFaults: none\nEvent 3 s ago: arrived at final goal\nEvent 1 s ago: lift lowering\nAnnouncement for people nearby: lift operation"},
+ {"key": "obstacle_stop:front:person", "purpose": "obstacle_stop",
+  "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.9 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 30 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle"},
+ {"key": "obstacle_stop:front:kiosk", "purpose": "obstacle_stop",
+  "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.7 m (lidar), type kiosk (registered object)\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 40 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: lowered (resting down)\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead (kiosk), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle"},
+ {"key": "obstacle_stop:front:obstacle", "purpose": "obstacle_stop",
+  "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type unknown\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), about 30 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle"}
+]

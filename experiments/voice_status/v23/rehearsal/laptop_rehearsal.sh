@@ -2,7 +2,12 @@
 # 12/07 실제 배치 리허설(5번) 노트북(IPC 역할) 실행. 운영 파일은 바꾸지 않음(새 폴더 ~/amr_status_voice_rehearsal, ~/amr_status_voice_ws만).
 #   base <결과> <카메라 재생 수>        : AI만(amr vision → ipc headless, path_block) + 녹화 재생(100초 간격) — LLM·노드 없는 기준
 #   run  <결과> <초> [가짜 AMR 인자...]  : AI + 상태 안내 노드(설정 status_voice_amr.yaml, 리프트형) + 출력 기록 + 가짜 AMR + 녹화 재생(시나리오 시각)
+#   환경 변수 OPTS(12/07 고침): 1 사람 디바운스+최소 간격 5초, 2 AI 노드 rosout 따로, 3 주변 안내 줄 맨 앞. 예: OPTS=123
 REH=~/amr_status_voice_rehearsal; GAL=~/vlm_gallery/gallery_20261127_neg
+OSED=""
+case "$OPTS" in *1*) OSED="$OSED; s#      people_debounce: false#      people_debounce: true#; s#      min_interval_s: 0.0#      min_interval_s: 5.0#";; esac
+case "$OPTS" in *2*) OSED="$OSED; s#      ai_rosout_separate: false#      ai_rosout_separate: true#";; esac
+case "$OPTS" in *3*) OSED="$OSED; s#      voice_first: false#      voice_first: true#";; esac
 MODE=$1; OUT=$2; ARG=$3; shift 3
 mkdir -p $OUT
 ENV="source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash >/dev/null && source ~/amr_vision_int8_wbf_rag_ws/install/setup.bash && source ~/amr_status_voice_ws/install/setup.bash"
@@ -25,7 +30,7 @@ if [ "$MODE" = base ]; then
   done
   sleep 100
 else
-  sed "s#    dump_path: \"\"#    dump_path: \"$OUT/node_runs.jsonl\"#; s#    lift_present: false .*#    lift_present: true#" ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml > $OUT/status_voice_amr_reh.yaml
+  sed "s#    dump_path: \"\"#    dump_path: \"$OUT/node_runs.jsonl\"#; s#    lift_present: false .*#    lift_present: true#$OSED" ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml > $OUT/status_voice_amr_reh.yaml
   start node ros2 launch amr_status_voice status_voice.launch.py config:=$OUT/status_voice_amr_reh.yaml
   start rec python3 ~/amr_status_voice_ws/src/amr_status_voice/tools/record_outputs.py $OUT/outputs.jsonl
   sleep 5

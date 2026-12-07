@@ -57,6 +57,13 @@ class StatusVoiceNode(Node):
         P('llm.summary_no_battery_example', True)  # 요약에 배터리 줄 없는 예시(v23 B′)
         P('llm.public_reuse', 64)  # 주변 안내 같은 입력 재사용 개수(0이면 끔)
         P('inputs.vlm', False)  # /vlm_live/situation(VLM 설명) 받기. 기본 끔(12/04 사용자 결정: AI 입력은 /amr/vision/detections만)
+        # 12/07 리허설 뒤 고침(core.py 머리말, 기본 모두 끔)
+        P('llm.people_debounce', False)  # 1 사람 수 2초 유지·거리 1m 경계만
+        P('llm.min_interval_s', 0.0)  # 1 같은 큰 상태면 관제 LLM 요청 최소 간격(0이면 끔, 권장 5)
+        P('inputs.ai_rosout_separate', False)  # 2 AI 노드 /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
+        P('llm.voice_first', False)  # 3 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 우선)
+        P('llm.voice_prebuilt', False)  # 나중 후보(이번 시험 안 씀): 시작 때 주변 안내 문장 미리 만들기
+        P('llm.voice_seeds', '')  # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
         P('change_only.mode', 'latched')
         P('change_only.max_age_s', 60.0)
         P('change_only.keys', ['route_status', 'velocity_status'])
@@ -88,10 +95,15 @@ class StatusVoiceNode(Node):
             self.get_logger().error(f'LLM 백엔드를 못 만들었습니다. 틀 문장만 냅니다: {e!r}')
         self.eng = core.LiveEngine(self.cfg, self.model, lift_present=g('lift_present'), sync_llm=g('llm.sync'),
                                    log=self.get_logger().warn, prompt_version=g('llm.prompt_version'), ago_check=g('llm.ago_check'),
-                                   summary_no_battery_example=g('llm.summary_no_battery_example'), public_reuse=int(g('llm.public_reuse')))
+                                   summary_no_battery_example=g('llm.summary_no_battery_example'), public_reuse=int(g('llm.public_reuse')),
+                                   people_debounce=g('llm.people_debounce'), min_interval_s=float(g('llm.min_interval_s')),
+                                   ai_rosout_separate=g('inputs.ai_rosout_separate'), voice_prebuilt=g('llm.voice_prebuilt'),
+                                   voice_seeds=g('llm.voice_seeds'), voice_first=g('llm.voice_first'))
         self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}), 판 {g('llm.prompt_version')}, "
                                f"전→동안 검사 {g('llm.ago_check')}, VLM 줄 {g('inputs.vlm')}, 바뀔 때만 오는 토픽: "
-                               f"{g('change_only.mode')} {g('change_only.max_age_s')}s")
+                               f"{g('change_only.mode')} {g('change_only.max_age_s')}s, 고침 사람 {g('llm.people_debounce')} "
+                               f"간격 {g('llm.min_interval_s')}s AI로그 {g('inputs.ai_rosout_separate')} 주변먼저 {g('llm.voice_first')} "
+                               f"미리 {g('llm.voice_prebuilt')}")
 
         # 구독
         remap, types, disable = pairs(lst('topics.remap')), pairs(lst('topics.types')), set(lst('topics.disable'))
@@ -226,8 +238,14 @@ class StatusVoiceNode(Node):
 
     def _publish(self):
         e = self.eng
+        ai = {'ai_delay': e.ai_state(e.f['t'] if e.f else 0)} if e.ai_rosout_separate else {}
+        if ai and ai['ai_delay']['state'] != getattr(self, 'ai_last', 'ok') and e.status_log and self.sent['status'] == len(e.status_log):
+            s = e.status_log[-1]  # AI 처리 지연이 생기거나 풀리면 문장이 그대로여도 상태를 다시 낸다
+            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai})
+        if ai:
+            self.ai_last = ai['ai_delay']['state']
         for s in e.status_log[self.sent['status']:]:
-            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t']})
+            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai})
         self.sent['status'] = len(e.status_log)
         for v in e.voice_log[self.sent['voice']:]:
             self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']})
@@ -247,7 +265,9 @@ class StatusVoiceNode(Node):
         r = {'id': self.get_parameter('dump_id').value, 'stage': self.get_parameter('dump_stage').value,
              'status': e.status_log, 'voice': e.voice_log, 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
              'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
-             'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3)}
+             'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3),
+             'prebuilt_log': e.prebuilt_log, 'prebuilt': e.prebuilt, 'prebuilt_used': e.prebuilt_used, 'ai_errors_n': e.ai_errors_n,
+             'gated_n': e.gated_n}
         os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
         with open(p, 'a', encoding='utf-8') as fo:
             fo.write(json.dumps(r, ensure_ascii=False, default=str) + '\n')
