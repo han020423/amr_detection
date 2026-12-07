@@ -1,6 +1,25 @@
 # amr_status_voice: AMR 상태 안내 노드 (WBS 4.2.4)
 
-AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시험 v6(태그 `voice-v6-20261201`)에 v8 문장 품질 고침(사실 글 표현·지시문, `RESULT_20261202_v8.md`)을 더한 것이다. 사실 정리·말할 순간·지시문·검사·틀 문장은 고치지 않았다.
+AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시험 v6(태그 `voice-v6-20261201`)에 v8 문장 품질 고침(사실 글 표현·지시문, `RESULT_20261202_v8.md`)을 더한 것이다. 사실 정리·말할 순간·틀 문장은 v6·v8 그대로다.
+
+**12/07 바뀐 점(v23 B′ 반영, `experiments/voice_status/RESULT_20261207_v23_options.md`)**
+- 관제·주변 문장 만들기: 기본 판이 `v23_bprime`이다.
+  - 주변과 관제를 따로 부른다(나눠 부르기). 문장만 출력한다.
+  - 관제 사실 글을 짧은 영어 문장으로 바꿔 넘긴다(④). 정지 문장은 "It started again after a 6 s stop for a person ahead; that stop began 11 s ago."
+  - 판단거리 없는 줄 빼기(D), ★ 3줄(S), 예시(E), v19 검사 보강(C)을 쓴다.
+  - 상황이 비슷한 예시 2개를 예시 모음(56개, 패키지 안 `engine_v6/v22/examples22.json`)에서 골라 넣는다(①).
+  - 주변 안내는 같은 입력이면 앞 답을 다시 쓴다(64개).
+- 검사 추가: 관제 문장이 "N s ago"(정지 시각)를 정지 길이로 쓰면("after a 28 s stop") 틀 문장으로 낸다(`llm.ago_check`).
+- 요약: 배터리 줄이 없으면 배터리를 말하지 않게 했다(규칙 + 배터리 없는 예시, `llm.summary_no_battery_example`).
+- AI 입력: `/amr/vision/detections`(YOLO 종류·등록 이름)만 받는다. VLM 설명(`/vlm_live/situation`)은 기본으로 구독하지 않는다(`inputs.vlm: true`로 켬).
+- 판 바꾸기: `llm.prompt_version`으로 고른다(아래 표). 젯슨 LLM은 1.7B INT4 AWQ(`--context-cache`)를 기본으로 한다.
+
+| `llm.prompt_version` | 내용 | 새 표본 나간 관제 틀린 말 | 결과 문서 |
+|---|---|---|---|
+| `v23_bprime`(기본) | ④ 문장형(정지 문장 w1) + ① 예시 골라 넣기 + D·S·E·C, 나눠 부르기 | 0.6% | RESULT_20261207_v23_options.md |
+| `v22_a` | ④ 문장형(v22 정지 문장) + D·S·E·C, 고정 예시 4 | 2.8% | RESULT_20261207_v22_facts_examples.md |
+| `v15b` | 나눠 부르기 + 사실 글 쉽게 + 예시 3 | — | RESULT_20261203_v15_best.md |
+| `v8` | 한 번 부르기(JSON), 노드 v8·v9 판(요약도 예전 것) | — | RESULT_20261202_v8.md |
 
 | 내는 토픽 | 내용 |
 |---|---|
@@ -101,6 +120,34 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 ```
 - `test/test_convert_roundtrip.py`: 가상 운행 65개의 모든 토픽 값(+ 운행에 없는 토픽은 예시 값)이 실제 메시지를 거쳐도 같은지 확인한다.
 - `test/test_engine_copy.py`: `engine_v6/`가 experiments v6과 같은지 확인한다. 엔진을 고칠 때는 experiments 쪽을 고친 뒤 `python tools/sync_engine.py`로 복사한다.
+  - 12/07부터 `engine_v6/`에는 문장 판 파일(v12~v23의 prompts·`examples22.json`·`check23.py`)도 들어 있다.
+- `test/test_writer23.py`: v23 문장 만들기를 확인한다(ROS 필요 없음, 8개).
+  - 검사에 걸리면 틀 문장(전→동안·지어낸 배터리·못 읽는 답)
+  - 판 바꾸기
+  - 주변 재사용
+  - 요약 예시
+- `tools/compare_v23.py`: 확인 (1) 오프라인 글자 비교다.
+  - v23 시험 기록에서 꺼낸 사례(`experiments/voice_status/v23/dump_cases23.py`)를 노드 `Writer23.write_facts`에 넣는다.
+  - 시험 때 LLM 원문을 그대로 돌려주며 관제 입력 글·LLM 문장·검사·나가는 문장·주변 문장이 같은지 본다.
+  - 12/07 결과: 583개 모두 같았다. `--ago`(전→동안 검사 켬)로 돌리면 4개만 달랐고, 넷 다 시험에서 틀린 문장이 나갔던 곳이다.
+
+### 젯슨에서 시험(12/07, 개발 PC WSL에 ROS가 없어짐)
+- 개발 PC WSL이 Ubuntu 26.04로 올라가며 `/opt/ros/jazzy`와 시험 작업공간이 없어졌다. 그래서 12/07 확인 (2)·(3)은 젯슨(ROS 2 Jazzy)에서 돌렸다.
+  - 시험 폴더: `~/Desktop/llm_c30/sv_ws`(운영 VLM 폴더 아님)
+  - 패키지 소스와 `experiments/voice_status`의 v2~v6·data를 복사해 colcon 없이 PYTHONPATH로 돌렸다.
+  - 도메인 87, localhost만 썼다.
+- `tools/jetson/run_check.sh`를 `sv_ws`에 복사해 쓴다.
+```bash
+cd ~/Desktop/llm_c30/sv_ws && bash run_check.sh out/live2 R1 A --mode realtime --speed 1 --until 400 --param llm.backend=\"jetson_edge_llm\" --param llm.server=\"192.168.0.26:39511\"
+```
+- 확인 (2), R1 운행 400초 실제 시간
+  - 받은 메시지 13만 개, 출력 토픽 4개 모두 나왔다(상태 79, 주변 4, 요약 1).
+  - LLM 요청 39개가 모두 v23 B′ LLM 문장으로 나갔다(검사 탈락 0).
+  - LLM 시간은 중앙 0.59초, 90% 1.08초, 최대 1.33초였다. 판단 간격은 최대 0.11초였다.
+- 확인 (3), 95초쯤 LLM 서버를 끔
+  - 다음 요청부터 관제·주변·요약이 모두 틀 문장으로 바뀌었다(`why` = 연결 끊김/거부).
+  - 노드는 끝까지 돌았다. 서버가 다시 뜨면 다음 요청 때 다시 접속한다.
+- 기록: `experiments/voice_status/results/v23/node/`(git 제외)
 
 ## LLM 백엔드
 
@@ -111,7 +158,7 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 | hf_worker | 노드가 띄우는 별도 프로세스 일꾼(`llm_worker.py`, 줄 단위 JSON). 노드 쪽 파이썬에 transformers 필요 |
 | llm_server | 이미 떠 있는 일꾼 서버(`llm_worker.py --listen`)에 TCP로 접속. 개발 PC 기본, 다른 장비(젯슨)에 LLM을 둘 때도 같은 방식 |
 | fixed | 시험용. 늘 빈 답을 바로 돌려줘 LLM 없이 사실 글이 오프라인과 같은지 비교할 때 쓴다(문장은 틀 문장) |
-| jetson_edge_llm | 젯슨에서 `sv_llm_server.py`(Edge-LLM, Qwen3-4B INT4)를 띄우고 노드가 TCP로 접속(`llm.server: 192.168.0.26:39511`). 규약은 llm_server와 같다 |
+| jetson_edge_llm | 젯슨에서 `tools/jetson/sv_llm_server.py`(Edge-LLM)를 띄우고 노드가 TCP로 접속(`llm.server: 192.168.0.26:39511`, 설정 예 `config/status_voice_jetson_llm.yaml`). 규약은 llm_server와 같다. 12/07 기본 모델은 Qwen3-1.7B INT4 AWQ + `--context-cache`(띄우는 법 아래) |
 | openvino | 자리만(TOP800B). 아직 연결하지 않아 틀 문장만 낸다 |
 
 ## IPC에서 확인할 것
@@ -128,3 +175,14 @@ ros2 run amr_status_voice replay --exp <experiments/voice_status> --run R1 --sta
 | 8 | 노드 CPU·메모리(LLM 없이), LLM을 어디서 돌릴지 | 시험용 IPC(0.250) 기준으로는 GPU가 없다. 실제 TOP800B는 Arc 내장 GPU가 있어 OpenVINO 백엔드 후보다. 젯슨 Edge-LLM도 후보다(둘 다 지금 자리만) |
 | 9 | ROS_DOMAIN_ID·DDS(Fast DDS/Cyclone) | 제어·AI 통합 원안(AI Fast DDS)과 맞춘다 |
 | 10 | 노드가 내는 토픽을 제어 3.3.7(음성)·ACS가 받는지 | `/amr/voice/text_plain`은 글만, 나머지는 JSON |
+
+## 젯슨 LLM 서버 띄우는 법(12/07, 1.7B INT4)
+- 서버 파일은 `tools/jetson/sv_llm_server.py`를 젯슨 `~/Desktop/llm_c30/`에 둔다(`experiments/voice_status/v10/jetson`과 같은 것).
+- 모델은 `~/Desktop/llm_c30/models/Qwen3-1.7B_int4_awq`(11/30 양자화본)이다.
+- 엔진 캐시는 `~/Desktop/llm_c30/engines`이다. 운영 VLM 엔진·설정과 따로 있다.
+- 첫 실행 때 엔진을 만들고, 그 뒤에는 약 5초 만에 뜬다. 메모리는 약 1.0GB 늘어난다.
+```bash
+cd ~/Desktop/vlm && PYTHONPATH=~/Desktop/vlm/.cache/video/python .venv-edgellm/bin/python ~/Desktop/llm_c30/sv_llm_server.py --model ~/Desktop/llm_c30/models/Qwen3-1.7B_int4_awq --context-cache --listen 0.0.0.0:39511
+```
+- 노드는 `config/status_voice_jetson_llm.yaml`(backend `jetson_edge_llm`, server `192.168.0.26:39511`)로 띄운다. 서버가 없거나 끊기면 틀 문장으로 계속 간다.
+- 끌 때는 서버 프로세스만 끈다(PID). 요청 중에 노드 쪽 접속을 끊으면 서버가 BrokenPipe로 죽는다. 그때는 다시 띄운다.

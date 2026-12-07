@@ -1,0 +1,49 @@
+# 젯슨 LLM 설정 예(12/07): 젯슨에서 sv_llm_server.py(1.7B INT4 AWQ, --context-cache)를 띄우고 노드가 TCP로 접속. 나머지는 status_voice.yaml과 같음.
+# AMR 상태 안내 노드 설정(WBS 4.2.4). 사실 정리·틀 문장은 v6·v8 엔진, 문장 만들기 판은 llm.prompt_version(기본 v23 B′).
+amr_status_voice:
+  ros__parameters:
+    lift_present: false          # 1호기(리프트 있음)면 true
+    tick_hz: 10.0
+    tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
+    engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
+    engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
+
+    llm:
+      backend: jetson_edge_llm   # none | hf_inproc | hf_worker | llm_server | jetson_edge_llm(젯슨 서버, server에 젯슨 주소) | openvino(자리만)
+      model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
+      worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
+      server: 192.168.0.26:39511 # 젯슨 LLM 서버 주소
+      sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
+      prompt_version: v23_bprime # 문장 만들기 판: v23_bprime(기본, 12/07) | v22_a | v15b | v8(예전 한 번 부르기). 표는 README
+      ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
+      summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
+      public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+
+    inputs:
+      vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
+
+    change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
+      mode: latched              # latched | stream(3초)
+      max_age_s: 60.0
+      keys: ["route_status", "velocity_status"]
+
+    qos:                         # 기본: BEST_EFFORT·VOLATILE 구독 → RELIABLE/BEST_EFFORT 발행 모두 받음
+      reliability: best_effort
+      durability: volatile
+      depth: 10
+      overrides: ["__none__"]    # 예: ["/real_amr/saved_map/route_markers=reliable,transient_local,1"] (발행 쪽이 transient_local일 때만)
+
+    topics:
+      remap: ["__none__"]        # 가칭 → 실제 이름. 예: ["/amr/battery=/battery_state", "/amr/lift_state=/lift/state"]
+      types: ["__none__"]        # 타입 바꾸기. 예: ["/amr/battery=std_msgs/msg/String"] (JSON {percent, charging})
+      disable: ["__none__"]      # 받지 않을 토픽
+
+    out:
+      voice: /amr/voice/text
+      voice_plain: /amr/voice/text_plain
+      status: /amr/status/text
+      summary: /amr/status/summary
+
+    dump_path: ""                # 시험용: 끝날 때 엔진 기록 저장
+    dump_id: live
+    dump_stage: live

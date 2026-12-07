@@ -1,0 +1,272 @@
+{
+"restart": {
+"key": [
+"R27:A",
+129.1
+],
+"f": {
+"t": 129.1,
+"clock": "14:02:09",
+"phase": "driving",
+"drive": "moving",
+"reason": null,
+"recovery": null,
+"stopped_s": null,
+"safety_zone": null,
+"obstacle": null,
+"people": {
+"count": 0,
+"nearest_m": null
+},
+"battery": {
+"pct": 33,
+"level": "부족",
+"charging": false
+},
+"route": {
+"final": [
+0,
+40
+],
+"sig": [
+0,
+40
+],
+"n_wp": 1,
+"wp_left": 0,
+"passed_now": [],
+"remaining_m": 30,
+"remaining_src": "follow_path feedback",
+"near_final": false,
+"final_name": null,
+"changed": false
+},
+"pose": {
+"x": 26.45,
+"y": 40.0,
+"yaw": 3.142
+},
+"location": null,
+"lift": null,
+"lift_present": false,
+"anomalies": [],
+"motor_fault": null,
+"motor_warn": 0,
+"loc": "TRACKING",
+"loc_lost": false,
+"asleep": false,
+"retry_count": 0,
+"route_message": "",
+"path_fail": null,
+"request_ok": true,
+"request_message": null,
+"stations_rev": 2,
+"vlm_text": null,
+"hold": false,
+"drive_src": "phase",
+"goal_status": 2,
+"events": [
+{
+"t": 52.0,
+"clock": "14:00:52",
+"kind": "wake",
+"detail": "sensors awake",
+"pose": {
+"x": 60,
+"y": 40,
+"yaw": 0.0
+},
+"place": null
+},
+{
+"t": 52.0,
+"clock": "14:00:52",
+"kind": "request_ok",
+"detail": "drive request accepted",
+"pose": {
+"x": 60,
+"y": 40,
+"yaw": 0.0
+},
+"place": null
+},
+{
+"t": 55.0,
+"clock": "14:00:55",
+"kind": "start",
+"detail": "started moving",
+"pose": {
+"x": 60.0,
+"y": 40.0,
+"yaw": 3.142
+},
+"place": null
+},
+{
+"t": 114.0,
+"clock": "14:01:54",
+"kind": "waypoint",
+"detail": "passed waypoint 1 of 1",
+"pose": {
+"x": 30.5,
+"y": 40.0,
+"yaw": 3.142
+},
+"place": null
+},
+{
+"t": 118.0,
+"clock": "14:01:58",
+"kind": "stop",
+"detail": "obstacle ahead (person)",
+"pose": {
+"x": 29.0,
+"y": 40.0,
+"yaw": 3.142
+},
+"place": null
+},
+{
+"t": 124.0,
+"clock": "14:02:04",
+"kind": "start",
+"detail": "started moving",
+"pose": {
+"x": 29.0,
+"y": 40.0,
+"yaw": 3.142
+},
+"place": null
+}
+],
+"replans_10min": 0,
+"stop_repeat": null,
+"recent": []
+},
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: low, 33%\nRoute: final goal (no place name), all 1 waypoints passed, about 30 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 15 s ago: passed waypoint 1 of 1\nEvent 11 s ago: stopped: obstacle ahead (person), cleared after 6 s, robot started again\nAnnouncement for people nearby: none (control screen update only)"
+},
+"start": {
+"key": [
+"R25:A",
+51.0
+],
+"f": {
+"t": 51.0,
+"clock": "14:00:51",
+"phase": "driving",
+"drive": "moving",
+"reason": null,
+"recovery": null,
+"stopped_s": null,
+"safety_zone": null,
+"obstacle": null,
+"people": {
+"count": 0,
+"nearest_m": null
+},
+"battery": {
+"pct": 51,
+"level": "정상",
+"charging": false
+},
+"route": {
+"final": [
+60,
+40
+],
+"sig": [
+60,
+40
+],
+"n_wp": 3,
+"wp_left": 3,
+"passed_now": [],
+"remaining_m": 100,
+"remaining_src": "follow_path feedback",
+"near_final": false,
+"final_name": null,
+"changed": false
+},
+"pose": {
+"x": 0.0,
+"y": 0.0,
+"yaw": 0.0
+},
+"location": null,
+"lift": null,
+"lift_present": false,
+"anomalies": [],
+"motor_fault": null,
+"motor_warn": 0,
+"loc": "TRACKING",
+"loc_lost": false,
+"asleep": false,
+"retry_count": 0,
+"route_message": "",
+"path_fail": null,
+"request_ok": true,
+"request_message": null,
+"stations_rev": 2,
+"vlm_text": null,
+"hold": false,
+"drive_src": "phase",
+"goal_status": 2,
+"events": [
+{
+"t": 48.0,
+"clock": "14:00:48",
+"kind": "wake",
+"detail": "sensors awake",
+"pose": {
+"x": 0,
+"y": 0,
+"yaw": 0.0
+},
+"place": null
+},
+{
+"t": 48.0,
+"clock": "14:00:48",
+"kind": "request_ok",
+"detail": "drive request accepted",
+"pose": {
+"x": 0,
+"y": 0,
+"yaw": 0.0
+},
+"place": null
+},
+{
+"t": 51.0,
+"clock": "14:00:51",
+"kind": "start",
+"detail": "started moving",
+"pose": {
+"x": 0.0,
+"y": 0.0,
+"yaw": 0.0
+},
+"place": null
+}
+],
+"replans_10min": 0,
+"stop_repeat": null,
+"recent": [
+{
+"t": 48.0,
+"clock": "14:00:48",
+"kind": "wake",
+"detail": "sensors awake",
+"pose": {
+"x": 0,
+"y": 0,
+"yaw": 0.0
+},
+"place": null
+}
+]
+},
+"facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 51%\nRoute: final goal (no place name), 3 of 3 waypoints left (0 passed), about 100 m left (follow_path feedback)\nLocation: no place name\nLocalization: TRACKING\nFaults: none\nEvent 3 s ago: drive request accepted\nEvent 3 s ago: sensors awake\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+"purpose": "start"
+}
+}

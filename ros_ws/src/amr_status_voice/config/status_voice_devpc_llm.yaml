@@ -13,6 +13,13 @@ amr_status_voice:
       worker_cmd: ""
       server: 127.0.0.1:39511
       sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
+      prompt_version: v23_bprime # 문장 만들기 판: v23_bprime(기본, 12/07) | v22_a | v15b | v8(예전 한 번 부르기). 표는 README
+      ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
+      summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
+      public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+
+    inputs:
+      vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
 
     change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
       mode: latched              # latched | stream(3초)

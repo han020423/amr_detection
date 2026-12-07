@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>amr_status_voice</name><version>0.6.0</version>
+  <name>amr_status_voice</name><version>0.23.0</version>
   <description>AMR 상태 안내(WBS 4.2.4): 관제 실시간 상태·구간 요약·주변 안내 문장(v6 엔진, LLM 선택)</description>
   <maintainer email="dev@example.com">AMR Development Team</maintainer>
   <license>Apache-2.0</license>

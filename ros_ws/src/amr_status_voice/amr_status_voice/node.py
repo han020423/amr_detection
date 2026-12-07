@@ -1,4 +1,6 @@
 """AMR 상태 안내 노드(WBS 4.2.4). v6 엔진을 그대로 쓰고 실제 토픽을 받는다.
+12/07: 문장 만들기 판 llm.prompt_version(기본 v23_bprime, v22_a·v15b·v8로 되돌림), 전→동안 검사 llm.ago_check,
+요약 배터리 없는 예시 llm.summary_no_battery_example, 주변 재사용 llm.public_reuse, VLM 줄 inputs.vlm(기본 끔).
 
 내는 토픽(std_msgs/String, data = JSON {"text","lang","kind","priority","mode","stamp"})
   /amr/voice/text        주변 안내(말할 문장)       + /amr/voice/text_plain(글만)
@@ -50,6 +52,11 @@ class StatusVoiceNode(Node):
         P('llm.worker_cmd', '')
         P('llm.server', '127.0.0.1:39511')  # backend llm_server
         P('llm.sync', False)  # 시험용: 오프라인처럼 LLM을 기다림
+        P('llm.prompt_version', 'v23_bprime')  # v23_bprime | v22_a | v15b | v8 (writer23.py 표)
+        P('llm.ago_check', True)  # "N s ago"를 정지 길이로 쓰면 틀 문장(v23 노드 반영 때 더한 검사)
+        P('llm.summary_no_battery_example', True)  # 요약에 배터리 줄 없는 예시(v23 B′)
+        P('llm.public_reuse', 64)  # 주변 안내 같은 입력 재사용 개수(0이면 끔)
+        P('inputs.vlm', False)  # /vlm_live/situation(VLM 설명) 받기. 기본 끔(12/04 사용자 결정: AI 입력은 /amr/vision/detections만)
         P('change_only.mode', 'latched')
         P('change_only.max_age_s', 60.0)
         P('change_only.keys', ['route_status', 'velocity_status'])
@@ -80,12 +87,16 @@ class StatusVoiceNode(Node):
         except Exception as e:
             self.get_logger().error(f'LLM 백엔드를 못 만들었습니다. 틀 문장만 냅니다: {e!r}')
         self.eng = core.LiveEngine(self.cfg, self.model, lift_present=g('lift_present'), sync_llm=g('llm.sync'),
-                                   log=self.get_logger().warn)
-        self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}), 바뀔 때만 오는 토픽: "
+                                   log=self.get_logger().warn, prompt_version=g('llm.prompt_version'), ago_check=g('llm.ago_check'),
+                                   summary_no_battery_example=g('llm.summary_no_battery_example'), public_reuse=int(g('llm.public_reuse')))
+        self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}), 판 {g('llm.prompt_version')}, "
+                               f"전→동안 검사 {g('llm.ago_check')}, VLM 줄 {g('inputs.vlm')}, 바뀔 때만 오는 토픽: "
                                f"{g('change_only.mode')} {g('change_only.max_age_s')}s")
 
         # 구독
         remap, types, disable = pairs(lst('topics.remap')), pairs(lst('topics.types')), set(lst('topics.disable'))
+        if not g('inputs.vlm'):
+            disable.add('/vlm_live/situation')  # VLM 설명 줄을 사실 글에 넣지 않음
         qos_ov = pairs(lst('qos.overrides'))
         base = (g('qos.reliability'), g('qos.durability'), int(g('qos.depth')))
         self.n_recv, self.n_skipped, self.buf = 0, 0, []
