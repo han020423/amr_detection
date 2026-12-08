@@ -60,10 +60,12 @@ source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice
 ## 12/07 고침 설정 — 0.25.0부터 기본 켬(12/08 사용자 결정, 결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)
 - `status_voice_amr.yaml`에 고침1(`llm.people_debounce: true`, `llm.min_interval_s: 5.0`), 고침2(`inputs.ai_rosout_separate: true`), 고침3(`llm.voice_first: true`)이 켜져 있다. 끄려면 각각 `false` / `0.0` / `false` / `false`로 바꾼다.
 - `llm.voice_prebuilt`(미리 만들기)는 나중 후보라 꺼 둔다.
+- 0.26.0: `voice.restart_after_stop: true`(정지 안내 뒤 "다시 출발"도 냄, 끄려면 false).
+- 0.26.0: 젯슨 `~/amr_status_llm/sv_llm_server.py`는 이 패키지의 새 파일로 바꿔야 한다(요청 없이 30초면 연결 끊기, keepalive, 새 접속 우선; `--idle-timeout`으로 조정). 젯슨 반영은 다음 리허설 때 한다.
 
 ## 알려진 문제 (12/07 리허설, 고치기 전)
 - 실제 카메라에서는 관제 LLM 요청이 2초마다 1번꼴로 많다(사람 거리 흔들림·AI 노드 ERROR 로그). 그래서 LLM 주변 안내가 2~7초 늦고, VLM 4B가 1.5배 느려진다. 틀 문장 안내는 1.3초 안이다. 고칠 방법은 RESULT_20261207_v23_rehearsal.md의 "고칠 것" 참고.
-- LLM 서버는 한 번에 한 접속만 받는다. IPC가 갑자기 사라지면(절전·네트워크) 서버가 그 접속을 붙잡는다. 그때는 `status.sh`가 "접속 안 됨"이면 `stop.sh` 뒤 `start.sh`.
+- (0.26.0에서 고침) LLM 서버는 한 번에 한 접속만 받아서, IPC가 갑자기 사라지면(절전·네트워크) 그 접속을 붙잡았다. 지금은 30초 시간 제한과 새 접속 우선으로 풀린다. 옛 서버 파일이면 `status.sh`가 "접속 안 됨"일 때 `stop.sh` 뒤 `start.sh`.
 
 ## 5. 되돌리기
 - IPC: 노드를 끄고(Ctrl+C) `~/amr_status_voice_ws`를 지우면 끝(다른 파일 안 바꿈).

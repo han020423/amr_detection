@@ -8,6 +8,9 @@ amr_status_voice:
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
     engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
 
+    voice:
+      restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
+
     llm:
       backend: jetson_edge_llm   # none | hf_inproc | hf_worker | llm_server | jetson_edge_llm(젯슨 서버, server에 젯슨 주소) | openvino(자리만)
       model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)

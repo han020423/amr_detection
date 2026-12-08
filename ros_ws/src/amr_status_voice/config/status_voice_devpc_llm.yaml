@@ -7,6 +7,9 @@ amr_status_voice:
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
     engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
 
+    voice:
+      restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
+
     llm:
       backend: llm_server        # 개발 PC: Windows 쪽 LLM 서버에 접속(README)
       model_path: ""             # llm_server는 서버 쪽에서 모델을 정함

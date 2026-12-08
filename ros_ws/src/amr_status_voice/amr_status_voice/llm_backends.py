@@ -71,18 +71,22 @@ class WorkerLLM:
 
 
 class ServerLLM:
-    """llm_worker.py --listen 서버에 접속. 끊기면 다음 요청 때 다시 접속한다."""
+    """llm_worker.py --listen 서버에 접속. 끊기면 다음 요청 때 다시 접속한다.
+    12/08: 서버가 쉬는 연결을 끊으므로(sv_llm_server --idle-timeout 30초), 이미 맺어 둔 연결로 보낸 요청이 끊김으로 실패하면
+    곧바로 다시 접속해 한 번만 다시 보낸다(새로 맺은 연결에서 실패하면 그대로 오류 → 틀 문장). 노드 쪽에도 TCP keepalive."""
 
     def __init__(self, address, log=print, timeout_s=60.0):
         self.address, self.log, self.timeout_s = address, log, timeout_s
         self.lock = threading.Lock()
         self.sock = None
+        self.reconnects = 0
         self._connect()
 
     def _connect(self):
         host, port = self.address.rsplit(':', 1)
         self.sock = socket.create_connection((host, int(port)), timeout=10.0)
         self.sock.settimeout(self.timeout_s)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
         self.fi = self.sock.makefile('r', encoding='utf-8')
         self.fo = self.sock.makefile('w', encoding='utf-8')
         hello = json.loads(self.fi.readline() or 'null')
@@ -90,19 +94,42 @@ class ServerLLM:
             raise RuntimeError(f'LLM 서버 응답 이상: {hello}')
         self.name = hello.get('name', 'server')
 
+    def _drop(self):
+        try:
+            self.sock.close()
+        except Exception:
+            pass
+        self.sock = None
+
+    def _send(self, req):
+        self.fo.write(req)
+        self.fo.flush()
+        return self.fi.readline()
+
     def chat(self, system, user, max_tokens=160, shots=()):
+        req = json.dumps({'system': system, 'user': user, 'max_tokens': max_tokens, 'shots': list(shots)}) + '\n'
         with self.lock:
+            fresh = self.sock is None
             try:
-                if self.sock is None:
+                if fresh:
                     self._connect()
-                self.fo.write(json.dumps({'system': system, 'user': user, 'max_tokens': max_tokens, 'shots': list(shots)}) + '\n')
-                self.fo.flush()
-                line = self.fi.readline()
-            except OSError:
-                self.sock = None
+                line = self._send(req)
+            except socket.timeout:
+                self._drop()  # 서버가 답을 못 냄(멈춤): 다시 보내지 않음
                 raise
+            except OSError:
+                line = ''
+            if not line and not fresh:  # 맺어 둔 연결이 끊겨 있었음 → 다시 접속해 한 번만
+                self._drop()
+                try:
+                    self._connect()
+                    self.reconnects += 1
+                    line = self._send(req)
+                except OSError:
+                    self._drop()
+                    raise
         if not line:
-            self.sock = None
+            self._drop()
             raise RuntimeError('LLM 서버 연결 끊김')
         r = json.loads(line)
         if 'error' in r:

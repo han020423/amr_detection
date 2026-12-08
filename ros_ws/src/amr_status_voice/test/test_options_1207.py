@@ -111,6 +111,27 @@ def test_voice_first_job():
     e.close()
 
 
+def test_restart_after_stop():
+    """정지 안내가 LLM을 기다리는 중 온 출발 안내: 끄면 버림(예전), 켜면 뒤에 세우고 아직 주행 중일 때만 냄."""
+    case = __import__('json').load(open(os.path.join(HERE, 'fixtures', 'v23_cases.json'), encoding='utf-8'))['start']
+    f = dict(case['f'])
+    stop = {'prio': 3, 'kind': 'obstacle_stop', 't': 1.0, 'wait_llm': True, 'text': None, 'text_tmpl': 'stop', 'mode': 'template'}
+    old = _eng()
+    old.queue.append(dict(stop))
+    old._request('start', f, 2.0)
+    assert [q['kind'] for q in old.queue] == ['obstacle_stop'] and old.dropped[-1]['why'].startswith('lower_than_pending')
+    new = _eng(restart_after_stop=True)
+    new.queue.append(dict(stop))
+    new._request('start', f, 2.0)
+    assert [q['kind'] for q in new.queue] == ['obstacle_stop', 'start'] and new.deferred_starts == 1
+    q = new.queue[-1]
+    assert new._valid(q, dict(f, drive='moving')) and new._valid(q, dict(f, drive='rotating'))
+    assert not new._valid(q, dict(f, drive='stopped'))  # 다시 멈췄으면 말하지 않음
+    new.queue.clear()  # 정지 안내가 없으면 예전 그대로
+    new._request('start', f, 4.0)
+    assert new.queue[-1].get('after_stop') is None
+
+
 def test_voice_prebuilt():
     e = _eng(voice_prebuilt=True)
     assert set(e.prebuilt) == {'start', 'arrive', 'lift:raising', 'lift:lowering', 'obstacle_stop:front:person',

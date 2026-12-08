@@ -7,6 +7,11 @@
   들어옴: {"system", "user", "max_tokens", "shots": [[u, a], ...]}
   나감:   시작 때 {"ready": true, "name"}, 이후 {"text", "info": {"prompt", "gen"}, "ms"} 또는 {"error"}
 남은 메모리(/proc/meminfo MemAvailable)를 0.5초마다 out/sv_mem_<시각>.jsonl, 요청마다 out/sv_req_<시각>.jsonl.
+12/08 연결 시간 제한(리허설 4번): 접속마다 스레드, 모델은 잠금으로 하나씩.
+  - 읽기 시간 제한 --idle-timeout(기본 30초): 그동안 요청이 없으면 서버가 연결을 끊는다(노드는 다음 요청 때 다시 접속).
+  - TCP keepalive(10초 뒤 5초 간격 3번): 상대가 사라진 연결을 OS가 끊는다.
+  - 새 접속이 오면 앞 접속을 끊는다(노드는 하나뿐이라 새 접속 = 앞 연결은 죽은 것).
+  - --fake-model: 개발 PC 시험용(Edge-LLM 없이 규약만).
 """
 import argparse
 import json
@@ -71,55 +76,115 @@ class Model:
         return r.text, {'prompt': r.prompt_tokens, 'gen': len(r.token_ids), 'system_role': self.sys_role}
 
 
+class FakeModel:
+    """개발 PC 시험용: Edge-LLM 없이 규약만(받은 사용자 글 앞부분을 돌려줌)."""
+    name, reuse = 'fake', False
+
+    def chat(self, system, user, max_tokens, shots):
+        return 'ok: ' + user[:20], {'prompt': 0, 'gen': 0}
+
+
+def keepalive(s):
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+    for name, v in (('TCP_KEEPIDLE', 10), ('TCP_KEEPINTVL', 5), ('TCP_KEEPCNT', 3)):  # 리눅스(젯슨). 없는 OS는 기본값
+        if hasattr(socket, name):
+            s.setsockopt(socket.IPPROTO_TCP, getattr(socket, name), v)
+
+
+def serve_conn(conn, addr, m, mlock, log, hello, idle_s):
+    """한 접속: 줄마다 요청 하나. idle_s 동안 요청이 없거나, 상대가 끊거나, 새 접속이 이 연결을 닫으면 끝."""
+    print('접속', addr, flush=True)
+    why = '상대가 끊음'
+    try:
+        conn.settimeout(idle_s)
+        keepalive(conn)
+        with conn.makefile('r', encoding='utf-8') as fi, conn.makefile('w', encoding='utf-8') as fo:
+            fo.write(hello)
+            fo.flush()
+            while True:
+                try:
+                    line = fi.readline()
+                except socket.timeout:
+                    why = f'{idle_s:.0f}초 동안 요청 없음'
+                    break
+                if not line:
+                    break
+                if not line.strip():
+                    continue
+                try:
+                    r = json.loads(line)
+                    t0 = time.perf_counter()
+                    with mlock:
+                        text, info = m.chat(r['system'], r['user'], r.get('max_tokens', 160), [tuple(x) for x in r.get('shots', [])])
+                    res = {'text': text, 'info': info, 'ms': round((time.perf_counter() - t0) * 1e3)}
+                    if m.reuse:
+                        try:
+                            cc = m.m.get_context_cache_metrics()
+                            res['info']['cache'] = {k: getattr(cc, k) for k in dir(cc) if not k.startswith('_') and isinstance(getattr(cc, k), (int, float))}
+                        except Exception as e:  # 지표가 없으면 시간만
+                            res['info']['cache'] = repr(e)[:80]
+                except Exception as e:
+                    res = {'error': repr(e)}
+                log.write(json.dumps({'t': round(time.time(), 2), **{k: v for k, v in res.items() if k != 'text'}}) + '\n')
+                log.flush()
+                fo.write(json.dumps(res) + '\n')
+                fo.flush()
+    except OSError as e:
+        why = f'연결 오류 {e!r}'
+    finally:
+        try:
+            conn.close()
+        except OSError:
+            pass
+        print('접속 끝', addr, why, flush=True)
+
+
+def serve(srv, m, log, idle_s=30.0):
+    """접속마다 스레드. 새 접속이 오면 앞 접속을 끊는다(노드는 하나: 새 접속이면 앞 연결은 죽은 것)."""
+    hello = json.dumps({'ready': True, 'name': m.name}) + '\n'
+    mlock = threading.Lock()
+    cur = None
+    while True:
+        conn, addr = srv.accept()
+        if cur is not None:
+            print('새 접속이 와서 앞 접속을 끊음', flush=True)
+            try:
+                cur.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        cur = conn
+        threading.Thread(target=serve_conn, args=(conn, addr, m, mlock, log, hello, idle_s), daemon=True).start()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--listen', default='0.0.0.0:39511')
     ap.add_argument('--model', default=str(MODEL), help='모델 폴더(12/03: Qwen3-1.7B_int4_awq, qwen35_08b 복사본)')
     ap.add_argument('--vision', action='store_true', help='이미지도 받는 모델(글로만 씀)')
     ap.add_argument('--context-cache', action='store_true', help='앞부분 KV 재사용 켜기(reuse_context=True)')
+    ap.add_argument('--idle-timeout', type=float, default=30.0, help='이 시간(초) 동안 요청이 없으면 서버가 연결을 끊음')
+    ap.add_argument('--fake-model', action='store_true', help='개발 PC 시험용(Edge-LLM 없이 규약만)')
     a = ap.parse_args()
     (H / 'out').mkdir(exist_ok=True)
     tag = time.strftime('%H%M%S')
     stop = threading.Event()
-    threading.Thread(target=mem_logger, args=(H / 'out' / f'sv_mem_{tag}.jsonl', stop), daemon=True).start()
-    m = Model(a.model, a.vision, a.context_cache)
-    m.chat('Answer briefly.', 'Say ok.', 4, [])
+    if a.fake_model:
+        m = FakeModel()
+    else:
+        if Path('/proc/meminfo').exists():
+            threading.Thread(target=mem_logger, args=(H / 'out' / f'sv_mem_{tag}.jsonl', stop), daemon=True).start()
+        m = Model(a.model, a.vision, a.context_cache)
+        m.chat('Answer briefly.', 'Say ok.', 4, [])
     log = open(H / 'out' / f'sv_req_{tag}.jsonl', 'w')
     host, port = a.listen.rsplit(':', 1)
     srv = socket.create_server((host, int(port)))
-    print(f'LLM 서버 대기: {a.listen} ({m.name})', flush=True)
-    hello = json.dumps({'ready': True, 'name': m.name}) + '\n'
+    print(f'LLM 서버 대기: {a.listen} ({m.name}), 읽기 시간 제한 {a.idle_timeout:.0f}초', flush=True)
     try:
-        while True:
-            conn, addr = srv.accept()
-            print('접속', addr, flush=True)
-            with conn, conn.makefile('r', encoding='utf-8') as fi, conn.makefile('w', encoding='utf-8') as fo:
-                fo.write(hello)
-                fo.flush()
-                for line in fi:
-                    if not line.strip():
-                        continue
-                    try:
-                        r = json.loads(line)
-                        t0 = time.perf_counter()
-                        text, info = m.chat(r['system'], r['user'], r.get('max_tokens', 160), [tuple(x) for x in r.get('shots', [])])
-                        res = {'text': text, 'info': info, 'ms': round((time.perf_counter() - t0) * 1e3)}
-                        if m.reuse:
-                            try:
-                                cc = m.m.get_context_cache_metrics()
-                                res['info']['cache'] = {k: getattr(cc, k) for k in dir(cc) if not k.startswith('_') and isinstance(getattr(cc, k), (int, float))}
-                            except Exception as e:  # 지표가 없으면 시간만
-                                res['info']['cache'] = repr(e)[:80]
-                    except Exception as e:
-                        res = {'error': repr(e)}
-                    log.write(json.dumps({'t': round(time.time(), 2), **{k: v for k, v in res.items() if k != 'text'}}) + '\n')
-                    log.flush()
-                    fo.write(json.dumps(res) + '\n')
-                    fo.flush()
-            print('접속 끝', flush=True)
+        serve(srv, m, log, a.idle_timeout)
     finally:
         stop.set()
-        m.m.close()
+        if not a.fake_model:
+            m.m.close()
 
 
 if __name__ == '__main__':

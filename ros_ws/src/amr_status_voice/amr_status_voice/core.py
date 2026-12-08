@@ -119,6 +119,8 @@ def set_summary(version='v23_bprime', no_battery_example=True):
 # 2 ai_rosout_separate: AI 노드(/rosout 이름이 AI_NODES로 시작)의 ERROR는 로봇 사건에서 빼고 'AI 처리 지연' 상태로만 셈(상태 JSON ai_delay).
 # 3 voice_first: 주변 안내를 LLM 요청 줄 맨 앞에. 안내가 생기면 다음 관제 요청에 묶지 않고 주변 호출만 따로 우선 0으로 일꾼에 넣는다
 #   (대기 중인 관제·요약보다 먼저, 이미 돌고 있는 호출은 끊지 않음 — 그 기다린 시간을 llm_log 'wait_running_ms'로 남김).
+# 12/08 restart_after_stop: 정지 안내가 기다리는 중에 온 출발 안내를 버리지 않고 그 뒤에 세워, 말할 차례에 아직 주행 중이면 낸다
+#   (리허설 기록 오프라인: 빠진 "다시 출발" 14건 모두 살아남, 정지 안내 뒤 4.9~6.8초, 30분당 안내 +1.5~7).
 # (나중 후보, 이번 시험에서 안 씀) voice_prebuilt: 시작 때 주변 안내 종류별 문장을 LLM으로 미리 만들어 두고 바로 냄.
 AI_NODES = ('amr_vision', 'ipc_vlm', 'event_translator', 'jetson_vlm', 'jetson_objects', 'jetson_situation', 'vlm_', 'camera')
 MAJOR_IDX = (0, 1, 2, 3, 4, 5, 12, 14)  # engine4.state_key: drive, reason, obstacle, battery, anomalies, lift, path_fail, recovery
@@ -130,8 +132,9 @@ class LiveEngine(engine8.Engine):
     def __init__(self, cfg, model=None, lift_present=False, sync_llm=False, log=print,
                  prompt_version='v23_bprime', ago_check=True, summary_no_battery_example=True, public_reuse=64,
                  people_debounce=False, min_interval_s=0.0, ai_rosout_separate=False, voice_prebuilt=False, voice_seeds='',
-                 voice_first=False):
+                 voice_first=False, restart_after_stop=False):
         super().__init__(cfg, model, lift_present)
+        self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
         self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
         self.people_debounce, self.min_interval_s = people_debounce, float(min_interval_s or 0)
         self.ai_rosout_separate, self.ai_errors, self.ai_errors_n = ai_rosout_separate, [], 0
@@ -251,7 +254,10 @@ class LiveEngine(engine8.Engine):
 
     def _request(self, kind, f, now):
         n0 = len(self.queue)
-        super()._request(kind, f, now)
+        if self.restart_after_stop and kind == 'start' and any(q['prio'] < engine4.PRIO['start'] for q in self.queue):
+            self._defer_start(f, now)  # 12/08 ③: 정지 안내가 기다리는 중이면 버리지 않고 그 뒤에 세움
+        else:
+            super()._request(kind, f, now)
         if not (self.voice_prebuilt or self.voice_first) or kind not in engine4.LLM_VOICE or len(self.queue) <= n0:
             return
         q = self.queue[-1]
@@ -268,6 +274,20 @@ class LiveEngine(engine8.Engine):
         if ok:
             q.update(text=txt, mode='llm', wait_llm=False, prebuilt=True)
             self.prebuilt_used += 1
+
+    def _defer_start(self, f, now):
+        """③ restart_after_stop: 더 급한 안내(정지 등) 뒤에 출발 안내를 세운다. 말할 차례에 아직 주행 중일 때만 낸다(_valid)."""
+        llm = self.writer is not None
+        self.last_kind_t['start'] = now
+        self.queue.append({'prio': engine4.PRIO['start'], 'kind': 'start', 't': now, 'clock': f['clock'], 'wait_llm': llm,
+                           'text': None if llm else T.public('start', f, 'en'), 'text_tmpl': T.public('start', f, 'en'),
+                           'text_ko_tmpl': T.public('start', f, 'ko'), 'mode': 'template', 'after_stop': True})
+        self.deferred_starts += 1
+
+    def _valid(self, q, f):
+        if q.get('after_stop'):
+            return f['drive'] in ('moving', 'rotating')
+        return super()._valid(q, f)
 
     def _voice_job(self, q, f, now):
         """3 voice_first: 주변 호출만 우선 0으로 일꾼에 넣음(관제 요청에 묶지 않음). 답은 다음 tick에 검사해 반영."""
