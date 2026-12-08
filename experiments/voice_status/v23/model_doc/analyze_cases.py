@@ -78,14 +78,26 @@ def vlm(ld):
     for b in B:
         if b.get('block_id') is not None and b.get('state') != 'clear':
             first.setdefault(b['block_id'], b['stamp_ns'])
-    blk = [((s['stamps_ns'][-1] - first[s['block_id']]) / 1e6 + s['jetson_total_ms']) for s in S
-           if s.get('block_id') in first and s.get('photo_moment') == 'block']
+    # 막힘 id마다 첫 4B 결과만. 막힘 시작(caution 첫 기록) → 설명 = A(IPC 막힘 확정 기다림, 사진은 확정 순간) + 젯슨 전체(대기+추론+그 밖)
+    firsts, seen = [], set()
+    for s in S:
+        if s.get('block_id') in first and s.get('photo_moment') == 'block' and s['block_id'] not in seen:
+            seen.add(s['block_id'])
+            firsts.append(s)
+    blk = [((s['stamps_ns'][-1] - first[s['block_id']]) / 1e6 + s['jetson_total_ms']) for s in firsts]
+    parts = {'A_ipc_confirm_ms': q([(s['stamps_ns'][-1] - first[s['block_id']]) / 1e6 for s in firsts]),
+             'B_wait_running_4b_ms': q([s.get('queue_ms') or 0 for s in firsts]),
+             'C_infer_block_ms': q([s['inference_ms'] for s in firsts]),
+             'D_other_jetson_ms': q([s['jetson_total_ms'] - (s.get('queue_ms') or 0) - s['inference_ms'] for s in firsts])}
+    confirmed = [s['jetson_total_ms'] for s in firsts]
     out = {}
     if calls:
         out['vlm2b'] = {'call_ms': q(calls), 'frame_to_result_ms': q(frames), 'frames_with_call': len(frames)}
     if S:
         out['vlm4b'] = {'infer_ms': q([s['inference_ms'] for s in S]), 'jetson_total_ms': q([s['jetson_total_ms'] for s in S]),
-                        'block_to_desc_ms': q(blk), 'calls': len(S)}
+                        'block_to_desc_ms': q(blk), 'block_confirmed_to_desc_ms': q(confirmed), 'block_parts': parts,
+                        'regular_wait_running_4b_ms': q([s.get('queue_ms') or 0 for s in S if s.get('block_id') is None]),
+                        'calls': len(S)}
     return out
 
 
@@ -127,8 +139,12 @@ def voice(ld, jd):
 def main():
     R = sys.argv[1]
     mem = mem_log(os.path.join(R, 'run_cases.log'))
+    old = json.load(open(os.path.join(R, 'cases.json'), encoding='utf-8')) if os.path.exists(os.path.join(R, 'cases.json')) else {}
     res = {}
     for case in sorted(mem):
+        if old.get(case, {}).get('verdict'):  # ⑦처럼 사실만 남긴 경우는 그대로
+            res[case] = old[case]
+            continue
         ld, jd = os.path.join(R, 'lap_' + case), os.path.join(R, 'jet_' + case)
         if not os.path.exists(os.path.join(ld, 't0.txt')):
             continue

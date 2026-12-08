@@ -58,6 +58,44 @@
     "p90": 7675.0,
     "max": 7737.1
    },
+   "block_confirmed_to_desc_ms": {
+    "n": 20,
+    "med": 5148.2,
+    "p90": 6437.2,
+    "max": 6574.9
+   },
+   "block_parts": {
+    "A_ipc_confirm_ms": {
+     "n": 20,
+     "med": 1094.4,
+     "p90": 1299.9,
+     "max": 1299.9
+    },
+    "B_wait_running_4b_ms": {
+     "n": 20,
+     "med": 1544.3,
+     "p90": 2551.8,
+     "max": 2731.2
+    },
+    "C_infer_block_ms": {
+     "n": 20,
+     "med": 3397.8,
+     "p90": 4037.1,
+     "max": 4045.7
+    },
+    "D_other_jetson_ms": {
+     "n": 20,
+     "med": 95.8,
+     "p90": 105.3,
+     "max": 108.0
+    }
+   },
+   "regular_wait_running_4b_ms": {
+    "n": 133,
+    "med": 360.1,
+    "p90": 468.7,
+    "max": 1010.2
+   },
    "calls": 153
   }
  },
@@ -213,6 +251,44 @@
     "p90": 9463.7,
     "max": 11800.4
    },
+   "block_confirmed_to_desc_ms": {
+    "n": 20,
+    "med": 5548.0,
+    "p90": 8263.6,
+    "max": 10604.5
+   },
+   "block_parts": {
+    "A_ipc_confirm_ms": {
+     "n": 20,
+     "med": 1100.2,
+     "p90": 1299.9,
+     "max": 1300.0
+    },
+    "B_wait_running_4b_ms": {
+     "n": 20,
+     "med": 1196.7,
+     "p90": 3389.5,
+     "max": 5492.3
+    },
+    "C_infer_block_ms": {
+     "n": 20,
+     "med": 4335.8,
+     "p90": 5725.9,
+     "max": 6204.6
+    },
+    "D_other_jetson_ms": {
+     "n": 20,
+     "med": 90.7,
+     "p90": 100.4,
+     "max": 100.8
+    }
+   },
+   "regular_wait_running_4b_ms": {
+    "n": 103,
+    "med": 319.7,
+    "p90": 448.0,
+    "max": 879.6
+   },
    "calls": 123
   }
  },
@@ -262,6 +338,44 @@
     "med": 8081.6,
     "p90": 11754.2,
     "max": 12251.6
+   },
+   "block_confirmed_to_desc_ms": {
+    "n": 20,
+    "med": 6940.0,
+    "p90": 10554.2,
+    "max": 11164.7
+   },
+   "block_parts": {
+    "A_ipc_confirm_ms": {
+     "n": 20,
+     "med": 1100.0,
+     "p90": 1283.3,
+     "max": 1285.6
+    },
+    "B_wait_running_4b_ms": {
+     "n": 20,
+     "med": 1257.1,
+     "p90": 4545.9,
+     "max": 5217.9
+    },
+    "C_infer_block_ms": {
+     "n": 20,
+     "med": 5047.3,
+     "p90": 6547.4,
+     "max": 7298.9
+    },
+    "D_other_jetson_ms": {
+     "n": 20,
+     "med": 90.3,
+     "p90": 101.3,
+     "max": 105.1
+    }
+   },
+   "regular_wait_running_4b_ms": {
+    "n": 91,
+    "med": 304.0,
+    "p90": 436.4,
+    "max": 723.1
    },
    "calls": 111
   },

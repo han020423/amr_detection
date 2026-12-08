@@ -49,7 +49,10 @@ def main():
             m = d['vlm4b']
             solo = g(C, SOLO['vlm4b'], 'vlm4b', 'infer_ms', 'med')
             rows.append({**base, '모델': 'VLM 4B', '한 번(ms) 중앙/90%/최대': fmt(m['infer_ms']), '호출 수(10분)': m['calls'],
-                         '사건→결과': 'Block start→description (s) ' + fmt(m['block_to_desc_ms'], 1000, 1),
+                         '사건→결과': ('Block start→description (s) ' + fmt(m['block_to_desc_ms'], 1000, 1)
+                                    + f" = IPC confirm {m['block_parts']['A_ipc_confirm_ms']['med'] / 1000:.1f} + wait for running 4B {m['block_parts']['B_wait_running_4b_ms']['med'] / 1000:.1f}"
+                                    + f" + infer {m['block_parts']['C_infer_block_ms']['med'] / 1000:.1f} + other {m['block_parts']['D_other_jetson_ms']['med'] / 1000:.1f} (medians);"
+                                    + ' block confirmed→description (s) ' + fmt(m['block_confirmed_to_desc_ms'], 1000, 1)),
                          '따로 대비 배수': f"{m['infer_ms']['med'] / solo:.2f}" if solo else '—'})
         if 'llm' in d:
             m = d['llm']
