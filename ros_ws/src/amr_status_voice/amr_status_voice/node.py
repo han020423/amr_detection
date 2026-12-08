@@ -57,11 +57,11 @@ class StatusVoiceNode(Node):
         P('llm.summary_no_battery_example', True)  # 요약에 배터리 줄 없는 예시(v23 B′)
         P('llm.public_reuse', 64)  # 주변 안내 같은 입력 재사용 개수(0이면 끔)
         P('inputs.vlm', False)  # /vlm_live/situation(VLM 설명) 받기. 기본 끔(12/04 사용자 결정: AI 입력은 /amr/vision/detections만)
-        # 12/07 리허설 뒤 고침(core.py 머리말, 기본 모두 끔)
-        P('llm.people_debounce', False)  # 1 사람 수 2초 유지·거리 1m 경계만
-        P('llm.min_interval_s', 0.0)  # 1 같은 큰 상태면 관제 LLM 요청 최소 간격(0이면 끔, 권장 5)
-        P('inputs.ai_rosout_separate', False)  # 2 AI 노드 /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
-        P('llm.voice_first', False)  # 3 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 우선)
+        # 12/07 리허설 뒤 고침(core.py 머리말). 12/08 사용자 결정으로 1·2·3 기본 켬, 미리 만들기는 끔
+        P('llm.people_debounce', True)  # 1(12/08 기본 켬) 사람 수 2초 유지·거리 1m 경계만
+        P('llm.min_interval_s', 5.0)  # 1 같은 큰 상태면 관제 LLM 요청 최소 간격(0이면 끔, 12/08 기본 5)
+        P('inputs.ai_rosout_separate', True)  # 2(12/08 기본 켬) AI 노드 /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
+        P('llm.voice_first', True)  # 3(12/08 기본 켬) 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 우선)
         P('llm.voice_prebuilt', False)  # 나중 후보(이번 시험 안 씀): 시작 때 주변 안내 문장 미리 만들기
         P('llm.voice_seeds', '')  # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
         P('change_only.mode', 'latched')

@@ -18,9 +18,14 @@ amr_status_voice:
       ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
       summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
       public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+      people_debounce: true      # 고침1(12/08 기본): 사람 수 2초 유지·거리 1m 경계만, 끄려면 false
+      min_interval_s: 5.0        # 고침1(12/08 기본): 같은 큰 상태면 관제 LLM 요청 5초 간격, 끄려면 0.0
+      voice_first: true          # 고침3(12/08 기본): 주변 안내를 LLM 요청 줄 맨 앞에, 끄려면 false
+      voice_prebuilt: false      # 나중 후보: 주변 안내 미리 만들기(끔)
 
     inputs:
       vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
+      ai_rosout_separate: true   # 고침2(12/08 기본): AI 노드 /rosout ERROR는 사실 글에서 빼고 상태 JSON ai_delay로, 끄려면 false
 
     change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
       mode: latched              # latched | stream(3초)
