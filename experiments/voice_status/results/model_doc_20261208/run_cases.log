@@ -1,0 +1,50 @@
+10:20:21 CASE c2_vlm4b vlm=4b llm=none
+10:20:22 rec 12603MB
+10:20:32 mem0 12602MB
+10:21:08 vlm 4b up 8563MB [jetson_objects.py-1] [INFO] [1796692836.761933374] [jetson_objects]: models=/home/hana/Desktop/vlm/models/jetson_sam_dino_20261102 backend=trt gallery={'object [jetson_situation.py-2] SITUATION_READY 13.5s 
+10:21:08 mem_up 8574MB
+10:32:26 lap done c2_vlm4b 5 starts
+10:32:50 llm stopped 8076MB vlm stopped 12551MB rec stopped 
+10:32:56 CASE c1_vlm2b vlm=2b llm=none
+10:32:56 rec 12544MB
+10:33:06 mem0 12543MB
+10:33:42 vlm 2b up 10001MB [jetson_objects.py-2] [INFO] [1796693590.737153908] [jetson_objects]: models=/home/hana/Desktop/vlm/models/jetson_sam_dino_20261102 backend=trt gallery={'object [jetson_vlm.py-1] MODEL_READY 8.87s 
+10:33:42 mem_up 10002MB
+10:45:00 lap done c1_vlm2b 5 starts
+10:45:23 llm stopped 9487MB vlm stopped 12542MB rec stopped 
+10:45:29 CASE c5_vlm2b4b vlm=both llm=none
+10:45:30 rec 12541MB
+10:45:40 mem0 12541MB
+10:46:16 vlm both up 5492MB [jetson_vlm.py-1] MODEL_READY 7.15s [jetson_situation.py-3] SITUATION_READY 9.4s 
+10:46:16 mem_up 5490MB
+10:57:33 lap done c5_vlm2b4b 5 starts
+10:57:57 llm stopped 4680MB vlm stopped 12582MB rec stopped 
+10:58:03 CASE c3_llm17 vlm=none llm=17
+10:58:03 rec 12585MB
+10:58:14 mem0 12583MB
+10:58:28 llm 17 up 11291MB 
+10:58:29 mem_up 11295MB
+11:09:46 lap done c3_llm17 5 starts
+11:10:10 llm stopped 12579MB vlm stopped 12582MB rec stopped 
+11:10:16 CASE c4_llm4b vlm=none llm=4b
+11:10:16 rec 12579MB
+11:10:27 mem0 12575MB
+11:35:37 [11:10:38.937] [INFO] [TensorRT] Switching optimization profile from: 0 to 1. Please ensure there are no enqueued operations pending in this context prior to sw LLM 서버 대기: 0.0.0.0:39511 (Qwen3-4B-Instruct-2507_int4_awq(edge-llm)), 읽기 시간 제한 30초 llm 4b up 9732MB 
+11:35:37 mem_up 9714MB
+11:46:56 lap done c4_llm4b 5 starts
+11:47:19 llm stopped 12567MB vlm stopped 12574MB rec stopped 
+11:47:25 CASE c6_all17 vlm=both llm=17
+11:47:25 rec 12573MB
+11:47:36 mem0 12571MB
+11:48:11 vlm both up 5497MB [jetson_vlm.py-1] MODEL_READY 10.32s [jetson_situation.py-3] SITUATION_READY 13.1s 
+11:48:26 llm 17 up 3031MB 
+11:48:26 mem_up 3029MB
+12:00:06 lap done c6_all17 5 starts
+12:00:31 llm stopped 2811MB vlm stopped 12587MB rec stopped 
+12:00:37 CASE c7_all4b vlm=both llm=4b
+12:00:37 rec 12585MB
+12:00:47 mem0 12583MB
+12:01:23 vlm both up 5464MB [jetson_vlm.py-1] MODEL_READY 11.13s [jetson_situation.py-3] SITUATION_READY 15.6s 
+12:01:23 guard <300MB
+12:05:22 [12:01:36.865] [INFO] [TensorRT] Switching optimization profile from: 0 to 1. Please ensure there are no enqueued operations pending in this context prior to sw LLM 서버 대기: 0.0.0.0:39511 (Qwen3-4B-Instruct-2507_int4_awq(edge-llm)), 읽기 시간 제한 30초 llm 4b up 1482MB 
+12:05:22 mem_up 1492MB

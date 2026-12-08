@@ -1,0 +1,96 @@
+{
+ "c3_llm17": {
+  "model": "Qwen3-1.7B_int4_awq(edge-llm)",
+  "control": {
+   "input_facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 40 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 11 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "output_control": "The robot is driving again after a 5 s stop for a person ahead, with 1 waypoint left and about 40 m to the final goal. The lift is up and resting.",
+   "template_control": "The robot is driving to the final goal, about 40 m away, with 1 of 1 waypoints left.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1078,
+     "tin": 1068,
+     "tout": 40
+    }
+   ],
+   "t": 84.0
+  },
+  "voice": {
+   "input_facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 28 s ago: started moving\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "purpose": "obstacle_stop",
+   "output_public": "The robot has stopped because a person is in front, please step aside.",
+   "llm_ms": 481,
+   "check": {
+    "ok": true,
+    "why": []
+   },
+   "t": 72.8
+  },
+  "summary": {
+   "input_facts": [
+    "Summary type: leg completed (the robot has arrived)",
+    "Time since this leg started: 2 min 14 s",
+    "Distance driven in this leg: 60 m",
+    "Waypoints passed in this leg: 1 of 1",
+    "Stops in this leg: 2",
+    "- stop 106 s ago: obstacle ahead (person), cleared after 5 s",
+    "- stop 66 s ago: obstacle ahead, cleared after 6 s",
+    "Battery: 41% at leg start, 41% now",
+    "Replans in this leg: 0",
+    "Faults now: none"
+   ],
+   "kind": "leg_done",
+   "output": "The robot has driven 60 m in 2 min 14 s and has completed the leg with two stops, one 106 s ago and one 66 s ago, with the battery remaining at 41%.",
+   "template": "The leg was completed after 2 min 14 s and 60 m driven, with 2 stop(s) (person: 1, obstacle ahead: 1), battery 41% to 41%.",
+   "template_ko": "구간 완료: 2분 14초 동안 60m 주행, 정지 2번(사람 1번, 장애물 1번), 배터리 41%→41%.",
+   "t": 178.9
+  }
+ },
+ "c4_llm4b": {
+  "model": "Qwen3-4B-Instruct-2507_int4_awq(edge-llm)",
+  "control": {
+   "input_facts": "Drive state: driving\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 5 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "output_control": "The robot is driving again after a 5 s stop for a person ahead, with the lift up and about 50 m to the final goal. There is 1 person nearby, the nearest 0.8 m away.",
+   "template_control": "The robot is driving to the final goal, about 50 m away, with 1 of 1 waypoints left. Also, 1 person is nearby, the nearest at 0.8 m.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2211,
+     "tin": 1079,
+     "tout": 48
+    }
+   ],
+   "t": 78.1
+  },
+  "voice": {
+   "input_facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 28 s ago: started moving\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "purpose": "obstacle_stop",
+   "output_public": "The robot has stopped because a person is in front, please step aside.",
+   "llm_ms": 717,
+   "check": {
+    "ok": true,
+    "why": []
+   },
+   "t": 73.2
+  },
+  "summary": {
+   "input_facts": [
+    "Summary type: leg completed (the robot has arrived)",
+    "Time since this leg started: 2 min 14 s",
+    "Distance driven in this leg: 60 m",
+    "Waypoints passed in this leg: 1 of 1",
+    "Stops in this leg: 2",
+    "- stop 106 s ago: obstacle ahead (person), cleared after 5 s",
+    "- stop 66 s ago: obstacle ahead, cleared after 6 s",
+    "Battery: 41% at leg start, 41% now",
+    "Replans in this leg: 0",
+    "Faults now: none"
+   ],
+   "kind": "leg_done",
+   "output": "The robot has driven 60 m in 2 min 14 s and has completed the leg with two stops for obstacles, cleared after 5 s and 6 s respectively, and no replans.",
+   "template": "The leg was completed after 2 min 14 s and 60 m driven, with 2 stop(s) (person: 1, obstacle ahead: 1), battery 41% to 41%.",
+   "template_ko": "구간 완료: 2분 14초 동안 60m 주행, 정지 2번(사람 1번, 장애물 1번), 배터리 41%→41%.",
+   "t": 179.3
+  }
+ }
+}

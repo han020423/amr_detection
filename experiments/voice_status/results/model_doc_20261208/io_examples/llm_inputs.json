@@ -1,0 +1,152 @@
+{
+ "c3_llm17": {
+  "model": "Qwen3-1.7B_int4_awq(edge-llm)",
+  "control": {
+   "engine_facts": "Drive state: driving\nPeople nearby: 0\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 40 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 11 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "llm_input": {
+    "system_ref": "control",
+    "user": "[Facts]\n★ The robot is driving.\nThe final goal is about 40 m away, with 1 of 1 waypoint left.\nThe lift is up and resting.\n★ It started again after a 5 s stop for a person ahead; that stop began 11 s ago.",
+    "max_tokens": 120,
+    "n_examples": 6,
+    "examples": [
+     {
+      "user_head": "★ The robot is rotating in place. / The final goal is about 12 m away.",
+      "answer": "The robot is rotating in place with about 12 m left to the final goal."
+     },
+     {
+      "user_head": "★ The robot has been stopped for 1 s because a person is 0.9 m ahead. / The battery is low at 35%. / The final goal is about 20 m away, and all 3 waypoints have been passed.",
+      "answer": "The robot has stopped because a person is 0.9 m ahead, with all 3 waypoints passed and about 20 m left to the final goal. The battery is low at 35%."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is critical at 18%. / The final goal is about 70 m away, with 2 of 5 waypoints left.",
+      "answer": "The robot is driving with 2 waypoints left and about 70 m to the final goal. The battery is critical at 18%."
+     },
+     {
+      "user_head": "★ The robot is driving. / The battery level is unknown. / There is no route.",
+      "answer": "The robot is driving again after stopping for 6 s because of a person ahead."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is low at 21%. / The final goal is about 30 m away, with 1 of 3 waypoints left.",
+      "answer": "The robot is driving again after a 7 s stop for a person ahead, with 1 waypoint left and about 30 m to the final goal. The battery is low at 21%."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is low at 35%. / The final goal is about 12 m away, and the only waypoint has been passed.",
+      "answer": "The robot is driving again after a 4 s stop for a person ahead, with the lift up and about 12 m to the final goal. The battery is low at 35%."
+     }
+    ]
+   },
+   "output": "The robot is driving again after a 5 s stop for a person ahead, with 1 waypoint left and about 40 m to the final goal. The lift is up and resting."
+  },
+  "voice": {
+   "engine_facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 28 s ago: started moving\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "purpose": "obstacle_stop",
+   "llm_input": {
+    "system_ref": "public",
+    "user": "[Facts]\nDrive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead, type person (YOLO)\nLift: up, resting\nFaults: none\nAnnouncement for people nearby: stopped by a person or obstacle",
+    "max_tokens": 60,
+    "n_examples": 1,
+    "examples": [
+     {
+      "user_head": "Drive state: stopped / Stop reason: obstacle ahead / Obstacle: ahead, type person (YOLO)",
+      "answer": "The robot has stopped because a person is in front, please step aside."
+     }
+    ]
+   },
+   "output": "The robot has stopped because a person is in front, please step aside."
+  },
+  "summary": {
+   "engine_facts": "Summary type: leg completed (the robot has arrived)\nTime since this leg started: 2 min 14 s\nDistance driven in this leg: 60 m\nWaypoints passed in this leg: 1 of 1\nStops in this leg: 2\n- stop 106 s ago: obstacle ahead (person), cleared after 5 s\n- stop 66 s ago: obstacle ahead, cleared after 6 s\nBattery: 41% at leg start, 41% now\nReplans in this leg: 0\nFaults now: none",
+   "llm_input": {
+    "system_ref": "summary",
+    "user": "[Facts]\nSummary type: leg completed (the robot has arrived)\nTime since this leg started: 2 min 14 s\nDistance driven in this leg: 60 m\nWaypoints passed in this leg: 1 of 1\nStops in this leg: 2\n- stop 106 s ago: obstacle ahead (person), cleared after 5 s\n- stop 66 s ago: obstacle ahead, cleared after 6 s\nBattery: 41% at leg start, 41% now\nReplans in this leg: 0\nFaults now: none",
+    "max_tokens": 120,
+    "examples": [
+     {
+      "user_head": "Summary type: progress update (the leg is still going) / Time since this leg started: 5 min 0 s / Distance driven in this leg: 140 m",
+      "answer": "{\"summary\": \"The robot has driven 140 m in 5 min 0 s and has about 60 m to go, with one stop for a cart that cleared after 20 s; the battery went from 71% to 70%.\"}"
+     },
+     {
+      "user_head": "Summary type: leg completed (the robot has arrived) / Time since this leg started: 3 min 10 s / Distance driven in this leg: 90 m",
+      "answer": "{\"summary\": \"The robot has driven 90 m in 3 min 10 s and has completed the leg with no stops and one replan.\"}"
+     }
+    ]
+   },
+   "output": "The robot has driven 60 m in 2 min 14 s and has completed the leg with two stops, one 106 s ago and one 66 s ago, with the battery remaining at 41%."
+  }
+ },
+ "c4_llm4b": {
+  "model": "Qwen3-4B-Instruct-2507_int4_awq(edge-llm)",
+  "control": {
+   "engine_facts": "Drive state: driving\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 5 s ago: stopped: obstacle ahead (person), cleared after 5 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "llm_input": {
+    "system_ref": "control",
+    "user": "[Facts]\n★ The robot is driving.\nThere is 1 person nearby, the nearest 0.8 m away.\nThe final goal is about 50 m away, with 1 of 1 waypoint left.\nThe lift is up and resting.\n★ It started again after a 5 s stop for a person ahead; that stop began 5 s ago.",
+    "max_tokens": 120,
+    "n_examples": 6,
+    "examples": [
+     {
+      "user_head": "★ The robot is rotating in place. / The final goal is about 12 m away.",
+      "answer": "The robot is rotating in place with about 12 m left to the final goal."
+     },
+     {
+      "user_head": "★ The robot has been stopped for 1 s because a person is 0.9 m ahead. / The battery is low at 35%. / The final goal is about 20 m away, and all 3 waypoints have been passed.",
+      "answer": "The robot has stopped because a person is 0.9 m ahead, with all 3 waypoints passed and about 20 m left to the final goal. The battery is low at 35%."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is critical at 18%. / The final goal is about 70 m away, with 2 of 5 waypoints left.",
+      "answer": "The robot is driving with 2 waypoints left and about 70 m to the final goal. The battery is critical at 18%."
+     },
+     {
+      "user_head": "★ The robot is driving. / The battery level is unknown. / There is no route.",
+      "answer": "The robot is driving again after stopping for 6 s because of a person ahead."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is low at 21%. / The final goal is about 30 m away, with 1 of 3 waypoints left.",
+      "answer": "The robot is driving again after a 7 s stop for a person ahead, with 1 waypoint left and about 30 m to the final goal. The battery is low at 21%."
+     },
+     {
+      "user_head": "★ The robot is driving. / ★ The battery is low at 35%. / The final goal is about 12 m away, and the only waypoint has been passed.",
+      "answer": "The robot is driving again after a 4 s stop for a person ahead, with the lift up and about 12 m to the final goal. The battery is low at 35%."
+     }
+    ]
+   },
+   "output": "The robot is driving again after a 5 s stop for a person ahead, with the lift up and about 50 m to the final goal. There is 1 person nearby, the nearest 0.8 m away."
+  },
+  "voice": {
+   "engine_facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 0.9 m (lidar), type person (YOLO)\nPeople nearby: 1, nearest 0.8 m\nBattery: normal, 41%\nRoute: final goal (no place name), 1 of 1 waypoints left (0 passed), about 50 m left (path)\nLocation: no place name\nLocalization: TRACKING\nLift: raised (resting up)\nFaults: none\nEvent 28 s ago: started moving\nEvent 0 s ago: stopped: obstacle ahead (person), not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "purpose": "obstacle_stop",
+   "llm_input": {
+    "system_ref": "public",
+    "user": "[Facts]\nDrive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead, type person (YOLO)\nLift: up, resting\nFaults: none\nAnnouncement for people nearby: stopped by a person or obstacle",
+    "max_tokens": 60,
+    "n_examples": 1,
+    "examples": [
+     {
+      "user_head": "Drive state: stopped / Stop reason: obstacle ahead / Obstacle: ahead, type person (YOLO)",
+      "answer": "The robot has stopped because a person is in front, please step aside."
+     }
+    ]
+   },
+   "output": "The robot has stopped because a person is in front, please step aside."
+  },
+  "summary": {
+   "engine_facts": "Summary type: leg completed (the robot has arrived)\nTime since this leg started: 2 min 14 s\nDistance driven in this leg: 60 m\nWaypoints passed in this leg: 1 of 1\nStops in this leg: 2\n- stop 106 s ago: obstacle ahead (person), cleared after 5 s\n- stop 66 s ago: obstacle ahead, cleared after 6 s\nBattery: 41% at leg start, 41% now\nReplans in this leg: 0\nFaults now: none",
+   "llm_input": {
+    "system_ref": "summary",
+    "user": "[Facts]\nSummary type: leg completed (the robot has arrived)\nTime since this leg started: 2 min 14 s\nDistance driven in this leg: 60 m\nWaypoints passed in this leg: 1 of 1\nStops in this leg: 2\n- stop 106 s ago: obstacle ahead (person), cleared after 5 s\n- stop 66 s ago: obstacle ahead, cleared after 6 s\nBattery: 41% at leg start, 41% now\nReplans in this leg: 0\nFaults now: none",
+    "max_tokens": 120,
+    "examples": [
+     {
+      "user_head": "Summary type: progress update (the leg is still going) / Time since this leg started: 5 min 0 s / Distance driven in this leg: 140 m",
+      "answer": "{\"summary\": \"The robot has driven 140 m in 5 min 0 s and has about 60 m to go, with one stop for a cart that cleared after 20 s; the battery went from 71% to 70%.\"}"
+     },
+     {
+      "user_head": "Summary type: leg completed (the robot has arrived) / Time since this leg started: 3 min 10 s / Distance driven in this leg: 90 m",
+      "answer": "{\"summary\": \"The robot has driven 90 m in 3 min 10 s and has completed the leg with no stops and one replan.\"}"
+     }
+    ]
+   },
+   "output": "The robot has driven 60 m in 2 min 14 s and has completed the leg with two stops for obstacles, cleared after 5 s and 6 s respectively, and no replans."
+  }
+ }
+}

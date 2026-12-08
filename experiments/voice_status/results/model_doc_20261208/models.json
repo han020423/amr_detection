@@ -1,0 +1,48 @@
+{
+ "_note": "12/08 측정. 메모리 = 젯슨 MemAvailable 올리기 전 − 올린 뒤(MB). VLM은 물체 노드(jetson_objects, SAM·DINO 213MB)와 같이 올라간 값이다. 크기 = 모델 폴더(가중치) 크기. 측정: ① 2B만, ② 4B만, ⑤ 둘 다, ③ 1.7B만, ④ 4B만(올리기 전 − 올린 뒤).",
+ "vlm2b": {
+  "name": "Qwen3-VL-2B (INT4 AWQ, 128)",
+  "folder": "~/Desktop/vlm/models/qwen3vl2b_int4_awq_128",
+  "size": "2.1 GB",
+  "quant": "INT4 AWQ(가중치 4비트)",
+  "runtime": "TensorRT Edge-LLM 0.11.0(젯슨 GPU), jetson_vlm.py 작업자",
+  "role": "IPC가 보낸 장면(512×384)에서 이름 없는 가까운 물체를 잘라 '무엇인지' 네 단어 중 하나로 고름(person·vehicle·item·structure). 첫 토큰 확률로 고르고, 추적 번호마다 한 번만 물음",
+  "memory_mb_with_objects_node": 2541,
+  "launch": "운영 jetson.launch(기본)"
+ },
+ "vlm4b": {
+  "name": "Qwen3-VL-4B (INT4 AWQ, 128/512)",
+  "folder": "~/Desktop/vlm/models/qwen3vl4b_int4_awq_128_512",
+  "size": "3.4 GB",
+  "quant": "INT4 AWQ",
+  "runtime": "TensorRT Edge-LLM 0.11.0, jetson_situation.py(별도 프로세스)",
+  "role": "앞길 막힘(path_block) 또는 3초 간격으로 사진 3장(1초 간격, 마지막 장에 번호 상자)+센서 힌트를 받아 상황 설명 JSON(see·implication·situation·expected·status)을 냄",
+  "memory_mb_with_objects_node": 4028,
+  "launch": "운영 jetson.launch situation_enable:=true"
+ },
+ "llm17": {
+  "name": "Qwen3-1.7B (INT4 AWQ)",
+  "folder": "~/amr_status_llm/models/Qwen3-1.7B_int4_awq",
+  "size": "1.3 GB",
+  "quant": "INT4 AWQ",
+  "runtime": "TensorRT Edge-LLM 0.11.0, sv_llm_server 0.26.0(TCP 39511, --context-cache)",
+  "role": "상태 안내(WBS 4.2.4): AMR 사실 글 → 관제 실시간 문장·주변 안내 문장·구간 요약(영어). 검사에 걸리면 틀 문장",
+  "memory_mb": 1288,
+  "deploy": "배치안(젯슨에서 VLM과 같이)"
+ },
+ "llm4b": {
+  "name": "Qwen3-4B-Instruct-2507 (INT4 AWQ)",
+  "folder": "~/Desktop/llm_c30/models/Qwen3-4B-Instruct-2507_int4_awq",
+  "size": "2.6 GB",
+  "quant": "INT4 AWQ",
+  "runtime": "TensorRT Edge-LLM 0.11.0, 같은 서버 파일(시험 폴더 복사본)",
+  "role": "1.7B와 같은 일(같은 B′ 지시문)",
+  "memory_mb": 2861,
+  "deploy": "비교용"
+ },
+ "not_counted": {
+  "yolo": "IPC 객체탐지(amr_vision, YOLO) — 모든 경우에 IPC에서 그대로 돌림, 문서 범위에서 모델로 세지 않음(사용자 결정)",
+  "jetson_objects": "젯슨 물체 노드(SAM·DINO, 등록 이름 임베딩) — VLM 입력이라 VLM 켤 때 같이 돌림, 모델로 세지 않음"
+ },
+ "vlm2b_plus_4b_memory_mb": 7051
+}

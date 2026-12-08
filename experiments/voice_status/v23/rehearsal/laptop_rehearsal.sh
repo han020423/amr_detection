@@ -8,6 +8,7 @@ OSED=""
 case "$OPTS" in *1*) OSED="$OSED; s#      people_debounce: false#      people_debounce: true#; s#      min_interval_s: 0.0#      min_interval_s: 5.0#";; esac
 case "$OPTS" in *2*) OSED="$OSED; s#      ai_rosout_separate: false#      ai_rosout_separate: true#";; esac
 case "$OPTS" in *3*) OSED="$OSED; s#      voice_first: false#      voice_first: true#";; esac
+[ "$NOLLM" = 1 ] && OSED="$OSED; s#      backend: jetson_edge_llm#      backend: none#"  # 12/08 모델 문서: VLM만 켠 경우(노드는 틀 문장만)
 MODE=$1; OUT=$2; ARG=$3; shift 3
 mkdir -p $OUT
 ENV="source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash >/dev/null && source ~/amr_vision_int8_wbf_rag_ws/install/setup.bash && source ~/amr_status_voice_ws/install/setup.bash"

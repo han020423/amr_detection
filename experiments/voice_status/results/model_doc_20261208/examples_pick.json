@@ -1,0 +1,187 @@
+{
+ "vlm2b_person": {
+  "stamp_ns": 1796693741986504228,
+  "frame": [
+   "20261125_155329",
+   66
+  ],
+  "bbox_512": [
+   396.8,
+   192.0,
+   57.60000000000002,
+   121.60000000000002
+  ],
+  "facts": "Depth sensor: about 0.4 m ahead, from 0.63 to 0.78 m above the floor, about 0.1 m wide, not touching the floor.",
+  "question": "Look at the object in the center of this image.\nWhat kind of thing is it? Choose ONE word:\nperson: a person or part of a person, such as legs, arms, hands or clothing.\nvehicle: a mobile robot (AMR), forklift, cart or other machine on wheels.\nitem: boxes, pallets, racks, desks, chairs, monitors, machines or anything else placed in the space, including their legs, stands and frames.\nstructure: part of the building, such as a wall, door, pillar or fence.\nDepth sensor: about 0.4 m ahead, from 0.63 to 0.78 m above the floor, about 0.1 m wide, not touching the floor.\nUse only visible evidence. No other words.",
+  "answer": "person",
+  "probs": {
+   "person": 0.8094,
+   "vehicle": 0.0125,
+   "item": 0.1778,
+   "structure": 0.0003
+  },
+  "margin": 0.6316,
+  "call_ms": 83.8,
+  "prompt_tokens": 187,
+  "frame_note": "시각으로 계산한 67에서 상자가 문에 걸려 이웃 프레임을 눈으로 확인해 66으로 고침(재생 1장 어긋남)"
+ },
+ "vlm2b_item": {
+  "stamp_ns": 1796693785956466128,
+  "frame": [
+   "20261125_155630",
+   11
+  ],
+  "bbox_512": [
+   292.0,
+   151.20000000000002,
+   424.0,
+   260.8
+  ],
+  "facts": "Depth sensor: about 1.2 m ahead, from 0.33 to 1.37 m above the floor, about 1.7 m wide, not touching the floor.",
+  "question": "Look at the object in the center of this image.\nWhat kind of thing is it? Choose ONE word:\nperson: a person or part of a person, such as legs, arms, hands or clothing.\nvehicle: a mobile robot (AMR), forklift, cart or other machine on wheels.\nitem: boxes, pallets, racks, desks, chairs, monitors, machines or anything else placed in the space, including their legs, stands and frames.\nstructure: part of the building, such as a wall, door, pillar or fence.\nDepth sensor: about 1.2 m ahead, from 0.33 to 1.37 m above the floor, about 1.7 m wide, not touching the floor.\nUse only visible evidence. No other words.",
+  "answer": "item",
+  "probs": {
+   "person": 0.0007,
+   "vehicle": 0.0037,
+   "item": 0.9664,
+   "structure": 0.0292
+  },
+  "margin": 0.9372,
+  "call_ms": 171.6,
+  "prompt_tokens": 332
+ },
+ "vlm4b_photo": {
+  "stamps_ns": [
+   1796692922851068255,
+   1796692923450944965,
+   1796692924450825543
+  ],
+  "gap_s": 0.8,
+  "marked": [],
+  "target": null,
+  "answer": {
+   "see": "Person sitting at desk, no immediate obstruction",
+   "implication": "No movement or hazard detected",
+   "situation": "Person stationary, no activity",
+   "expected": "stays",
+   "status": "normal"
+  },
+  "raw": "{\"see\":\"Person sitting at desk, no immediate obstruction\",\"implication\":\"No movement or hazard detected\",\"situation\":\"Person stationary, no activity\",\"expected\":\"stays\",\"status\":\"normal\"}",
+  "status": "normal",
+  "prompt_variant": "photo",
+  "size_hint": false,
+  "prompt_tokens": 1060,
+  "generated_tokens": 40,
+  "inference_ms": 2902.649294999719,
+  "block_id": null,
+  "frames": [
+   [
+    "20261125_155329",
+    1
+   ],
+   [
+    "20261125_155329",
+    2
+   ],
+   [
+    "20261125_155329",
+    3
+   ]
+  ]
+ },
+ "vlm4b_block": {
+  "stamps_ns": [
+   1796692932850771055,
+   1796692933850851157,
+   1796692934851047110
+  ],
+  "gap_s": 1.0,
+  "marked": [
+   {
+    "n": 1,
+    "class_id": "obstacle",
+    "category": null,
+    "bbox": [
+     265.6,
+     246.39999999999998,
+     467.2,
+     153.6
+    ]
+   },
+   {
+    "n": 2,
+    "class_id": "person",
+    "category": null,
+    "bbox": [
+     343.38225097656255,
+     182.2203369140625,
+     36.860205078125,
+     97.43769531250001
+    ]
+   },
+   {
+    "n": 3,
+    "class_id": "obstacle",
+    "category": null,
+    "bbox": [
+     428.79999999999995,
+     228.79999999999998,
+     147.2,
+     291.2
+    ]
+   },
+   {
+    "n": 4,
+    "class_id": "obstacle",
+    "category": null,
+    "bbox": [
+     67.2,
+     112.0,
+     89.6,
+     144.0
+    ]
+   }
+  ],
+  "target": {
+   "class_id": "obstacle",
+   "kind": "unknown obstacle",
+   "category": null,
+   "distance_m": 0.61,
+   "bbox": [
+    265.6,
+    246.39999999999998,
+    467.2,
+    153.6
+   ]
+  },
+  "answer": {
+   "see": "Target is table with items on it.",
+   "implication": "Table is in path of movement.",
+   "situation": "Table stationary, no movement detected.",
+   "expected": "stays",
+   "status": "normal"
+  },
+  "raw": "{\n  \"see\": \"Target is table with items on it.\",\n  \"implication\": \"Table is in path of movement.\",\n  \"situation\": \"Table stationary, no movement detected.\",\n  \"expected\": \"stays\",\n  \"status\": \"normal\"\n}",
+  "status": "normal",
+  "prompt_variant": "hints",
+  "size_hint": true,
+  "prompt_tokens": 1173,
+  "generated_tokens": 57,
+  "inference_ms": 3670.8810740001354,
+  "block_id": 1,
+  "frames": [
+   [
+    "20261125_155329",
+    11
+   ],
+   [
+    "20261125_155329",
+    12
+   ],
+   [
+    "20261125_155329",
+    13
+   ]
+  ]
+ }
+}

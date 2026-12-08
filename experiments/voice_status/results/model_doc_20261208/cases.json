@@ -1,0 +1,320 @@
+{
+ "c1_vlm2b": {
+  "mem": {
+   "mem0": 12543,
+   "after_vlm": 10001,
+   "mem_up": 10002
+  },
+  "jetson": {
+   "mem_avail_min_mb": 9456,
+   "gpu_mean_pct": 29.4,
+   "gpu_max_pct": 99,
+   "gpu_n": 596
+  },
+  "vlm2b": {
+   "call_ms": {
+    "n": 1534,
+    "med": 92.8,
+    "p90": 120.8,
+    "max": 354.3
+   },
+   "frame_to_result_ms": {
+    "n": 885,
+    "med": 627.7,
+    "p90": 782.1,
+    "max": 1716.3
+   },
+   "frames_with_call": 885
+  }
+ },
+ "c2_vlm4b": {
+  "mem": {
+   "mem0": 12602,
+   "after_vlm": 8563,
+   "mem_up": 8574
+  },
+  "jetson": {
+   "mem_avail_min_mb": 7862,
+   "gpu_mean_pct": 64.3,
+   "gpu_max_pct": 100,
+   "gpu_n": 596
+  },
+  "vlm4b": {
+   "infer_ms": {
+    "n": 153,
+    "med": 2955.4,
+    "p90": 3790.6,
+    "max": 4081.0
+   },
+   "jetson_total_ms": {
+    "n": 153,
+    "med": 3392.8,
+    "p90": 4622.5,
+    "max": 6574.9
+   },
+   "block_to_desc_ms": {
+    "n": 20,
+    "med": 6184.7,
+    "p90": 7675.0,
+    "max": 7737.1
+   },
+   "calls": 153
+  }
+ },
+ "c3_llm17": {
+  "mem": {
+   "mem0": 12583,
+   "after_llm": 11291,
+   "mem_up": 11295
+  },
+  "jetson": {
+   "mem_avail_min_mb": 11299,
+   "gpu_mean_pct": 8.3,
+   "gpu_max_pct": 99,
+   "gpu_n": 596
+  },
+  "llm": {
+   "model": "Qwen3-1.7B_int4_awq(edge-llm)",
+   "control_call_ms": {
+    "n": 92,
+    "med": 833.5,
+    "p90": 1181,
+    "max": 1561
+   },
+   "public_call_ms": {
+    "n": 12,
+    "med": 446.5,
+    "p90": 481,
+    "max": 773
+   },
+   "summary_call_ms": {
+    "n": 2,
+    "med": 1604.5,
+    "p90": 1674,
+    "max": 1674
+   },
+   "control_request_to_answer_s": {
+    "n": 92,
+    "med": 0.9,
+    "p90": 1.3,
+    "max": 2.4
+   },
+   "control_requests": 92,
+   "voice_calls": 18,
+   "event_to_voice_s": {
+    "n": 14,
+    "med": 0.7,
+    "p90": 2.1,
+    "max": 2.2
+   },
+   "voice_got": 14,
+   "voice_events": 14,
+   "voice_llm": 14,
+   "control_req_per30": 308,
+   "within_1_5s": 10
+  }
+ },
+ "c4_llm4b": {
+  "mem": {
+   "mem0": 12575,
+   "after_llm": 9732,
+   "mem_up": 9714
+  },
+  "jetson": {
+   "mem_avail_min_mb": 9715,
+   "gpu_mean_pct": 18.2,
+   "gpu_max_pct": 100,
+   "gpu_n": 596
+  },
+  "llm": {
+   "model": "Qwen3-4B-Instruct-2507_int4_awq(edge-llm)",
+   "control_call_ms": {
+    "n": 85,
+    "med": 1392,
+    "p90": 2167,
+    "max": 2449
+   },
+   "public_call_ms": {
+    "n": 11,
+    "med": 717,
+    "p90": 750,
+    "max": 825
+   },
+   "summary_call_ms": {
+    "n": 2,
+    "med": 2695.0,
+    "p90": 2980,
+    "max": 2980
+   },
+   "control_request_to_answer_s": {
+    "n": 85,
+    "med": 1.6,
+    "p90": 2.3,
+    "max": 4.8
+   },
+   "control_requests": 85,
+   "voice_calls": 17,
+   "event_to_voice_s": {
+    "n": 14,
+    "med": 2.2,
+    "p90": 3.6,
+    "max": 4.4
+   },
+   "voice_got": 14,
+   "voice_events": 14,
+   "voice_llm": 14,
+   "control_req_per30": 290,
+   "within_1_5s": 4
+  }
+ },
+ "c5_vlm2b4b": {
+  "mem": {
+   "mem0": 12541,
+   "after_vlm": 5492,
+   "mem_up": 5490
+  },
+  "jetson": {
+   "mem_avail_min_mb": 4660,
+   "gpu_mean_pct": 72.6,
+   "gpu_max_pct": 99,
+   "gpu_n": 597
+  },
+  "vlm2b": {
+   "call_ms": {
+    "n": 1079,
+    "med": 181.9,
+    "p90": 233.8,
+    "max": 399.5
+   },
+   "frame_to_result_ms": {
+    "n": 662,
+    "med": 797.4,
+    "p90": 1072.1,
+    "max": 1615.8
+   },
+   "frames_with_call": 662
+  },
+  "vlm4b": {
+   "infer_ms": {
+    "n": 123,
+    "med": 3736.1,
+    "p90": 5153.8,
+    "max": 6204.6
+   },
+   "jetson_total_ms": {
+    "n": 123,
+    "med": 4151.5,
+    "p90": 6152.1,
+    "max": 10604.5
+   },
+   "block_to_desc_ms": {
+    "n": 20,
+    "med": 6797.8,
+    "p90": 9463.7,
+    "max": 11800.4
+   },
+   "calls": 123
+  }
+ },
+ "c6_all17": {
+  "mem": {
+   "mem0": 12571,
+   "after_vlm": 5497,
+   "after_llm": 3031,
+   "mem_up": 3029
+  },
+  "jetson": {
+   "mem_avail_min_mb": 2240,
+   "gpu_mean_pct": 75.4,
+   "gpu_max_pct": 100,
+   "gpu_n": 596
+  },
+  "vlm2b": {
+   "call_ms": {
+    "n": 981,
+    "med": 191.6,
+    "p90": 297.2,
+    "max": 530.8
+   },
+   "frame_to_result_ms": {
+    "n": 593,
+    "med": 762.1,
+    "p90": 1116.5,
+    "max": 1935.0
+   },
+   "frames_with_call": 593
+  },
+  "vlm4b": {
+   "infer_ms": {
+    "n": 111,
+    "med": 4161.1,
+    "p90": 5819.5,
+    "max": 8328.9
+   },
+   "jetson_total_ms": {
+    "n": 111,
+    "med": 4663.2,
+    "p90": 7261.6,
+    "max": 11164.7
+   },
+   "block_to_desc_ms": {
+    "n": 20,
+    "med": 8081.6,
+    "p90": 11754.2,
+    "max": 12251.6
+   },
+   "calls": 111
+  },
+  "llm": {
+   "model": "Qwen3-1.7B_int4_awq(edge-llm)",
+   "control_call_ms": {
+    "n": 83,
+    "med": 1593,
+    "p90": 2366,
+    "max": 3188
+   },
+   "public_call_ms": {
+    "n": 12,
+    "med": 755.5,
+    "p90": 1080,
+    "max": 1097
+   },
+   "summary_call_ms": {
+    "n": 2,
+    "med": 3683.5,
+    "p90": 4403,
+    "max": 4403
+   },
+   "control_request_to_answer_s": {
+    "n": 83,
+    "med": 1.7,
+    "p90": 2.6,
+    "max": 6.9
+   },
+   "control_requests": 83,
+   "voice_calls": 18,
+   "event_to_voice_s": {
+    "n": 14,
+    "med": 2.3,
+    "p90": 4.4,
+    "max": 4.8
+   },
+   "voice_got": 14,
+   "voice_events": 14,
+   "voice_llm": 14,
+   "control_req_per30": 284,
+   "within_1_5s": 5
+  }
+ },
+ "c7_all4b": {
+  "mem": {
+   "mem0": 12583,
+   "after_vlm": 5464,
+   "mem_up": 1492
+  },
+  "mem_min_during_mb": 766,
+  "mem_text": "12.29 → 5.34(VLM 둘) → 1.46(LLM 4B까지) → 최소 0.75",
+  "verdict": "메모리 부족(Out of memory margin): LLM 4B는 VLM 둘과 같이 올라가고 보호 장치(300MB)는 안 걸렸으나 남은 메모리가 기준 1GB 이상에 빠듯(올린 뒤 1.49GB, 실행 중 최소 0.75GB; 12/03 v16 실행 중 최소 0.66GB). 사용자 결정으로 시간은 재지 않음.",
+  "note": "12:05~12:16 노트북 실행 중 멈춤(사용자 결정 \"7번 그냥 메모리 부족으로\"). 시간 값은 쓰지 않음."
+ }
+}
