@@ -15,6 +15,11 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 - 판 바꾸기: `llm.prompt_version`으로 고른다(아래 표). 젯슨 LLM은 1.7B INT4 AWQ(`--context-cache`)를 기본으로 한다.
 
 **12/07 리허설 뒤 고침 3가지(결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)**
+- 0.27.0(12/09, 구조 변경 A): LLM 연결을 TCP 서버에서 ROS 2 액션으로 바꿨다.
+  - 액션 정의는 새 패키지 `ros_ws/src/amr_llm_msgs`(GenerateText)이고, 젯슨 노드는 VLM 저장소 `scripts/jetson_llm.py`(jetson.launch `llm_enable:=true`, 브랜치 llm-action-20261209)다.
+  - 노드 쪽은 `llm.backend: ros_action`(실제 AMR 설정 기본)이며 지시문으로 우선순위를 붙인다(주변 0 > 관제 1 > 요약 2).
+  - 상태가 바뀌어 필요 없어진 관제 요청은 취소한다. 젯슨에서 대기 중이면 바로 빠지고, 생성 중이면 끝까지 만든 뒤 버린다(Edge-LLM 생성은 중간에 못 끊음).
+  - 예전 TCP(`jetson_edge_llm`)는 설정으로 남겼다. 0.26.1은 태그 `voice-v0.26.1-20261209`.
 - 0.26.1(12/09): 실제 AMR 배치 준비.
   - IPC 실행 스크립트 `tools/ipc/`(env.sh 하나로 설정, start/stop/status, 설치 시 share/amr_status_voice/ipc).
   - 설치 전 점검 `ros2 run amr_status_voice preflight`(읽기만: 토픽·타입·DDS·젯슨 LLM, rosbag도).

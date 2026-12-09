@@ -417,7 +417,21 @@ class LiveEngine(engine8.Engine):
                 self.done_summaries = []
         if self.voice_first:
             self._apply_voices(now)
-        return super().tick(now)
+        out = super().tick(now)
+        self._cancel_stale_control()
+        return out
+
+    def _cancel_stale_control(self):
+        """12/09(구조 변경 A, backend ros_action): 관제만 만드는 요청이 도는 중에 상태가 바뀌면 그 요청을 취소한다
+        (답이 와도 어차피 버림: engine4._finish 'discarded_state_changed'). 주변 안내가 묶인 요청은 취소하지 않는다."""
+        job, m = self.job, self.model
+        if not job or job.get('purpose') or job.get('cancel_sent') or not hasattr(m, 'cancel_control') or self.f is None:
+            return
+        if job['key'] != engine4.state_key(self.f):
+            job['cancel_sent'] = True
+            n = m.cancel_control()
+            job['rec']['cancel_sent'] = n
+            self.canceled_control = getattr(self, 'canceled_control', 0) + n
 
     def close(self):
         if self.worker:

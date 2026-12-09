@@ -1,0 +1,25 @@
+# 상태 안내 LLM 문장 만들기(12/09, 구조 변경 A). IPC 상태 안내 노드 → 젯슨 LLM 노드.
+# 목표(goal)
+string kind              # control | public | summary (문장 종류)
+string system_id         # 지시문 id(젯슨 노드가 아는 이름이면 본문 대신 씀). 비우면 system 본문을 씀
+string system            # 지시문 본문(system_id가 비었거나 모르는 id일 때)
+string user              # 사용자 입력(사실 글)
+string[] shot_user       # 예시 사용자 글(shot_answer와 같은 길이)
+string[] shot_answer     # 예시 답
+int32 max_tokens
+int32 priority           # 작을수록 먼저(기본 public 0, control 1, summary 2). 0 이하·음수도 됨
+string request_id        # 기록용(IPC 노드가 붙임)
+---
+# 결과(result)
+bool ok
+string text              # 만든 글(ok가 아니면 빈 글)
+string error             # 실패·취소 이유
+int32 prompt_tokens
+int32 generated_tokens
+float32 queue_ms         # 젯슨 노드 대기 줄에 있던 시간
+float32 llm_ms           # 생성에 걸린 시간
+bool cache_reused        # 앞부분 KV 재사용(--context-cache)이 있었는지
+---
+# 피드백(feedback, 최소)
+string state             # queued | running
+int32 queue_position     # 대기 줄에서 앞에 있는 수(running이면 0)

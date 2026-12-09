@@ -270,7 +270,7 @@ class StatusVoiceNode(Node):
              'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
              'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3),
              'prebuilt_log': e.prebuilt_log, 'prebuilt': e.prebuilt, 'prebuilt_used': e.prebuilt_used, 'ai_errors_n': e.ai_errors_n,
-             'gated_n': e.gated_n, 'deferred_starts': e.deferred_starts,
+             'gated_n': e.gated_n, 'deferred_starts': e.deferred_starts, 'canceled_control': getattr(e, 'canceled_control', 0),
              'llm_reconnects': getattr(self.model, 'reconnects', None)}
         os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
         with open(p, 'a', encoding='utf-8') as fo:

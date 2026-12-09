@@ -1,6 +1,9 @@
-# 제어 쪽 전달 — 상태 안내 노드(amr_status_voice 0.26.0) 출력·입력 (3.3.7 음성 안내 연동용, 12/09)
+# 제어 쪽 전달 — 상태 안내 노드(amr_status_voice 0.27.0) 출력·입력 (3.3.7 음성 안내 연동용, 12/09)
 
-## 1. 노드가 내는 토픽(4개뿐, 이 밖에는 발행·서비스·액션 호출 없음)
+> 12/09 구조 변경 A: 노드와 젯슨 LLM 사이가 TCP에서 ROS 2 액션(`/amr/llm/generate_text`, amr_llm_msgs/GenerateText)으로 바뀌었다.
+> **제어 쪽에서 받는 출력 4개는 이름·형식이 그대로다.** 젯슨은 `jetson.launch ... llm_enable:=true`로 LLM 노드를 같이 켠다.
+
+## 1. 노드가 내는 토픽(4개뿐. 이 밖의 발행·서비스 호출은 없고, 액션은 젯슨 LLM 문장 만들기 하나만 부름)
 | 토픽 | 타입 | 내용 | 언제 |
 |---|---|---|---|
 | `/amr/voice/text` | std_msgs/String(JSON) | 주변 사람에게 말할 한 문장 | 출발·도착·리프트 올림/내림·사람/장애물 정지·비상정지·모터 오류·후진 순간에 한 번 |
@@ -55,5 +58,5 @@
 
 ## 4. 운용
 - IPC에서 `~/amr_status_voice/start_status_voice.sh` / `stop_status_voice.sh` / `status_status_voice.sh`. 주행 중 켜고 꺼도 제어에 영향이 없다(읽기만, 출력 4개만).
-- 젯슨 LLM 서버(`~/amr_status_llm`)가 꺼져도 노드는 틀 문장으로 계속 낸다.
+- 젯슨 LLM 노드(`jetson_llm`)가 꺼져도 노드는 틀 문장으로 계속 내고, 다시 뜨면 자동으로 LLM 문장으로 돌아온다. 젯슨 VLM은 LLM이 꺼져도 계속 돈다.
 - 설치·점검 순서: `INSTALL_AMR.md`.

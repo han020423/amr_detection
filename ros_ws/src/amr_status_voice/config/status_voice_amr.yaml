@@ -18,10 +18,10 @@ amr_status_voice:
       restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
 
     llm:
-      backend: jetson_edge_llm   # none | hf_inproc | hf_worker | llm_server | jetson_edge_llm(젯슨 서버, server에 젯슨 주소) | openvino(자리만)
+      backend: ros_action        # 12/09 구조 변경 A 기본: ros_action(젯슨 jetson.launch llm_enable:=true의 LLM 노드, ROS 2 액션). 예전 TCP 서버는 jetson_edge_llm(server에 젯슨 주소:39511)
       model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
       worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
-      server: 192.168.0.26:39511 # 젯슨 LLM 서버 주소
+      server: /amr/llm/generate_text   # ros_action이면 액션 이름(/로 시작). jetson_edge_llm이면 젯슨 주소:39511(env.sh JETSON_LLM이 덮어씀)
       sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
       prompt_version: v23_bprime # 문장 만들기 판: v23_bprime(기본, 12/07) | v22_a | v15b | v8(예전 한 번 부르기). 표는 README
       ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)

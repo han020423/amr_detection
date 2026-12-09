@@ -132,6 +132,43 @@ def test_restart_after_stop():
     assert new.queue[-1].get('after_stop') is None
 
 
+def test_cancel_stale_control():
+    """12/09 구조 변경 A: 관제만 만드는 요청이 도는 중 상태가 바뀌면 모델의 cancel_control을 한 번 부른다(주변 묶인 요청은 안 함)."""
+    class M(FakeLLM):
+        def __init__(self):
+            super().__init__()
+            self.cancels = 0
+
+        def cancel_control(self):
+            self.cancels += 1
+            return 1
+    e = core.LiveEngine(core.load_config(), M(), lift_present=True, sync_llm=True, log=lambda *a: None)
+    import json
+    case = json.load(open(os.path.join(HERE, 'fixtures', 'v23_cases.json'), encoding='utf-8'))['start']
+    e.f = dict(case['f'])
+    key = core.engine4.state_key(e.f)
+    e.job = {'purpose': None, 'key': key, 'rec': {}}
+    e._cancel_stale_control()
+    assert e.model.cancels == 0  # 상태 그대로
+    e.job['key'] = ('changed',)
+    e._cancel_stale_control()
+    e._cancel_stale_control()
+    assert e.model.cancels == 1 and e.job['rec']['cancel_sent'] == 1 and e.canceled_control == 1
+    e.job = {'purpose': 'start', 'key': ('changed',), 'rec': {}}
+    e._cancel_stale_control()
+    assert e.model.cancels == 1  # 주변 안내가 묶인 요청은 취소 안 함
+
+
+def test_ros_action_kind_of():
+    from amr_status_voice.llm_backends import RosActionLLM
+    assert RosActionLLM.kind_of(core.C23.SYS21) == ('summary', 2)
+    w = __import__('amr_status_voice.writer23', fromlist=['x']).Writer23(FakeLLM(), 'v23_bprime', True)
+    case = __import__('json').load(open(os.path.join(HERE, 'fixtures', 'v23_cases.json'), encoding='utf-8'))['start']
+    calls = {c[0]: c[1] for c in w.calls(case['facts'], 'start')}
+    assert RosActionLLM.kind_of(calls['control']) == ('control', 1)
+    assert RosActionLLM.kind_of(calls['public']) == ('public', 0)
+
+
 def test_voice_prebuilt():
     e = _eng(voice_prebuilt=True)
     assert set(e.prebuilt) == {'start', 'arrive', 'lift:raising', 'lift:lowering', 'obstacle_stop:front:person',

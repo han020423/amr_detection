@@ -7,7 +7,8 @@ VLM_ENV="$HOME/vlm_git/packaging/ipc/scripts/ipc_env.bash"
 STATUS_VOICE_WS="$HOME/amr_status_voice_ws"
 # 노드 설정(실제 AMR용 복사본). 토픽 이름·QoS·기준값은 이 yaml에서
 STATUS_VOICE_CONFIG="$STATUS_VOICE_ROOT/status_voice_amr.yaml"
-# 젯슨 LLM 서버 주소:포트(젯슨 ~/amr_status_llm, 기본 39511). yaml의 llm.server보다 이 값이 우선
+# 젯슨 LLM: 12/09 구조 변경 A 기본은 ROS 2 액션(yaml llm.backend: ros_action, 젯슨 jetson.launch llm_enable:=true) — 이 주소는 쓰지 않는다.
+# 예전 TCP 서버(llm.backend: jetson_edge_llm, 젯슨 ~/amr_status_llm)로 되돌릴 때만 이 주소:포트를 쓴다(yaml llm.server보다 우선).
 JETSON_LLM="192.168.0.26:39511"
 # 리프트형(HA-AMR-001)이면 true, 컨베이어형(HA-AMR-002)이면 false. 비우면 yaml 값
 LIFT_PRESENT=""

@@ -7,6 +7,7 @@
 | hf_worker | 별도 프로세스(llm_worker.py)에서 transformers. 노드와 줄 단위 JSON으로 주고받음. 일꾼 명령을 설정으로 바꿈 |
 | llm_server | 이미 떠 있는 일꾼 서버(llm_worker.py --listen)에 TCP로 접속. 개발 PC는 Windows .venv에서 띄움, 나중에 다른 장비(젯슨)도 같은 방식 |
 | fixed | 시험용: 늘 같은 빈 답을 바로 돌려줌(사실 글이 오프라인과 같은지 비교할 때). 문장은 틀 문장으로 나감 |
+| ros_action | 12/09: 젯슨 LLM 노드(VLM 저장소 jetson.launch llm_enable:=true)에 ROS 2 액션 amr_llm_msgs/GenerateText로. llm.server에 액션 이름(/로 시작, 비우면 /amr/llm/generate_text). 상태가 바뀐 관제 요청은 취소 |
 | jetson_edge_llm | 젯슨 Edge-LLM 서버(tools/jetson/sv_llm_server.py = experiments/voice_status/v10/jetson 같은 것, 12/07 기본 Qwen3-1.7B INT4 AWQ + --context-cache)에 TCP로 접속. 규약은 llm_server와 같음, 주소 llm.server(기본 192.168.0.26:39511) |
 | openvino | 자리만(TOP800B OpenVINO). 아직 연결 안 함 → 틀 문장으로 |
 """
@@ -157,6 +158,107 @@ class ServerLLM:
             pass
 
 
+class RosActionLLM:
+    """12/09 구조 변경 A: 젯슨 LLM 노드(VLM 저장소 scripts/jetson_llm.py, jetson.launch llm_enable:=true)에 ROS 2 액션
+    amr_llm_msgs/action/GenerateText로 요청한다. 지시문 종류로 우선순위를 붙인다(주변 0 > 관제 1 > 요약 2).
+    cancel_control(): 돌고 있는 관제 요청을 취소한다(상태가 바뀌어 필요 없어졌을 때. 젯슨에서 대기 중이면 바로 빠지고,
+    생성 중이면 젯슨이 끝까지 만든 뒤 버린다 — Edge-LLM 생성은 중간에 못 끊음)."""
+
+    def __init__(self, action='/amr/llm/generate_text', log=print, timeout_s=30.0):
+        import rclpy
+        from rclpy.action import ActionClient
+        from rclpy.executors import SingleThreadedExecutor
+        from amr_llm_msgs.action import GenerateText
+        self.G, self.log, self.timeout_s, self.action = GenerateText, log, timeout_s, action
+        self.node = rclpy.create_node('amr_status_voice_llm_client')
+        self.client = ActionClient(self.node, GenerateText, action)
+        self.ex = SingleThreadedExecutor()
+        self.ex.add_node(self.node)
+        self._stop = threading.Event()
+        self.th = threading.Thread(target=self._spin, daemon=True)
+        self.th.start()
+        self.inflight = {}  # 순번 → (kind, goal handle)
+        self.seq, self.lock = 0, threading.Lock()
+        self.reconnects, self.canceled = 0, 0
+        self.connected_at_start = self.client.wait_for_server(timeout_sec=3.0)
+        self.name = f'ros_action {action}'
+        if not self.connected_at_start:
+            log(f'LLM 액션 서버 {action}가 아직 없음. 요청 때마다 다시 확인합니다(그동안 틀 문장).')
+
+    def _spin(self):
+        while not self._stop.is_set():
+            self.ex.spin_once(timeout_sec=0.05)
+
+    @staticmethod
+    def kind_of(system):
+        s = system or ''
+        if '"summary"' in s:  # 요약 지시문에도 'control room'이 있어 먼저 본다
+            return 'summary', 2
+        if 'control room' in s:
+            return 'control', 1
+        return 'public', 0
+
+    def _wait(self, fut, timeout):
+        ev = threading.Event()
+        fut.add_done_callback(lambda _: ev.set())
+        if not ev.wait(timeout):
+            return None
+        return fut.result()
+
+    def chat(self, system, user, max_tokens=160, shots=()):
+        if not self.client.server_is_ready() and not self.client.wait_for_server(timeout_sec=1.0):
+            raise RuntimeError('LLM 액션 서버 없음')
+        kind, prio = self.kind_of(system)
+        g = self.G.Goal(kind=kind, system_id='', system=system, user=user, max_tokens=int(max_tokens), priority=prio,
+                        shot_user=[u for u, _ in shots], shot_answer=[a for _, a in shots])
+        with self.lock:
+            self.seq += 1
+            n = self.seq
+        g.request_id = f'ipc-{n}'
+        h = self._wait(self.client.send_goal_async(g), 5.0)
+        if h is None or not h.accepted:
+            raise RuntimeError('LLM 액션 목표 거절 또는 응답 없음')
+        with self.lock:
+            self.inflight[n] = (kind, h)
+        try:
+            r = self._wait(h.get_result_async(), self.timeout_s)
+        finally:
+            with self.lock:
+                self.inflight.pop(n, None)
+        if r is None:
+            h.cancel_goal_async()
+            raise TimeoutError(f'LLM 액션 응답 {self.timeout_s:.0f}초 넘음')
+        from action_msgs.msg import GoalStatus
+        if r.status == GoalStatus.STATUS_CANCELED:
+            raise RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+        res = r.result
+        if not res.ok:
+            raise RuntimeError(res.error or 'LLM 액션 실패')
+        return res.text, {'prompt': res.prompt_tokens, 'gen': res.generated_tokens, 'queue_ms': round(res.queue_ms),
+                          'llm_ms': round(res.llm_ms), 'cache_reused': res.cache_reused}
+
+    def cancel_control(self):
+        with self.lock:
+            hs = [h for k, h in self.inflight.values() if k == 'control']
+        for h in hs:
+            h.cancel_goal_async()
+        self.canceled += len(hs)
+        return len(hs)
+
+    def memory_mb(self):
+        return None
+
+    def close(self):
+        """돌던 spin 스레드를 먼저 끝내고(join) 실행기·액션 클라이언트·노드 순으로 정리(끝날 때 C++ terminate 막기)."""
+        self._stop.set()
+        self.th.join(2.0)
+        for f in (lambda: self.ex.shutdown(timeout_sec=1.0), self.client.destroy, self.node.destroy_node):
+            try:
+                f()
+            except Exception:
+                pass
+
+
 class FixedLLM:
     """시험용: LLM 없이 사실 글 흐름만 확인. 빈 문장을 돌려줘 검사 탈락 → 틀 문장."""
     name = 'fixed'
@@ -187,6 +289,8 @@ def make(backend, model_path='', worker_cmd='', log=print, server=''):
         return ServerLLM(server or '127.0.0.1:39511', log, lazy=True)
     if backend == 'jetson_edge_llm':
         return ServerLLM(server if server and not server.startswith('127.0.0.1') else '192.168.0.26:39511', log, lazy=True)
+    if backend == 'ros_action':  # 12/09 구조 변경 A: 젯슨 LLM 노드에 ROS 2 액션으로(server에 액션 이름, 비우면 /amr/llm/generate_text)
+        return RosActionLLM(server if server and server.startswith('/') else '/amr/llm/generate_text', log)
     if backend in ('openvino',):
         log(f'LLM 백엔드 {backend}는 아직 연결하지 않았습니다. 틀 문장만 냅니다.')
         return None

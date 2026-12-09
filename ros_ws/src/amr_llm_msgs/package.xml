@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>amr_llm_msgs</name>
+  <version>0.1.0</version>
+  <description>상태 안내 LLM 문장 만들기 액션(GenerateText): IPC 상태 안내 노드 ↔ 젯슨 LLM 노드 (12/09 구조 변경 A)</description>
+  <maintainer email="dev@example.com">AMR Development Team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+  <depend>action_msgs</depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
