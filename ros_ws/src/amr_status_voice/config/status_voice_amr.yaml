@@ -14,6 +14,9 @@ amr_status_voice:
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
     engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
 
+    drive:
+      stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
+
     voice:
       restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
 

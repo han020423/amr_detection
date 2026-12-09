@@ -169,6 +169,40 @@ def test_ros_action_kind_of():
     assert RosActionLLM.kind_of(calls['public']) == ('public', 0)
 
 
+def test_stop_signal_immediate():
+    """12/09: 감속정지 신호가 True면 바퀴 0 1초 확인 없이 그 tick에 정지. 리허설 시나리오 앞 120초(사람 정지 67.8초)를 켬·끔으로."""
+    exp = os.path.join(HERE, '..', '..', '..', '..', 'experiments', 'voice_status')
+    if not os.path.exists(os.path.join(exp, 'v23', 'scen_rehearsal.py')):
+        import pytest
+        pytest.skip('experiments 폴더 없음')
+    for p in (os.path.join(exp, 'v5'), os.path.join(exp, 'v4'), os.path.join(exp, 'v23')):
+        sys.path.insert(0, p)
+    from run5 import keep, rename
+    import scen_rehearsal
+    sc = [s for s in scen_rehearsal.build() if s.id == 'REH'][0]
+    out = {}
+    for on in (False, True):
+        cfg = core.load_config()
+        e = core.LiveEngine(cfg, None, lift_present=True, sync_llm=True, log=lambda *a: None, stop_signal_immediate=on)
+        first, false = None, 0
+        for i in range(1200):
+            t = i / 10
+            for topic, msg in sc.messages(t, i):
+                for tp, m in rename(topic, msg, 'A'):
+                    if keep(tp, 'A'):
+                        e.feed(tp, m, t)
+            e.tick(t)
+            sig = bool(e.inp.get('estop_stopped', t)) or bool(e.inp.get('decel_stopped', t))
+            if e.f['drive'] == 'stopped' and t > 60 and first is None:
+                first = t
+            false += on and e.f['drive'] == 'stopped' and not sig and out.get(('drive', t)) not in (None, 'stopped')
+            out[('drive', t)] = e.f['drive'] if not on else out.get(('drive', t))
+        out[on] = (first, [v['t'] for v in e.voice_log if v['kind'] == 'obstacle_stop'], false)
+    assert round(out[False][0] - out[True][0], 1) == 1.0, out
+    assert [round(a - b, 1) for a, b in zip(out[False][1], out[True][1])] == [1.0] * len(out[False][1])
+    assert out[True][2] == 0
+
+
 def test_voice_prebuilt():
     e = _eng(voice_prebuilt=True)
     assert set(e.prebuilt) == {'start', 'arrive', 'lift:raising', 'lift:lowering', 'obstacle_stop:front:person',

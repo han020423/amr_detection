@@ -132,8 +132,25 @@ class LiveEngine(engine8.Engine):
     def __init__(self, cfg, model=None, lift_present=False, sync_llm=False, log=print,
                  prompt_version='v23_bprime', ago_check=True, summary_no_battery_example=True, public_reuse=64,
                  people_debounce=False, min_interval_s=0.0, ai_rosout_separate=False, voice_prebuilt=False, voice_seeds='',
-                 voice_first=False, restart_after_stop=False):
+                 voice_first=False, restart_after_stop=False, stop_signal_immediate=False):
         super().__init__(cfg, model, lift_present)
+        # 12/09(사용자 "ㅇㅇ 같이 넣어"): 제어 비상정지·감속정지 신호(속도 0으로 완전히 멈췄을 때만 True, 11/27 제어 답)가 True면
+        # 바퀴 0의 1초 확인(rpm_zero_hold_s)을 기다리지 않고 그 tick에 정지로 본다. 엔진 복사본(facts6)은 고치지 않고,
+        # 판단 직전에 '바퀴 0 시작 시각'(fb.zero_since)을 1초 전으로 당겨 엔진의 원래 규칙이 정지·이유를 그대로 정하게 한다.
+        # 바퀴가 실제로 돌고 있으면(rpm > rpm_moving) 엔진이 그 시각을 지워 주행으로 남는다. 신호가 False로 바뀐 뒤는 원래 규칙 그대로.
+        self.stop_signal_immediate, self.stop_signal_used = bool(stop_signal_immediate), 0
+        if self.stop_signal_immediate:
+            _b0 = self.fb.build
+            hold = float(cfg['drive']['rpm_zero_hold_s'])
+
+            def build0(inp, now):
+                if inp.get('estop_stopped', now) or inp.get('decel_stopped', now):
+                    zs = self.fb.zero_since
+                    if zs is None or now - zs < hold:
+                        self.fb.zero_since = now - hold
+                        self.stop_signal_used += 1
+                return _b0(inp, now)
+            self.fb.build = build0
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
         self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
         self.people_debounce, self.min_interval_s = people_debounce, float(min_interval_s or 0)

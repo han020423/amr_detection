@@ -20,6 +20,9 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
   - 노드 쪽은 `llm.backend: ros_action`(실제 AMR 설정 기본)이며 지시문으로 우선순위를 붙인다(주변 0 > 관제 1 > 요약 2).
   - 상태가 바뀌어 필요 없어진 관제 요청은 취소한다. 젯슨에서 대기 중이면 바로 빠지고, 생성 중이면 끝까지 만든 뒤 버린다(Edge-LLM 생성은 중간에 못 끊음).
   - 예전 TCP(`jetson_edge_llm`)는 설정으로 남겼다. 0.26.1은 태그 `voice-v0.26.1-20261209`.
+  - 정지 신호 바로 쓰기 `drive.stop_signal_immediate`(기본 켬): 비상정지·감속정지 신호가 True면 바퀴 0 1초 확인 없이 정지로 본다.
+    엔진 복사본은 그대로 두고 core.LiveEngine이 판단 직전에 fb.zero_since를 당겨 원래 규칙이 정지·이유를 정한다.
+    오프라인(experiments/voice_status/v23/stop_signal_offline.py)에서 정지 안내 31건 1.0초 당김, 잘못 켜짐 0. 실제 신호 뜻은 rosbag으로 확인해야 한다.
 - 0.26.1(12/09): 실제 AMR 배치 준비.
   - IPC 실행 스크립트 `tools/ipc/`(env.sh 하나로 설정, start/stop/status, 설치 시 share/amr_status_voice/ipc).
   - 설치 전 점검 `ros2 run amr_status_voice preflight`(읽기만: 토픽·타입·DDS·젯슨 LLM, rosbag도).

@@ -52,6 +52,7 @@
 2. **리프트 토픽**: 이름·값(올림/내림/움직이는 중/오류를 어떻게 내는지).
 3. `route_status`: 주기와 phase 값 목록(planning·driving·arrived 등).
 4. `/wheel_rpm_*`가 지령값인지 실측값인지(지금은 지령값으로 봄).
+4-1. `/amr/safety/emergency_stopped`·`/amr/safety/deceleration_stopped`가 **속도 0으로 완전히 멈췄을 때만 True**인지(11/27 답). 0.27.0부터 이 신호가 True면 바로 정지로 보고 정지 안내를 약 1초 당긴다(설정 `drive.stop_signal_immediate`). rosbag으로 확인.
 5. QoS: transient_local로 내는 토픽(예: route_markers)이 있으면 알려 주기(노드 설정 `qos.overrides`로 맞춤).
 6. **rosbag 요청**: 평소 운행 30분(출발·정지·도착·리프트 포함), 위 받는 토픽 전부. 받으면 `preflight --bag`과 재생 시험으로 실제 토픽에 맞춘다.
 7. 음성 쪽: `/amr/voice/text_plain`을 받을지, 우선순위·끊기(급한 안내가 오면 말하던 것을 멈출지)를 음성 쪽에서 할지.

@@ -62,6 +62,7 @@ class StatusVoiceNode(Node):
         P('llm.min_interval_s', 5.0)  # 1 같은 큰 상태면 관제 LLM 요청 최소 간격(0이면 끔, 12/08 기본 5)
         P('inputs.ai_rosout_separate', True)  # 2(12/08 기본 켬) AI 노드 /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
         P('llm.voice_first', True)  # 3(12/08 기본 켬)
+        P('drive.stop_signal_immediate', True)  # 12/09: 제어 비상정지·감속정지 신호가 True면 바퀴 0 1초 확인 없이 바로 정지로(끄려면 false)
         P('voice.restart_after_stop', True)  # 12/08: 정지 안내 기다리는 중 온 출발 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄) 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 우선)
         P('llm.voice_prebuilt', False)  # 나중 후보(이번 시험 안 씀): 시작 때 주변 안내 문장 미리 만들기
         P('llm.voice_seeds', '')  # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
@@ -100,13 +101,14 @@ class StatusVoiceNode(Node):
                                    people_debounce=g('llm.people_debounce'), min_interval_s=float(g('llm.min_interval_s')),
                                    ai_rosout_separate=g('inputs.ai_rosout_separate'), voice_prebuilt=g('llm.voice_prebuilt'),
                                    voice_seeds=g('llm.voice_seeds'), voice_first=g('llm.voice_first'),
-                                   restart_after_stop=g('voice.restart_after_stop'))
+                                   restart_after_stop=g('voice.restart_after_stop'),
+                                   stop_signal_immediate=g('drive.stop_signal_immediate'))
         conn = '' if getattr(self.model, 'connected_at_start', True) else ', 서버 접속 대기(뜨면 자동 접속)'
         self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}{conn}), 판 {g('llm.prompt_version')}, "
                                f"전→동안 검사 {g('llm.ago_check')}, VLM 줄 {g('inputs.vlm')}, 바뀔 때만 오는 토픽: "
                                f"{g('change_only.mode')} {g('change_only.max_age_s')}s, 고침 사람 {g('llm.people_debounce')} "
                                f"간격 {g('llm.min_interval_s')}s AI로그 {g('inputs.ai_rosout_separate')} 주변먼저 {g('llm.voice_first')} "
-                               f"미리 {g('llm.voice_prebuilt')} 다시출발 {g('voice.restart_after_stop')}")
+                               f"미리 {g('llm.voice_prebuilt')} 다시출발 {g('voice.restart_after_stop')} 정지신호즉시 {g('drive.stop_signal_immediate')}")
 
         # 구독
         remap, types, disable = pairs(lst('topics.remap')), pairs(lst('topics.types')), set(lst('topics.disable'))
@@ -270,7 +272,7 @@ class StatusVoiceNode(Node):
              'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
              'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3),
              'prebuilt_log': e.prebuilt_log, 'prebuilt': e.prebuilt, 'prebuilt_used': e.prebuilt_used, 'ai_errors_n': e.ai_errors_n,
-             'gated_n': e.gated_n, 'deferred_starts': e.deferred_starts, 'canceled_control': getattr(e, 'canceled_control', 0),
+             'gated_n': e.gated_n, 'deferred_starts': e.deferred_starts, 'canceled_control': getattr(e, 'canceled_control', 0), 'stop_signal_used': e.stop_signal_used,
              'llm_reconnects': getattr(self.model, 'reconnects', None)}
         os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
         with open(p, 'a', encoding='utf-8') as fo:
