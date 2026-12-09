@@ -101,7 +101,8 @@ class StatusVoiceNode(Node):
                                    ai_rosout_separate=g('inputs.ai_rosout_separate'), voice_prebuilt=g('llm.voice_prebuilt'),
                                    voice_seeds=g('llm.voice_seeds'), voice_first=g('llm.voice_first'),
                                    restart_after_stop=g('voice.restart_after_stop'))
-        self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}), 판 {g('llm.prompt_version')}, "
+        conn = '' if getattr(self.model, 'connected_at_start', True) else ', 서버 접속 대기(뜨면 자동 접속)'
+        self.get_logger().info(f"LLM: {g('llm.backend')} ({'있음' if self.model else '없음, 틀 문장만'}{conn}), 판 {g('llm.prompt_version')}, "
                                f"전→동안 검사 {g('llm.ago_check')}, VLM 줄 {g('inputs.vlm')}, 바뀔 때만 오는 토픽: "
                                f"{g('change_only.mode')} {g('change_only.max_age_s')}s, 고침 사람 {g('llm.people_debounce')} "
                                f"간격 {g('llm.min_interval_s')}s AI로그 {g('inputs.ai_rosout_separate')} 주변먼저 {g('llm.voice_first')} "

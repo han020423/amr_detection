@@ -74,6 +74,24 @@ def test_idle_dead_and_takeover():
     assert '요청 없음' in out and '새 접속이 와서 앞 접속을 끊음' in out, out
 
 
+def test_node_before_server_lazy():
+    """12/09: 노드가 서버보다 먼저 떠도(lazy) 만들어지고, 서버가 뜨면 다음 요청부터 답을 받는다."""
+    port = _free_port()
+    a = ServerLLM(f'127.0.0.1:{port}', log=lambda *x: None, timeout_s=5, lazy=True)
+    assert a.connected_at_start is False
+    try:
+        a.chat('sys', 'early', 8)
+        raise AssertionError('서버가 없는데 답이 옴')
+    except (RuntimeError, OSError):
+        pass
+    s = Server(port, idle=30.0)
+    s.start()
+    try:
+        assert a.chat('sys', 'late', 8)[0] == 'ok: late'
+    finally:
+        s.stop()
+
+
 def test_server_restart():
     port = _free_port()
     s = Server(port, idle=30.0)

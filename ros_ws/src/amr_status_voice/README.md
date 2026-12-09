@@ -15,6 +15,13 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 - 판 바꾸기: `llm.prompt_version`으로 고른다(아래 표). 젯슨 LLM은 1.7B INT4 AWQ(`--context-cache`)를 기본으로 한다.
 
 **12/07 리허설 뒤 고침 3가지(결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)**
+- 0.26.1(12/09): 실제 AMR 배치 준비.
+  - IPC 실행 스크립트 `tools/ipc/`(env.sh 하나로 설정, start/stop/status, 설치 시 share/amr_status_voice/ipc).
+  - 설치 전 점검 `ros2 run amr_status_voice preflight`(읽기만: 토픽·타입·DDS·젯슨 LLM, rosbag도).
+  - launch 인자 `llm_server`·`lift_present`.
+  - 노드가 LLM 서버보다 먼저 떠도 서버가 뜨면 자동 접속.
+  - 안전 확인 시험 `test/test_safety.py`.
+  - 안내서 `INSTALL_AMR.md`, 제어 쪽 전달 `CONTROL_HANDOFF.md`.
 - 0.26.0(12/08): "다시 출발" 안내를 정지 안내 뒤에 세운다(`voice.restart_after_stop`, 기본 켬, 끄려면 false). 예전에는 정지 안내가 LLM을 기다리는 중에 온 출발 안내를 버렸다. 이제는 그 뒤에 말하되, 그때도 주행 중일 때만 낸다. 젯슨 LLM 서버는 요청 없이 30초가 지나면 연결을 끊고 새 접속을 우선한다. 노드는 끊긴 연결로 보낸 요청을 한 번 다시 접속해 재전송한다.
 - 0.25.0부터 1·2·3은 기본으로 켠다(12/08 사용자 결정). 노드 기본값과 config/*.yaml 모두 같다. 끄려면 설정에서 `people_debounce: false`·`min_interval_s: 0.0`·`ai_rosout_separate: false`·`voice_first: false`로 바꾼다. 미리 만들기는 꺼져 있다.
 | 고침 | 설정 | 하는 일 |

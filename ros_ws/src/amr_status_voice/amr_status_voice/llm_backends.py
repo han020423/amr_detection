@@ -75,16 +75,27 @@ class ServerLLM:
     12/08: 서버가 쉬는 연결을 끊으므로(sv_llm_server --idle-timeout 30초), 이미 맺어 둔 연결로 보낸 요청이 끊김으로 실패하면
     곧바로 다시 접속해 한 번만 다시 보낸다(새로 맺은 연결에서 실패하면 그대로 오류 → 틀 문장). 노드 쪽에도 TCP keepalive."""
 
-    def __init__(self, address, log=print, timeout_s=60.0):
+    def __init__(self, address, log=print, timeout_s=60.0, lazy=False):
+        """lazy=True(12/09, 실제 배치): 처음 접속이 안 돼도 만들고(노드가 서버보다 먼저 떠도 됨), 요청 때마다 다시 접속해 본다.
+        그동안 요청은 오류 → 노드는 틀 문장. 서버가 뜨면 다음 요청부터 LLM."""
         self.address, self.log, self.timeout_s = address, log, timeout_s
         self.lock = threading.Lock()
         self.sock = None
         self.reconnects = 0
-        self._connect()
+        self.name = f'server {address}'
+        self.connected_at_start = True
+        try:
+            self._connect()
+        except (OSError, RuntimeError, ValueError) as e:
+            if not lazy:
+                raise
+            self.connected_at_start = False
+            self.sock = None
+            log(f'LLM 서버 {address}에 아직 접속 안 됨({e!r}). 요청 때마다 다시 접속해 봅니다(그동안 틀 문장).')
 
     def _connect(self):
         host, port = self.address.rsplit(':', 1)
-        self.sock = socket.create_connection((host, int(port)), timeout=10.0)
+        self.sock = socket.create_connection((host, int(port)), timeout=3.0)
         self.sock.settimeout(self.timeout_s)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
         self.fi = self.sock.makefile('r', encoding='utf-8')
@@ -173,9 +184,9 @@ def make(backend, model_path='', worker_cmd='', log=print, server=''):
     if backend == 'fixed':
         return FixedLLM()
     if backend == 'llm_server':
-        return ServerLLM(server or '127.0.0.1:39511', log)
+        return ServerLLM(server or '127.0.0.1:39511', log, lazy=True)
     if backend == 'jetson_edge_llm':
-        return ServerLLM(server if server and not server.startswith('127.0.0.1') else '192.168.0.26:39511', log)
+        return ServerLLM(server if server and not server.startswith('127.0.0.1') else '192.168.0.26:39511', log, lazy=True)
     if backend in ('openvino',):
         log(f'LLM 백엔드 {backend}는 아직 연결하지 않았습니다. 틀 문장만 냅니다.')
         return None

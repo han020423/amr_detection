@@ -1,6 +1,11 @@
-# 실제 AMR(IPC)용 설정(12/07, 리허설에서 이 파일 그대로 씀). IPC에서 노드를 띄우고 젯슨 LLM 서버(~/amr_status_llm, 1.7B INT4)에 접속.
-# 실행 환경은 AI 쪽과 같게: IPC 터미널에서 vlm_git/packaging/ipc/scripts/ipc_env.bash(domain 61, Fast DDS, 주소 제한 없음 c817a93)를 먼저 source.
-# 바꿀 곳: lift_present(리프트형 true), llm.server(젯슨 주소), topics.remap·types(실제 토픽 이름·타입이 설계와 다르면). 나머지는 그대로.
+# 실제 AMR(IPC)용 설정(0.26.0, 12/09 점검). IPC에서 노드를 띄우고 젯슨 LLM 서버(~/amr_status_llm, 1.7B INT4)에 접속.
+# 실행은 ~/amr_status_voice/start_status_voice.sh(AI 쪽 ipc_env.bash를 그대로 불러 domain 61·Fast DDS·주소 제한 없음으로 맞춤).
+# 기본값: B′ 지시문, 고침 1·2·3 켬, 다시 출발 켬, VLM 설명 끔(AI 입력은 /amr/vision/detections만), 미리 만들기 끔.
+# 바꿀 곳(이 파일 또는 env.sh):
+#   - 젯슨 주소: env.sh JETSON_LLM(이 파일 llm.server보다 우선)
+#   - 리프트형/컨베이어형: env.sh LIFT_PRESENT 또는 아래 lift_present(리프트형 HA-AMR-001 true, 컨베이어형 HA-AMR-002 false)
+#   - 토픽 이름·타입이 설계와 다를 때: topics.remap·types. 배터리 /amr/battery·리프트 /amr/lift_state는 가칭(AMR 쪽 확인 필요)
+#   - preflight(ros2 run amr_status_voice preflight --config 이 파일)로 실제 토픽과 맞는지 먼저 본다.
 amr_status_voice:
   ros__parameters:
     lift_present: false          # 리프트형(HA-AMR-001)이면 true, 컨베이어형(HA-AMR-002)이면 false

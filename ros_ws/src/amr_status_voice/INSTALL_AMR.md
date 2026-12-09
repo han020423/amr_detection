@@ -1,73 +1,74 @@
-# 상태 안내(amr_status_voice) 실제 AMR 설치 안내 — IPC + 젯슨 (12/07)
+# 상태 안내(amr_status_voice 0.26.0) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09 정리)
 
-이 순서와 설정으로 12/07 리허설(노트북 192.168.0.17이 IPC 역할)을 30분 돌렸다. 결과는 `experiments/voice_status/RESULT_20261207_v23_rehearsal.md`에 있다.
-실제 AMR·IPC 제어 코드와 VLM 저장소·jetson.launch는 고치지 않는다. 새로 생기는 것은 IPC `~/amr_status_voice_ws`와 젯슨 `~/amr_status_llm` 두 폴더뿐이다.
+새로 생기는 것은 세 폴더뿐이다: IPC `~/amr_status_voice_ws`(노드)·`~/amr_status_voice`(실행 스크립트·설정·로그), 젯슨 `~/amr_status_llm`(LLM 서버, 12/08 0.26.0 설치됨).
+실제 AMR 제어 코드·VLM 저장소·jetson.launch는 고치지 않는다.
+**안전**: 노드는 받기만 하고 자기 출력 토픽 4개(`/amr/voice/text`, `/amr/voice/text_plain`, `/amr/status/text`, `/amr/status/summary`)만 발행한다. 제어 토픽 발행·서비스·액션 호출은 없다(코드 확인 시험 `test/test_safety.py`).
 
-## 0. 준비물
-| 어디 | 무엇 | 비고 |
-|---|---|---|
-| IPC | ROS 2 Jazzy, `vlm_git`(c817a93 이후, `packaging/ipc/scripts/ipc_env.bash`), amr_vision 작업공간 | AI 쪽이 이미 쓰는 것 |
-| IPC | 이 저장소의 `ros_ws/src/amr_status_voice` (git 커밋 그대로) | |
-| 젯슨 | VLM 설치(`~/Desktop/vlm`: `.venv-edgellm`, `.cache/video/python`) | 읽기만 한다 |
-| 젯슨 | `~/amr_status_llm` 폴더(이 패키지 `tools/jetson/amr_status_llm/`) + 모델 `Qwen3-1.7B_int4_awq`(1.3GB, 11/30 양자화본) | 모델은 개발 PC `C:\Users\RND-001\llm_models\Qwen3-1.7B_int4_awq` 또는 젯슨 `~/Desktop/llm_c30/models/`에서 복사 |
+**제어가 돌고 있을 때 하지 말 것**: IPC에서 빌드(colcon build), 파일 교체, 프로세스 종료는 **제어(주행)를 멈춘 상태에서만** 한다. 노드 켜기·끄기(아래 스크립트), preflight(읽기만)는 주행 중에도 된다.
 
-## 1. 젯슨: LLM 서버 (VLM과 따로 실행, 사용자 결정 "가")
-```bash
-mkdir -p ~/amr_status_llm/models && cp <패키지>/tools/jetson/amr_status_llm/* ~/amr_status_llm/ && chmod +x ~/amr_status_llm/*.sh
-```
-```bash
-cp -a <모델 폴더>/Qwen3-1.7B_int4_awq ~/amr_status_llm/models/
-```
-- 띄우는 순서: VLM(`jetson.launch.py`, 운영 그대로) → LLM 서버. 처음 시작 때만 엔진을 만든다(약 1~4분).
-```bash
-bash ~/amr_status_llm/start.sh
-```
-```bash
-bash ~/amr_status_llm/status.sh
-```
-- 확인: `접속 인사: {"ready": true, "name": "Qwen3-1.7B_int4_awq(edge-llm)"}`, `free -m`의 available이 1GB 넘는지(VLM과 같이).
-- 끄기(이 서버만): `bash ~/amr_status_llm/stop.sh`. 주소·모델 바꾸기는 `env.sh`만.
+## 1. 준비물
+| 어디 | 무엇 |
+|---|---|
+| IPC | ROS 2 Jazzy, AI 쪽 VLM 저장소 `~/vlm_git`(c817a93 이후, `packaging/ipc/scripts/ipc_env.bash`) |
+| IPC | 의존 패키지: rclpy·std/geometry/nav/sensor/visualization/diagnostic/action/lifecycle_msgs·rcl_interfaces·vision_msgs·nav2_msgs(없으면 충돌 감시·액션 피드백만 건너뜀)·python3-yaml·rosbag2_py(preflight 녹화 점검용) |
+| IPC | 이 저장소 `ros_ws/src/amr_status_voice`(브랜치 claude/voice-status-20261130-37edbd 커밋 그대로) |
+| 젯슨 | `~/amr_status_llm`(서버 0.26.0, 모델 Qwen3-1.7B_int4_awq) — 이미 설치됨. 새 장비면 `tools/jetson/amr_status_llm/README.txt` |
 
-## 2. IPC: 노드 설치
+## 2. IPC 설치(제어 멈춘 상태)
 ```bash
 mkdir -p ~/amr_status_voice_ws/src && cp -r <저장소>/ros_ws/src/amr_status_voice ~/amr_status_voice_ws/src/
 ```
 ```bash
 cd ~/amr_status_voice_ws && source /opt/ros/jazzy/setup.bash && colcon build
 ```
-- 설정: `install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml`을 복사해 고친다(바꿀 곳 3가지).
-  - `lift_present`: 리프트형(HA-AMR-001) true, 컨베이어형(HA-AMR-002) false
-  - `llm.server`: 젯슨 주소:39511
-  - `topics.remap` / `topics.types`: 실제 토픽 이름·타입이 설계(README 받는 토픽 표)와 다를 때만. 배터리 `/amr/battery`·리프트 `/amr/lift_state`는 가칭이다.
-- 메시지 패키지: `nav2_msgs`가 없으면 충돌 감시 상태·액션 피드백(남은 거리) 토픽을 건너뛴다(로그에 "건너뛴 토픽"). 실제 IPC는 nav2가 있어 그대로 받는다.
-
-## 3. IPC: 실행 (AI 쪽과 같은 통신: domain 61, Fast DDS, 주소 제한 없음)
 ```bash
-source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice_ws/install/setup.bash && ros2 launch amr_status_voice status_voice.launch.py config:=<고친 status_voice_amr.yaml>
+mkdir -p ~/amr_status_voice && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/ipc/* ~/amr_status_voice/ && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml ~/amr_status_voice/ && chmod +x ~/amr_status_voice/*.sh
 ```
-- 순서: 젯슨 VLM → 젯슨 LLM 서버 → IPC 카메라·객체탐지(amr_vision)·VLM 중계(ipc.launch) → 이 노드.
-- 노드가 받는 AI 입력은 `/amr/vision/detections`뿐이다(VLM 설명은 `inputs.vlm: false`로 받지 않음).
+- 바꿀 곳은 `~/amr_status_voice/env.sh` 하나다.
+  - `JETSON_LLM`: 젯슨 주소:39511
+  - `LIFT_PRESENT`: 리프트형 true, 컨베이어형 false
+  - `VLM_ENV`: AI 쪽 ipc_env.bash 경로
+- 토픽 이름·타입이 다르면 `~/amr_status_voice/status_voice_amr.yaml`의 `topics.remap`·`topics.types`를 고친다. 배터리·리프트 토픽은 가칭이다.
 
-## 4. 확인
-| 무엇 | 어떻게 | 정상 |
-|---|---|---|
-| 노드 시작 로그 | launch 화면 | `LLM: jetson_edge_llm (있음), 판 v23_bprime ... VLM 줄 False`, `구독 N개` |
-| 출력 토픽 | `ros2 topic echo /amr/status/text` | 몇 초마다 JSON, 상태가 바뀌면 `mode: template` 뒤 `mode: llm` |
-| 주변 안내 | `ros2 topic echo /amr/voice/text_plain` | 출발·정지·도착·리프트 때 한 문장 |
-| 요약 | `ros2 topic echo /amr/status/summary` | 도착 때 |
-| LLM 끊김 | 젯슨 `stop.sh` | 노드는 계속, 출력 `mode: template`, `why`에 연결 끊김 → `start.sh` 뒤 다음 요청부터 `llm` |
+## 3. 젯슨 LLM 서버 켜기
+- 순서: VLM(jetson.launch, 운영 그대로) → LLM 서버.
+```bash
+bash ~/amr_status_llm/start.sh
+```
+```bash
+bash ~/amr_status_llm/status.sh
+```
+- 정상: `접속 인사: {"ready": true, ...}`. 남은 메모리(available)는 VLM과 같이 1GB 넘게(12/08 측정 최소 2.2GB).
 
-## 12/07 고침 설정 — 0.25.0부터 기본 켬(12/08 사용자 결정, 결과 `experiments/voice_status/RESULT_20261207_v23_opts.md`)
-- `status_voice_amr.yaml`에 고침1(`llm.people_debounce: true`, `llm.min_interval_s: 5.0`), 고침2(`inputs.ai_rosout_separate: true`), 고침3(`llm.voice_first: true`)이 켜져 있다. 끄려면 각각 `false` / `0.0` / `false` / `false`로 바꾼다.
-- `llm.voice_prebuilt`(미리 만들기)는 나중 후보라 꺼 둔다.
-- 0.26.0: `voice.restart_after_stop: true`(정지 안내 뒤 "다시 출발"도 냄, 끄려면 false).
-- 0.26.0: 젯슨 `~/amr_status_llm/sv_llm_server.py`는 이 패키지의 새 파일로 바꿔야 한다(요청 없이 30초면 연결 끊기, keepalive, 새 접속 우선; `--idle-timeout`으로 조정). 젯슨 반영은 다음 리허설 때 한다.
+## 4. preflight(IPC, 읽기만 — 주행 중에도 됨)
+```bash
+source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice_ws/install/setup.bash && ros2 run amr_status_voice preflight --config ~/amr_status_voice/status_voice_amr.yaml --llm $(. ~/amr_status_voice/env.sh; echo $JETSON_LLM) --json ~/amr_status_voice/logs/preflight.json
+```
+- 표에 나오는 것: 받을 토픽 64개(VLM 설명 1개는 끔)마다 받음 / 있음·0건 / 없음 / 타입다름 / 타입없음, DDS 환경, 젯슨 LLM 응답, 노드 출력 토픽이 비어 있는지.
+- "없음"·"타입다름"이 배터리·리프트 등 중요한 토픽이면 yaml의 remap·types를 고친 뒤 다시 돌린다.
+- 받은 녹화(rosbag)도 점검할 수 있다: `... preflight --config <yaml> --bag <rosbag 폴더>`.
+- 노드를 켜기 전에 돌린다. LLM 서버는 접속을 하나만 받아서, 노드가 켜져 있으면 연결을 한 번 끊는다(노드는 자동으로 다시 접속).
 
-## 알려진 문제 (12/07 리허설, 고치기 전)
-- 실제 카메라에서는 관제 LLM 요청이 2초마다 1번꼴로 많다(사람 거리 흔들림·AI 노드 ERROR 로그). 그래서 LLM 주변 안내가 2~7초 늦고, VLM 4B가 1.5배 느려진다. 틀 문장 안내는 1.3초 안이다. 고칠 방법은 RESULT_20261207_v23_rehearsal.md의 "고칠 것" 참고.
-- (0.26.0에서 고침) LLM 서버는 한 번에 한 접속만 받아서, IPC가 갑자기 사라지면(절전·네트워크) 그 접속을 붙잡았다. 지금은 30초 시간 제한과 새 접속 우선으로 풀린다. 옛 서버 파일이면 `status.sh`가 "접속 안 됨"일 때 `stop.sh` 뒤 `start.sh`.
+## 5. 노드 켜기·확인·끄기(주행 중에도 됨)
+```bash
+bash ~/amr_status_voice/start_status_voice.sh
+```
+- 시작 로그에 `LLM: jetson_edge_llm (있음), 판 v23_bprime ... 고침 사람 True 간격 5.0s AI로그 True 주변먼저 True 미리 False 다시출발 True`와 `구독 N개`가 보이면 정상이다.
+```bash
+bash ~/amr_status_voice/status_status_voice.sh
+```
+- 직접 볼 때(ipc_env.bash를 source한 터미널): `ros2 topic echo /amr/status/text`(몇 초마다 JSON), `ros2 topic echo /amr/voice/text_plain`(출발·정지·도착·리프트 때 한 문장), `ros2 topic echo /amr/status/summary`(도착 때).
+```bash
+bash ~/amr_status_voice/stop_status_voice.sh
+```
 
-## 5. 되돌리기
-- IPC: 노드를 끄고(Ctrl+C) `~/amr_status_voice_ws`를 지우면 끝(다른 파일 안 바꿈).
-- 젯슨: `bash ~/amr_status_llm/stop.sh` 뒤 `~/amr_status_llm`을 지우면 끝(VLM 파일 안 바꿈).
-- ACS로 보내는 기능은 이 노드에 없다(출력은 ROS 토픽 4개뿐).
+## 6. 되돌리기
+- IPC: `stop_status_voice.sh` 뒤 `~/amr_status_voice_ws`·`~/amr_status_voice`를 지우면 끝이다(제어 멈춘 상태에서. 다른 파일은 바꾸지 않았다).
+- 젯슨: `bash ~/amr_status_llm/stop.sh`(이 서버만 끔). 지우려면 `~/amr_status_llm`을 지운다(VLM 파일 안 바꿈).
+- ACS로 보내는 기능은 없다.
+
+## 참고
+- 기본 설정(0.26.0): B′ 지시문, 고침1 사람 디바운스·관제 5초 간격, 고침2 AI 노드 오류 따로(`ai_delay`), 고침3 주변 안내 먼저, "다시 출발" 안내, VLM 설명 끔, 미리 만들기 끔.
+- LLM 서버가 끊기면 노드는 틀 문장으로 계속 내고, 서버가 다시 뜨면 다음 요청부터 자동으로 LLM으로 돌아온다(12/08 확인). 서버는 요청 없이 30초가 지난 연결과 사라진 연결을 스스로 정리한다.
+- 측정: 12/07~08 리허설(노트북 IPC 역할) `experiments/voice_status/RESULT_20261207_v23_opts.md`, 모델 성능 `experiments/voice_status/results/model_doc_20261208/`.
+- 제어 쪽 전달: `CONTROL_HANDOFF.md`.
