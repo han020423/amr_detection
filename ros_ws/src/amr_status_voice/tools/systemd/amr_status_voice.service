@@ -1,0 +1,20 @@
+# amr_status_voice 자동 시작(IPC, systemd) — 12/09 준비만, 아직 등록하지 않음.
+# 표준 방식: systemd가 ros2 launch를 실행한다(백그라운드·중복 방지·로그(journalctl)·끄기·죽으면 다시 켜기).
+# 등록(sudo, 사용자가 직접): INSTALL_AMR.md 7절. <user>와 lift_present는 기체에 맞게 바꾼다.
+[Unit]
+Description=AMR status voice (amr_status_voice, ROS 2)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<user>
+ExecStart=/bin/bash -c 'source /home/<user>/vlm_git/packaging/ipc/scripts/ipc_env.bash >/dev/null && source /home/<user>/amr_status_voice_ws/install/setup.bash && exec ros2 launch amr_status_voice status_voice.launch.py config:=/home/<user>/amr_status_voice/status_voice_amr.yaml lift_present:=true'
+# Ctrl+C와 같은 신호로 끄고, 15초 안에 안 꺼지면 강제로 끈다.
+KillSignal=SIGINT
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

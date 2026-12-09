@@ -58,6 +58,6 @@
 7. 음성 쪽: `/amr/voice/text_plain`을 받을지, 우선순위·끊기(급한 안내가 오면 말하던 것을 멈출지)를 음성 쪽에서 할지.
 
 ## 4. 운용
-- IPC에서 `~/amr_status_voice/start_status_voice.sh` / `stop_status_voice.sh` / `status_status_voice.sh`. 주행 중 켜고 꺼도 제어에 영향이 없다(읽기만, 출력 4개만).
+- IPC에서 `ros2 launch amr_status_voice status_voice.launch.py config:=<yaml> lift_present:=true|false`(VLM과 같은 방식, Ctrl+C로 끔). 부팅 때 자동 시작은 systemd(INSTALL_AMR.md 7절). 주행 중 켜고 꺼도 제어에 영향이 없다(읽기만, 출력 4개만).
 - 젯슨 LLM 노드(`jetson_llm`)가 꺼져도 노드는 틀 문장으로 계속 내고, 다시 뜨면 자동으로 LLM 문장으로 돌아온다. 젯슨 VLM은 LLM이 꺼져도 계속 돈다.
 - 설치·점검 순서: `INSTALL_AMR.md`.

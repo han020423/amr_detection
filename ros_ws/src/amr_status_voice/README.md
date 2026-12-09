@@ -24,7 +24,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
     엔진 복사본은 그대로 두고 core.LiveEngine이 판단 직전에 fb.zero_since를 당겨 원래 규칙이 정지·이유를 정한다.
     오프라인(experiments/voice_status/v23/stop_signal_offline.py)에서 정지 안내 31건 1.0초 당김, 잘못 켜짐 0. 실제 신호 뜻은 rosbag으로 확인해야 한다.
 - 0.26.1(12/09): 실제 AMR 배치 준비.
-  - IPC 실행 스크립트 `tools/ipc/`(env.sh 하나로 설정, start/stop/status, 설치 시 share/amr_status_voice/ipc).
+  - IPC 실행 스크립트 `tools/ipc/`(env.sh 하나로 설정, start/stop/status, 설치 시 share/amr_status_voice/ipc). 12/09부터 임시 — 표준은 `ros2 launch`, 자동 시작은 systemd(`tools/systemd/`, INSTALL_AMR.md 5·7절).
   - 설치 전 점검 `ros2 run amr_status_voice preflight`(읽기만: 토픽·타입·DDS·젯슨 LLM, rosbag도).
   - launch 인자 `llm_server`·`lift_present`.
   - 노드가 LLM 서버보다 먼저 떠도 서버가 뜨면 자동 접속.

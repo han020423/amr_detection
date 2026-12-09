@@ -1,18 +1,18 @@
 # 상태 안내(amr_status_voice 0.27.0, 구조 변경 A) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09)
 
-새로 생기는 것: IPC `~/amr_status_voice_ws`(노드 + 액션 정의 amr_llm_msgs)·`~/amr_status_voice`(실행 스크립트·설정·로그). 젯슨은 VLM 저장소 launch 옵션 `llm_enable:=true`로 LLM 노드(jetson_llm.py)를 켠다(구조 변경 A, 0.26.1 TCP 방식은 태그 voice-v0.26.1-20261209로 되돌림).
+새로 생기는 것: IPC `~/amr_status_voice_ws`(노드 + 액션 정의 amr_llm_msgs)·`~/amr_status_voice`(설정·로그). 젯슨은 VLM 저장소 launch 옵션 `llm_enable:=true`로 LLM 노드(jetson_llm.py)를 켠다(구조 변경 A, 0.26.1 TCP 방식은 태그 voice-v0.26.1-20261209로 되돌림).
 실제 AMR 제어 코드·VLM 저장소·jetson.launch는 고치지 않는다.
 **안전**: 노드는 받기만 하고 자기 출력 토픽 4개(`/amr/voice/text`, `/amr/voice/text_plain`, `/amr/status/text`, `/amr/status/summary`)만 발행한다. 제어 토픽 발행·서비스·액션 호출은 없다(코드 확인 시험 `test/test_safety.py`).
 
-**제어가 돌고 있을 때 하지 말 것**: IPC에서 빌드(colcon build), 파일 교체, 프로세스 종료는 **제어(주행)를 멈춘 상태에서만** 한다. 노드 켜기·끄기(아래 스크립트), preflight(읽기만)는 주행 중에도 된다.
+**제어가 돌고 있을 때 하지 말 것**: IPC에서 빌드(colcon build), 파일 교체, 프로세스 종료는 **제어(주행)를 멈춘 상태에서만** 한다. 노드 켜기·끄기(아래 launch), preflight(읽기만)는 주행 중에도 된다.
 
 ## 1. 준비물
 | 어디 | 무엇 |
 |---|---|
 | IPC | ROS 2 Jazzy, AI 쪽 VLM 저장소 `~/vlm_git`(c817a93 이후, `packaging/ipc/scripts/ipc_env.bash`) |
 | IPC | 의존 패키지: rclpy·std/geometry/nav/sensor/visualization/diagnostic/action/lifecycle_msgs·rcl_interfaces·vision_msgs·nav2_msgs(없으면 충돌 감시·액션 피드백만 건너뜀)·python3-yaml·rosbag2_py(preflight 녹화 점검용) |
-| IPC | 이 저장소 `ros_ws/src/amr_status_voice`(브랜치 claude/voice-status-20261130-37edbd 커밋 그대로) |
-| 젯슨 | VLM 저장소(llm-action-20261209 브랜치: scripts/jetson_llm.py, launch llm_enable) + 이 저장소 `ros_ws/src/amr_llm_msgs`를 VLM 빌드에 더함. 모델·엔진은 `~/amr_status_llm/models`·`engines`(12/08 설치) 그대로 씀 |
+| IPC | 이 저장소 main의 `ros_ws/src/amr_status_voice`·`ros_ws/src/amr_llm_msgs` |
+| 젯슨 | VLM 저장소 main(93498be 이후: scripts/jetson_llm.py, launch llm_enable) + 이 저장소 `ros_ws/src/amr_llm_msgs`를 VLM 빌드에 더함. 모델·엔진은 `~/amr_status_llm/models`·`engines`(12/08 설치) 그대로 씀. **12/09 젯슨 운영 폴더에 반영 끝**(백업 `~/vlm_backup_20261209_before_027`) |
 
 ## 2. IPC 설치(제어 멈춘 상태)
 ```bash
@@ -22,19 +22,17 @@ mkdir -p ~/amr_status_voice_ws/src && cp -r <저장소>/ros_ws/src/amr_status_vo
 cd ~/amr_status_voice_ws && source /opt/ros/jazzy/setup.bash && colcon build
 ```
 ```bash
-mkdir -p ~/amr_status_voice && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/ipc/* ~/amr_status_voice/ && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml ~/amr_status_voice/ && chmod +x ~/amr_status_voice/*.sh
+mkdir -p ~/amr_status_voice/logs && cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/config/status_voice_amr.yaml ~/amr_status_voice/
 ```
-- 바꿀 곳은 `~/amr_status_voice/env.sh` 하나다.
-  - `JETSON_LLM`: 젯슨 주소:39511
-  - `LIFT_PRESENT`: 리프트형 true, 컨베이어형 false
-  - `VLM_ENV`: AI 쪽 ipc_env.bash 경로
+- 기체 종류는 켤 때 launch 인자로 준다: 리프트형(HA-AMR-001) `lift_present:=true`, 컨베이어형(HA-AMR-002) `lift_present:=false`.
+- 젯슨 LLM은 ROS 2 액션(기본)이라 주소를 적지 않는다. 같은 ROS 통신 환경(ipc_env.bash: domain 61, Fast DDS)이면 된다.
 - 토픽 이름·타입이 다르면 `~/amr_status_voice/status_voice_amr.yaml`의 `topics.remap`·`topics.types`를 고친다. 배터리·리프트 토픽은 가칭이다.
 
 ## 3. 젯슨: VLM 빌드에 액션 정의 더하기(한 번, VLM 멈춘 상태) → LLM 켜기
 ```bash
 cd ~/Desktop/vlm && source /opt/ros/jazzy/setup.bash && colcon --log-base .cache/ros2_build_log build --base-paths <amr 저장소>/ros_ws/src/amr_llm_msgs --packages-select amr_llm_msgs --build-base .cache/ros2_build --install-base ros2_install
 ```
-- VLM 저장소는 llm-action-20261209 브랜치(jetson_llm.py·launch 옵션)로 바꾼 뒤 vlm_bridge도 다시 빌드한다(운영 반영은 사용자 결정 후).
+- 12/09 젯슨 운영 폴더에는 이미 했다(VLM 저장소 main 파일 반영 + vlm_bridge·amr_llm_msgs colcon 빌드). 다른 젯슨에 새로 할 때만 다시 한다.
 - 켜기: 운영 명령에 `llm_enable:=true` 하나만 더한다. VLM이 준비(MODEL_READY·SITUATION_READY)된 뒤 LLM 노드가 뜬다.
 ```bash
 ros2 launch vlm_bridge jetson.launch.py situation_enable:=true llm_enable:=true
@@ -45,30 +43,40 @@ ros2 launch vlm_bridge jetson.launch.py situation_enable:=true llm_enable:=true
 
 ## 4. preflight(IPC, 읽기만 — 주행 중에도 됨)
 ```bash
-source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice_ws/install/setup.bash && ros2 run amr_status_voice preflight --config ~/amr_status_voice/status_voice_amr.yaml --llm $(. ~/amr_status_voice/env.sh; echo $JETSON_LLM) --json ~/amr_status_voice/logs/preflight.json
+source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice_ws/install/setup.bash && ros2 run amr_status_voice preflight --config ~/amr_status_voice/status_voice_amr.yaml --no-llm --json ~/amr_status_voice/logs/preflight.json
 ```
 - 표에 나오는 것: 받을 토픽 64개(VLM 설명 1개는 끔)마다 받음 / 있음·0건 / 없음 / 타입다름 / 타입없음, DDS 환경, 젯슨 LLM 응답, 노드 출력 토픽이 비어 있는지.
 - "없음"·"타입다름"이 배터리·리프트 등 중요한 토픽이면 yaml의 remap·types를 고친 뒤 다시 돌린다.
 - 받은 녹화(rosbag)도 점검할 수 있다: `... preflight --config <yaml> --bag <rosbag 폴더>`.
-- 노드를 켜기 전에 돌린다. LLM 확인은 TCP 방식(jetson_edge_llm)일 때만 한다. ROS 액션 방식은 `ros2 action list -t | grep generate_text`로 `/amr/llm/generate_text [amr_llm_msgs/action/GenerateText]`가 보이면 된다.
+- 노드를 켜기 전에 돌린다. LLM 확인(`--llm 주소:포트`)은 예전 TCP 방식(jetson_edge_llm)일 때만 한다. ROS 액션 방식은 `ros2 action list -t | grep generate_text`로 `/amr/llm/generate_text [amr_llm_msgs/action/GenerateText]`가 보이면 된다.
 
-## 5. 노드 켜기·확인·끄기(주행 중에도 됨)
+## 5. 노드 켜기·확인·끄기(주행 중에도 됨) — 표준: ros2 launch
+VLM과 같은 방식이다. 터미널에서 켜고, 끌 때는 그 터미널에서 Ctrl+C.
 ```bash
-bash ~/amr_status_voice/start_status_voice.sh
+source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice_ws/install/setup.bash && ros2 launch amr_status_voice status_voice.launch.py config:=$HOME/amr_status_voice/status_voice_amr.yaml lift_present:=true
 ```
+- 컨베이어형은 `lift_present:=false`.
 - 시작 로그에 `LLM: ros_action (있음), 판 v23_bprime ... 고침 사람 True 간격 5.0s AI로그 True 주변먼저 True 미리 False 다시출발 True`와 `구독 N개`가 보이면 정상이다.
-```bash
-bash ~/amr_status_voice/status_status_voice.sh
-```
-- 직접 볼 때(ipc_env.bash를 source한 터미널): `ros2 topic echo /amr/status/text`(몇 초마다 JSON), `ros2 topic echo /amr/voice/text_plain`(출발·정지·도착·리프트 때 한 문장), `ros2 topic echo /amr/status/summary`(도착 때).
-```bash
-bash ~/amr_status_voice/stop_status_voice.sh
-```
+- 젯슨 LLM이 아직 안 떴으면 틀 문장으로 내다가, 뜨면 다음 요청부터 LLM으로 바뀐다(순서 상관없음).
+- 출력 보기(같은 환경을 source한 다른 터미널): `ros2 topic echo /amr/voice/text_plain`(출발·정지·도착·리프트 때 한 문장), `ros2 topic echo /amr/status/text`(관제, 몇 초마다 JSON), `ros2 topic echo /amr/status/summary`(도착 때·5분마다).
+- 노드가 떠 있는지: `ros2 node list | grep amr_status_voice`.
+- 터미널을 닫아도 계속 돌아야 하면 7절(systemd)로 한다. `tools/ipc/`의 start/stop/status 스크립트는 systemd 등록 전까지 쓰는 **임시** 방법이다(`share/amr_status_voice/ipc/`, env.sh에 경로·리프트 설정).
 
 ## 6. 되돌리기
-- IPC: `stop_status_voice.sh` 뒤 `~/amr_status_voice_ws`·`~/amr_status_voice`를 지우면 끝이다(제어 멈춘 상태에서. 다른 파일은 바꾸지 않았다).
+- IPC: 노드를 끄고(Ctrl+C, systemd면 `sudo systemctl disable --now amr_status_voice`) `~/amr_status_voice_ws`·`~/amr_status_voice`를 지우면 끝이다(제어 멈춘 상태에서. 다른 파일은 바꾸지 않았다).
 - 젯슨: `llm_enable:=true`를 빼고 launch하면 예전과 똑같다(노드 목록이 같음을 확인). 0.26.1(TCP)로 되돌리려면 IPC를 태그 voice-v0.26.1-20261209로 설치하고 `~/amr_status_llm/start.sh`.
 - ACS로 보내는 기능은 없다.
+
+## 7. 부팅 때 자동 시작(systemd, 준비만 — 등록은 사용자가 sudo로)
+ROS 2에서 백그라운드·자동 시작의 표준은 systemd가 `ros2 launch`를 실행하는 것이다. 서비스 파일: `share/amr_status_voice/systemd/amr_status_voice.service`(저장소 `tools/systemd/`).
+1. 파일 안 `<user>`를 IPC 사용자 이름으로, `lift_present`를 기체에 맞게 바꾼다.
+2. 등록·켜기(sudo, 제어와 무관하지만 처음 한 번은 5절 launch로 정상 동작을 먼저 확인):
+```bash
+sudo cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/systemd/amr_status_voice.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now amr_status_voice
+```
+- 상태: `systemctl status amr_status_voice`, 로그: `journalctl -u amr_status_voice -f`, 끄기: `sudo systemctl stop amr_status_voice`, 자동 시작 해제: `sudo systemctl disable amr_status_voice`.
+- 끌 때 Ctrl+C와 같은 신호(SIGINT)를 보내고 15초 안에 안 꺼지면 강제로 끈다. 노드가 죽으면 5초 뒤 다시 켠다.
+- systemd로 켜면 5절처럼 터미널에서 또 켜지 않는다(안내가 두 번 나감).
 
 ## 참고
 - 정지 신호 바로 쓰기(`drive.stop_signal_immediate: true`, 기본, 0.27.0): 제어의 비상정지·감속정지 신호(`/amr/safety/emergency_stopped`·`deceleration_stopped`)가 True면 바퀴 0 1초 확인 없이 정지로 본다.

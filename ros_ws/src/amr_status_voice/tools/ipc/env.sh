@@ -1,4 +1,4 @@
-# amr_status_voice IPC 실행 설정 — 바꿀 곳은 이 파일 하나(12/09). start/stop/status 스크립트가 읽는다.
+# amr_status_voice IPC 실행 설정(12/09) — start/stop/status 스크립트가 읽는다. 스크립트는 systemd 등록 전까지 쓰는 임시 방법이고 표준은 ros2 launch(INSTALL_AMR.md 5·7절).
 STATUS_VOICE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"   # 이 폴더(~/amr_status_voice)
 
 # AI 쪽 통신 환경(domain 61, Fast DDS, 주소 제한 없음): VLM 저장소의 ipc_env.bash를 그대로 불러 AI 노드와 같게 맞춘다(c817a93 이후판).
