@@ -186,8 +186,14 @@ class RosActionLLM:
             log(f'LLM 액션 서버 {action}가 아직 없음. 요청 때마다 다시 확인합니다(그동안 틀 문장).')
 
     def _spin(self):
+        import rclpy
         while not self._stop.is_set():
-            self.ex.spin_once(timeout_sec=0.05)
+            try:
+                self.ex.spin_once(timeout_sec=0.05)
+            except Exception:  # 노드 끌 때(Ctrl+C로 ROS 문맥이 먼저 닫힘) 조용히 끝냄(12/09 리허설에서 본 종료 때 Traceback)
+                if not rclpy.ok():
+                    return
+                raise
 
     @staticmethod
     def kind_of(system):
