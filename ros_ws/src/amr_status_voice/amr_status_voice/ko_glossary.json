@@ -1,0 +1,49 @@
+{
+  "_doc": "ft3 낱말 규칙 표(12/14). terms: 영어 → 꼭 써야 할 한국어. forbid: 번역에 나오면 안 되는 말(영어 쪽 조건이 맞을 때). 정답 번역·번역 검사·평가에 같이 쓴다.",
+  "terms": {
+    "lift": "리프트",
+    "kiosk": "키오스크",
+    "waypoint": "경유지",
+    "final goal": "최종 목적지",
+    "destination": "목적지",
+    "leg": "구간",
+    "localization": "위치",
+    "emergency stop": "비상정지",
+    "motor fault": "모터 오류",
+    "motor warning": "모터 경고",
+    "safety zone": "안전 구역",
+    "obstacle": "장애물",
+    "person": "사람",
+    "people": "사람",
+    "battery": "배터리",
+    "black chair": "검은 의자",
+    "forklift": "지게차",
+    "cart": "카트",
+    "pallet": "파렛트",
+    "another AMR": "다른 AMR",
+    "drive request": "주행 요청",
+    "node": "노드",
+    "replan": "재계획",
+    "charging": "충전",
+    "to recover": "빠져나오",
+    "overcurrent": "과전류",
+    "overload": "과부하",
+    "encoder timeout": "엔코더 응답 없음",
+    "communication timeout": "통신 끊김"
+  },
+  "forbid": {
+    "lift": ["엘리베이터", "승강기"],
+    "kiosk": ["매점", "가판대"],
+    "waypoint": ["웨이포인트", "중간 지점"],
+    "clear the path": ["비어 있", "비어있"],
+    "*": ["치워 주세요"]
+  },
+  "allowed_english": ["AMR", "VLM", "RPM", "m", "YOLO", "AI"],
+  "allowed_english_pattern": "[A-Za-z0-9]+_[A-Za-z0-9_]+",
+  "style": {
+    "public": "짧은 존댓말. 상황 + 부탁 두 마디(예: 앞에 사람이 있어 멈췄습니다. 길을 비켜 주세요. / 로봇이 출발하니 주의해 주세요.)",
+    "control": "관제용 ~입니다/~습니다. 숫자·단위는 영어와 같게(0.9m, 23%, 7초, 1분 35초). 주어 '로봇이'는 첫 문장에만.",
+    "summary": "구간 요약, ~습니다. 정지 원인은 사람·장애물·물체 이름(표)으로.",
+    "values": "low=부족, critical=매우 부족, normal=정상, unknown=모름. N s ago=N초 전, for N s=N초째(정지)·N초 동안. 노드 이름(밑줄 있는 이름)은 그대로 둔다."
+  }
+}

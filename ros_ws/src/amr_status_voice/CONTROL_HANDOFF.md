@@ -1,7 +1,7 @@
 # 제어 쪽 전달 — 상태 안내 노드(amr_status_voice 0.28.0) 출력·입력 (3.3.7 음성 안내 연동용, 12/09, 한국어 12/14)
 
 > 12/14(0.28.0): **한국어 안내를 더했다.** 새 토픽 `/amr/voice/text_plain_ko`(한국어 글만, TTS용)와 JSON 필드 `text_ko`·`mode_ko`가 생겼다.
-> 기존 토픽 이름·필드는 그대로다(영어 `text`는 바뀌지 않음). 지금 한국어는 늘 틀 문장이다(`mode_ko: "template"`). 끄려면 설정 `ko.enable: false`.
+> 기존 토픽 이름·필드는 그대로다(영어 `text`는 바뀌지 않음). 한국어는 기본이 틀 문장이다(`mode_ko: "template"`). 번역 모델(ft3)을 켜면(`ko.translate_model`) LLM 문장은 번역해서 검사를 통과한 것만 쓴다(`mode_ko: "translate"`). 끄려면 설정 `ko.enable: false`.
 
 > 12/09 구조 변경 A: 노드와 젯슨 LLM 사이가 TCP에서 ROS 2 액션(`/amr/llm/generate_text`, amr_llm_msgs/GenerateText)으로 바뀌었다.
 > **제어 쪽에서 받는 출력 4개는 이름·형식이 그대로다.** 젯슨은 `jetson.launch ... llm_enable:=true`로 LLM 노드를 같이 켠다.
@@ -17,7 +17,7 @@
 
 - 발행 QoS: RELIABLE, VOLATILE, depth 10. 받는 쪽은 RELIABLE·BEST_EFFORT 모두 된다. 지난 메시지는 다시 내지 않는다.
 - 영어 문장은 `text`(`lang: "en"`), 한국어 문장은 같은 JSON의 `text_ko`에 함께 넣는다(12/14). 한국어 글만은 `/amr/voice/text_plain_ko`.
-- 한국어는 지금 종류별 틀 문장이다(숫자·장애물 종류·방향만 끼움, 짧은 존댓말). 번역 모델(ft3)은 검사를 통과한 것만 쓰고, 걸리면 틀 문장으로 낸다(`mode_ko`로 구분, 12/17 예정).
+- 한국어는 지금 종류별 틀 문장이다(숫자·장애물 종류·방향만 끼움, 짧은 존댓말). 번역 모델(ft3, `ko.translate_model`에 폴더를 넣을 때)은 LLM 영어 문장을 옮겨 검사(숫자 같음·낱말 규칙 lift→리프트 등·영어 남음·길이)를 통과한 것만 쓰고, 걸리면 틀 문장으로 낸다(`mode_ko`로 구분, 걸린 이유는 `why_ko`).
 
 ### JSON 필드(`/amr/voice/text`, `/amr/status/text`, `/amr/status/summary`)
 | 필드 | 값 | 설명 |
@@ -29,7 +29,8 @@
 | `mode` | `"llm"` 또는 `"template"` | LLM 문장인지, 틀 문장인지(LLM이 없거나 검사에 걸리면 틀 문장) |
 | `why` | 글(있을 때만) | 틀 문장으로 바뀐 이유 |
 | `text_ko` | 글(`ko.enable: true`일 때) | 같은 안내의 한국어 문장(12/14) |
-| `mode_ko` | `"template"`(지금), 나중에 `"translate"`도 | 한국어가 틀 문장인지, 번역 모델 문장인지 |
+| `mode_ko` | `"template"` 또는 `"translate"` | 한국어가 틀 문장인지, 번역 모델 문장인지 |
+| `why_ko` | 글(있을 때만) | 번역이 검사에 걸려 틀 문장으로 바꾼 이유(예: `번역 검사: 숫자 [30]≠[3]`) |
 | `stamp` | 정수(ns) | 발행 시각(ROS 시계) |
 | `t` | 실수(초) | 노드 안 시각(노드 시작부터, 단조 시계) |
 | `ai_delay` | `{"state": "AI processing delay"\|"ok", "errors_30s", "last"}` | 상태 토픽에만. AI 노드(amr_vision·ipc_vlm 등) 오류가 최근 30초에 있으면 "AI processing delay" |

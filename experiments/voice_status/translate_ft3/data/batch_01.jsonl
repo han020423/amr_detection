@@ -1,0 +1,100 @@
+{"text": "The robot is idle with no route. The battery is low at 23%.", "kind": "example", "src": "examples22#0", "id": 1}
+{"text": "The robot is planning a path with 3 waypoints left and about 100 m to the final goal. The battery is low at 22%.", "kind": "example", "src": "examples22#1", "id": 2}
+{"text": "The robot is driving with a person 0.9 m ahead and about 30 m to the final goal. The battery is low at 21%.", "kind": "example", "src": "examples22#3", "id": 3}
+{"text": "The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and about 30 m to the final goal. The battery is low at 21%.", "kind": "example", "src": "examples22#4", "id": 4}
+{"text": "The robot is driving with all 3 waypoints passed and about 20 m to the final goal, after a 7 s stop for a person 26 s ago. The battery is low at 21%.", "kind": "example", "src": "examples22#6", "id": 5}
+{"text": "The robot has arrived at the final goal. The battery is low at 20%.", "kind": "example", "src": "examples22#8", "id": 6}
+{"text": "The robot is idle at the final goal. The battery is low at 20%.", "kind": "example", "src": "examples22#9", "id": 7}
+{"text": "The robot has accepted a drive request and has not started moving yet, with 3 waypoints left and about 100 m to the final goal. The battery is low at 22%.", "kind": "example", "src": "examples22#10", "id": 8}
+{"text": "The robot is idle with the lift down and resting. The battery is low at 38%.", "kind": "example", "src": "examples22#11", "id": 9}
+{"text": "The robot is not driving while the lift is going up. The battery is low at 37%.", "kind": "example", "src": "examples22#12", "id": 10}
+{"text": "The robot has stopped because a person is 0.9 m ahead, with the only waypoint passed and about 20 m to the final goal. The battery is low at 37%.", "kind": "example", "src": "examples22#17", "id": 11}
+{"text": "The robot is driving again after a 4 s stop for a person ahead, with the lift up and about 12 m to the final goal. The battery is low at 35%.", "kind": "example", "src": "examples22#18", "id": 12}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and about 12 m to the final goal. The battery is low at 35%.", "kind": "example", "src": "examples22#23", "id": 13}
+{"text": "The robot is idle with no route and the lift down and resting.", "kind": "example", "src": "examples22#25", "id": 14}
+{"text": "The robot is driving with the lift up, 1 waypoint left and about 30 m to the final goal. Localization was lost 0 s ago.", "kind": "example", "src": "examples22#29", "id": 15}
+{"text": "The robot is driving with the lift up, 1 waypoint left and about 30 m to the final goal. Localization was lost 9 s ago and regained 0 s ago.", "kind": "example", "src": "examples22#30", "id": 16}
+{"text": "The robot is driving with the lift up and resting, and the only waypoint has been passed. Localization was lost 24 s ago and regained 15 s ago.", "kind": "example", "src": "examples22#31", "id": 17}
+{"text": "The robot is driving with a kiosk 0.7 m ahead and about 18 m to the final goal. Localization was lost 29 s ago and regained 20 s ago.", "kind": "example", "src": "examples22#32", "id": 18}
+{"text": "The robot has stopped because a kiosk is 0.7 m ahead, with the only waypoint passed and about 18 m to the final goal. Localization was lost 30 s ago and regained 21 s ago.", "kind": "example", "src": "examples22#33", "id": 19}
+{"text": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead, with about 18 m to the final goal. The lift is up and resting.", "kind": "example", "src": "examples22#35", "id": 20}
+{"text": "The robot has arrived at the final goal with the lift up and resting.", "kind": "example", "src": "examples22#37", "id": 21}
+{"text": "The robot is idle at the final goal with the lift up and resting.", "kind": "example", "src": "examples22#38", "id": 22}
+{"text": "The robot is idle at the final goal with the lift up and resting. The collision_monitor node went inactive 0 s ago and is down.", "kind": "example", "src": "examples22#39", "id": 23}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and about 30 m to the final goal. The lift is up and resting.", "kind": "example", "src": "examples22#41", "id": 24}
+{"text": "The robot is driving again after a 5 s stop for a person ahead, with the lift up and about 30 m to the final goal.", "kind": "example", "src": "examples22#42", "id": 25}
+{"text": "The robot is driving with the lift up and about 2 m to the final goal. There are 3 motor warnings, the last reported 0 s ago.", "kind": "example", "src": "examples22#43", "id": 26}
+{"text": "The robot has arrived at the final goal with the lift up and resting. There are 3 motor warnings, the last reported 5 s ago.", "kind": "example", "src": "examples22#44", "id": 27}
+{"text": "The robot is at the final goal and not driving while the lift is going down. There are 3 motor warnings, the last reported 7 s ago.", "kind": "example", "src": "examples22#45", "id": 28}
+{"text": "The robot is idle at the final goal with the lift down and resting. There are 3 motor warnings, the last reported 20 s ago.", "kind": "example", "src": "examples22#46", "id": 29}
+{"text": "The robot has accepted a drive request and has not started moving yet, with 1 waypoint left and about 40 m to the final goal. The lift is up and resting.", "kind": "example", "src": "examples22#47", "id": 30}
+{"text": "The robot is idle with no route, and the battery level is unknown.", "kind": "example", "src": "examples22#48", "id": 31}
+{"text": "The robot is driving with no route and the battery level is unknown.", "kind": "example", "src": "examples22#49", "id": 32}
+{"text": "The robot is driving with a kiosk 0.7 m ahead and no route. The battery level is unknown.", "kind": "example", "src": "examples22#50", "id": 33}
+{"text": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead. There is no route, and the battery level is unknown.", "kind": "example", "src": "examples22#52", "id": 34}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby. The battery level is unknown.", "kind": "example", "src": "examples22#54", "id": 35}
+{"text": "The robot is driving again after stopping for 5 s because of a person ahead.", "kind": "example", "src": "examples22#55", "id": 36}
+{"text": "The robot is driving with no route. There are 3 motor warnings, the last reported 0 s ago.", "kind": "example", "src": "examples22#56", "id": 37}
+{"text": "The robot is idle with no route. There are 3 motor warnings, the last reported 5 s ago.", "kind": "example", "src": "examples22#57", "id": 38}
+{"text": "The robot is driving with no route and the lift up. Localization was lost 0 s ago.", "kind": "example", "src": "examples22#60", "id": 39}
+{"text": "The robot is driving with the lift up and resting. Localization was lost 9 s ago and regained 0 s ago.", "kind": "example", "src": "examples22#61", "id": 40}
+{"text": "The robot has stopped because a kiosk is 0.7 m ahead, with no route and the lift up. Localization was lost 30 s ago and regained 21 s ago.", "kind": "example", "src": "examples22#63", "id": 41}
+{"text": "The robot has been stopped for 30 s because a kiosk is 0.7 m ahead, with no route and the lift up and resting.", "kind": "example", "src": "examples22#64", "id": 42}
+{"text": "The robot is idle with no route and the lift up. The collision_monitor node went inactive 0 s ago and is down.", "kind": "example", "src": "examples22#66", "id": 43}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and the lift up. There is no route.", "kind": "example", "src": "examples22#68", "id": 44}
+{"text": "The robot is not driving while the lift is going down, with no route. There are 3 motor warnings, the last reported 7 s ago.", "kind": "example", "src": "examples22#72", "id": 45}
+{"text": "The robot is not driving while the lift is going up, with no route. The battery level is unknown.", "kind": "example", "src": "examples22#75", "id": 46}
+{"text": "The robot has stopped because a kiosk is 0.7 m ahead, with about 18 m to the final goal. Localization was lost 30 s ago and regained 21 s ago.", "kind": "example", "src": "examples22#82", "id": 47}
+{"text": "The robot is probably driving, but this is assumed because there is no wheel speed or route status data. There is no route.", "kind": "example", "src": "examples22#97", "id": 48}
+{"text": "The robot has been stopped for 6 s because a person is 0.6 m ahead. There is no route.", "kind": "example", "src": "examples22#98", "id": 49}
+{"text": "The robot is probably driving again after a 7 s stop for a person ahead, but this is assumed without wheel speed or route status data.", "kind": "example", "src": "examples22#99", "id": 50}
+{"text": "The robot's drive state is unknown, with no route. The motor warnings rose to 1 15 s ago.", "kind": "example", "src": "examples22#100", "id": 51}
+{"text": "Please move away from the robot as it is stopped by an obstacle ahead.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 52}
+{"text": "The robot is moving, please step aside if you are near the path.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 53}
+{"text": "A robot has stopped due to an emergency stop, please avoid the area.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 54}
+{"text": "The robot is backing up to recover from an obstacle ahead, please stay clear.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 55}
+{"text": "The robot has arrived at its destination, please feel free to move around.", "kind": "public", "src": "results/v5_q4b/runs.jsonl", "id": 56}
+{"text": "The robot has stopped because of the obstacle in front, please clear the path.", "kind": "public", "src": "results/v23/nm_A.jsonl", "id": 57}
+{"text": "The robot is starting moving again, please continue to step aside.", "kind": "public", "src": "results/v11_small/review_groups.json", "id": 58}
+{"text": "A lift operation is taking place, please stay clear.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 59}
+{"text": "The robot has stopped because someone is too close, please step back.", "kind": "public", "src": "results/v2_dev_template/scenarios.jsonl", "id": 60}
+{"text": "The robot has stopped with a motor fault, please keep away.", "kind": "public", "src": "results/v2_dev_template/scenarios.jsonl", "id": 61}
+{"text": "The robot has stopped because an unknown obstacle is ahead, please clear the path.", "kind": "public", "src": "results/model_doc_20261208/lap_c4_llm4b/node_runs.jsonl", "id": 62}
+{"text": "The robot is moving, and people nearby should be aware.", "kind": "public", "src": "results/v6_final/runs.jsonl", "id": 63}
+{"text": "The robot has started moving because it has stopped because a person is in front, please step aside.", "kind": "public", "src": "results/v11_small/review_groups.json", "id": 64}
+{"text": "The robot has arrived, please proceed with your activities.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 65}
+{"text": "The robot has arrived at the final goal, please do not block the path.", "kind": "public", "src": "results/v4_tune1/runs.jsonl", "id": 66}
+{"text": "The robot is starting to move, please watch out.", "kind": "public", "src": "results/model_doc_20261208/lap_c1_vlm2b/node_runs.jsonl", "id": 67}
+{"text": "The robot is now moving, please stay clear if needed.", "kind": "public", "src": "results/v8_q4b/runs.jsonl", "id": 68}
+{"text": "The robot is driving, please stay clear of its path.", "kind": "public", "src": "results/v23_opts/lap_o1_1208/node_runs.jsonl", "id": 69}
+{"text": "The robot is operating its lift; please stay clear.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 70}
+{"text": "The robot is moving backward, please stand clear.", "kind": "public", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 71}
+{"text": "The robot is performing a lift operation, please stay clear.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 72}
+{"text": "The robot is moving, please stay clear if it stops again.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 73}
+{"text": "The robot has stopped for a black chair in front, please clear the path.", "kind": "public", "src": "results/model_doc_20261208/lap_c2_vlm4b/node_runs.jsonl", "id": 74}
+{"text": "The robot has stopped for another AMR in front, please clear the path.", "kind": "public", "src": "results/v23_opts/o1.json", "id": 75}
+{"text": "The lift is going up or down, please stay clear.", "kind": "public", "src": "results/v23_opts/lap_o1_1208/node_runs.jsonl", "id": 76}
+{"text": "The robot has a problem, please keep away.", "kind": "public", "src": "results/model_doc_20261208/lap_c4_llm4b/node_runs.jsonl", "id": 77}
+{"text": "The robot has stopped for an obstacle behind, please clear the path.", "kind": "public", "src": "results/v2_dev_template/scenarios.jsonl", "id": 78}
+{"text": "The robot is starting to move again, please be ready.", "kind": "public", "src": "results/v11_small/review_groups.json", "id": 79}
+{"text": "Please avoid the area ahead as the robot is stopped by an obstacle.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 80}
+{"text": "The robot has stopped because an obstacle is 0.6 m behind it, please avoid the area.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 81}
+{"text": "The robot has stopped because a person is 0.6 m ahead, please move away to allow passage.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 82}
+{"text": "The robot is moving towards the final goal, please stay clear.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 83}
+{"text": "The robot is lifting; please stay clear.", "kind": "public", "src": "results/v4_q4b/runs.jsonl", "id": 84}
+{"text": "The robot has stopped because of a person or obstacle in front, please step aside.", "kind": "public", "src": "results/v20/nm_17b_b.jsonl", "id": 85}
+{"text": "The robot has stopped because of the person in front, please step aside.", "kind": "public", "src": "results/v23/nm_A.jsonl", "id": 86}
+{"text": "The robot is in emergency stop, please keep away from it.", "kind": "public", "src": "results/v2_dev_template/scenarios.jsonl", "id": 87}
+{"text": "The robot is moving, please stay clear if it approaches you.", "kind": "public", "src": "results/v6_final/runs.jsonl", "id": 88}
+{"text": "The robot has arrived at its destination, please stay clear if moving nearby.", "kind": "public", "src": "results/v20/nm_4b_b.jsonl", "id": 89}
+{"text": "The lift operation is happening, please stay clear.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 90}
+{"text": "The robot has stopped for a forklift in front, please clear the path.", "kind": "public", "src": "results/v2_dev_template/scenarios.jsonl", "id": 91}
+{"text": "The robot has stopped because a person is 0.6 m ahead, please step aside to clear the path.", "kind": "public", "src": "results/v4_tune1/runs.jsonl", "id": 92}
+{"text": "The robot is moving forward, please stay clear if needed.", "kind": "public", "src": "results/v5_q4b/runs.jsonl", "id": 93}
+{"text": "The robot is lowering a lift, please stay clear.", "kind": "public", "src": "results/v12_fast/need_test_short_out.json", "id": 94}
+{"text": "The robot is starting again, please wait.", "kind": "public", "src": "results/v11_small/review_groups.json", "id": 95}
+{"text": "Please stay back as the robot has stopped due to an obstacle ahead.", "kind": "public", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 96}
+{"text": "The robot has stopped because something is in front, please clear the path.", "kind": "public", "src": "results/v17/rows.jsonl", "id": 97}
+{"text": "The robot has stopped for a kiosk in front, please clear the path.", "kind": "public", "src": "results/v17/rows.jsonl", "id": 98}
+{"text": "The lift is going up, please keep away.", "kind": "public", "src": "results/model_doc_20261208/lap_c1_vlm2b/node_runs.jsonl", "id": 99}
+{"text": "The robot is moving to the final goal, please stay clear.", "kind": "public", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 100}

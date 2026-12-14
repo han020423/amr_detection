@@ -79,7 +79,8 @@ sudo cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/sy
 - systemd로 켜면 5절처럼 터미널에서 또 켜지 않는다(안내가 두 번 나감).
 
 ## 참고
-- 한국어 안내(`ko.enable: true`, 기본, 0.28.0·12/14): 주변 안내를 한국어 글만 토픽 `/amr/voice/text_plain_ko`로도 내고, JSON 세 토픽에 `text_ko`·`mode_ko`를 붙인다. 지금은 늘 한국어 틀 문장이다. 끄려면 설정 파일에서 `ko.enable: false`(새 토픽이 안 생김, 영어 출력은 그대로).
+- 한국어 안내(`ko.enable: true`, 기본, 0.28.0·12/14): 주변 안내를 한국어 글만 토픽 `/amr/voice/text_plain_ko`로도 내고, JSON 세 토픽에 `text_ko`·`mode_ko`를 붙인다. 기본은 한국어 틀 문장이다. 끄려면 설정 파일에서 `ko.enable: false`(새 토픽이 안 생김, 영어 출력은 그대로).
+  - 번역 모델(ft3) 켜기: 저장소 `models/quickmt_en_ko_voice_ft3_20261214/`를 IPC에 복사하고 설정 `ko.translate_model: <그 폴더 절대 경로>`(`~` 안 됨), `ko.threads: 2`. IPC 파이썬에 `ctranslate2`·`sentencepiece`가 있어야 한다(없으면 노드는 오류를 한 번 남기고 틀 문장으로 계속 간다). LLM 문장만 번역하고, 검사에 걸리면 틀 문장(`why_ko`).
 - 정지 신호 바로 쓰기(`drive.stop_signal_immediate: true`, 기본, 0.27.0): 제어의 비상정지·감속정지 신호(`/amr/safety/emergency_stopped`·`deceleration_stopped`)가 True면 바퀴 0 1초 확인 없이 정지로 본다.
   - 오프라인 5개 시나리오에서 사람·장애물 정지 안내가 31건 모두 1.0초 당겨졌고, 신호가 False인데 정지로 본 경우는 0이었다.
   - **실제 AMR에서 두 신호가 "속도 0으로 완전히 멈췄을 때만 True"인지는 rosbag·실제 IPC로 확인해야 한다(11/27 제어 답 기준).** 아니면 false로 끈다.

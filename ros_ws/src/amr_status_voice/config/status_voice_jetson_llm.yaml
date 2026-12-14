@@ -51,6 +51,8 @@ amr_status_voice:
 
     ko:
       enable: true               # 12/14: 한국어 틀 문장(새 토픽 + JSON text_ko·mode_ko), 끄려면 false
+      translate_model: ""        # 12/14 ft3: LLM 영어 문장을 옮길 번역 모델 폴더 절대 경로(~ 안 됨). 비우면 늘 틀 문장
+      threads: 2                 # 번역 CPU 스레드
 
     out:
       voice: /amr/voice/text

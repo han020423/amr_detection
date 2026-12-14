@@ -54,7 +54,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 | `/amr/status/text` | 관제 실시간 상태 문장(상태가 바뀌면 틀 문장 먼저, LLM 문장이 오면 바꿈) |
 | `/amr/status/summary` | 관제 구간 요약(도착 때) + 이동 중 5분마다 |
 
-- 형식은 `std_msgs/String`이다(글만 토픽은 빼고). data는 JSON `{"text", "lang": "en", "kind", "priority", "mode": "llm"|"template", "stamp"(ns), "t"}`이고, 틀 문장으로 바뀐 이유가 있으면 `why`가 붙는다. 12/14부터 `ko.enable: true`(기본)면 `text_ko`(한국어 문장)·`mode_ko`(`"template"`)도 붙는다(한국어 틀: `amr_status_voice/ko.py` + 엔진 `templates.py`의 `ko`, 시험 `test/test_korean.py`).
+- 형식은 `std_msgs/String`이다(글만 토픽은 빼고). data는 JSON `{"text", "lang": "en", "kind", "priority", "mode": "llm"|"template", "stamp"(ns), "t"}`이고, 틀 문장으로 바뀐 이유가 있으면 `why`가 붙는다. 12/14부터 `ko.enable: true`(기본)면 `text_ko`(한국어 문장)·`mode_ko`(`"template"` | `"translate"`)도 붙는다(한국어 틀: `amr_status_voice/ko.py` + 엔진 `templates.py`의 `ko`, 시험 `test/test_korean.py`). `ko.translate_model`에 번역 모델(ft3) 폴더를 넣으면 LLM 문장은 번역(`translate.py`, 스레드 2) 후 검사(`ko_check.py`, 낱말 표 `ko_glossary.json`)를 통과할 때만 번역을 쓴다(시험 `test/test_translate.py`, 학습·평가 `experiments/voice_status/translate_ft3`).
 - `kind`
   - 주변 안내: `estop`, `motor_fault`, `backup`, `obstacle_stop`, `start`, `arrive`, `lift`
   - 상태: `status`

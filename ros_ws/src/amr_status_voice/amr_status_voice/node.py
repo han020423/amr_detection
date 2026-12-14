@@ -80,6 +80,8 @@ class StatusVoiceNode(Node):
         P('out.voice_plain', '/amr/voice/text_plain')
         P('out.voice_plain_ko', '/amr/voice/text_plain_ko')  # 12/14: 한국어 주변 안내 글만(TTS용)
         P('ko.enable', True)  # 12/14: 한국어 틀 문장 출력(새 토픽 + JSON text_ko·mode_ko). 끄려면 false
+        P('ko.translate_model', '')  # 12/14 ft3: LLM 영어 문장 번역 모델 폴더(CTranslate2). 비우면 한국어는 늘 틀 문장
+        P('ko.threads', 2)  # 번역 CPU 스레드
         P('out.status', '/amr/status/text')
         P('out.summary', '/amr/status/summary')
         P('dump_path', '')  # 끝날 때 엔진 기록을 runs.jsonl 한 줄로(비교 시험)
@@ -145,6 +147,14 @@ class StatusVoiceNode(Node):
         self.pub_plain = self.create_publisher(String, g('out.voice_plain'), out_qos)
         self.ko = bool(g('ko.enable'))
         self.pub_plain_ko = self.create_publisher(String, g('out.voice_plain_ko'), out_qos) if self.ko else None
+        self.tr = None
+        if self.ko and g('ko.translate_model'):
+            try:
+                from .translate import Translator
+                self.tr = Translator(g('ko.translate_model'), g('ko.threads'))
+                self.get_logger().info(f"한국어 번역 모델: {g('ko.translate_model')} (스레드 {g('ko.threads')})")
+            except Exception as e:
+                self.get_logger().error(f'번역 모델을 못 불러왔습니다. 한국어는 틀 문장만 냅니다: {e!r}')
         self.pub_status = self.create_publisher(String, g('out.status'), out_qos)
         self.pub_summary = self.create_publisher(String, g('out.summary'), out_qos)
         self.sent = {'status': 0, 'voice': 0, 'summary': 0}
@@ -234,11 +244,28 @@ class StatusVoiceNode(Node):
     def _stamp(self):
         return self.get_clock().now().nanoseconds
 
-    def _out(self, pub, text, kind, priority, mode, why=None, extra=None, text_ko=None):
+    def _ko(self, en, mode, tmpl):
+        """12/14: 한국어 → (문장, mode_ko, why_ko) 또는 None. LLM 영어는 번역 후 검사 통과면 번역, 아니면 한국어 틀 문장."""
+        if not self.ko:
+            return None
+        if self.tr is not None and mode == 'llm' and en:
+            try:
+                ko, p, _ = self.tr(en)
+            except Exception as e:
+                self.get_logger().error(f'번역 오류(틀 문장으로): {e!r}', throttle_duration_sec=10.0)
+                ko, p = None, ['번역 오류']
+            if ko:
+                return ko, 'translate', None
+            return (tmpl, 'template', '번역 검사: ' + ', '.join(p)) if tmpl else None
+        return (tmpl, 'template', None) if tmpl else None
+
+    def _out(self, pub, text, kind, priority, mode, why=None, extra=None, ko=None):
         d = {'text': text, 'lang': 'en', 'kind': kind, 'priority': priority,
              'mode': 'llm' if mode == 'llm' else 'template', 'stamp': self._stamp()}
-        if self.ko and text_ko:  # 12/14: 한국어(지금은 늘 틀 문장, mode_ko로 구분)
-            d['text_ko'], d['mode_ko'] = text_ko, 'template'
+        if ko:  # 12/14: 한국어(mode_ko: template 틀 문장 | translate 번역 모델, 번역이 검사에 걸려 틀로 바꾸면 why_ko)
+            d['text_ko'], d['mode_ko'] = ko[0], ko[1]
+            if ko[2]:
+                d['why_ko'] = ko[2]
         if mode not in ('llm', 'template'):
             d['why'] = why or mode
         elif why:
@@ -252,20 +279,25 @@ class StatusVoiceNode(Node):
         ai = {'ai_delay': e.ai_state(e.f['t'] if e.f else 0)} if e.ai_rosout_separate else {}
         if ai and ai['ai_delay']['state'] != getattr(self, 'ai_last', 'ok') and e.status_log and self.sent['status'] == len(e.status_log):
             s = e.status_log[-1]  # AI 처리 지연이 생기거나 풀리면 문장이 그대로여도 상태를 다시 낸다
-            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai}, s.get('tmpl_ko'))
+            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
+                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
         if ai:
             self.ai_last = ai['ai_delay']['state']
         for s in e.status_log[self.sent['status']:]:
-            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai}, s.get('tmpl_ko'))
+            self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
+                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
         self.sent['status'] = len(e.status_log)
         for v in e.voice_log[self.sent['voice']:]:
-            self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']}, v.get('text_ko_tmpl'))
+            ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
+            self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']}, ko)
             self.pub_plain.publish(String(data=v['text']))
-            if self.pub_plain_ko is not None and v.get('text_ko_tmpl'):
-                self.pub_plain_ko.publish(String(data=v['text_ko_tmpl']))
+            if self.pub_plain_ko is not None and ko:
+                self.pub_plain_ko.publish(String(data=ko[0]))
         self.sent['voice'] = len(e.voice_log)
         for m in e.summaries[self.sent['summary']:]:
-            self._out(self.pub_summary, m.get('out') or m['tmpl_en'], m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']}, m.get('tmpl_ko'))
+            en = m.get('out') or m['tmpl_en']
+            self._out(self.pub_summary, en, m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']},
+                      self._ko(en, m.get('mode', 'template'), m.get('tmpl_ko')))
         self.sent['summary'] = len(e.summaries)
 
     def _dump(self):
