@@ -1,0 +1,83 @@
+{
+ "train": 1320,
+ "dev": 100,
+ "heldout": 121,
+ "steps": 300,
+ "lr": 5e-05,
+ "dev_scores": {
+  "step_50": {
+   "chrf": 78.49,
+   "check_ok": 94
+  },
+  "step_100": {
+   "chrf": 83.68,
+   "check_ok": 99
+  },
+  "step_150": {
+   "chrf": 85.78,
+   "check_ok": 99
+  },
+  "step_200": {
+   "chrf": 85.99,
+   "check_ok": 99
+  },
+  "step_250": {
+   "chrf": 86.32,
+   "check_ok": 100
+  },
+  "step_300": {
+   "chrf": 86.83,
+   "check_ok": 100
+  }
+ },
+ "best": "step_300",
+ "eval": {
+  "ft2": {
+   "check_fail": 92,
+   "ms": {
+    "mean": 64.9,
+    "p95": 102.7,
+    "max": 177.0
+   },
+   "num_fail": 25,
+   "term_fail": 89,
+   "english_left": 0
+  },
+  "ft3": {
+   "check_fail": 1,
+   "ms": {
+    "mean": 71.9,
+    "p95": 119.9,
+    "max": 186.6
+   },
+   "num_fail": 1,
+   "term_fail": 0,
+   "english_left": 0
+  },
+  "fresh": {
+   "ft2": {
+    "check_fail": 38,
+    "ms": {
+     "mean": 78.9,
+     "p95": 114.5,
+     "max": 124.3
+    },
+    "num_fail": 10,
+    "term_fail": 37,
+    "english_left": 0
+   },
+   "ft3": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 95.5,
+     "p95": 145.5,
+     "max": 150.9
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  }
+ },
+ "note": "3차(12/14 사용자 확인 뒤 틀·정답 표현 정리). 학습 731초, 평가는 --eval-only work/ct2_step_300(학습 뒤 파일 이름 바꾸기 오류로 다시 돌림)"
+}

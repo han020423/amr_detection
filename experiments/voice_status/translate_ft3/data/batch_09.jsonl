@@ -1,0 +1,100 @@
+{"text": "The robot has driven 60 m in 2 min 8 s and completed the leg, passing 1 of 1 waypoint; it stopped once for a person, cleared after 6 s; the battery stayed at 45%.", "kind": "control", "src": "results/v17/rows.jsonl", "id": 801}
+{"text": "The robot has stopped due to invalid localization pose. The current distance to the final goal is about 20 m.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 802}
+{"text": "The robot is driving toward the final goal, which has been changed. About 12 m remain to the new goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 803}
+{"text": "The robot is replanning the path to the final goal with about 20 m left. A path brake occurred twice in the last 10 minutes, followed by two replans.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 804}
+{"text": "The robot is replanning the path due to multiple path brakes; it has replanned 3 times in the last 10 minutes and is now following a new route with about 20 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 805}
+{"text": "The robot is replanning its path (replan 1 in the last 10 minutes). Also, the recovery finished.", "kind": "control", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 806}
+{"text": "The robot is recovering by backing up with no progress so far, obstacle ahead is 0.5 m and type unknown.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 807}
+{"text": "The robot is driving with 30 m left to the final goal. Cause unknown during recovery, but movement has resumed.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 808}
+{"text": "The robot is driving toward the final goal with 30 m left. It encountered an obstacle 10 minutes ago and began moving after that.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 809}
+{"text": "The robot is stopped due to a motor fault with overcurrent in both the motor and motor driver.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 810}
+{"text": "The robot is replanning the path after a cause unknown event, with 20 m left to the final goal and one retry completed.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 811}
+{"text": "The robot is driving with a tilt of 11.0° and a depth camera warning for late frames. The route has about 30 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 812}
+{"text": "The drive was canceled and the robot has stopped. Also, the drive was canceled.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 813}
+{"text": "The robot is rotating in place to recover and has turned 0°.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 814}
+{"text": "The robot is idle. Also, the drive request was rejected (station is not reachable from the current map).", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 815}
+{"text": "The robot has been stopped for 30 s because of a person 0.6 m ahead. Also, a VLM description is available and 2 people are nearby, the nearest at 0.6 m.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 816}
+{"text": "The robot is stopped due to path brake. It has stopped at this spot twice in the last 10 minutes, with a replan requested after the first stop.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 817}
+{"text": "The robot is driving with 17 m left to the final goal. It recovered from a path brake and resumed movement.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 818}
+{"text": "The robot has stopped in a safety zone due to a person 0.9 m ahead. The route has 40 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 819}
+{"text": "The robot is charging, battery level was 21% and is now 41%.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 820}
+{"text": "The robot has stopped due to drive on hold with about 30 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 821}
+{"text": "The robot is idle, with a person 0.9 m nearby and the lift raised. The final goal is about 20 m ahead on a straight path.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 822}
+{"text": "The robot has stopped due to an obstacle ahead, 0.8 m away, with no AI result on the obstacle type.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 823}
+{"text": "The robot has stopped with cause unknown. It has stopped at this spot twice in the last 10 minutes, after an obstacle ahead and a waiting period to recover.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 824}
+{"text": "The robot is driving with about 30 m to the final goal and its only waypoint passed. It started again after a stop for a person that lasted 6 s.", "kind": "control", "src": "results/v17/rows.jsonl", "id": 825}
+{"text": "The robot is driving and has detected a person 0.9 m ahead. The safety stop signal was lost.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 826}
+{"text": "The robot's drive has been canceled with 30 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 827}
+{"text": "The robot has just stopped because of a motor fault (overcurrent). Also, the robot reports motor driver error: overcurrent.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 828}
+{"text": "The robot is driving to the final goal, about 20 m away. Also, the robot reports RPM topic timeout and the wheel encoder signal is lost.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 829}
+{"text": "The robot is driving with localization regained after a loss, three motor warnings reported, and one replan in the last 10 minutes.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 830}
+{"text": "The robot is stopped due to an obstacle ahead, 0.7 m detected, type forklift.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 831}
+{"text": "The robot is driving with position and battery signals lost.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 832}
+{"text": "The robot is starting again and will move forward.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 833}
+{"text": "The robot is stopped by an obstacle ahead 0.7 m, which has been detected twice in the last 10 minutes. Battery is at 18%.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 834}
+{"text": "The robot is replanning the path due to repeated path brakes; it has replanned three times in the last 10 minutes.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 835}
+{"text": "The robot is stopped due to a motor fault with motor overload and motor driver error: overload. Tilt is 12.5°.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 836}
+{"text": "The robot has accepted a drive request to reach the final goal, 20 m straight line ahead, with the lift raised and resting.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 837}
+{"text": "The robot is driving with a replan request and path brake in the last 10 minutes, 30 m to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 838}
+{"text": "The robot is driving toward the final goal with about 20 m left. It has encountered obstacles multiple times in the past 10 minutes and is currently moving.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 839}
+{"text": "The robot is driving and has passed the first of two waypoints, with 16 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 840}
+{"text": "The robot is lifting to raise the load.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 841}
+{"text": "The robot is driving with 20 m left to the final goal. It previously stopped due to an obstacle ahead, recovered, and is now moving again with cause unknown.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 842}
+{"text": "The robot is driving with an RPM topic timeout. The most important number is 18 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 843}
+{"text": "The robot is stopped due to path brake. It has stopped at this spot three times in the last 10 minutes, with two replans and two movement attempts.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 844}
+{"text": "The robot is driving and detects an AMR ahead at 0.7 m. The nearest person is 3.0 m away, and the route has 40 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 845}
+{"text": "The robot is replanning the path due to localization loss and motor warnings. Localization has been regained, with one retry and three motor warnings reported.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 846}
+{"text": "The robot has stopped for 12 s with cause unknown. Three motor warnings and a localization loss were reported, followed by regained localization.", "kind": "control", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 847}
+{"text": "The robot is idle at the final goal with the lift down and resting. The battery is low at 38%. The vision processing error occurred approximately 1 s ago.", "kind": "control", "src": "results/v23_opts/lap_o1_dup_discard/node_runs.jsonl", "id": 848}
+{"text": "The robot is driving with about 13 m left to the final goal and a 7 s delay since it stopped due to an obstacle. The battery is normal at 72%.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 849}
+{"text": "The robot is idle at the final goal with the lift down and resting. The battery is low at 38%. The robot is experiencing vision-related errors.", "kind": "control", "src": "results/v23_opts/lap_o1_dup_discard/node_runs.jsonl", "id": 850}
+{"text": "The robot has driven 143 m in 5 min 0 s and has about 17 m to go, passing 5 of 5 waypoints; it stopped 2 times for a person, cleared after 5 s and 7 s; the battery went from 21% to 19%.", "kind": "control", "src": "results/v17/rows.jsonl", "id": 851}
+{"text": "The robot is stopped due to an obstacle ahead. The obstacle is a person 0.9 m away. This stop has occurred twice in the last 10 minutes.", "kind": "control", "src": "results/v2_q4b_en/score.json", "id": 852}
+{"text": "The robot is driving with no obstacles in front. The battery is normal at 45%.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 853}
+{"text": "The robot is stopped due to emergency stop, with 30 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 854}
+{"text": "The robot is driving to the final goal, about 30 m away. Also, the robot reports depth camera warning: frame late and the robot reports tilt 11.0°.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 855}
+{"text": "The robot is driving to the final goal, about 30 m away. Also, the robot reports left motor warning: temperature high.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 856}
+{"text": "The robot is waiting to recover, with 5 s left. Also, 2 people are nearby, the nearest at 0.6 m.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 857}
+{"text": "The robot has just stopped because of a stale velocity command.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 858}
+{"text": "The robot is backing up to recover and has moved 0.2 m. Also, 1 person is nearby, the nearest at 0.9 m.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 859}
+{"text": "The robot is driving toward the final goal, which was recently changed.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 860}
+{"text": "The robot is driving with localization regained after a loss, and has one replan in the last 10 minutes. Three motor warnings have been reported.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 861}
+{"text": "The robot is charging because the battery dropped to 21%.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 862}
+{"text": "The robot is driving with motor warnings. The most recent warning occurred at 14:00:20.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 863}
+{"text": "The robot is driving with 30 m left to the final goal. A recovery was completed and the route was replanned due to an unknown cause.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 864}
+{"text": "The robot is driving with 40 m left to the final goal after encountering an obstacle ahead.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 865}
+{"text": "The robot is driving with 30 m left to the final goal after avoiding an obstacle.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 866}
+{"text": "The robot has arrived at the final goal and has lowered the lift. The route is complete with 0 waypoints left and 0 m left to travel.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 867}
+{"text": "The robot is driving toward the final goal, which has been updated in the last minute.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 868}
+{"text": "The robot has stopped for 15 s with cause unknown. The most recent event was an emergency stop at 14:00:05.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 869}
+{"text": "The robot is driving with localization regained after a brief loss. The route has about 20 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 870}
+{"text": "The robot is driving with 20 m left to the final goal. The cause of the stop was unknown.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 871}
+{"text": "The robot is driving with 20 m left to the final goal. It waited to recover from an obstacle ahead, and the cause is unknown.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 872}
+{"text": "The robot is replanning the path due to a path brake, with 19 m left to the final goal and one retry attempt.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 873}
+{"text": "The robot is stopped for over 30 s due to an obstacle ahead, 0.7 m in front, identified as a kiosk.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 874}
+{"text": "The robot has stopped for 1 s due to an obstacle ahead, 0.7 m away, identified as another AMR.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 875}
+{"text": "The robot is driving toward the final goal with about 6 m left. The final goal was changed 10 minutes ago.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 876}
+{"text": "The robot is replanning the path to the final goal with 17 m left. It has replanned twice in the last 10 minutes due to path brakes.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 877}
+{"text": "The robot is driving with 30 m left to the final goal. Cause unknown after a recovery event.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 878}
+{"text": "The robot is driving with 19 m left to the final goal. It replanned once in the last 10 minutes after a path brake.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 879}
+{"text": "The robot is starting again to drive towards the final goal.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 880}
+{"text": "The robot is starting again and will be moving.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 881}
+{"text": "The robot is replanning the path after an obstacle was detected ahead. The cause of the interruption is unknown, with recovery finished and 3 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 882}
+{"text": "The robot is stopped due to path brake, having stopped at this spot twice in the last 10 minutes. The route has 20 m left to the final goal.", "kind": "control", "src": "results/v2_q4b_en/scenarios.jsonl", "id": 883}
+{"text": "The robot has arrived at the final goal after 26 seconds. The battery is normal at 40%. The robot cleared an obstacle ahead (person) after 4 seconds and is now moving again.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 884}
+{"text": "The robot is driving with all 1 waypoints passed and about 30 m left to the final goal. The robot previously stopped for a person, cleared it after 7 s, and resumed driving.", "kind": "control", "src": "results/v9_recheck.json", "id": 885}
+{"text": "The robot is driving with 40 m left to the final goal, battery at 80%, lift lowered, and all waypoints except one passed.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 886}
+{"text": "The robot has stopped with cause unknown. Drive phase signal lost. Route status last updated at 14:00:08.", "kind": "control", "src": "results/v2_q4b_en/score.json", "id": 887}
+{"text": "The robot has arrived at the final goal after 25 seconds of moving. The battery is normal at 41%.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 888}
+{"text": "The robot is replanning the path due to localization loss and motor warnings. Localization was regained after 10 minutes of instability.", "kind": "control", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 889}
+{"text": "The robot has accepted a drive request and has not started moving yet, with 1 waypoint left and about 40 m to the final goal. The lift is down and resting. The robot has been detected by a person 3.1 m away, and an error occurred in vision processing 27 s ago.", "kind": "control", "src": "results/v23_opts/lap_o1_dup_discard/node_runs.jsonl", "id": 890}
+{"text": "The robot is idle at the final goal with a person 3.7 m away. The battery level is unknown. The motor and battery faults were reported 1 s ago.", "kind": "control", "src": "results/v23_rehearsal/lap_s2_fault/node_runs.jsonl", "id": 891}
+{"text": "The robot is lifting to lower with all 1 waypoints passed and about 0 m left to the final goal. The battery is normal at 79%.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 892}
+{"text": "The robot has reached the final goal and passed the last waypoint. The route is complete.", "kind": "control", "src": "results/v2_q4b_en/score.json", "id": 893}
+{"text": "The robot is driving toward the final goal with about 30 m left to follow the path.", "kind": "control", "src": "results/v2_dev_llm/scenarios.jsonl", "id": 894}
+{"text": "The robot is driving to the final goal, about 10 m away. Also, the final goal changed.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 895}
+{"text": "The robot is charging and the battery is at 41%.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 896}
+{"text": "The robot is idle. Also, the robot reports lift motor error: over rated load.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 897}
+{"text": "The robot has just stopped because of the path brake. Also, 1 person is nearby, the nearest at 2.2 m.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 898}
+{"text": "The robot has just stopped because of a forklift 0.7 m ahead.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 899}
+{"text": "The robot has just stopped because of a drive hold.", "kind": "control", "src": "results/v2_dev_template/scenarios.jsonl", "id": 900}

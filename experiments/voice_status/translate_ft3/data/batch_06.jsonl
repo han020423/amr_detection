@@ -1,0 +1,100 @@
+{"text": "The robot has arrived at the final goal after stopping for an obstacle ahead of a person, which was cleared 8 s ago. All waypoints have been passed with 0 m remaining.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 501}
+{"text": "The robot is driving with the lift up and about 40 m left to the final goal. The lift has been going up for 11 s and started moving 3 s ago.", "kind": "control", "src": "results/v20/nm_4b_b.jsonl", "id": 502}
+{"text": "The robot has just stopped because of another AMR 0.9 m ahead. Also, a waypoint was passed and 1 person is nearby, the nearest at 3.1 m.", "kind": "control", "src": "results/v23_opts/lap_o123/node_runs.jsonl", "id": 503}
+{"text": "The robot is driving again after a 6 s stop for an obstacle, with the lift up and about 20 m to the final goal. The robot is currently near two people, with the nearest 0.6 m away.", "kind": "control", "src": "results/v23_opts/lap_o3/node_runs.jsonl", "id": 504}
+{"text": "The robot is driving with 1 waypoint passed and about 30 m to the final goal. The battery is low at 21%. The robot is stuck with a stale localization.", "kind": "control", "src": "results/v21/f21_17b.jsonl", "id": 505}
+{"text": "The robot is driving with the lift up and 63% battery. The robot is tracking and has the lift up. The robot is driving again after stopping for 6 s because of a person ahead.", "kind": "control", "src": "results/v19/new_17b_v19r.jsonl", "id": 506}
+{"text": "The robot is driving to the final goal, 1 of 1 waypoints left, with sensors now awake and moving.", "kind": "control", "src": "results/v4_tune1/runs.jsonl", "id": 507}
+{"text": "The robot is driving with 1 waypoint left and about 30 m to the final goal. The battery is normal at 57%. The lift is up and resting. The robot has regained localization recently after losing it earlier.", "kind": "control", "src": "results/v19/t19_v19m.jsonl", "id": 508}
+{"text": "The robot is idle at the final goal, having stopped previously due to an obstacle ahead and cleared the path.", "kind": "control", "src": "results/v4_tune1/runs.jsonl", "id": 509}
+{"text": "The robot is driving with no route and unknown localization. The robot started again after an obstacle ahead (person) was cleared. Three motor warnings remain.", "kind": "control", "src": "results/v20/nm_17b_b.jsonl", "id": 510}
+{"text": "The robot is planning a path with one waypoint left and about 60 m to the final goal. The lift was raised 9 seconds ago and sensors woke up 1 second ago.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 511}
+{"text": "The robot is driving with about 15 m left to the final goal. The obstacle ahead was cleared 14 s ago and the robot resumed motion. The battery is normal at 78%.", "kind": "control", "src": "results/v12_fast/need_test_short_out.json", "id": 512}
+{"text": "The robot has arrived at the final goal after stopping 28 s ago due to an obstacle ahead of a person, which was cleared and then the robot resumed.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 513}
+{"text": "The robot is driving with 15 s ago: drive request accepted and 12 s ago: started moving.", "kind": "control", "src": "results/v18/v5_17b_v15b.jsonl", "id": 514}
+{"text": "The robot is idle with no one nearby, a normal battery of 81%, and no route. The lift is down, starting to move, and the sensors are asleep after arrival.", "kind": "control", "src": "results/v18/v5_17b_v18c.jsonl", "id": 515}
+{"text": "The robot has arrived. There are 3 motor warnings, and they were reported 15 s ago. The lift is down and resting.", "kind": "control", "src": "results/v20/t20_D_2.jsonl", "id": 516}
+{"text": "The robot is lifting with 3 motor warnings. The lift is going down. The fault is present with 3 motor warnings.", "kind": "control", "src": "results/v20/t20_DS_1.jsonl", "id": 517}
+{"text": "The robot is driving toward the final goal with 1 of 3 waypoints left and about 30 m to go. The battery is low at 21%. A person was previously detected and cleared 7 s ago.", "kind": "control", "src": "results/v12_fast/tune_short_in.jsonl", "id": 518}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby and about 14 m left to the final goal. The battery is unknown. The robot is now relocalizing after 19 s.", "kind": "control", "src": "results/v20/o5_17b_DSER.jsonl", "id": 519}
+{"text": "The robot has been stopped for 3 s because another is 0.9 m ahead, with the only waypoint passed and about 30 m to the final goal. The lift is up and resting.", "kind": "control", "src": "results/v23_opts/lap_o1_dup_discard/node_runs.jsonl", "id": 520}
+{"text": "The robot is driving with no route and about to start moving. The battery is normal at 41%. The robot has stopped because a person is 0.9 m ahead, cleared after 5 s, and is now starting again.", "kind": "control", "src": "results/v18/v5_17b_v18c.jsonl", "id": 521}
+{"text": "The robot is idle with the battery critical at 19%. The battery trend shows a 2% decrease over 8 min.", "kind": "control", "src": "results/v21/t21_17b_3.jsonl", "id": 522}
+{"text": "The robot is driving with all 1 waypoints passed and about 20 m left to the final goal. The robot cleared an obstacle 25 s ago and resumed movement after a 5 s stop.", "kind": "control", "src": "results/v8_q4b/runs.jsonl", "id": 523}
+{"text": "The robot is driving with a person 0.6 m ahead and localization is lost. The battery is low at 32% and the final goal is about 20 m away. Localization was lost 4 s ago.", "kind": "control", "src": "results/v23/nn_A8.jsonl", "id": 524}
+{"text": "The robot is driving toward the final goal with about 14 m left to travel. The destination was set 14 s ago and movement started 11 s ago.", "kind": "control", "src": "results/v12_fast/need_test_short_out.json", "id": 525}
+{"text": "The robot is idle with no waypoints remaining and 0 m left to the final goal. Battery is at 8% and critical.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 526}
+{"text": "The robot is driving with the lift down and resting, 8 m left to the final goal. The battery is not specified, but there are 3 motor warnings. The robot started again after stopping for 5 s due to a person ahead.", "kind": "control", "src": "results/v21/f21_17b.jsonl", "id": 527}
+{"text": "The robot is driving with about 20 m to the final goal. Sensors and navigation are active, and the battery is normal at 41%.", "kind": "control", "src": "results/v11_small/review_groups.json", "id": 528}
+{"text": "The robot is driving with 14% battery, 0 of 4 waypoints left, and has passed the final waypoint. It stopped 20 s ago due to an obstacle ahead, cleared after 4 s, and resumed.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 529}
+{"text": "The robot has stopped with cause unknown, 60 m left to the final goal, lift is raised.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 530}
+{"text": "The robot is driving with the battery low at 28%. There is no route. It started again after a 6 s stop for a person ahead, which began 23 s ago.", "kind": "control", "src": "results/v23/nm_Pn.jsonl", "id": 531}
+{"text": "The robot is driving again after clearing an obstacle ahead (black chair) after 6 s. The final goal is about 20 m away, and the only waypoint has been passed.", "kind": "control", "src": "results/v23_rehearsal/lap_s1_normal/node_runs.jsonl", "id": 532}
+{"text": "The robot is driving to the final goal with 1 of 1 waypoints left and about 40 m to go. The battery is normal at 45% and no prior obstacle was detected.", "kind": "control", "src": "results/v12_fast/need_test_short_in2.json", "id": 533}
+{"text": "The robot has been stopped for 30 s by a 0.6 m obstacle, with the battery at 20% (low). The camera shows a metal structure with wires and cables left in the aisle.", "kind": "control", "src": "results/v21/f21_17b.jsonl", "id": 534}
+{"text": "The robot is planning a path with 1 of 1 waypoints left and about 60 m to the final goal. The lift was raised 8 seconds ago and sensors have just awakened.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 535}
+{"text": "The robot is driving with no route defined. The localization was lost 19 s ago and regained 9 s ago. A person was ahead 6 s ago, cleared, and the robot resumed.", "kind": "control", "src": "results/v20/nm_4b_b.jsonl", "id": 536}
+{"text": "The robot has stopped because a person is 0.9 m ahead. Cause unknown. Faults: 3 motor warnings.", "kind": "control", "src": "results/v20/nm_4b_b.jsonl", "id": 537}
+{"text": "The robot is driving to the final goal, having passed the last waypoint, with no current faults.", "kind": "control", "src": "results/v4_tune1/runs.jsonl", "id": 538}
+{"text": "The robot is driving with 20 m left to the final goal and a lifted lift. The battery is normal at 80%.", "kind": "control", "src": "results/v12_fast/v14_17b_test.jsonl", "id": 539}
+{"text": "The robot is stopped for an obstacle ahead, localization is unknown, and the stop duration is 6 s.", "kind": "control", "src": "results/v6_q4b/runs.jsonl", "id": 540}
+{"text": "The robot is driving to the final goal with 1 of 1 waypoints left, about 40 m ahead. All prior events confirm a new destination and sensor activation.", "kind": "control", "src": "results/v12_fast/test_short_out.jsonl", "id": 541}
+{"text": "The robot is idle at the final goal with no waypoints left. The collision monitor node was inactive 15 seconds ago and is now active again.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 542}
+{"text": "The robot is idle with no route assigned and the battery is low at 23%.", "kind": "control", "src": "results/v12_fast/tune_split.jsonl", "id": 543}
+{"text": "The robot is driving with 2 people 0.6 m ahead (YOLO) and 20 m left to the final goal. The battery is critical at 15%.", "kind": "control", "src": "results/v12_fast/v14_17b_test.jsonl", "id": 544}
+{"text": "The robot has arrived at the final goal. Also, 3 motor warnings have built up.", "kind": "control", "src": "results/v18/tune18.jsonl", "id": 545}
+{"text": "The lift is going up while the robot is not driving.", "kind": "control", "src": "results/v22/nm_A.jsonl", "id": 546}
+{"text": "The robot is idle at the final goal with the battery level unknown.", "kind": "control", "src": "results/v22/nm_selB.jsonl", "id": 547}
+{"text": "The robot is driving to the final goal, about 20 m away. Also, the sensors woke up.", "kind": "control", "src": "results/v17/rows.jsonl", "id": 548}
+{"text": "The robot is in an unknown state with no known details.", "kind": "control", "src": "results/v18/to_translate.json", "id": 549}
+{"text": "The robot has arrived. The lift is up and resting.", "kind": "control", "src": "results/v20/nm_17b_DE.jsonl", "id": 550}
+{"text": "The robot has stopped because a person is 0.6 m ahead, with 2 people nearby. There is no route.", "kind": "control", "src": "results/v22/nm_C.jsonl", "id": 551}
+{"text": "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, not cleared yet.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 552}
+{"text": "The robot has just stopped, cause unknown.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 553}
+{"text": "The robot is idle at the final goal with no waypoints left. Drive phase signal lost.", "kind": "control", "src": "results/v6_final/runs.jsonl", "id": 554}
+{"text": "The robot is in lift operation, going up.", "kind": "control", "src": "results/v20/t20_DS_2.jsonl", "id": 555}
+{"text": "The robot is operating the lift going up and not driving. Sensors are asleep after arrival.", "kind": "control", "src": "results/v18/v5_4b_v15b.jsonl", "id": 556}
+{"text": "The robot is driving and has passed the final waypoint, with 11 m left to the goal.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 557}
+{"text": "The robot is driving and has about 1 m left to reach the final goal.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 558}
+{"text": "The robot is driving with a person 0.9 m ahead and no route defined. Cause unknown.", "kind": "control", "src": "results/v18/v5_4b_v15b.jsonl", "id": 559}
+{"text": "The robot is idle with no route and is currently lifting up.", "kind": "control", "src": "results/v18/t18_v15b_1.jsonl", "id": 560}
+{"text": "The robot is driving with no route or location data and unknown battery. Cause unknown.", "kind": "control", "src": "results/v18/to_translate.json", "id": 561}
+{"text": "The robot is driving toward the final goal with 13 m left to travel along the path.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 562}
+{"text": "The robot is driving toward the final goal with about 14 m left. Movement started 12 s ago after a drive request was accepted.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 563}
+{"text": "The robot is idle with no route active and sensors asleep after arrival.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 564}
+{"text": "The robot is driving to the final goal with 50 m left to travel, following the path.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 565}
+{"text": "The robot has stopped because a person is 0.6 m ahead. There are 2 people nearby, the nearest 0.6 m away. There is no route.", "kind": "control", "src": "results/v22/nm_C.jsonl", "id": 566}
+{"text": "The robot is driving toward the final goal, 12 m left along the path. Movement started 16 seconds ago after a drive request was accepted.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 567}
+{"text": "The robot is idle and its sensors are asleep. Also, the motor state, battery signal is lost.", "kind": "control", "src": "results/v23_rehearsal/lap_s2_fault/node_runs.jsonl", "id": 568}
+{"text": "The robot is driving with no route or location data and unknown lift status. Cause unknown.", "kind": "control", "src": "results/v18/v5_4b_v15b.jsonl", "id": 569}
+{"text": "The robot is driving again after stopping for 6 s because of a person ahead. The motor warnings 3 are still present.", "kind": "control", "src": "results/v20/nm_17b_DE.jsonl", "id": 570}
+{"text": "The robot is driving with 9 m left to the final goal, having cleared an obstacle 8 s ago.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 571}
+{"text": "The robot arrived at the final goal after stopping for an obstacle ahead, which was cleared after 4 s.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 572}
+{"text": "The robot is driving with 10 m left to the final goal, resumed after stopping due to an obstacle ahead.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 573}
+{"text": "The robot is driving with a new destination and has started moving after sensors awakened.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 574}
+{"text": "The robot is not driving while the lift is operating and the lift is going down. The robot is at the final goal with about 0 m left.", "kind": "control", "src": "results/v22/pool_cands.json", "id": 575}
+{"text": "The robot is idle, there is no route, and the lift is down and resting.", "kind": "control", "src": "results/v22/nm_A.jsonl", "id": 576}
+{"text": "The robot is driving with a person 0.9 m ahead, 1 person near, and about 40 m to the final goal. The battery is normal at 81%.", "kind": "control", "src": "results/v12_fast/v15b_17b_test.jsonl", "id": 577}
+{"text": "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, localization is unknown.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 578}
+{"text": "The robot is driving with the lift up and resting, and has regained localization after 15 s.", "kind": "control", "src": "results/v20/t20_DE_2.jsonl", "id": 579}
+{"text": "The robot is driving with the lift up and resting, and has passed all 1 waypoints. The robot lost localization 24 s ago and regained it 15 s ago.", "kind": "control", "src": "results/v20/t20_DE_1.jsonl", "id": 580}
+{"text": "The robot has started planning a path. Drive request was accepted and sensors are awake.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 581}
+{"text": "The robot is stopped for an obstacle ahead, cause is a person 0.9 m in front, with 20 m left to the final goal.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 582}
+{"text": "The robot is driving with 1 waypoint left and about 50 m to the final goal. Cause unknown.", "kind": "control", "src": "results/v18/v5_4b_v15b.jsonl", "id": 583}
+{"text": "The robot is idle, having arrived at the final goal and all waypoints passed. Sensors are asleep after arrival.", "kind": "control", "src": "results/v8_q4b/runs.jsonl", "id": 584}
+{"text": "The robot's drive state is unknown, with no route and an unknown battery level. The motor warnings rose to 1 15 s ago.", "kind": "control", "src": "results/v23/nm_Pt.jsonl", "id": 585}
+{"text": "The robot has arrived at the final goal with 0 m left to travel. Battery level is unknown.", "kind": "control", "src": "results/v18/v5_4b_v15b.jsonl", "id": 586}
+{"text": "The robot is lifting with the lift up and about to start driving again.", "kind": "control", "src": "results/v20/nm_17b_DSER.jsonl", "id": 587}
+{"text": "The robot is idle with the lift down and resting, at the final goal with no distance left. Sensors are asleep after arrival.", "kind": "control", "src": "results/v12_fast/v15b_4b_test.jsonl", "id": 588}
+{"text": "The robot is idle with 3 motor warnings, all 1 waypoints passed, the lift down and resting, and the battery unknown.", "kind": "control", "src": "results/v20/nm_17b_DE.jsonl", "id": 589}
+{"text": "The robot is idle with no route and no sensing until next command. The battery is low at 21%.", "kind": "control", "src": "results/v12_fast/need_test_short_in2.json", "id": 590}
+{"text": "The robot is idle at the final goal with battery at 39%.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 591}
+{"text": "The robot is idle after arriving at the destination; sensors are asleep until the next command.", "kind": "control", "src": "results/v6_final/runs.jsonl", "id": 592}
+{"text": "The robot is driving with the lift up and about 30 m to the final goal. The robot is again driving after stopping for 5 s because of a person ahead.", "kind": "control", "src": "results/v19/t19_v19r.jsonl", "id": 593}
+{"text": "The robot is in an unknown drive state. The battery is unknown.", "kind": "control", "src": "results/v20/t20_DS_1.jsonl", "id": 594}
+{"text": "The robot is driving with 1 waypoint left and about 40 m to the final goal. The battery is low at 28%. It started again after a 6 s stop for a person ahead, which began 23 s ago. Localization was lost 10 s ago and regained 0 s ago.", "kind": "control", "src": "results/v23/nm_P.jsonl", "id": 595}
+{"text": "The robot has stopped because a person is 0.9 m ahead, with 1 waypoint left and 2 waypoints passed (3 in total). The battery is low at 21%.", "kind": "control", "src": "results/v20/t20_D_1.jsonl", "id": 596}
+{"text": "The robot has arrived at the final goal and the lift is now lowered.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 597}
+{"text": "The robot is driving to the final goal with 50 m left to travel, one waypoint remaining, and the lift is raised.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 598}
+{"text": "The robot is idle, lift is raised, and sensors are asleep after arrival.", "kind": "control", "src": "results/v4_q4b/runs.jsonl", "id": 599}
+{"text": "The robot is driving, started 12 s ago after a drive request was accepted 15 s ago.", "kind": "control", "src": "results/v5_q4b/runs.jsonl", "id": 600}

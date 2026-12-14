@@ -1,0 +1,58 @@
+{
+ "train": 1216,
+ "dev": 100,
+ "heldout": 121,
+ "steps": 300,
+ "lr": 5e-05,
+ "dev_scores": {
+  "step_50": {
+   "chrf": 79.52,
+   "check_ok": 95
+  },
+  "step_100": {
+   "chrf": 84.03,
+   "check_ok": 100
+  },
+  "step_150": {
+   "chrf": 84.96,
+   "check_ok": 100
+  },
+  "step_200": {
+   "chrf": 85.89,
+   "check_ok": 97
+  },
+  "step_250": {
+   "chrf": 86.82,
+   "check_ok": 98
+  },
+  "step_300": {
+   "chrf": 87.55,
+   "check_ok": 99
+  }
+ },
+ "best": "step_150",
+ "eval": {
+  "ft2": {
+   "check_fail": 92,
+   "ms": {
+    "mean": 65.6,
+    "p95": 107.3,
+    "max": 175.1
+   },
+   "num_fail": 25,
+   "term_fail": 89,
+   "english_left": 0
+  },
+  "ft3": {
+   "check_fail": 1,
+   "ms": {
+    "mean": 74.9,
+    "p95": 117.5,
+    "max": 157.0
+   },
+   "num_fail": 1,
+   "term_fail": 0,
+   "english_left": 0
+  }
+ }
+}
