@@ -1,0 +1,337 @@
+{
+ "voice": {
+  "n": 23,
+  "mode": {
+   "llm": 22,
+   "template": 1
+  },
+  "mode_ko": {
+   "translate": 22,
+   "template": 1
+  },
+  "llm_translated": 22,
+  "llm": 22,
+  "why_ko": []
+ },
+ "status": {
+  "n": 491,
+  "mode": {
+   "template": 346,
+   "llm": 145
+  },
+  "mode_ko": {
+   "template": 346,
+   "translate": 145
+  },
+  "llm_translated": 145,
+  "llm": 145,
+  "why_ko": []
+ },
+ "summary": {
+  "n": 3,
+  "mode": {
+   "llm": 3
+  },
+  "mode_ko": {
+   "translate": 3
+  },
+  "llm_translated": 3,
+  "llm": 3,
+  "why_ko": []
+ },
+ "plain_ko": {
+  "n": 17,
+  "voice_json_same_period": 17,
+  "same_text": 17,
+  "rec_start_s": 168.9
+ },
+ "odd": [],
+ "voice_table": [
+  [
+   29.8,
+   "lift",
+   "llm",
+   "The lift is going up, please stay clear.",
+   "translate",
+   "리프트가 올라가는 중이니 떨어져 주세요."
+  ],
+  [
+   39.8,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   66.7,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because a person is in front, please step aside.",
+   "translate",
+   "앞에 사람이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   71.6,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   105.6,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   111.6,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   168.9,
+   "arrive",
+   "llm",
+   "The robot has arrived at its destination.",
+   "translate",
+   "로봇이 목적지에 도착했습니다."
+  ],
+  [
+   174.2,
+   "lift",
+   "llm",
+   "The lift is going down, please stay clear.",
+   "translate",
+   "리프트가 내려가는 중이니 떨어져 주세요."
+  ],
+  [
+   292.6,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   322.6,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   327.8,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   351.6,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   358.8,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   380.7,
+   "arrive",
+   "llm",
+   "The robot has arrived at its destination.",
+   "translate",
+   "로봇이 목적지에 도착했습니다."
+  ],
+  [
+   850.5,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   895.9,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   901.4,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because a kiosk is in front, please step aside.",
+   "translate",
+   "앞에 키오스크가 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   907.2,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because a person is in front, please step aside.",
+   "translate",
+   "앞에 사람이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   938.5,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   1010.0,
+   "arrive",
+   "llm",
+   "The robot has arrived at its destination.",
+   "translate",
+   "로봇이 목적지에 도착했습니다."
+  ],
+  [
+   1136.1,
+   "lift",
+   "llm",
+   "The lift is going up, please stay clear.",
+   "translate",
+   "리프트가 올라가는 중이니 떨어져 주세요."
+  ],
+  [
+   1147.1,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   1158.3,
+   "lift",
+   "template",
+   "The lift has a problem, please keep away.",
+   "template",
+   "리프트에 이상이 있으니 가까이 오지 마세요."
+  ]
+ ],
+ "status_sample": [
+  [
+   127.7,
+   "The robot is driving again after a 7 s stop for an obstacle ahead, with the lift up and about 20 m to the final goal.",
+   "로봇이 앞의 장애물 때문에 7초 멈춘 뒤 다시 주행 중이며 리프트는 올라가 있고 최종 목적지까지 약 20m입니다."
+  ],
+  [
+   164.0,
+   "The robot is driving with the lift up, 1 waypoint passed and about 3 m to the final goal. There is a person 0.8 m away.",
+   "로봇이 리프트를 올린 채 주행 중이며 경유지 1곳을 지났고 최종 목적지까지 약 3m입니다. 0.8m 떨어진 곳에 사람이 있습니다."
+  ],
+  [
+   449.4,
+   "The robot is idle at the final goal with a person 3.2 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 3.2m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   575.3,
+   "The robot is idle at the final goal with the lift down and resting.",
+   "로봇이 최종 목적지에서 리프트를 내린 채 대기 중입니다."
+  ],
+  [
+   589.7,
+   "The robot is idle at the final goal with a person 11.9 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 11.9m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   651.4,
+   "The robot is idle at the final goal with a person 3.2 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 3.2m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   688.6,
+   "The robot is idle at the final goal with a person 0.3 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 0.3m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   715.3,
+   "The robot is idle at the final goal with a person 5.6 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 5.6m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   749.6,
+   "The robot is idle at the final goal with a person 2.7 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 2.7m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   868.0,
+   "The robot is driving with a person 0.9 m away and about 50 m to the final goal. The battery is low at 39%.",
+   "로봇이 주행 중이며 0.9m 떨어진 곳에 사람이 있고 최종 목적지까지 약 50m입니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   891.6,
+   "The robot is driving with a person 3.1 m away and about 40 m to the final goal. The battery is low at 38%.",
+   "로봇이 주행 중이며 3.1m 떨어진 곳에 사람이 있고 최종 목적지까지 약 40m입니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   954.6,
+   "The robot is driving with the lift down and about 30 m to the final goal. The battery is low at 38%.",
+   "로봇이 리프트를 내린 채 주행 중이며 최종 목적지까지 약 30m입니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   967.5,
+   "The robot is driving with the lift down and about 20 m to the final goal. The battery is low at 38%.",
+   "로봇이 리프트를 내린 채 주행 중이며 최종 목적지까지 약 20m입니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   972.3,
+   "The robot is driving with the lift down and about 19 m to the final goal. The battery is low at 38%.",
+   "로봇이 리프트를 내린 채 주행 중이며 최종 목적지까지 약 19m입니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   1010.9,
+   "The robot has arrived at the final goal. The battery is low at 38% and the lift is down and resting.",
+   "로봇이 최종 목적지에 도착했습니다. 배터리가 38%로 부족하며 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   1021.6,
+   "The robot is idle at the final goal with a person 3.9 m away. The battery is low at 38%.",
+   "로봇이 최종 목적지에서 대기 중이며 3.9m 떨어진 곳에 사람이 있습니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   1061.0,
+   "The robot is idle at the final goal with a person 0.8 m away. The battery is low at 38%.",
+   "로봇이 최종 목적지에서 대기 중이며 0.8m 떨어진 곳에 사람이 있습니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   1092.2,
+   "The robot is idle at the final goal with a person 3.1 m away. The battery is low at 38%.",
+   "로봇이 최종 목적지에서 대기 중이며 3.1m 떨어진 곳에 사람이 있습니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   1111.0,
+   "The robot is idle at the final goal with a person 7.1 m away. The battery is low at 38%.",
+   "로봇이 최종 목적지에서 대기 중이며 7.1m 떨어진 곳에 사람이 있습니다. 배터리가 38%로 부족합니다."
+  ],
+  [
+   1143.9,
+   "The robot is idle at the final goal with the lift up and resting. The battery is low at 38%.",
+   "로봇이 최종 목적지에서 리프트를 올린 채 대기 중입니다. 배터리가 38%로 부족합니다."
+  ]
+ ]
+}

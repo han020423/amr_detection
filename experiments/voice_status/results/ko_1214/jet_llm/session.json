@@ -1,0 +1,17 @@
+{
+  "role": "jetson_llm",
+  "started": "2026-12-14T13:45:29.438180",
+  "model": "/home/hana/amr_status_llm/models/Qwen3-1.7B_int4_awq",
+  "engines": "/home/hana/amr_status_llm/engines",
+  "action": "/amr/llm/generate_text",
+  "fake": false,
+  "context_cache": true,
+  "ended": "2026-12-14T14:09:03.366934",
+  "name": "Qwen3-1.7B_int4_awq(edge-llm)",
+  "served": 166,
+  "failed": 0,
+  "canceled_waiting": 0,
+  "canceled_running": 29,
+  "last_ms": 1529,
+  "error": null
+}
