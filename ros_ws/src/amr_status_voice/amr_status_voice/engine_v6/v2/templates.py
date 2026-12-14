@@ -207,7 +207,7 @@ def public(kind, f, lang='en'):
             return (f"앞에 {josa(WHAT_KO.get(ob['what'], ob['what']), '이', '가')} 있어 멈췄으니 치워 주세요." if ko else
                     f"The robot has stopped for {'a ' if ob['what'] != 'another AMR' else ''}{ob['what']} in front, please clear the path.")
         if f['reason'] == 'safety_stop':
-            return '로봇 가까이에 누가 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
+            return '로봇 가까이에 사람이 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
         return (f"{'뒤' if rear else '앞'}에 장애물이 있어 멈췄으니 길을 비워 주세요." if ko else
                 f"The robot has stopped for an obstacle {'behind' if rear else 'in front'}, please clear the path.")
     if kind == 'start':
