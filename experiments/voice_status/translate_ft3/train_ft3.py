@@ -211,10 +211,10 @@ def main():
     summ = evaluate({'ft2': FT2, 'ft3': best_path}, held, out)
     fresh = [json.loads(l) for l in open(DATA / 'fresh_test.jsonl', encoding='utf-8')] if (DATA / 'fresh_test.jsonl').exists() else []
     if fresh:  # 2차: 1차에서 틀린 종류의 새 문장(학습에 안 씀)
-        (out / 'heldout_eval.jsonl').rename(out / 'heldout_eval.tmp')
+        (out / 'heldout_eval.jsonl').replace(out / 'heldout_eval.tmp')
         summ['fresh'] = evaluate({'ft2': FT2, 'ft3': best_path}, fresh, out)
-        (out / 'heldout_eval.jsonl').rename(out / 'fresh_eval.jsonl')
-        (out / 'heldout_eval.tmp').rename(out / 'heldout_eval.jsonl')
+        (out / 'heldout_eval.jsonl').replace(out / 'fresh_eval.jsonl')
+        (out / 'heldout_eval.tmp').replace(out / 'heldout_eval.jsonl')
     s = dict(train=len(train_rows), dev=len(dev), heldout=len(held), steps=args.steps, lr=args.lr, dev_scores=scores, best=best, eval=summ)
     (out / 'summary.json').write_text(json.dumps(s, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(s, ensure_ascii=False, indent=1))
