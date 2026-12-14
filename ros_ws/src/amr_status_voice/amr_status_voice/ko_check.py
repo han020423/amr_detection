@@ -17,7 +17,7 @@ KO_WORDS = {'두': '2', '세': '3', '네': '4', '다섯': '5', '여섯': '6', '�
 
 
 def nums_en(s):
-    s = s.lower()
+    s = re.sub(r'(?<![\d.])0 (s|sec|seconds?) ago', 'just now', s.lower())  # "0 s ago" = 방금(12/14)
     out = NUM.findall(s)
     out += [WORDS[w] for w in re.findall(r'\b(two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty)\b', s)]
     out += [WORDS[w] for w in re.findall(r'\b(second|third|fourth|fifth|sixth)\b(?= (?:stop|time))', s)]
@@ -26,6 +26,7 @@ def nums_en(s):
 
 
 def nums_ko(s):
+    s = re.sub(r'(?<![\d.])0초 전', '방금', s)
     out = NUM.findall(s)
     out += [KO_WORDS[w] for w in re.findall(r'(?<![가-힣])(두|세|네|다섯|여섯|일곱|여덟|아홉|열)(?= ?(?:번|명|곳|개|가지|대|군데))', s)]
     return sorted(out)

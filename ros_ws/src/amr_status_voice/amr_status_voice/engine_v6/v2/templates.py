@@ -82,7 +82,7 @@ def _state(f, lang):
         return '로봇이 경로를 계산 중입니다.' if ko else 'The robot is planning a path.'
     if d == 'replanning':
         n = f['replans_10min']
-        return (f'로봇이 경로를 다시 계산 중입니다(10분 안에 {n}번째).' if ko else f'The robot is replanning its path (replan {n} in the last 10 minutes).')
+        return (f'로봇이 경로를 재계획하고 있습니다(10분 안에 {n}번째 재계획).' if ko else f'The robot is replanning its path (replan {n} in the last 10 minutes).')
     if d == 'stopped':
         s = f['stopped_s'] or 0
         why = _reason(f, lang)
@@ -143,7 +143,7 @@ def _second(f, lang):
     if f['motor_fault'] and f['reason'] != 'motor_fault':
         items.append(f"모터 오류({f['motor_fault']})" if ko else f"there is a motor fault ({f['motor_fault']})")
     if f['motor_warn'] >= 3:
-        items.append(f"모터 경고 {f['motor_warn']}번 누적" if ko else f"{f['motor_warn']} motor warnings have built up")
+        items.append(f"모터 경고 {f['motor_warn']}건 누적" if ko else f"{f['motor_warn']} motor warnings have built up")
     if f['loc_lost'] and f['reason'] != 'loc_lost':
         items.append(f"위치 잃음({f['loc']})" if ko else f"localization is lost ({f['loc']})")
     for a in f['anomalies']:
@@ -195,7 +195,7 @@ def public(kind, f, lang='en'):
     if kind == 'estop':
         return '비상정지 중이니 로봇에서 떨어져 주세요.' if ko else 'The robot is in emergency stop, please keep away from it.'
     if kind == 'motor_fault':
-        return '로봇 고장으로 멈췄으니 가까이 오지 마세요.' if ko else 'The robot has stopped with a motor fault, please keep away.'
+        return '모터 오류로 멈췄으니 가까이 오지 마세요.' if ko else 'The robot has stopped with a motor fault, please keep away.'
     if kind == 'backup':
         return '로봇이 뒤로 움직이니 비켜 서 주세요.' if ko else 'The robot is moving backward, please stand clear.'
     if kind == 'obstacle_stop':

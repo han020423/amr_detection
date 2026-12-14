@@ -19,6 +19,8 @@ def test_check_pass():
     assert check('The robot has stopped because a person is 0.9 m ahead, please step aside.',
                  '앞 0.9m에 사람이 있어 멈췄습니다. 비켜 주세요.') == []
     assert check('The robot has stopped twice in the last 10 min.', '로봇이 최근 10분 동안 두 번 멈췄습니다.') == []
+    assert check('Localization was lost 0 s ago.', '방금 위치를 잃었습니다.') == []  # 0초 전 = 방금
+    assert check('Localization was lost 10 s ago.', '방금 위치를 잃었습니다.')  # 10초 전은 방금이 아님
 
 
 def test_check_catches():

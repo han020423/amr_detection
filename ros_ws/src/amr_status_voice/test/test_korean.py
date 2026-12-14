@@ -57,6 +57,15 @@ def test_obstacle_wording():
     assert '치워' not in ''.join(d.values())
 
 
+def test_glossary_wording():
+    """12/14 사용자 확인: 틀 문장도 낱말 규칙(재계획·구간·모터 오류·경고 N건)을 따른다."""
+    rows = {(k, n): ko for k, n, en, ko in ko_cases.cases()}
+    assert rows[('public', '모터 오류')] == '모터 오류로 멈췄으니 가까이 오지 마세요.'
+    assert rows[('control', '경로 다시 계산')].startswith('로봇이 경로를 재계획하고 있습니다')
+    assert rows[('summary', '진행 중(정지 없음)')].startswith('구간 진행 중:')
+    assert '모터 경고 4건 누적' in rows[('control', '주행 + 모터 경고')]
+
+
 def test_unknown_value_kept():
     """표에 없는 값은 받은 그대로(정보를 잃지 않게). 영어 틀은 영어 값 그대로."""
     from amr_status_voice import core
