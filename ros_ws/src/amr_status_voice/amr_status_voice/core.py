@@ -52,6 +52,9 @@ def _control_v5(f, lang='en'):
 
 
 engine4.T.control = _control_v5
+# 12/14 한국어 틀 고침(주변 장애물 정지 "치워 주세요" → "길을 비워 주세요", 표에 없는 이름 → 물건). 영어 틀은 그대로.
+from . import ko as _ko  # noqa: E402
+_ko.install(engine4, SM)
 # ---- 패치 끝 ----
 
 TOPICS = inputs6.TOPICS  # 토픽 → (칸 이름, 종류, 설명)

@@ -1,8 +1,8 @@
-# 상태 안내(amr_status_voice 0.27.0, 구조 변경 A) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09)
+# 상태 안내(amr_status_voice 0.28.0, 구조 변경 A + 한국어 틀 12/14) 실제 AMR 설치 안내 — IPC + 젯슨 (12/09)
 
 새로 생기는 것: IPC `~/amr_status_voice_ws`(노드 + 액션 정의 amr_llm_msgs)·`~/amr_status_voice`(설정·로그). 젯슨은 VLM 저장소 launch 옵션 `llm_enable:=true`로 LLM 노드(jetson_llm.py)를 켠다(구조 변경 A, 0.26.1 TCP 방식은 태그 voice-v0.26.1-20261209로 되돌림).
 실제 AMR 제어 코드·VLM 저장소·jetson.launch는 고치지 않는다.
-**안전**: 노드는 받기만 하고 자기 출력 토픽 4개(`/amr/voice/text`, `/amr/voice/text_plain`, `/amr/status/text`, `/amr/status/summary`)만 발행한다. 제어 토픽 발행·서비스·액션 호출은 없다(코드 확인 시험 `test/test_safety.py`).
+**안전**: 노드는 받기만 하고 자기 출력 토픽 5개(`/amr/voice/text`, `/amr/voice/text_plain`, `/amr/voice/text_plain_ko`, `/amr/status/text`, `/amr/status/summary`)만 발행한다. 제어 토픽 발행·서비스·액션 호출은 없다(코드 확인 시험 `test/test_safety.py`).
 
 **제어가 돌고 있을 때 하지 말 것**: IPC에서 빌드(colcon build), 파일 교체, 프로세스 종료는 **제어(주행)를 멈춘 상태에서만** 한다. 노드 켜기·끄기(아래 launch), preflight(읽기만)는 주행 중에도 된다.
 
@@ -58,7 +58,7 @@ source ~/vlm_git/packaging/ipc/scripts/ipc_env.bash && source ~/amr_status_voice
 - 컨베이어형은 `lift_present:=false`.
 - 시작 로그에 `LLM: ros_action (있음), 판 v23_bprime ... 고침 사람 True 간격 5.0s AI로그 True 주변먼저 True 미리 False 다시출발 True`와 `구독 N개`가 보이면 정상이다.
 - 젯슨 LLM이 아직 안 떴으면 틀 문장으로 내다가, 뜨면 다음 요청부터 LLM으로 바뀐다(순서 상관없음).
-- 출력 보기(같은 환경을 source한 다른 터미널): `ros2 topic echo /amr/voice/text_plain`(출발·정지·도착·리프트 때 한 문장), `ros2 topic echo /amr/status/text`(관제, 몇 초마다 JSON), `ros2 topic echo /amr/status/summary`(도착 때·5분마다).
+- 출력 보기(같은 환경을 source한 다른 터미널): `ros2 topic echo /amr/voice/text_plain`(출발·정지·도착·리프트 때 한 문장, 한국어는 `/amr/voice/text_plain_ko`), `ros2 topic echo /amr/status/text`(관제, 몇 초마다 JSON), `ros2 topic echo /amr/status/summary`(도착 때·5분마다).
 - 노드가 떠 있는지: `ros2 node list | grep amr_status_voice`.
 - 터미널을 닫아도 계속 돌아야 하면 7절(systemd)로 한다. `tools/ipc/`의 start/stop/status 스크립트는 systemd 등록 전까지 쓰는 **임시** 방법이다(`share/amr_status_voice/ipc/`, env.sh에 경로·리프트 설정).
 
@@ -79,6 +79,7 @@ sudo cp ~/amr_status_voice_ws/install/amr_status_voice/share/amr_status_voice/sy
 - systemd로 켜면 5절처럼 터미널에서 또 켜지 않는다(안내가 두 번 나감).
 
 ## 참고
+- 한국어 안내(`ko.enable: true`, 기본, 0.28.0·12/14): 주변 안내를 한국어 글만 토픽 `/amr/voice/text_plain_ko`로도 내고, JSON 세 토픽에 `text_ko`·`mode_ko`를 붙인다. 지금은 늘 한국어 틀 문장이다. 끄려면 설정 파일에서 `ko.enable: false`(새 토픽이 안 생김, 영어 출력은 그대로).
 - 정지 신호 바로 쓰기(`drive.stop_signal_immediate: true`, 기본, 0.27.0): 제어의 비상정지·감속정지 신호(`/amr/safety/emergency_stopped`·`deceleration_stopped`)가 True면 바퀴 0 1초 확인 없이 정지로 본다.
   - 오프라인 5개 시나리오에서 사람·장애물 정지 안내가 31건 모두 1.0초 당겨졌고, 신호가 False인데 정지로 본 경우는 0이었다.
   - **실제 AMR에서 두 신호가 "속도 0으로 완전히 멈췄을 때만 True"인지는 rosbag·실제 IPC로 확인해야 한다(11/27 제어 답 기준).** 아니면 false로 끈다.

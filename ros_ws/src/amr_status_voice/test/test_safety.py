@@ -1,5 +1,5 @@
-"""안전 확인(12/09): 실제 AMR에서 도는 노드는 출력 토픽 4개만 발행하고, 제어 쪽 서비스·액션을 부르거나 만들지 않는다. ROS 필요 없음(코드 읽기).
-- 발행: node.py의 create_publisher는 out.voice·out.voice_plain·out.status·out.summary 4개 + lockstep 시험 전용(/amr/status_voice/test/done,
+"""안전 확인(12/09): 실제 AMR에서 도는 노드는 출력 토픽 5개만 발행하고, 제어 쪽 서비스·액션을 부르거나 만들지 않는다. ROS 필요 없음(코드 읽기).
+- 발행: node.py의 create_publisher는 out.voice·out.voice_plain·out.voice_plain_ko(12/14 한국어)·out.status·out.summary 5개 + lockstep 시험 전용(/amr/status_voice/test/done,
   tick_mode=lockstep일 때만) 하나뿐이다. replay.py(가짜 AMR 발행기)는 시험 도구라 실제 AMR 실행(status_voice_node·launch)에 들어가지 않는다.
 - 서비스·액션: create_client·create_service·ActionServer·call_async가 패키지 어디에도 없다.
   액션 클라이언트는 하나뿐이다(12/09 구조 변경 A): llm_backends.RosActionLLM이 젯슨 LLM 노드의 문장 만들기 액션
@@ -57,8 +57,8 @@ def test_node_publishes_only_outputs():
     for n in pubs:
         t = n.args[1]
         topics.append(ast.unparse(t))
-    assert sorted(topics) == sorted(["g('out.voice')", "g('out.voice_plain')", "g('out.status')", "g('out.summary')",
-                                     "'/amr/status_voice/test/done'"]), topics
+    assert sorted(topics) == sorted(["g('out.voice')", "g('out.voice_plain')", "g('out.voice_plain_ko')", "g('out.status')",
+                                     "g('out.summary')", "'/amr/status_voice/test/done'"]), topics  # 12/14 한국어 글만 토픽 더함
     src = open(os.path.join(PKG, 'node.py'), encoding='utf-8').read()
     i = src.index("'/amr/status_voice/test/done'")
     assert "if self.mode == 'lockstep'" in src[src.rfind('\n        if ', 0, i) - 200:i]  # 시험 토픽은 lockstep일 때만

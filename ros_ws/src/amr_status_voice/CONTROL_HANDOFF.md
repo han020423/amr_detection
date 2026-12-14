@@ -1,18 +1,23 @@
-# 제어 쪽 전달 — 상태 안내 노드(amr_status_voice 0.27.0) 출력·입력 (3.3.7 음성 안내 연동용, 12/09)
+# 제어 쪽 전달 — 상태 안내 노드(amr_status_voice 0.28.0) 출력·입력 (3.3.7 음성 안내 연동용, 12/09, 한국어 12/14)
+
+> 12/14(0.28.0): **한국어 안내를 더했다.** 새 토픽 `/amr/voice/text_plain_ko`(한국어 글만, TTS용)와 JSON 필드 `text_ko`·`mode_ko`가 생겼다.
+> 기존 토픽 이름·필드는 그대로다(영어 `text`는 바뀌지 않음). 지금 한국어는 늘 틀 문장이다(`mode_ko: "template"`). 끄려면 설정 `ko.enable: false`.
 
 > 12/09 구조 변경 A: 노드와 젯슨 LLM 사이가 TCP에서 ROS 2 액션(`/amr/llm/generate_text`, amr_llm_msgs/GenerateText)으로 바뀌었다.
 > **제어 쪽에서 받는 출력 4개는 이름·형식이 그대로다.** 젯슨은 `jetson.launch ... llm_enable:=true`로 LLM 노드를 같이 켠다.
 
-## 1. 노드가 내는 토픽(4개뿐. 이 밖의 발행·서비스 호출은 없고, 액션은 젯슨 LLM 문장 만들기 하나만 부름)
+## 1. 노드가 내는 토픽(5개뿐. 이 밖의 발행·서비스 호출은 없고, 액션은 젯슨 LLM 문장 만들기 하나만 부름)
 | 토픽 | 타입 | 내용 | 언제 |
 |---|---|---|---|
 | `/amr/voice/text` | std_msgs/String(JSON) | 주변 사람에게 말할 한 문장 | 출발·도착·리프트 올림/내림·사람/장애물 정지·비상정지·모터 오류·후진 순간에 한 번 |
 | `/amr/voice/text_plain` | std_msgs/String(글만) | 위와 같은 문장, JSON 없이 글만 — **음성 출력(TTS)은 이것을 받으면 된다** | 위와 같음 |
+| `/amr/voice/text_plain_ko` | std_msgs/String(글만) | 위 안내의 **한국어** 문장, 글만 — 한국어 TTS는 이것을 받으면 된다(12/14) | 위와 같음(`ko.enable: true`일 때) |
 | `/amr/status/text` | std_msgs/String(JSON) | 관제 화면용 실시간 상태 1~2문장 | 상태가 바뀔 때(먼저 틀 문장, 1~3초 뒤 LLM 문장으로 바뀜) |
 | `/amr/status/summary` | std_msgs/String(JSON) | 관제용 구간 요약 | 도착 때 + 주행 중 5분마다 |
 
 - 발행 QoS: RELIABLE, VOLATILE, depth 10. 받는 쪽은 RELIABLE·BEST_EFFORT 모두 된다. 지난 메시지는 다시 내지 않는다.
-- **지금은 영어만** 낸다(`lang: "en"`). 한국어는 번역 모델을 붙일 때 같은 토픽에 `lang: "ko"`로 더하거나 새 토픽으로 낼 예정(미정).
+- 영어 문장은 `text`(`lang: "en"`), 한국어 문장은 같은 JSON의 `text_ko`에 함께 넣는다(12/14). 한국어 글만은 `/amr/voice/text_plain_ko`.
+- 한국어는 지금 종류별 틀 문장이다(숫자·장애물 종류·방향만 끼움, 짧은 존댓말). 번역 모델(ft3)은 검사를 통과한 것만 쓰고, 걸리면 틀 문장으로 낸다(`mode_ko`로 구분, 12/17 예정).
 
 ### JSON 필드(`/amr/voice/text`, `/amr/status/text`, `/amr/status/summary`)
 | 필드 | 값 | 설명 |
@@ -23,15 +28,17 @@
 | `priority` | 1·2·3·4(주변만, 상태·요약은 null) | 1 비상정지·모터 오류, 2 후진, 3 사람/장애물 정지, 4 출발·도착·리프트 |
 | `mode` | `"llm"` 또는 `"template"` | LLM 문장인지, 틀 문장인지(LLM이 없거나 검사에 걸리면 틀 문장) |
 | `why` | 글(있을 때만) | 틀 문장으로 바뀐 이유 |
+| `text_ko` | 글(`ko.enable: true`일 때) | 같은 안내의 한국어 문장(12/14) |
+| `mode_ko` | `"template"`(지금), 나중에 `"translate"`도 | 한국어가 틀 문장인지, 번역 모델 문장인지 |
 | `stamp` | 정수(ns) | 발행 시각(ROS 시계) |
 | `t` | 실수(초) | 노드 안 시각(노드 시작부터, 단조 시계) |
 | `ai_delay` | `{"state": "AI processing delay"\|"ok", "errors_30s", "last"}` | 상태 토픽에만. AI 노드(amr_vision·ipc_vlm 등) 오류가 최근 30초에 있으면 "AI processing delay" |
 
 예:
 ```json
-{"text": "The robot has stopped because a person is in front, please step aside.", "lang": "en", "kind": "obstacle_stop", "priority": 3, "mode": "llm", "stamp": 1796691234567890123, "t": 117.1}
+{"text": "The robot has stopped because a person is in front, please step aside.", "lang": "en", "kind": "obstacle_stop", "priority": 3, "mode": "llm", "text_ko": "앞에 사람이 있어 멈췄습니다. 길을 비켜 주세요.", "mode_ko": "template", "stamp": 1796691234567890123, "t": 117.1}
 ```
-(Claude 번역: "앞에 사람이 있어 로봇이 멈췄습니다, 비켜 주세요.")
+(Claude 번역: "앞에 사람이 있어 로봇이 멈췄습니다, 비켜 주세요." — `text_ko`는 번역이 아니라 같은 상황의 한국어 틀 문장)
 
 ### 우선순위·순서
 - 노드 안에서 한 번에 하나씩 낸다. 더 급한 안내(숫자가 작은 것)가 오면 덜 급한 대기 안내는 버린다.
