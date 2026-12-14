@@ -8,7 +8,7 @@
 {"text": "The robot has stopped for a white box in front, please clear the path.", "ref": "앞에 물건이 있어 멈췄습니다. 길을 비워 주세요.", "kind": "public"}
 {"text": "The robot has stopped for an obstacle in front, please clear the path.", "ref": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.", "kind": "public"}
 {"text": "The robot has stopped for an obstacle behind, please clear the path.", "ref": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.", "kind": "public"}
-{"text": "The robot has stopped because someone is too close, please step back.", "ref": "로봇 가까이에 누가 있어 멈췄습니다. 떨어져 주세요.", "kind": "public"}
+{"text": "The robot has stopped because someone is too close, please step back.", "ref": "로봇 가까이에 사람이 있어 멈췄습니다. 떨어져 주세요.", "kind": "public"}
 {"text": "The robot is starting to move, please watch out.", "ref": "로봇이 출발하니 주의해 주세요.", "kind": "public"}
 {"text": "The lift is going up, please keep away.", "ref": "리프트를 올리니 가까이 오지 마세요.", "kind": "public"}
 {"text": "The lift is going down, please keep away.", "ref": "리프트를 내리니 가까이 오지 마세요.", "kind": "public"}
