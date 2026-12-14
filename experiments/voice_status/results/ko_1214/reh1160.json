@@ -1,0 +1,878 @@
+{
+ "t0": 1797223737.872,
+ "voice_wall": [
+  {
+   "t": 30,
+   "kind": "lift",
+   "det": "raising",
+   "lat_s": -0.2,
+   "mode": "llm",
+   "text": "The lift is going up, please stay clear."
+  }
+ ],
+ "voice_wall_missing": [
+  [
+   41,
+   "start",
+   ""
+  ],
+  [
+   67.8,
+   "obstacle_stop",
+   "person_near"
+  ],
+  [
+   73.8,
+   "start",
+   "restart"
+  ],
+  [
+   108.2,
+   "obstacle_stop",
+   "person_near"
+  ],
+  [
+   115.2,
+   "start",
+   "restart"
+  ],
+  [
+   175.0,
+   "arrive",
+   ""
+  ],
+  [
+   177.0,
+   "lift",
+   "lowering"
+  ],
+  [
+   303,
+   "start",
+   ""
+  ],
+  [
+   333.9,
+   "obstacle_stop",
+   "person_near"
+  ],
+  [
+   338.9,
+   "start",
+   "restart"
+  ],
+  [
+   365.4,
+   "obstacle_stop",
+   "persons2"
+  ],
+  [
+   371.4,
+   "start",
+   "restart"
+  ],
+  [
+   395.0,
+   "arrive",
+   ""
+  ],
+  [
+   883,
+   "start",
+   ""
+  ],
+  [
+   930.0,
+   "obstacle_stop",
+   "reg_kiosk"
+  ],
+  [
+   975.0,
+   "start",
+   "restart"
+  ],
+  [
+   1049.0,
+   "arrive",
+   ""
+  ]
+ ],
+ "voice": [
+  {
+   "t": 30,
+   "kind": "lift",
+   "det": "raising",
+   "lat_s": -0.25,
+   "mode": "llm",
+   "text": "The lift is going up, please stay clear.",
+   "wait_s": 0.8
+  },
+  {
+   "t": 41,
+   "kind": "start",
+   "det": "",
+   "lat_s": -0.15,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 0.9
+  },
+  {
+   "t": 67.8,
+   "kind": "obstacle_stop",
+   "det": "person_near",
+   "lat_s": 1.25,
+   "mode": "llm",
+   "text": "The robot has stopped because a person is in front, please step aside.",
+   "wait_s": 2.3
+  },
+  {
+   "t": 73.8,
+   "kind": "start",
+   "det": "restart",
+   "lat_s": 0.15,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 1.2
+  },
+  {
+   "t": 108.2,
+   "kind": "obstacle_stop",
+   "det": "person_near",
+   "lat_s": 0.85,
+   "mode": "llm",
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "wait_s": 1.9
+  },
+  {
+   "t": 115.2,
+   "kind": "start",
+   "det": "restart",
+   "lat_s": -0.05,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 1.0
+  },
+  {
+   "t": 175.0,
+   "kind": "arrive",
+   "det": "",
+   "lat_s": -0.25,
+   "mode": "llm",
+   "text": "The robot has arrived at its destination.",
+   "wait_s": 0.8
+  },
+  {
+   "t": 177.0,
+   "kind": "lift",
+   "det": "lowering",
+   "lat_s": 3.05,
+   "mode": "llm",
+   "text": "The lift is going down, please stay clear.",
+   "wait_s": 4.1
+  },
+  {
+   "t": 303,
+   "kind": "start",
+   "det": "",
+   "lat_s": 0.05,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 1.1
+  },
+  {
+   "t": 333.9,
+   "kind": "obstacle_stop",
+   "det": "person_near",
+   "lat_s": 0.45,
+   "mode": "llm",
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "wait_s": 1.5
+  },
+  {
+   "t": 338.9,
+   "kind": "start",
+   "det": "restart",
+   "lat_s": 0.65,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 1.7
+  },
+  {
+   "t": 371.4,
+   "kind": "start",
+   "det": "restart",
+   "lat_s": 0.25,
+   "mode": "llm",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "wait_s": 1.3
+  },
+  {
+   "t": 395.0,
+   "kind": "arrive",
+   "det": "",
+   "lat_s": -0.25,
+   "mode": "llm",
+   "text": "The robot has arrived at its destination.",
+   "wait_s": 0.8
+  },
+  {
+   "t": 930.0,
+   "kind": "obstacle_stop",
+   "det": "reg_kiosk",
+   "lat_s": 4.55,
+   "mode": "llm",
+   "text": "The robot has stopped because a kiosk is in front, please step aside.",
+   "wait_s": 4.4
+  }
+ ],
+ "voice_missing": [
+  [
+   365.4,
+   "obstacle_stop",
+   "persons2"
+  ],
+  [
+   883,
+   "start",
+   ""
+  ],
+  [
+   975.0,
+   "start",
+   "restart"
+  ],
+  [
+   1049.0,
+   "arrive",
+   ""
+  ]
+ ],
+ "voice_dropped": [
+  {
+   "t": 118.9,
+   "kind": "obstacle_stop",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 119.0,
+   "kind": "obstacle_stop",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 944.1,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.2,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.3,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.4,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.5,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.6,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.7,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.8,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 944.9,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.0,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.1,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.2,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.3,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.4,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.5,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.6,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.7,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.8,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 945.9,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 946.0,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 946.1,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.1,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.2,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.3,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.4,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.5,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.6,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.7,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.8,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 951.9,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.0,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.1,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.2,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.3,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.4,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.5,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.6,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.7,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.8,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 952.9,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.0,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.13,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.2,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.3,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.4,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.5,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.6,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.7,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 953.8,
+   "kind": "obstacle_stop",
+   "why": "same_text_in_interval"
+  }
+ ],
+ "voice_extra": [
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797223777622473037,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 45.5,
+   "wall_rel": 39.8
+  },
+  {
+   "text": "The robot has stopped because a person is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797223804615287357,
+   "text_ko": "앞에 사람이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 73.7,
+   "wall_rel": 66.7
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797223809464147286,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 78.6,
+   "wall_rel": 71.6
+  },
+  {
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797223843424068931,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 113.7,
+   "wall_rel": 105.6
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797223849463031031,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 119.8,
+   "wall_rel": 111.6
+  },
+  {
+   "text": "The robot has arrived at its destination.",
+   "lang": "en",
+   "kind": "arrive",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797223906805354572,
+   "text_ko": "로봇이 목적지에 도착했습니다.",
+   "mode_ko": "translate",
+   "t": 179.4,
+   "wall_rel": 168.9
+  },
+  {
+   "text": "The lift is going down, please stay clear.",
+   "lang": "en",
+   "kind": "lift",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797223912111313118,
+   "text_ko": "리프트가 내려가는 중이니 떨어져 주세요.",
+   "mode_ko": "translate",
+   "t": 184.7,
+   "wall_rel": 174.2
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224030459224360,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 307.7,
+   "wall_rel": 292.6
+  },
+  {
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797224060482606132,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 339.0,
+   "wall_rel": 322.6
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224065682985800,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 344.2,
+   "wall_rel": 327.8
+  },
+  {
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797224089445400374,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 369.1,
+   "wall_rel": 351.6
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224096646506571,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 376.3,
+   "wall_rel": 358.8
+  },
+  {
+   "text": "The robot has arrived at its destination.",
+   "lang": "en",
+   "kind": "arrive",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224118576104768,
+   "text_ko": "로봇이 목적지에 도착했습니다.",
+   "mode_ko": "translate",
+   "t": 399.4,
+   "wall_rel": 380.7
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224588337345785,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 887.1,
+   "wall_rel": 850.5
+  },
+  {
+   "text": "The robot has stopped because an obstacle is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797224633749701313,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 933.7,
+   "wall_rel": 895.9
+  },
+  {
+   "text": "The robot has stopped because a kiosk is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797224639316871673,
+   "text_ko": "앞에 키오스크가 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 939.2,
+   "wall_rel": 901.4
+  },
+  {
+   "text": "The robot has stopped because a person is in front, please step aside.",
+   "lang": "en",
+   "kind": "obstacle_stop",
+   "priority": 3,
+   "mode": "llm",
+   "stamp": 1797224645048857656,
+   "text_ko": "앞에 사람이 있어 멈췄습니다. 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 946.2,
+   "wall_rel": 907.2
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224676355853949,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 978.71,
+   "wall_rel": 938.5
+  },
+  {
+   "text": "The robot has arrived at its destination.",
+   "lang": "en",
+   "kind": "arrive",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224747872782832,
+   "text_ko": "로봇이 목적지에 도착했습니다.",
+   "mode_ko": "translate",
+   "t": 1052.7,
+   "wall_rel": 1010.0
+  },
+  {
+   "text": "The lift is going up, please stay clear.",
+   "lang": "en",
+   "kind": "lift",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224873971781637,
+   "text_ko": "리프트가 올라가는 중이니 떨어져 주세요.",
+   "mode_ko": "translate",
+   "t": 1183.7,
+   "wall_rel": 1136.1
+  },
+  {
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "lang": "en",
+   "kind": "start",
+   "priority": 4,
+   "mode": "llm",
+   "stamp": 1797224884972384546,
+   "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+   "mode_ko": "translate",
+   "t": 1194.7,
+   "wall_rel": 1147.1
+  },
+  {
+   "text": "The lift has a problem, please keep away.",
+   "lang": "en",
+   "kind": "lift",
+   "priority": 4,
+   "mode": "template",
+   "stamp": 1797224896157893791,
+   "text_ko": "리프트에 이상이 있으니 가까이 오지 마세요.",
+   "mode_ko": "template",
+   "why": "template_fallback",
+   "t": 1207.1,
+   "wall_rel": 1158.3
+  }
+ ],
+ "control_req_per30": 272,
+ "voice_purpose_req": 0,
+ "control_update_s": {
+  "n": 135,
+  "med": 2.5,
+  "p90": 6.7
+ },
+ "llm_status_share": 0.28,
+ "opts": {
+  "prebuilt_used": 0,
+  "gated_n": 89,
+  "ai_errors_n": 3
+ },
+ "voice_calls": {
+  "n": 71,
+  "wait_running_ms_med": 984,
+  "wait_running_ms_max": 4206,
+  "llm_ms_med": 1,
+  "reused": 60,
+  "used": {
+   "yes": 71
+  },
+  "check_fail": 0
+ },
+ "prebuilt": {},
+ "llm": {
+  "n": 175,
+  "modes": {
+   "llm": 139,
+   "template": 36
+  },
+  "done_minus_start_med_s": 1.7,
+  "p90_s": 2.7,
+  "max_s": 7.6,
+  "over3": 10,
+  "llm_ms_med": 1520.5,
+  "template_why": {
+   "['v19:distance (Route none)']": 2,
+   "RuntimeError('LLM 요청 취소됨(상태가 바뀜)')": 29,
+   "['length']": 1,
+   "['number', 'state', \"v15:battery normal but says ['low']\"]": 2,
+   "RuntimeError('LLM 액션 목표 거절 또는 응답 없음')": 2
+  }
+ },
+ "status_modes": {
+  "template": 334,
+  "llm": 140,
+  "template_fallback": 11
+ },
+ "summaries": [
+  [
+   178.6,
+   "llm",
+   "The robot has driven 60 m in 2 min 14 s and has completed the leg with two stops, one 107 s ago and one 67 s ago, with the battery remaining at 41%."
+  ],
+  [
+   398.6,
+   "llm",
+   "The robot has driven 40 m in 1 min 32 s and has completed the leg with two stops, one at 61 s ago and another at 30 s ago, with the battery dropping from 41% to 40%."
+  ],
+  [
+   1052.6,
+   "llm",
+   "The robot has driven 60 m in 2 min 46 s and has completed the leg with one stop that cleared after 45 s; the battery went from 39% to 38%."
+  ]
+ ],
+ "tick_gap_max_s": 0.182,
+ "recv": 404858,
+ "outputs_count": {
+  "/amr/status/text": 491,
+  "/amr/voice/text": 23,
+  "/amr/voice/text_plain": 23,
+  "/amr/status/summary": 3
+ },
+ "jetson": {
+  "mem_avail_min_gb": 2.09,
+  "mem_avail_med_gb": 2.11,
+  "gpu_mean_pct": 59.0,
+  "gpu_n": 1440
+ },
+ "vlm": {
+  "2B": [
+   1,
+   441,
+   2997
+  ],
+  "4B": [
+   4216,
+   5728,
+   207
+  ]
+ },
+ "vlm_base": {
+  "2B": [
+   1,
+   388,
+   2090
+  ],
+  "4B": [
+   3818,
+   5175,
+   143
+  ]
+ }
+}
