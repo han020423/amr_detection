@@ -1,0 +1,60 @@
+{"id": 1133, "text": "The robot is driving with a person 3.1 m away and the only waypoint passed, about 19 m to the final goal. The lift is down and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1134, "text": "The robot is driving with a person 0.6 m ahead and 2 people nearby, the nearest 0.6 m away. The final goal is about 40 m away with 1 of 1 waypoint left.", "kind": "control", "src": "extra_1214"}
+{"id": 1135, "text": "The robot is driving again after a 6 s stop for an obstacle ahead, with the lift up and about 30 m to the final goal. There is 1 person nearby, 3.1 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1136, "text": "The robot has accepted a drive request and has not started moving yet. There is a person 3.9 m away and no route. The lift is down and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1137, "text": "The robot is driving with the lift up, 1 waypoint left and about 50 m to the final goal. There is a person nearby, the nearest 0.8 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1138, "text": "The robot has arrived at the final goal. There are 2 people nearby, the nearest 2.2 m away. The battery is low at 38%.", "kind": "control", "src": "extra_1214"}
+{"id": 1139, "text": "The robot is idle at the final goal with 2 people nearby, the nearest 1.9 m away. The battery is low at 39% and has been low for 21 s.", "kind": "control", "src": "extra_1214"}
+{"id": 1140, "text": "The robot has stopped because a person is 0.6 m ahead and there are 2 people nearby, the nearest 0.6 m away. The final goal is about 40 m away, with 1 of 1 waypoint left.", "kind": "control", "src": "extra_1214"}
+{"id": 1141, "text": "The robot is driving with a person 0.6 m ahead. There are 2 people nearby, the nearest 0.6 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1142, "text": "The robot is idle at the final goal with 2 people nearby, the nearest 1.9 m away. The battery is low at 39%.", "kind": "control", "src": "extra_1214"}
+{"id": 1143, "text": "The robot is driving with 1 waypoint left and about 30 m to the final goal. There is a person nearby, the nearest 5.6 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1144, "text": "The robot is idle at the final goal with a person 5.0 m away and the lift down and resting. The fault: motor state signal lost; battery signal lost.", "kind": "control", "src": "extra_1214"}
+{"id": 1145, "text": "The robot is stopped by an obstacle ahead, cause is a person 0.9 m away, localization is unknown.", "kind": "control", "src": "extra_1214"}
+{"id": 1146, "text": "The robot has accepted a drive request and is not moving yet with a person 3.9 m away. The lift is up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1147, "text": "The robot is not driving while the lift is going up. There is 1 person nearby, the nearest 0.4 m away. The battery is low at 38%.", "kind": "control", "src": "extra_1214"}
+{"id": 1148, "text": "The robot is driving to the final goal, less than 1 m away. Also, 1 person is nearby, the nearest at 0.9 m.", "kind": "control", "src": "extra_1214"}
+{"id": 1149, "text": "The robot is driving with a person 0.9 m ahead and the nearest person 0.8 m away. The final goal is about 50 m away with 1 of 1 waypoint left. The lift is up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1150, "text": "The robot is idle at the final goal with 2 people nearby, the nearest 2.3 m away. The lift is down and resting. Fault: motor state signal lost; battery signal lost.", "kind": "control", "src": "extra_1214"}
+{"id": 1151, "text": "The robot is driving with a person 3.5 m away and about 10 m to the final goal, with the lift up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1152, "text": "The robot is driving with an obstacle 0.9 m ahead and a person 3.1 m away. The robot is about 30 m to the final goal with the lift up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1153, "text": "The robot is driving with a person 0.6 m ahead, and there are 2 people nearby, the nearest 0.6 m away. The final goal is about 20 m away, with 1 of 1 waypoint left.", "kind": "control", "src": "extra_1214"}
+{"id": 1154, "text": "The robot is driving with a person 0.6 m ahead. There are 2 people nearby, the nearest 0.6 m away. The lift is up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1155, "text": "The robot is idle at the final goal with 2 people nearby, the nearest 2.3 m away. The battery is low at 39% with the lift down and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1156, "text": "The robot has arrived at the final goal with 2 people nearby, the nearest 3.2 m away. The lift is down and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1157, "text": "The robot has stopped because a person is 0.6 m ahead. There are 2 people nearby, the nearest 0.6 m away. The battery is low at 27%.", "kind": "control", "src": "extra_1214"}
+{"id": 1158, "text": "The robot is driving again after a 19 s stop for a person ahead, with the lift up and about 40 m to the final goal. There is 1 person nearby, 12.5 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1159, "text": "The robot is driving with an obstacle 0.9 m ahead and a person 7.1 m away. The final goal is about 20 m away, with 1 waypoint left.", "kind": "control", "src": "extra_1214"}
+{"id": 1160, "text": "The robot is driving with a person 5.0 m away and 1 waypoint left, about 30 m to the final goal. Fault: motor state signal lost and battery signal lost.", "kind": "control", "src": "extra_1214"}
+{"id": 1161, "text": "The robot is driving with a person 0.6 m ahead and 2 people nearby, the nearest 0.6 m away, and about 40 m to the final goal. The battery is low at 21%.", "kind": "control", "src": "extra_1214"}
+{"id": 1162, "text": "The robot has stopped because localization is lost, with a person 0.6 m ahead and 2 people nearby, the nearest 0.6 m away, and the battery is low at 32%. The battery is low at 32%.", "kind": "control", "src": "extra_1214"}
+{"id": 1163, "text": "The robot has accepted a drive request and has not started moving yet. There is a person 3.9 m away. The lift is up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1164, "text": "The robot has arrived at the final goal with the lift up and resting. There is 1 person nearby, the nearest 0.8 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1165, "text": "The robot is stopped due to an obstacle ahead. The obstacle is a person 0.9 m away. The robot has stopped at this spot three times in the last 10 minutes.", "kind": "control", "src": "extra_1214"}
+{"id": 1166, "text": "The robot is driving with a person 0.9 m away and at the final goal. The battery is low at 38%.", "kind": "control", "src": "extra_1214"}
+{"id": 1167, "text": "The robot is stopped for an obstacle ahead with a person 0.9 m away, 30 m to the final goal.", "kind": "control", "src": "extra_1214"}
+{"id": 1168, "text": "The robot is not driving while the lift is going up. There is 1 person nearby, the nearest 3.9 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1169, "text": "The robot is driving with a person 0.6 m ahead, with 2 people nearby and the nearest 1.9 m away. The lift is down and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1170, "text": "The robot is driving with a person 3.1 m away and the lift up, about 12 m to the final goal. The only waypoint has been passed.", "kind": "control", "src": "extra_1214"}
+{"id": 1171, "text": "The robot is stopped for an obstacle ahead with a person 0.9 m away, 0 of 5 waypoints completed, 30 m left to final goal.", "kind": "control", "src": "extra_1214"}
+{"id": 1172, "text": "The robot is idle at the final goal with the lift down and resting. There are 2 people nearby, the nearest 1.9 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1173, "text": "The robot is planning a path with 1 waypoint left and about 40 m to the final goal. There is 1 person nearby, the nearest 3.1 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1174, "text": "The robot is driving with an obstacle 0.9 m ahead and a person 3.9 m away. The battery is low at 38%.", "kind": "control", "src": "extra_1214"}
+{"id": 1175, "text": "The robot is driving with a person 0.6 m ahead and 2 people nearby, the nearest 0.6 m away. The battery is low at 27% and about 20 m to the final goal.", "kind": "control", "src": "extra_1214"}
+{"id": 1176, "text": "The robot is driving with a person 0.6 m ahead and 40 m to the final goal. There are 2 people nearby, the nearest 0.6 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1177, "text": "The robot is driving to the final goal, less than 1 m away, with all waypoints passed. Also, the battery is low (38%).", "kind": "control", "src": "extra_1214"}
+{"id": 1178, "text": "The robot is driving to the final goal, less than 1 m away, with all waypoints passed. Also, a waypoint was passed.", "kind": "control", "src": "extra_1214"}
+{"id": 1179, "text": "The robot is driving with a person 0.6 m ahead and 40 m to the final goal. There are 2 people nearby and the nearest 0.6 m away. The lift is up and resting.", "kind": "control", "src": "extra_1214"}
+{"id": 1180, "text": "The robot is not driving while the lift is going down. The robot is at the final goal with a person 0.8 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1181, "text": "The robot is driving again after a 27 s stop for an obstacle ahead, with the lift down and about 13 m to the final goal. There are 2 people nearby, the nearest 1.9 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1182, "text": "The robot is idle at the final goal with a person 3.2 m away. The battery became low 15 s ago and is at 39%.", "kind": "control", "src": "extra_1214"}
+{"id": 1183, "text": "The robot is planning a path with 1 waypoint left and about 40 m to the final goal. There is 1 person nearby, 3.1 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1184, "text": "The robot is stopped for an obstacle ahead with a person 0.9 m away, 2 s since stop, 15 m to final goal.", "kind": "control", "src": "extra_1214"}
+{"id": 1185, "text": "The robot is driving to the final goal, less than 1 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1186, "text": "The robot is driving with a person 0.6 m ahead. There are 2 people nearby, the nearest 0.6 m away, and about 40 m to the final goal with 1 of 2 waypoints left.", "kind": "control", "src": "extra_1214"}
+{"id": 1187, "text": "The robot is idle at the final goal with a person 5.0 m away and the battery low at 39%. The battery became low 17 s ago.", "kind": "control", "src": "extra_1214"}
+{"id": 1188, "text": "The robot is stopped for an obstacle ahead, cause is a person 0.9 m away, 1 of 1 waypoints left, about 30 m to final goal.", "kind": "control", "src": "extra_1214"}
+{"id": 1189, "text": "The robot is driving again after a 4 s stop for an obstacle ahead, with 1 person 1.2 m away and about 16 s ago. The battery is low at 37%.", "kind": "control", "src": "extra_1214"}
+{"id": 1190, "text": "The robot is driving with a person 0.6 m ahead and 2 people nearby, the nearest 0.6 m away. The battery is low at 21% and about 50 m to the final goal with 1 waypoint left.", "kind": "control", "src": "extra_1214"}
+{"id": 1191, "text": "The robot has stopped for 19 s due to an obstacle ahead. The obstacle is a person 0.9 m away.", "kind": "control", "src": "extra_1214"}
+{"id": 1192, "text": "The robot is driving with 1 person nearby, 2.2 m away, about 40 m to the final goal and 1 waypoint left. The lift is down and resting.", "kind": "control", "src": "extra_1214"}

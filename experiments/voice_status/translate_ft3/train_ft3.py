@@ -195,10 +195,10 @@ def main():
     args = ap.parse_args()
     refs = load_refs()
     rnd = random.Random(1)
-    idx = list(range(len(refs)))
+    idx = list(range(1132))  # dev는 1차 정답 1,132쌍에서만(1차와 같은 100문장), 2차 추가분(batch_13·14)은 모두 학습
     rnd.shuffle(idx)
     dev = [refs[i] for i in idx[:100]]
-    train_rows = [refs[i] for i in idx[100:]] + load_templates()
+    train_rows = [refs[i] for i in idx[100:]] + refs[1132:] + load_templates()
     held = [json.loads(l) for l in open(DATA / 'heldout.jsonl', encoding='utf-8')]
     print(f'train {len(train_rows)}, dev {len(dev)}, heldout {len(held)}', flush=True)
     out = HERE / 'results'
@@ -209,6 +209,12 @@ def main():
     else:
         best_path, scores, best = train(args, work, train_rows, dev)
     summ = evaluate({'ft2': FT2, 'ft3': best_path}, held, out)
+    fresh = [json.loads(l) for l in open(DATA / 'fresh_test.jsonl', encoding='utf-8')] if (DATA / 'fresh_test.jsonl').exists() else []
+    if fresh:  # 2차: 1차에서 틀린 종류의 새 문장(학습에 안 씀)
+        (out / 'heldout_eval.jsonl').rename(out / 'heldout_eval.tmp')
+        summ['fresh'] = evaluate({'ft2': FT2, 'ft3': best_path}, fresh, out)
+        (out / 'heldout_eval.jsonl').rename(out / 'fresh_eval.jsonl')
+        (out / 'heldout_eval.tmp').rename(out / 'heldout_eval.jsonl')
     s = dict(train=len(train_rows), dev=len(dev), heldout=len(held), steps=args.steps, lr=args.lr, dev_scores=scores, best=best, eval=summ)
     (out / 'summary.json').write_text(json.dumps(s, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(s, ensure_ascii=False, indent=1))

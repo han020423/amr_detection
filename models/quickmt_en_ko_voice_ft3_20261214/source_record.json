@@ -1,0 +1,85 @@
+{
+ "name": "quickmt_en_ko_voice_ft3_20261214",
+ "base": "quickmt/quickmt-en-ko (VLM 저장소 models/quickmt_en_ko_a32fa395)",
+ "method": "eole 추가 학습(ft2와 같은 방법), CTranslate2 int8",
+ "data": "experiments/voice_status/translate_ft3/data (정답 1,132쌍 직접 씀 + 노드 틀 쌍)",
+ "train": 1288,
+ "dev": 100,
+ "steps": 300,
+ "lr": 5e-05,
+ "best": "step_300",
+ "dev_scores": {
+  "step_50": {
+   "chrf": 79.0,
+   "check_ok": 91
+  },
+  "step_100": {
+   "chrf": 83.73,
+   "check_ok": 97
+  },
+  "step_150": {
+   "chrf": 85.36,
+   "check_ok": 99
+  },
+  "step_200": {
+   "chrf": 86.07,
+   "check_ok": 99
+  },
+  "step_250": {
+   "chrf": 86.82,
+   "check_ok": 99
+  },
+  "step_300": {
+   "chrf": 87.89,
+   "check_ok": 100
+  }
+ },
+ "heldout_eval": {
+  "ft2": {
+   "check_fail": 92,
+   "ms": {
+    "mean": 67.6,
+    "p95": 110.4,
+    "max": 164.3
+   },
+   "num_fail": 25,
+   "term_fail": 89,
+   "english_left": 0
+  },
+  "ft3": {
+   "check_fail": 1,
+   "ms": {
+    "mean": 73.0,
+    "p95": 108.0,
+    "max": 163.0
+   },
+   "num_fail": 1,
+   "term_fail": 0,
+   "english_left": 0
+  },
+  "fresh": {
+   "ft2": {
+    "check_fail": 38,
+    "ms": {
+     "mean": 76.4,
+     "p95": 118.5,
+     "max": 133.1
+    },
+    "num_fail": 10,
+    "term_fail": 37,
+    "english_left": 0
+   },
+   "ft3": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 92.6,
+     "p95": 132.0,
+     "max": 138.2
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  }
+ }
+}
