@@ -78,7 +78,7 @@ def install(engine4, summary_mod):
         if ob and ob.get('what'):
             return f"{side}에 {josa(what_ko(ob['what']), '이', '가')} 있어 멈췄습니다. 길을 비워 주세요."
         if f.get('reason') == 'safety_stop':
-            return '로봇 가까이에 누가 있어 멈췄습니다. 떨어져 주세요.'
+            return '로봇 가까이에 사람이 있어 멈췄습니다. 떨어져 주세요.'
         return f'{side}에 장애물이 있어 멈췄습니다. 길을 비워 주세요.'
     public._ko_patched = True
     T.public = public
