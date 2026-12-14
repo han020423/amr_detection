@@ -64,8 +64,8 @@ def cases():
     ctl('키오스크 방금 정지', drive='stopped', reason='obstacle_front', obstacle=ob('kiosk', m=0.7), stopped_s=0)
     ctl('비상정지', drive='stopped', reason='estop', stopped_s=3)
     ctl('모터 오류 정지', drive='stopped', reason='motor_fault', motor_fault='overcurrent', stopped_s=2)
-    ctl('위치 잃음 정지', drive='stopped', reason='loc_lost', loc='LOST', loc_lost=True, stopped_s=4)
-    ctl('안전 구역 정지', drive='stopped', reason='safety_stop', safety_zone='zone A', stopped_s=2)
+    ctl('위치 잃음 정지', drive='stopped', reason='loc_lost', loc='STALE_LOCALIZATION_TF', loc_lost=True, stopped_s=4)
+    ctl('안전 구역 정지', drive='stopped', reason='safety_stop', safety_zone='front_stop', stopped_s=2)
     ctl('원인 모름 정지', drive='stopped', reason='unknown', stopped_s=7)
     ctl('복구 후진', drive='recovering', recovery={'kind': 'backup', 'dist_m': 0.3})
     ctl('복구 회전', drive='recovering', recovery={'kind': 'spin', 'deg': 90})
@@ -80,9 +80,15 @@ def cases():
     ctl('상태 모름', drive='unknown')
     ctl('주행 + 배터리 부족·사람', drive='moving', battery={'level': '부족', 'pct': 38, 'charging': False},
         people={'count': 1, 'nearest_m': 2.2})
-    ctl('주행 + 재계획·위치 잃음', drive='moving', replans_10min=3, loc_lost=True, loc='LOST')
+    ctl('주행 + 재계획·위치 잃음', drive='moving', replans_10min=3, loc_lost=True, loc='INVALID_LOCALIZATION_POSE')
     ctl('대기 + 신호 끊김', drive='idle', anomalies=[{'kind': 'sensor_lost', 'what': 'battery'}, {'kind': 'sensor_lost', 'what': 'lift'}])
     ctl('주행 + 모터 경고', drive='moving', motor_warn=4)
+    for v in ('overload', 'encoder timeout', 'communication timeout', 'fault'):  # 12/14 알려진 값 표
+        ctl(f'모터 오류 정지({v})', drive='stopped', reason='motor_fault', motor_fault=v, stopped_s=2)
+    for v in ('no collision-free path to goal', 'path failed'):
+        ctl(f'경로 실패({v})', drive='failed', path_fail=v)
+    ctl('주행 요청 거절', drive='idle', recent=[{'kind': 'request_rejected', 't': 0}],
+        request_message='station is not reachable from the current map')
     _ = route
 
     def summ(name, kind, stops, dist=60, t=134, bat0=41, pct=41):
@@ -93,5 +99,6 @@ def cases():
         out.append(('summary', name, lg.template(f, t, kind, 'en'), lg.template(f, t, kind, 'ko')))
     summ('구간 완료(정지 2: 사람·장애물)', 'leg_done', ['obstacle ahead (person)', 'obstacle ahead'])
     summ('구간 완료(키오스크·표에 없는 이름)', 'leg_done', ['obstacle ahead (kiosk)', 'obstacle ahead (white box)'], dist=90, t=190, pct=40)
+    summ('구간 완료(비상정지·모터 오류·뒤 장애물)', 'leg_done', ['emergency stop', 'motor fault', 'obstacle behind'])
     summ('진행 중(정지 없음)', 'progress', [], dist=140, t=300, bat0=71, pct=70)
     return out

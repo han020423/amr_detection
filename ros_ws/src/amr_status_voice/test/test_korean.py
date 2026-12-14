@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ko_cases  # noqa: E402
 
-ALLOWED = {'AMR', 'VLM', 'RPM', 'm', 'overcurrent', 'LOST', 'zone', 'A', 'no', 'valid', 'path'}  # 값으로 끼워 넣는 영어(원래 값)
+ALLOWED = {'AMR', 'VLM', 'RPM', 'm'}  # 12/14: 고장 이름·경로 실패 이유 등 알려진 값은 한국어 표로 옮겨 허용 목록에서 뺐다
 
 
 def _english_words(s):
@@ -55,3 +55,12 @@ def test_obstacle_wording():
     assert d['키오스크 정지'] == '앞에 키오스크가 있어 멈췄습니다. 길을 비워 주세요.'
     assert d['표에 없는 이름 정지'] == '앞에 물건이 있어 멈췄습니다. 길을 비워 주세요.'
     assert '치워' not in ''.join(d.values())
+
+
+def test_unknown_value_kept():
+    """표에 없는 값은 받은 그대로(정보를 잃지 않게). 영어 틀은 영어 값 그대로."""
+    from amr_status_voice import core
+    f = dict(ko_cases.base(), drive='stopped', reason='motor_fault', motor_fault='brake stuck', stopped_s=2)
+    assert '(brake stuck)' in core.engine4.T.control(f, 'ko')
+    f = dict(f, motor_fault='overcurrent')
+    assert '과전류' in core.engine4.T.control(f, 'ko') and 'overcurrent' in core.engine4.T.control(f, 'en')
