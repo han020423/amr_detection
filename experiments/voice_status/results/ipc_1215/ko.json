@@ -1,0 +1,223 @@
+{
+ "voice": {
+  "n": 9,
+  "mode": {
+   "llm": 9
+  },
+  "mode_ko": {
+   "translate": 9
+  },
+  "llm_translated": 9,
+  "llm": 9,
+  "why_ko": []
+ },
+ "status": {
+  "n": 243,
+  "mode": {
+   "template": 151,
+   "llm": 92
+  },
+  "mode_ko": {
+   "template": 151,
+   "translate": 92
+  },
+  "llm_translated": 92,
+  "llm": 92,
+  "why_ko": []
+ },
+ "summary": {
+  "n": 1,
+  "mode": {
+   "llm": 1
+  },
+  "mode_ko": {
+   "translate": 1
+  },
+  "llm_translated": 1,
+  "llm": 1,
+  "why_ko": []
+ },
+ "plain_ko": {
+  "n": 9,
+  "voice_json_same_period": 9,
+  "same_text": 9,
+  "rec_start_s": 176.0
+ },
+ "odd": [],
+ "voice_table": [
+  [
+   176.0,
+   "arrive",
+   "llm",
+   "The robot has arrived at its destination.",
+   "translate",
+   "로봇이 목적지에 도착했습니다."
+  ],
+  [
+   179.6,
+   "lift",
+   "llm",
+   "The lift is going down, please stay clear.",
+   "translate",
+   "리프트가 내려가는 중이니 떨어져 주세요."
+  ],
+  [
+   305.5,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   334.8,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   339.9,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   366.5,
+   "obstacle_stop",
+   "llm",
+   "The robot has stopped because an obstacle is in front, please step aside.",
+   "translate",
+   "앞에 장애물이 있어 멈췄습니다. 비켜 주세요."
+  ],
+  [
+   372.6,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ],
+  [
+   395.9,
+   "arrive",
+   "llm",
+   "The robot has arrived, please stay clear of its path.",
+   "translate",
+   "로봇이 도착했습니다. 로봇 길에서 비켜 주세요."
+  ],
+  [
+   883.1,
+   "start",
+   "llm",
+   "The robot is starting to move, please stay clear of its path.",
+   "translate",
+   "로봇이 출발하니 길에서 비켜 주세요."
+  ]
+ ],
+ "status_sample": [
+  [
+   188.0,
+   "The robot has arrived at the final goal with 1 waypoint left and about 60 m to the final goal. There is 1 person nearby, the nearest 0.8 m away.",
+   "로봇이 최종 목적지에 도착했으며 경유지 1곳이 남았고 최종 목적지까지 약 60m입니다. 주변에 사람 1명이 있으며 가장 가까운 사람은 0.8m 떨어져 있습니다."
+  ],
+  [
+   203.7,
+   "The robot is idle with a person 0.3 m away and about 60 m to the final goal with 1 waypoint left. The lift is down and resting.",
+   "로봇이 대기 중이며 0.3m 떨어진 곳에 사람이 있고 최종 목적지까지 약 60m이며 경유지 1곳이 남았습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   231.9,
+   "The robot is idle with a person 7.1 m away and about 60 m to the final goal with 1 waypoint left. The lift is down and resting.",
+   "로봇이 대기 중이며 7.1m 떨어진 곳에 사람이 있고 최종 목적지까지 약 60m이며 경유지 1곳이 남았습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   243.8,
+   "The robot is idle with a person 3.9 m away and about 60 m to the final goal with 1 waypoint left. The lift is down and resting.",
+   "로봇이 대기 중이며 3.9m 떨어진 곳에 사람이 있고 최종 목적지까지 약 60m이며 경유지 1곳이 남았습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   340.5,
+   "The robot is driving again after a 5 s stop for an obstacle ahead, with 1 waypoint left and about 20 m to the final goal. The lift is down and resting.",
+   "로봇이 앞의 장애물 때문에 5초 멈춘 뒤 다시 주행 중이며 경유지 1곳이 남았고 최종 목적지까지 약 20m입니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   358.9,
+   "The robot is driving again after a 5 s stop for an obstacle ahead, with the lift down and about 15 m to the final goal.",
+   "로봇이 앞의 장애물 때문에 5초 멈춘 뒤 다시 주행 중이며 리프트는 내려가 있고 최종 목적지까지 약 15m입니다."
+  ],
+  [
+   364.3,
+   "The robot is driving again after a 5 s stop for an obstacle ahead, with the lift down and about 13 m to the final goal.",
+   "로봇이 앞의 장애물 때문에 5초 멈춘 뒤 다시 주행 중이며 리프트는 내려가 있고 최종 목적지까지 약 13m입니다."
+  ],
+  [
+   404.2,
+   "The robot is idle at the final goal with a person 12.2 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 12.2m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   504.9,
+   "The robot is idle at the final goal with a person 0.7 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 0.7m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   537.5,
+   "The robot is idle at the final goal with a person 7.1 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 7.1m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   548.2,
+   "The robot is idle at the final goal with a person 3.9 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 3.9m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   571.2,
+   "The robot is idle at the final goal with a person 3.2 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 3.2m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   581.1,
+   "The robot is idle at the final goal with a person 1.9 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 1.9m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   598.5,
+   "The robot is idle at the final goal with the lift down and resting.",
+   "로봇이 최종 목적지에서 리프트를 내린 채 대기 중입니다."
+  ],
+  [
+   606.4,
+   "The robot is idle at the final goal with a person 12.1 m away. The lift is down and resting.",
+   "로봇이 최종 목적지에서 대기 중이며 12.1m 떨어진 곳에 사람이 있습니다. 리프트는 내려간 채 멈춰 있습니다."
+  ],
+  [
+   785.3,
+   "The robot is idle at the final goal with a person 1.9 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 1.9m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   790.6,
+   "The robot is idle at the final goal with a person 0.8 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 0.8m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   815.6,
+   "The robot is idle at the final goal with a person 0.3 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 0.3m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   820.5,
+   "The robot is idle at the final goal with a person 3.1 m away. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 대기 중이며 3.1m 떨어진 곳에 사람이 있습니다. 배터리가 39%로 부족합니다."
+  ],
+  [
+   875.4,
+   "The robot is idle at the final goal with the lift down and resting. The battery is low at 39%.",
+   "로봇이 최종 목적지에서 리프트를 내린 채 대기 중입니다. 배터리가 39%로 부족합니다."
+  ]
+ ]
+}
