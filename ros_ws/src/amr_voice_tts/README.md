@@ -23,6 +23,10 @@ ros2 launch amr_voice_tts voice_tts.launch.py enable:=true model_dir:=<모델 �
 | 파이썬 패키지 | 약 240MB | openvino·numpy(IPC에 있음) + transformers(토크나이저만 씀)·tokenizers·huggingface_hub·g2pkk·nltk·python-mecab-ko·python-mecab-ko-dic(108MB)·jamo·num2words·anyascii |
 | `pw-play` | — | PipeWire(IPC에 있음) |
 
+AMR-02 IPC(12/15 설치): `~/ai_status_voice/tts/`에 `melo_kr_ov/`(283MB)·`melo_src/melo`(22MB)·`pylib/`(203MB, 개발 PC venv에서 36개 배포판만 복사 — numpy·openvino·scipy는 IPC 것, torch 안 씀)·
+`nltk_data/`(cmudict 4.6MB, melo_src 옆이면 melo_ov가 알아서 씀). 켜기: `ros2 launch amr_status_voice ai_status_voice.launch.py … tts:=true`(경로 기본값이 위 폴더).
+문장 하나 시험: `python3 test/pub_one.py '<문장>' [priority]`.
+
 ## 시험(개발 PC WSL, 12/15)
 `test/pub_scenario.py`: 처음 문장 → 같은 문장 → 틀 문장 → 합성 중 priority 1 → 재생 중 priority 1 → 7초 묵은 안내 → 3개 연달아.
 결과: 받음→소리 시작 처음 975~1440ms(합성), 캐시·틀 0ms, 재생 중 priority 1은 1.5초에 끊고 0ms에 시작, 합성 중 priority 1은 합성이 끝난 뒤 300ms에 시작,

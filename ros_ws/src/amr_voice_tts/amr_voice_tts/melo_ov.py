@@ -52,6 +52,11 @@ class MeloOV:
             os.environ['HF_HUB_OFFLINE'] = '1'
             os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
         os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
+        os.environ.setdefault('USE_TORCH', '0')  # 토크나이저만 씀 → transformers가 torch를 불러오지 않게(IPC 묶음에는 torch 없음)
+        os.environ.setdefault('USE_TF', '0')
+        nd = os.path.join(os.path.dirname(os.path.abspath(melo_src)), 'nltk_data') if melo_src else ''
+        if nd and os.path.isdir(nd):  # 영어 g2p용 cmudict(묶음 안 사본, melo_src 옆 nltk_data/)
+            os.environ.setdefault('NLTK_DATA', nd)
         if melo_src and melo_src not in sys.path:
             sys.path.insert(0, melo_src)
         import openvino as ov
