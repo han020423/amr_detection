@@ -56,6 +56,35 @@ engine4.T.control = _control_v5
 # 12/14 한국어 틀 고침(주변 장애물 정지 "치워 주세요" → "길을 비워 주세요", 표에 없는 이름 → 물건). 영어 틀은 그대로.
 from . import ko as _ko  # noqa: E402
 _ko.install(engine4, SM)
+# 12/16 map_ 프로필(엔진 설정 map_profile): 관제 틀 문장 뒤에 표 토픽으로 안 사실을 한두 문장 덧붙임(설정이 없으면 그대로)
+engine4.PRIO.setdefault('rotate', 4)  # 제자리 회전 안내(/mapex/rotation_path_guard)
+_control_ko = engine4.T.control
+ACS_KO = {'destination request accepted': 'ACS 목적지 요청을 받았습니다.', 'drive start request accepted': 'ACS 출발 요청을 받았습니다.',
+          'drive cancel request accepted': 'ACS 주행 취소 요청을 받았습니다.', 'ACS request accepted': 'ACS 요청을 받았습니다.'}
+
+
+def _control_map(f, lang='en'):
+    s = _control_ko(f, lang)
+    if not f.get('map_profile'):
+        return s
+    ko, extra = lang == 'ko', []
+    if f.get('stop_target_m') is not None:
+        d = f['stop_target_m']
+        extra.append(f'장애물 앞 정지 지점까지 {d}m 남았습니다.' if ko else f'The stop point before the obstacle is {d} m away.')
+    acs = [e for e in f.get('events') or [] if e['kind'] == 'acs_ok' and f['t'] - e['t'] <= 15]
+    if acs:
+        dt = acs[-1]['detail']
+        extra.append(ACS_KO.get(dt, 'ACS 요청을 받았습니다.') if ko else f'ACS {dt}.')
+    if f.get('lift_present') and f.get('lift_ready') is False:
+        extra.append('리프트가 주행 준비되지 않았습니다.' if ko else 'The lift is not ready for driving.')
+    rn = f.get('route_nodes')
+    if rn and f['drive'] in ('moving', 'rotating', 'stopped', 'replanning'):
+        extra.append(f"선택 경로 노드 {rn['n']}개 중 {rn['passed']}개를 지났습니다." if ko else
+                     f"It has passed {rn['passed']} of {rn['n']} selected route nodes.")
+    return ' '.join([s] + extra[:2])
+
+
+engine4.T.control = _control_map
 # ---- 패치 끝 ----
 
 TOPICS = inputs6.TOPICS  # 토픽 → (칸 이름, 종류, 설명)
@@ -133,6 +162,10 @@ PEOPLE_DEBOUNCE_S, PEOPLE_NEAR_M = 2.0, 1.0
 # voice.reverse_backup: /amr/acs_drive_command가 reverse 계열이면 출발 안내 대신 후진 안내(backup), 주행 중 후진으로 바뀌어도 후진 안내.
 # status.same_state_hold_s: 같은 상태(state_key)에서 틀 문장이 숫자만 바뀌면 이 초가 지나기 전에는 새 문장으로 내지 않음.
 TEMPLATE_MODES = ('template', 'template_fallback')
+# 12/16 map_ 프로필: 표(acs_map_slam_interfaces.xlsx)의 발행 조건으로 칸 종류 바꾸기(근거는 MAP_PROFILE.md)
+MAP_KIND = {'route_status': 'stream', 'velocity_status': 'stream', 'geometry_hold': 'stream', 'collision': 'stream', 'loc_status': 'latched',
+            'reverse_active': 'stream'}
+ACS_START_HOLD_S = 30.0  # ACS 출발 수락으로 출발 안내를 낸 뒤 이 안에 바퀴가 움직여 생긴 출발 안내는 버림
 _NUM = re.compile(r'\d+(?:\.\d+)?')
 
 
@@ -165,6 +198,9 @@ class LiveEngine(engine8.Engine):
                 return _b0(inp, now)
             self.fb.build = build0
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
+        self.map_profile, self._acs_start_t = bool(cfg.get('map_profile')), -1e9
+        if self.map_profile:
+            self.inp.kind_over = dict(MAP_KIND)
         self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
         self.people_debounce, self.min_interval_s = people_debounce, float(min_interval_s or 0)
         self.ai_rosout_separate, self.ai_errors, self.ai_errors_n = ai_rosout_separate, [], 0
@@ -317,6 +353,8 @@ class LiveEngine(engine8.Engine):
     def _valid(self, q, f):
         if q.get('after_stop'):
             return f['drive'] in ('moving', 'rotating')
+        if q['kind'] == 'rotate':
+            return bool(f.get('rot_guard')) or f['drive'] == 'rotating'
         if q['kind'] == 'backup' and not f['recovery'] and self.cfg.get('voice', {}).get('reverse_backup'):
             return _reverse(f.get('drive_cmd')) or f['drive'] in ('moving', 'rotating')  # 12/16 조작 후진
         return super()._valid(q, f)
@@ -324,6 +362,14 @@ class LiveEngine(engine8.Engine):
     def _triggers(self, f, p, now):
         """12/16 voice.reverse_backup: 조작 명령이 후진이면 출발 안내를 후진 안내로(주행 중 후진으로 바뀌어도 후진 안내)."""
         out = super()._triggers(f, p, now)
+        if self.map_profile and p is not None:  # 12/16 map_: ACS 출발 수락 때 출발 안내, 제자리 회전 안내
+            if 'start' in out and now - self._acs_start_t < ACS_START_HOLD_S:
+                out.remove('start')
+            if f.get('acs_start'):
+                out.append('start')
+                self._acs_start_t = now
+            if f.get('rot_guard') and not p.get('rot_guard'):
+                out.append('rotate')
         if p is None or not self.cfg.get('voice', {}).get('reverse_backup') or not _reverse(f.get('drive_cmd')) or 'backup' in out:
             return out
         if 'start' in out:

@@ -1,6 +1,6 @@
 """미리 만들 한국어 틀 문장 목록(config/prewarm_ko.txt)을 상태 안내 노드의 한국어 틀(ko.py + 엔진 templates)에서 뽑는다(12/15).
 틀 문장이 바뀌면 다시 돌린다.  python3 tools/make_prewarm.py <amr_status_voice 패키지 폴더> <출력 txt>
-주변 안내 틀: 비상정지·모터 오류·후진·출발·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
+주변 안내 틀: 비상정지·모터 오류·후진·출발·제자리 회전(12/16 map_)·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
 """
 import os
 import sys
@@ -14,7 +14,7 @@ from amr_status_voice import core, ko  # noqa: E402
 T = core.engine4.T
 out = set()
 for kind, kv in [('estop', dict(reason='estop', drive='stopped')), ('motor_fault', dict(motor_fault='overcurrent', drive='stopped')),
-                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('arrive', dict(drive='arrived')),
+                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('rotate', dict(drive='rotating')), ('arrive', dict(drive='arrived')),
                  ('lift', dict(lift='raising', drive='lift')), ('lift', dict(lift='lowering', drive='lift')), ('lift', dict(lift='unknown'))]:
     f = ko_cases.base()
     f.update(kv)

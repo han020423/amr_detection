@@ -24,11 +24,13 @@ LOC_KO = {'TRACKING': '정상', 'WAITING_FOR_MAP_TO_BASE_TF': '지도 기준 위
 PATH_FAIL_KO = {'no valid path': '쓸 수 있는 경로 없음', 'no path': '경로 없음', 'no collision-free path': '부딪히지 않는 경로 없음',
                 'no collision-free path to goal': '목적지까지 부딪히지 않는 경로 없음', 'path failed': '원인 모름'}
 ZONE_KO = {'front_stop': '앞 정지 구역'}
-REQUEST_KO = {'station is not reachable from the current map': '현재 지도에서 갈 수 없는 스테이션'}
+REQUEST_KO = {'station is not reachable from the current map': '현재 지도에서 갈 수 없는 스테이션',
+              'DRIVE_BUSY': '다른 주행 중', 'no reason given': '사유 없음'}  # 12/16 map_ ACS errorType
 # 요약 정지 원인(엔진 facts.REASON_EN 값) → 한국어
 REASON_KO = {'emergency stop': '비상정지', 'motor fault': '모터 오류', 'localization lost': '위치 잃음', 'safety zone stop': '안전 구역 정지',
              'path brake': '경로 제동', 'obstacle ahead': '장애물', 'obstacle behind': '뒤 장애물', 'drive on hold': '주행 보류',
-             'stale velocity command': '오래된 속도 명령', 'cause unknown': '원인 모름'}
+             'stale velocity command': '오래된 속도 명령', 'invalid drive command': '주행 명령 이상',
+             'cause unknown': '원인 모름'}
 
 
 def _v(table, x):

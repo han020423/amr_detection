@@ -21,6 +21,17 @@
   방향은 신호가 켜진 순간 누른 조작 키(/amr/acs_drive_command) 방향, 키가 없으면 움직이던 방향(서 있다가 막힌 앞으로 키를 눌러도 E가 켜짐).
 - safety.idle_release_s: 조작 키가 이 초 넘게 idle이면 장애물 정지를 풀고 대기로 본다(신호는 다시 움직일 때까지 true로 남아
   "N분째 장애물로 정지"가 이어지는 것을 막음, 추정 규칙의 정지 유지도 같음). 조작 명령을 한 번도 못 받았으면 쓰지 않는다.
+12/16 저녁 map_ 프로필(설정 map_profile, 제어팀 표 acs_map_slam_interfaces.xlsx 12/16 코드 기준 — 표에 있는 토픽만으로):
+- route_status phase는 대문자(RUNNING·PLANNING·REPLANNING·STOPPING) → 소문자, RUNNING=driving, STOPPING=stopped.
+- /mapex/collision_monitor_state action_type=1(polygon "invalid command")은 map_에서 명령 유효성·신선도 감시 → 장애물 안전 정지가 아니라
+  정지 이유 cmd_invalid(주행 명령 이상). safety_router monitor_stopped는 모드가 같으면 새 메시지가 없을 수 있어 정지 이유로 안 씀
+  (mode stale_zero는 그대로 stale_cmd).
+- /frontier/front_stop_active true = 진행 방향 보호영역 침범 → 정지 이유 obstacle_<방향>(전진 앞·후진 뒤), 거리 추정·경로 제동보다 먼저.
+- /real_amr/saved_map/selected_route nodes·passed → route_nodes(경로 노드 진행, graph index라 ACS node_id로 말하지 않음).
+- /real_amr/saved_map/acs_destination/request·result → 요청 op를 requestId로 이어 수락(acs_ok)·거절(request_rejected, errorType) 사건.
+- /frontier/path_stop_target + 위치 → 경로 제동 중 정지 목표까지 거리(stop_target_m).
+- /mapex/rotation_path_guard rotating → rot_guard(제자리 회전 안내용).
+- 리프트형: /lift/state·moving·command(1=상승 2=하강)로 lift 값(raising·lowering·up·down), ready_for_motion → lift_ready.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
 
@@ -89,6 +100,7 @@ class FactBuilder:
         self.sig_dir = None  # 12/16 오후: 정지 신호가 켜진 순간의 방향(조작 키 → 움직임, 신호가 꺼질 때까지 유지)
         self.cmd_idle_since = None  # 조작 키가 idle(또는 끊김)이 된 시각
         self.cmd_on_since = None  # 조작 키를 누르기 시작한 시각
+        self.acs_ops, self.acs_err = {}, None  # 12/16 map_: requestId → op, 마지막 ACS 거절 사유
         self.sig_released = False  # 켜진 채 남은 정지 신호를 idle_release_s로 푼 상태(신호가 꺼지거나 키를 1초 넘게 눌러도 못 움직이면 다시 씀)
 
     # ---------- 작은 판단 ----------
@@ -197,6 +209,32 @@ class FactBuilder:
         return {'dir': side, 'dist_m': None if dist is None else round(dist, 1), 'src': src, 'what': None, 'what_src': None,
                 'signal': {'D': 'deceleration stop', 'E': 'immediate stop'}[cause]}
 
+    def _front_rear(self, g):
+        """앞 거리(라이다, depth_with_lidar면 유효한 카메라 중 가까운 값)·뒤 거리."""
+        lf, lr = g('lidar_front_m'), g('lidar_rear_m')
+        df, dv = g('depth_front_m'), g('depth_valid')
+        ok = lambda x: x is not None and math.isfinite(x)  # noqa: E731
+        front, fsrc = (lf, 'lidar') if ok(lf) else (None, None)
+        if self.cfg['obstacle'].get('depth_with_lidar') and dv is True and ok(df) and (front is None or df < front):
+            front, fsrc = df, 'depth'
+        return front, fsrc, (lr if ok(lr) else None)
+
+    def _obstacle_front_stop(self, g):
+        """12/16 map_ /frontier/front_stop_active: 진행 방향(전진 앞·후진 뒤) 보호영역 침범."""
+        front, fsrc, rear = self._front_rear(g)
+        side = 'rear' if self.move_dir == 'reverse' else 'front'
+        d, src = (front, fsrc or 'lidar') if side == 'front' else (rear, 'lidar')
+        return {'dir': side, 'dist_m': None if d is None else round(d, 1), 'src': src, 'what': None, 'what_src': None,
+                'signal': 'front stop zone'}
+
+    def _lift_map(self, g):
+        """12/16 map_ 리프트: moving이면 /lift/command(1 상승, 2 하강), 없으면 지금 위치로 방향. 멈춰 있으면 TOP=up, BOTTOM=down."""
+        st, mv, cmd = g('lift_state_raw'), g('lift_moving'), g('lift_cmd')
+        st = st.upper() if isinstance(st, str) else None
+        if mv:
+            return {1: 'raising', 2: 'lowering'}.get(cmd) or {'BOTTOM': 'raising', 'TOP': 'lowering'}.get(st)
+        return {'TOP': 'up', 'BOTTOM': 'down'}.get(st)  # IDLE·DISCONNECTED → 모름
+
     def _hold_dist(self, ob):
         """12/16 dist_hold_m: 이미 서 있고 같은 방향 물체면 거리가 기준 넘게 바뀔 때만 새 값(멈추는 순간은 실제 거리)."""
         h = self.cfg['obstacle'].get('dist_hold_m')
@@ -272,6 +310,11 @@ class FactBuilder:
         rpm = None if enc is None else max(abs(enc[1]), abs(enc[2]))
         bat = g('battery')
         lift = g('lift') if self.lift_present else None
+        mp = bool(c.get('map_profile'))  # 12/16 map_ 프로필
+        if mp:
+            phase = MAP_PHASE.get(phase.lower(), phase.lower()) if isinstance(phase, str) else phase
+            if self.lift_present:
+                lift = self._lift_map(g)
         motor = g('motor')
         pose = g('pose')
         estop, decel = g('estop_stopped'), g('decel_stopped')
@@ -309,6 +352,11 @@ class FactBuilder:
         else:
             ob = self._obstacle(g)
         self._hold_dist(ob)
+        if mp and not c['obstacle'].get('motion_gate'):
+            self._motion(g, enc, now)  # 진행 방향(front_stop 방향용)
+        fs = mp and bool(g('front_stop'))
+        if fs:
+            ob = self._obstacle_front_stop(g)  # 거리 추정보다 먼저
         dets = g('detections')
         self._identify(ob, dets)
         # 복구
@@ -392,7 +440,11 @@ class FactBuilder:
                 reason = 'motor_fault'
             elif loc_lost:
                 reason = 'loc_lost'
-            elif (coll and coll.get('action_type') == 1) or (router and router.get('monitor_stopped')):
+            elif fs:
+                reason = 'obstacle_' + ob['dir']
+            elif mp and coll and coll.get('action_type') == 1:
+                reason = 'cmd_invalid'  # map_: 명령 유효성·신선도 감시 STOP(장애물 아님)
+            elif not mp and ((coll and coll.get('action_type') == 1) or (router and router.get('monitor_stopped'))):
                 reason = 'safety_stop'
             elif g('path_stop'):
                 reason = 'path_brake'
@@ -460,11 +512,22 @@ class FactBuilder:
             'asleep': g('perception_awake') is False, 'retry_count': (rs or {}).get('retry_count'),
             'route_message': (rs or {}).get('message'), 'path_fail': None,
             'request_ok': st.get('can_drive', True) and (st.get('result') or {}).get('success', True),
-            'request_message': st.get('message') or None, 'stations_rev': st.get('revision'),
+            'request_message': self.acs_err if mp else (st.get('message') or None), 'stations_rev': st.get('revision'),
             'vlm_text': g('vlm_text'), 'hold': bool(g('geometry_hold')),
             'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir, 'stop_cause': cause,
             'goal_status': g('follow_status') if g('follow_status') is not None else g('nav_status'),
+            'map_profile': mp, 'front_stop': fs, 'route_nodes': None, 'stop_target_m': None, 'rot_guard': False,
+            'lift_ready': g('lift_ready') if mp and self.lift_present else None, 'acs_start': False,
         }
+        if mp:
+            sr = g('selected_route')
+            if isinstance(sr, dict) and sr.get('nodes'):
+                f['route_nodes'] = {'n': len(sr['nodes']), 'passed': int(sr.get('passed') or 0)}
+            tg = g('stop_target')
+            if g('path_stop') and tg and pose:
+                f['stop_target_m'] = round(dist((tg['x'], tg['y']), (pose['x'], pose['y'])), 1)
+            rg = g('rot_guard')
+            f['rot_guard'] = isinstance(rg, dict) and bool(rg.get('rotating'))
         if drive == 'failed' or (diag and diag.get('failed')):
             f['path_fail'] = (diag or {}).get('reason') or f['route_message'] or 'path failed'
         self._events(f, inp, now)
@@ -489,6 +552,24 @@ class FactBuilder:
                 self._add(f, 'replan', 'replan requested')
         for _, e in inp.new('rosout', t0, now):
             self._add(f, 'error', f"{e['name']}: {e['msg']}")
+        if f.get('map_profile'):  # 12/16 map_: ACS 목적지 요청 op를 requestId로 이어 결과를 사건으로
+            for _, q in inp.new('acs_req', t0, now):
+                if isinstance(q, dict) and q.get('requestId'):
+                    self.acs_ops[q['requestId']] = q.get('op')
+            for _, r in inp.new('acs_res', t0, now):
+                if not isinstance(r, dict) or 'accepted' not in r:
+                    continue
+                op = self.acs_ops.get(r.get('requestId'))
+                name = ACS_OP_EN.get(op, 'ACS request')
+                if r['accepted']:
+                    f['request_ok'] = True
+                    self._add(f, 'acs_ok', f'{name} accepted')
+                    if op == 'start_driving':
+                        f['acs_start'] = True
+                else:
+                    self.acs_err = r.get('errorType') or 'no reason given'
+                    f['request_ok'], f['request_message'] = False, self.acs_err
+                    self._add(f, 'request_rejected', f'{name} rejected: {self.acs_err}')
         for _, tr in inp.new('transition', t0, now):
             if tr['goal_state'] in NODE_DOWN:
                 self._add(f, 'node_down', f"{tr['node']} node went {tr['goal_state']}")
@@ -581,11 +662,13 @@ class FactBuilder:
         return {'count': len(same), 'clocks': [e['clock'][:5] for e in same]}
 
 
+MAP_PHASE = {'running': 'driving', 'stopping': 'stopped'}  # 12/16 map_ route_status phase(대문자) → 엔진 단계
+ACS_OP_EN = {'stage_destination': 'destination request', 'start_driving': 'drive start request', 'cancel_driving': 'drive cancel request'}
 CMD_DIR = {'forward': 'forward', 'forward_left': 'forward', 'forward_right': 'forward', 'reverse': 'reverse',
            'reverse_left': 'reverse', 'reverse_right': 'reverse', 'left': 'pivot', 'right': 'pivot'}  # 12/16 조작 키 → 방향
 REASON_EN = {'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
              'path_brake': 'path brake', 'obstacle_front': 'obstacle ahead', 'obstacle_rear': 'obstacle behind', 'hold': 'drive on hold',
-             'stale_cmd': 'stale velocity command', 'unknown': 'cause unknown'}
+             'stale_cmd': 'stale velocity command', 'cmd_invalid': 'invalid drive command', 'unknown': 'cause unknown'}
 START_FROM = {'stopped', 'idle', 'arrived', 'charging', 'lift', 'recovering', 'canceled', 'failed', 'planning', 'replanning'}
 LEVEL_EN = {'정상': 'normal', '부족': 'low', '위험': 'critical'}
 NOTICE_KINDS = {'path_fail', 'loc_lost', 'loc_regained', 'sleep', 'wake', 'node_down', 'node_up', 'request_rejected', 'goal_changed',

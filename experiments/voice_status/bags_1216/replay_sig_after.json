@@ -13,9 +13,10 @@
   "status.same_state_hold_s": 5.0,
   "safety.emergency_is_obstacle": true,
   "safety.stop_signal_first": true,
-  "safety.idle_release_s": 10.0
+  "safety.idle_release_s": 10.0,
+  "map_profile": true
  },
- "fed": 31230,
+ "fed": 30138,
  "t0": 1797382109.823919,
  "synth": [
   {

@@ -20,11 +20,11 @@ MAX_AGE_S = 60.0
 
 class Inputs(inputs5.Inputs):
     def get(self, key, now):
-        if key in CHANGE_ONLY and key in self.at:
+        if key in CHANGE_ONLY and key in self.at and key not in self.kind_over:
             limit = self.stale_s if MODE == 'stream' else MAX_AGE_S
             return self.val[key] if now - self.at[key] <= limit else None
         return super().get(key, now)
 
     def missing(self, now):
         out = super().missing(now)
-        return [k for k in out if not (MODE == 'latched' and k in CHANGE_ONLY)]
+        return [k for k in out if not (MODE == 'latched' and k in CHANGE_ONLY and k not in self.kind_over)]
