@@ -18,6 +18,9 @@
   → 정지 이유 obstacle_<방향>(estop 아님). 감속 정지(deceleration_stopped)와 같게 다룬다.
 - safety.stop_signal_first: 두 신호가 오면(3초 안) 거리·바퀴 추정보다 신호를 먼저 쓴다. true면 움직이던 방향의 장애물로 정지
   (전진 앞·후진 뒤·회전은 가까운 쪽, 거리는 그 방향 라이다·카메라 중 가까운 값), false면 장애물 정지 아님. 신호가 없거나 끊기면 위 추정 규칙.
+  방향은 신호가 켜진 순간 누른 조작 키(/amr/acs_drive_command) 방향, 키가 없으면 움직이던 방향(서 있다가 막힌 앞으로 키를 눌러도 E가 켜짐).
+- safety.idle_release_s: 조작 키가 이 초 넘게 idle이면 장애물 정지를 풀고 대기로 본다(신호는 다시 움직일 때까지 true로 남아
+  "N분째 장애물로 정지"가 이어지는 것을 막음, 추정 규칙의 정지 유지도 같음). 조작 명령을 한 번도 못 받았으면 쓰지 않는다.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
 
@@ -83,7 +86,10 @@ class FactBuilder:
         self.arrived_noroute = False
         self.move_t = None  # 12/16 마지막으로 실제 움직인 시각(motion_gate)
         self.move_dir = None  # forward | reverse | pivot
-        self.sig_dir = None  # 12/16 오후: 정지 신호가 켜진 순간의 움직임 방향(신호가 꺼질 때까지 유지)
+        self.sig_dir = None  # 12/16 오후: 정지 신호가 켜진 순간의 방향(조작 키 → 움직임, 신호가 꺼질 때까지 유지)
+        self.cmd_idle_since = None  # 조작 키가 idle(또는 끊김)이 된 시각
+        self.cmd_on_since = None  # 조작 키를 누르기 시작한 시각
+        self.sig_released = False  # 켜진 채 남은 정지 신호를 idle_release_s로 푼 상태(신호가 꺼지거나 키를 1초 넘게 눌러도 못 움직이면 다시 씀)
 
     # ---------- 작은 판단 ----------
     def _battery_level(self, pct):
@@ -141,11 +147,11 @@ class FactBuilder:
         if d is not None:
             self.move_t, self.move_dir = now, d
 
-    def _obstacle_motion(self, g, now):
+    def _obstacle_motion(self, g, now, released=False):
         """12/16 motion_gate: 최근 움직인 방향의 물체만(제어 정지 규칙과 같게). 안 움직였으면 None."""
         o = self.cfg['obstacle']
         p = self.prev
-        keep = p is not None and p['drive'] == 'stopped' and p['reason'] in ('obstacle_front', 'obstacle_rear')
+        keep = p is not None and p['drive'] == 'stopped' and p['reason'] in ('obstacle_front', 'obstacle_rear') and not released
         if self.move_dir is None or not (keep or now - self.move_t <= o.get('motion_recent_s', 3.0)):
             return None
         near, piv = o['near_m'], o.get('pivot_m', o['near_m'])
@@ -279,11 +285,27 @@ class FactBuilder:
                 decel, estop = bool(estop) or bool(decel), False  # 즉시 정지도 장애물 정지(비상정지 버튼 아님)
         if c['obstacle'].get('motion_gate'):  # 12/16
             self._motion(g, enc, now)
-            self.sig_dir = (self.sig_dir or self.move_dir) if cause else None
-            if sf.get('stop_signal_first') and cause is not None:
-                ob = self._obstacle_signal(g, cause) if cause else None
+            dc = g('drive_cmd')
+            if dc is None or dc == 'idle':
+                self.cmd_idle_since = now if self.cmd_idle_since is None else self.cmd_idle_since
+                self.cmd_on_since = None
             else:
-                ob = self._obstacle_motion(g, now)
+                self.cmd_idle_since = None
+                self.cmd_on_since = now if self.cmd_on_since is None else self.cmd_on_since
+            rel_s = sf.get('idle_release_s')
+            released = (rel_s is not None and 'drive_cmd' in inp.at and self.cmd_idle_since is not None
+                        and now - self.cmd_idle_since >= rel_s)
+            if not cause:
+                self.sig_released = False
+            elif released:
+                self.sig_released, self.sig_dir = True, None
+            elif self.sig_released and self.cmd_on_since is not None and now - self.cmd_on_since >= 1.0 and (rpm or 0) <= c['drive']['rpm_moving']:
+                self.sig_released = False  # 풀린 뒤 키를 1초 넘게 눌러도 못 움직임 = 다시 막힘(방향은 이번 키)
+            self.sig_dir = (self.sig_dir or CMD_DIR.get(dc) or self.move_dir) if cause and not self.sig_released else None
+            if sf.get('stop_signal_first') and cause is not None:
+                ob = self._obstacle_signal(g, cause) if cause and not self.sig_released else None
+            else:
+                ob = self._obstacle_motion(g, now, released)
         else:
             ob = self._obstacle(g)
         self._hold_dist(ob)
@@ -559,6 +581,8 @@ class FactBuilder:
         return {'count': len(same), 'clocks': [e['clock'][:5] for e in same]}
 
 
+CMD_DIR = {'forward': 'forward', 'forward_left': 'forward', 'forward_right': 'forward', 'reverse': 'reverse',
+           'reverse_left': 'reverse', 'reverse_right': 'reverse', 'left': 'pivot', 'right': 'pivot'}  # 12/16 조작 키 → 방향
 REASON_EN = {'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
              'path_brake': 'path brake', 'obstacle_front': 'obstacle ahead', 'obstacle_rear': 'obstacle behind', 'hold': 'drive on hold',
              'stale_cmd': 'stale velocity command', 'unknown': 'cause unknown'}

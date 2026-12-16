@@ -13,7 +13,8 @@ from amr_status_voice import core
 HERE = os.path.dirname(os.path.abspath(__file__))
 OV = ['obstacle.near_m=1.5', 'obstacle.motion_gate=true', 'obstacle.motion_recent_s=3.0', 'obstacle.pivot_m=1.0',
       'obstacle.depth_with_lidar=true', 'obstacle.dist_hold_m=0.3', 'anomaly.depth_invalid=false', 'voice.reverse_backup=true',
-      'status.same_state_hold_s=5.0', 'safety.emergency_is_obstacle=true', 'safety.stop_signal_first=true']
+      'status.same_state_hold_s=5.0', 'safety.emergency_is_obstacle=true', 'safety.stop_signal_first=true',
+      'safety.idle_release_s=10.0']
 
 
 def engine(ov=None):
@@ -134,3 +135,44 @@ def test_signal_false_operator_stop_not_obstacle():
 def test_other_devices_unchanged_estop():
     e = run(lambda t: forward_then_stop(t, lf=2.5), 7, ov=[])  # AMR-02 설정 없음: emergency_stopped는 예전처럼 비상정지
     assert e.f['reason'] == 'estop' and 'estop' in [v['kind'] for v in e.voice_log]
+
+
+def test_signal_blocked_key_press_while_standing():
+    """서 있는데 앞이 막힌 채 전진 키 → E(움직인 적 없음). 키 방향(앞)으로 장애물 정지, 비상정지 아님."""
+    def s(t):
+        d = base(t, lf=0.45, lr=2.0, cmd='forward' if 2 <= t < 4 else 'idle', df=0.5, dv=True)
+        d.update({ES: t >= 2, DS: False})
+        return d
+    e = run(s, 6)
+    no_estop(e)
+    assert [v['kind'] for v in e.voice_log] == ['obstacle_stop'] and e.voice_log[0]['text_ko_tmpl'].startswith('앞에')
+    assert e.f['reason'] == 'obstacle_front'
+
+
+def test_signal_latched_released_after_idle_key():
+    """멈춘 뒤 다시 안 움직이면 신호가 true로 남아도 조작 키 idle 10초 뒤 대기(관제가 'N분째 정지'를 계속 말하지 않음)."""
+    def s(t):
+        d = forward_then_stop(t, lf=1.2, e_from=3.0, zero_at=4.0)
+        if t >= 5:
+            d['/amr/acs_drive_command'] = 'idle'
+        return d
+    seen = []
+    e = run(s, 40, watch=lambda t, f: seen.append((round(t, 1), f['drive'], f['reason'])))
+    no_estop(e)
+    d = {t: (dr, rs) for t, dr, rs in seen}
+    assert d[10.0] == ('stopped', 'obstacle_front') and d[16.0][0] == 'idle' and d[39.9][0] == 'idle'
+    assert not [s for s in e.status_log if s['t'] > 15.5 and '멈춰' in s['tmpl_ko']]
+
+
+def test_signal_released_then_short_key_no_false_stop_then_blocked_again():
+    """풀린 뒤 키를 잠깐 눌러 움직이기 시작하는 순간 '방금 멈췄습니다'가 나가지 않음. 키를 1초 넘게 눌러도 못 움직이면 다시 장애물 정지."""
+    def s(t):
+        d = forward_then_stop(t, lf=1.2, e_from=3.0, zero_at=4.0)
+        d['/amr/acs_drive_command'] = 'forward' if t < 5 or 20 <= t < 20.3 or t >= 25 else 'idle'
+        return d
+    seen = []
+    e = run(s, 30, watch=lambda t, f: seen.append((round(t, 1), f['drive'])))
+    no_estop(e)
+    d = dict(seen)
+    assert d[16.0] == 'idle' and d[20.2] == 'idle' and d[22.0] == 'idle'  # 짧게 누름: 풀린 채
+    assert d[24.9] == 'idle' and d[26.5] == 'stopped' and e.f['reason'] == 'obstacle_front'  # 1초 넘게 눌러도 못 움직임

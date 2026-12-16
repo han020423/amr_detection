@@ -12,7 +12,8 @@
   "voice.reverse_backup": true,
   "status.same_state_hold_s": 5.0,
   "safety.emergency_is_obstacle": true,
-  "safety.stop_signal_first": true
+  "safety.stop_signal_first": true,
+  "safety.idle_release_s": 10.0
  },
  "fed": 31230,
  "t0": 1797382109.823919,
@@ -289,17 +290,17 @@
    "why": null,
    "llm_idx": null,
    "tmpl_ko": "로봇이 뒤 0.4m의 장애물 때문에 6초째 멈춰 있습니다.",
-   "shown_s": 3.7
+   "shown_s": 1.5
   },
   {
-   "t": 177.9,
-   "clock": "09:51:27.72",
+   "t": 175.7,
+   "clock": "09:51:25.52",
    "text": "The robot is idle.",
    "mode": "template",
    "why": null,
    "llm_idx": null,
    "tmpl_ko": "로봇이 대기 중입니다.",
-   "shown_s": 0.2
+   "shown_s": 2.4
   },
   {
    "t": 178.1,
