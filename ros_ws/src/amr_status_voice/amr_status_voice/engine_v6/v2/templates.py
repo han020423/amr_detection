@@ -132,9 +132,10 @@ NOTE_EN = {'path_fail': 'the path failed', 'loc_lost': 'localization was lost', 
 
 SIG_EN = {'pose': 'position', 'route_status': 'drive phase', 'motor': 'motor state', 'encoder': 'wheel encoder',
           'loc_status': 'localization status', 'battery': 'battery', 'lidar_front_m': 'front lidar', 'estop_stopped': 'safety stop',
-          'lift': 'lift state'}
+          'lift': 'lift state', 'depth_valid': 'depth camera'}
 SIG_KO = {'pose': '위치', 'route_status': '주행 단계', 'motor': '모터 상태', 'encoder': '바퀴 엔코더', 'loc_status': '위치 상태',
-          'battery': '배터리', 'lidar_front_m': '앞 라이다', 'estop_stopped': '안전 정지', 'lift': '리프트 상태'}
+          'battery': '배터리', 'lidar_front_m': '앞 라이다', 'estop_stopped': '안전 정지', 'lift': '리프트 상태',
+          'depth_valid': '깊이 카메라'}
 
 
 def _second(f, lang):
@@ -195,7 +196,8 @@ def public(kind, f, lang='en'):
     if kind == 'estop':
         return '비상정지 중이니 로봇에서 떨어져 주세요.' if ko else 'The robot is in emergency stop, please keep away from it.'
     if kind == 'motor_fault':
-        return '모터 오류로 멈췄으니 가까이 오지 마세요.' if ko else 'The robot has stopped with a motor fault, please keep away.'
+        # 12/15: 고장 신호만으로는 멈췄는지 모름(CAN 고장 중에도 계속 움직인 일이 있음) → "멈췄다"고 말하지 않음
+        return '모터 오류가 생겼으니 로봇에서 떨어져 주세요.' if ko else 'The robot has a motor fault, please keep away from it.'
     if kind == 'backup':
         return '로봇이 뒤로 움직이니 비켜 서 주세요.' if ko else 'The robot is moving backward, please stand clear.'
     if kind == 'obstacle_stop':

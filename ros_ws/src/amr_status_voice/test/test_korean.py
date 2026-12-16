@@ -60,10 +60,20 @@ def test_obstacle_wording():
 def test_glossary_wording():
     """12/14 사용자 확인: 틀 문장도 낱말 규칙(재계획·구간·모터 오류·경고 N건)을 따른다."""
     rows = {(k, n): ko for k, n, en, ko in ko_cases.cases()}
-    assert rows[('public', '모터 오류')] == '모터 오류로 멈췄으니 가까이 오지 마세요.'
+    assert rows[('public', '모터 오류')] == '모터 오류가 생겼으니 로봇에서 떨어져 주세요.'  # 12/15: 멈췄는지 모르니 "멈췄으니" 안 씀
     assert rows[('control', '경로 다시 계산')].startswith('로봇이 경로를 재계획하고 있습니다')
     assert rows[('summary', '진행 중(정지 없음)')].startswith('구간 진행 중:')
     assert '모터 경고 4건 누적' in rows[('control', '주행 + 모터 경고')]
+
+
+def test_motor_fault_not_stopped_and_josa():
+    """12/15: 모터 오류 안내는 멈췄다고 말하지 않음(영어도), 영어 끝 낱말 조사는 읽는 소리대로."""
+    rows = {(k, n): (en, ko) for k, n, en, ko in ko_cases.cases()}
+    en, ko_ = rows[('public', '모터 오류')]
+    assert '멈췄' not in ko_ and 'stopped' not in en
+    from amr_status_voice.ko import josa
+    assert josa('다른 AMR', '이', '가') == '다른 AMR이' and josa('CCTV', '이', '가') == 'CCTV가'
+    assert josa('키오스크', '이', '가') == '키오스크가' and josa('상자', '이', '가') == '상자가' and josa('선반', '이', '가') == '선반이'
 
 
 def test_unknown_value_kept():

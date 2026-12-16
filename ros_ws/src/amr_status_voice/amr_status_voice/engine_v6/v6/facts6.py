@@ -5,6 +5,14 @@
   새 경로를 받고 아직 한 번도 움직이지 않은 때(출발 전 경로 계산)도 '대기'.
 - 바퀴 RPM과 주행 단계가 둘 다 없을 때: 감속정지·비상정지 신호가 True면 '정지', False로 1초 지나면 '주행'(신호 뜻: 다시 움직이면 False),
   그 뒤 resume_window_s(30초) 동안 '주행', 지나면 '모름'.
+12/16 AMR-02 ACS 조그 녹화 뒤 고침(설정으로 켬, 없으면 예전 그대로 — AMR-02 설정 status_voice_amr02.yaml engine_overrides):
+- obstacle.motion_gate: 가까운 물체로 '정지'는 최근(obstacle.motion_recent_s) 실제로 움직였을 때만(바퀴 실제 RPM 또는 바퀴 명령).
+  물체는 움직인 방향만 본다(제어 amr_ws_to_ros_acs.py와 같게): 전진 → 앞(라이다·카메라·앞 0.5m 막힘·카메라 막힘),
+  후진 → 뒤, 제자리 회전 → 앞뒤 obstacle.pivot_m 안. 서 있는데 뒤로 사람이 지나가도 정지로 보지 않는다.
+  장애물로 멈춘 뒤에는 그 물체가 남아 있는 동안 정지를 유지한다.
+- obstacle.depth_with_lidar: 앞 거리 = 라이다와 카메라(depth_valid가 true일 때만) 중 가까운 값.
+- obstacle.dist_hold_m: 같은 방향 물체 거리가 이만큼 넘게 바뀔 때만 새 거리(관제 문장이 0.6/0.7/0.8m로 흔들리지 않게).
+- anomaly.depth_invalid=false: depth_valid=false(앞이 비면 늘 false)를 이상으로 치지 않음. 카메라 토픽이 끊기면 '깊이 카메라 신호 끊김'.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
 
@@ -68,6 +76,8 @@ class FactBuilder:
         self.flag_false_since = None
         self.flag_clear_t = None
         self.arrived_noroute = False
+        self.move_t = None  # 12/16 마지막으로 실제 움직인 시각(motion_gate)
+        self.move_dir = None  # forward | reverse | pivot
 
     # ---------- 작은 판단 ----------
     def _battery_level(self, pct):
@@ -102,6 +112,65 @@ class FactBuilder:
             return None
         d, m, src = min(cand, key=lambda c: c[1])
         return {'dir': d, 'dist_m': round(m, 1), 'src': src, 'what': None, 'what_src': None}
+
+    def _motion(self, g, enc, now):
+        """12/16: 실제 움직임과 방향(바퀴 실제 RPM → 없으면 바퀴 명령). 움직이면 move_t·move_dir를 새로 적는다."""
+        th = self.cfg['drive']['rpm_moving']
+
+        def side(lv, rv):
+            if lv is None or rv is None:
+                return None
+            if lv > th and rv > th:
+                return 'forward'
+            if lv < -th and rv < -th:
+                return 'reverse'
+            if (lv > th and rv < -th) or (lv < -th and rv > th):
+                return 'pivot'
+            if abs(lv) > th or abs(rv) > th:
+                return 'forward' if lv + rv > 0 else 'reverse'
+            return None
+        d = side(enc[1], enc[2]) if enc is not None else None
+        if d is None:
+            d = side(g('wheel_cmd_left'), g('wheel_cmd_right'))
+        if d is not None:
+            self.move_t, self.move_dir = now, d
+
+    def _obstacle_motion(self, g, now):
+        """12/16 motion_gate: 최근 움직인 방향의 물체만(제어 정지 규칙과 같게). 안 움직였으면 None."""
+        o = self.cfg['obstacle']
+        p = self.prev
+        keep = p is not None and p['drive'] == 'stopped' and p['reason'] in ('obstacle_front', 'obstacle_rear')
+        if self.move_dir is None or not (keep or now - self.move_t <= o.get('motion_recent_s', 3.0)):
+            return None
+        near, piv = o['near_m'], o.get('pivot_m', o['near_m'])
+        lf, lr, lo = g('lidar_front_m'), g('lidar_rear_m'), g('lidar_obstacle')
+        df, do, dv = g('depth_front_m'), g('depth_obstacle'), g('depth_valid')
+        ok = lambda x: x is not None and math.isfinite(x)  # noqa: E731
+        front, fsrc = (lf, 'lidar') if ok(lf) else (None, None)
+        if o.get('depth_with_lidar') and dv is True and ok(df) and (front is None or df < front):
+            front, fsrc = df, 'depth'
+        rear = lr if ok(lr) else None
+        md = self.move_dir
+        lim = piv if md == 'pivot' else near
+        cand = []
+        if md in ('forward', 'pivot') and ((front is not None and front <= lim) or lo or (md == 'forward' and do)):
+            if front is None or (do and not lo and front > lim):  # 카메라 막힘으로만 선 경우: 카메라 거리(없으면 기준 거리)
+                cand.append(('front', df if ok(df) else lim, 'depth'))
+            else:
+                cand.append(('front', front, fsrc))
+        if md in ('reverse', 'pivot') and rear is not None and rear <= lim:
+            cand.append(('rear', rear, 'lidar'))
+        if not cand:
+            return None
+        d, m, src = min(cand, key=lambda c: c[1])
+        return {'dir': d, 'dist_m': round(m, 1), 'src': src, 'what': None, 'what_src': None}
+
+    def _hold_dist(self, ob):
+        """12/16 dist_hold_m: 이미 서 있고 같은 방향 물체면 거리가 기준 넘게 바뀔 때만 새 값(멈추는 순간은 실제 거리)."""
+        h = self.cfg['obstacle'].get('dist_hold_m')
+        po = self.prev['obstacle'] if self.prev and self.prev['drive'] == 'stopped' else None
+        if h and ob and po and po['dir'] == ob['dir'] and abs(ob['dist_m'] - po['dist_m']) < h:
+            ob['dist_m'] = po['dist_m']
 
     def _identify(self, ob, dets):
         if ob is None or ob['dir'] != 'front':
@@ -175,7 +244,12 @@ class FactBuilder:
         pose = g('pose')
         estop, decel = g('estop_stopped'), g('decel_stopped')
         coll, router = g('collision'), g('safety_router')
-        ob = self._obstacle(g)
+        if c['obstacle'].get('motion_gate'):  # 12/16
+            self._motion(g, enc, now)
+            ob = self._obstacle_motion(g, now)
+        else:
+            ob = self._obstacle(g)
+        self._hold_dist(ob)
         dets = g('detections')
         self._identify(ob, dets)
         # 복구
@@ -291,8 +365,10 @@ class FactBuilder:
             an.append({'kind': 'sensor_lost', 'what': k})
         if g('rpm_timeout'):
             an.append({'kind': 'rpm_timeout', 'what': 'RPM topic timeout'})
-        if g('depth_valid') is False:
+        if g('depth_valid') is False and c.get('anomaly', {}).get('depth_invalid', True):
             an.append({'kind': 'depth_invalid', 'what': 'depth invalid'})
+        if not c.get('anomaly', {}).get('depth_invalid', True) and 'depth_valid' in inp.at and g('depth_valid') is None:
+            an.append({'kind': 'sensor_lost', 'what': 'depth_valid'})  # 12/16: 카메라 토픽이 받다가 끊김
         if m_fault:
             an.append({'kind': 'motor_fault', 'what': f'motor {m_fault}'})
         if m_warn >= c['motor_warn_count']:
@@ -327,7 +403,7 @@ class FactBuilder:
             'request_ok': st.get('can_drive', True) and (st.get('result') or {}).get('success', True),
             'request_message': st.get('message') or None, 'stations_rev': st.get('revision'),
             'vlm_text': g('vlm_text'), 'hold': bool(g('geometry_hold')),
-            'drive_src': drive_src,
+            'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir,
             'goal_status': g('follow_status') if g('follow_status') is not None else g('nav_status'),
         }
         if drive == 'failed' or (diag and diag.get('failed')):

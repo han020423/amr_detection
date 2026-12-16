@@ -346,6 +346,7 @@ BY_KEY = {
     'transition': (TR, f_transition, t_transition),
     'wheel_cmd_left': (F, f_float, t_float), 'wheel_cmd_right': (F, f_float, t_float),
     'imu_rpy': (A, f_array, t_array),
+    'drive_cmd': (S, f_str, t_str),  # 12/16 AMR-02 /amr/acs_drive_command
     'battery': ('sensor_msgs/msg/BatteryState', f_battery, t_battery),
     'lift': (S, f_str, t_str),
     'detections': ('vision_msgs/msg/Detection2DArray', f_detections, t_detections),

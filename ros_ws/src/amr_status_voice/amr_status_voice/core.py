@@ -14,6 +14,7 @@ import copy
 import math
 import os
 import queue
+import re
 import sys
 import threading
 import time
@@ -128,6 +129,15 @@ def set_summary(version='v23_bprime', no_battery_example=True):
 AI_NODES = ('amr_vision', 'ipc_vlm', 'event_translator', 'jetson_vlm', 'jetson_objects', 'jetson_situation', 'vlm_', 'camera')
 MAJOR_IDX = (0, 1, 2, 3, 4, 5, 12, 14)  # engine4.state_key: drive, reason, obstacle, battery, anomalies, lift, path_fail, recovery
 PEOPLE_DEBOUNCE_S, PEOPLE_NEAR_M = 2.0, 1.0
+# 12/16 AMR-02 ACS 조그 녹화 뒤 고침(엔진 설정으로 켬, 없으면 예전 그대로):
+# voice.reverse_backup: /amr/acs_drive_command가 reverse 계열이면 출발 안내 대신 후진 안내(backup), 주행 중 후진으로 바뀌어도 후진 안내.
+# status.same_state_hold_s: 같은 상태(state_key)에서 틀 문장이 숫자만 바뀌면 이 초가 지나기 전에는 새 문장으로 내지 않음.
+TEMPLATE_MODES = ('template', 'template_fallback')
+_NUM = re.compile(r'\d+(?:\.\d+)?')
+
+
+def _reverse(cmd):
+    return isinstance(cmd, str) and cmd.startswith('reverse')
 SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice_seeds.json')
 
 
@@ -307,7 +317,29 @@ class LiveEngine(engine8.Engine):
     def _valid(self, q, f):
         if q.get('after_stop'):
             return f['drive'] in ('moving', 'rotating')
+        if q['kind'] == 'backup' and not f['recovery'] and self.cfg.get('voice', {}).get('reverse_backup'):
+            return _reverse(f.get('drive_cmd')) or f['drive'] in ('moving', 'rotating')  # 12/16 조작 후진
         return super()._valid(q, f)
+
+    def _triggers(self, f, p, now):
+        """12/16 voice.reverse_backup: 조작 명령이 후진이면 출발 안내를 후진 안내로(주행 중 후진으로 바뀌어도 후진 안내)."""
+        out = super()._triggers(f, p, now)
+        if p is None or not self.cfg.get('voice', {}).get('reverse_backup') or not _reverse(f.get('drive_cmd')) or 'backup' in out:
+            return out
+        if 'start' in out:
+            out[out.index('start')] = 'backup'
+        elif not _reverse(p.get('drive_cmd')) and f['drive'] in ('moving', 'rotating'):
+            out.append('backup')
+        return out
+
+    def _set_status(self, now, text, mode, key, why=None, rec=None, snap=None):
+        """12/16 status.same_state_hold_s: 같은 상태에서 틀 문장 숫자만 바뀐 것(거리 흔들림·정지 초)은 간격 안이면 넘김."""
+        hold = float(self.cfg.get('status', {}).get('same_state_hold_s', 0) or 0)
+        st = self.status
+        if hold > 0 and st is not None and st['key'] == key and mode in TEMPLATE_MODES and st['mode'] in TEMPLATE_MODES \
+                and _NUM.sub('#', text) == _NUM.sub('#', st['text']) and now - st['t'] < hold:
+            return
+        return super()._set_status(now, text, mode, key, why, rec, snap)
 
     def _voice_job(self, q, f, now):
         """3 voice_first: 주변 호출만 우선 0으로 일꾼에 넣음(관제 요청에 묶지 않음). 답은 다음 tick에 검사해 반영."""

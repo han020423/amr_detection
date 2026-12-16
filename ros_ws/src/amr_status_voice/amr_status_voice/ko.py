@@ -47,10 +47,17 @@ def stop_ko(k):
     return REASON_KO.get(k) or WHAT_KO.get(k) or '물건'
 
 
+LATIN_BATCHIM = set('LMNRlmnr')  # 영어 글자 읽기 끝에 받침: 엘·엠·엔·알 (AMR → 에이엠알 → "AMR이")
+DIGIT_BATCHIM = set('013678')  # 영·일·삼·육·칠·팔
+
+
 def josa(word, a, b):
-    ch = word[-1]
+    """a: 받침 있을 때(이·을·은), b: 없을 때(가·를·는). 끝이 영어 글자·숫자면 읽는 소리로 정한다(12/15)."""
+    ch = word.rstrip()[-1]
     if '가' <= ch <= '힣':
         return word + (a if (ord(ch) - 0xAC00) % 28 else b)
+    if ch in LATIN_BATCHIM or ch in DIGIT_BATCHIM:
+        return word + a
     return word + b
 
 

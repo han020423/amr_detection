@@ -32,6 +32,7 @@ def angle(a, b):
 # 가상 운행에 없는 토픽의 예시 값(실제 메시지 모양 확인용)
 EXTRA = {
     'rosout': {'name': 'controller_server', 'msg': 'Failed to make progress'},
+    'drive_cmd': 'reverse_left',  # 12/16 AMR-02 /amr/acs_drive_command
     'transition': {'goal_state': 'inactive'},
     'decel_req': None, 'replan_req': None,
     'odom': [0.42, -0.1],

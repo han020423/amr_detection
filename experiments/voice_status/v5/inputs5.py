@@ -83,6 +83,7 @@ TOPICS = {
     '/wheel_rpm_left': ('wheel_cmd_left', S, '첫 목록, 지령값. 실제 RPM이 없을 때만 씀'),
     '/wheel_rpm_right': ('wheel_cmd_right', S, '첫 목록, 지령값. 실제 RPM이 없을 때만 씀'),
     '/amr/imu/rpy': ('imu_rpy', S, '[roll, pitch, yaw] deg'),
+    '/amr/acs_drive_command': ('drive_cmd', S, '12/16 AMR-02 ACS 조작 명령 String forward|reverse|left|right|forward_left|forward_right|reverse_left|reverse_right|idle'),
     # 가칭(지난번과 같음)
     '/amr/battery': ('battery', S, '가칭(이름 미정) {percent, charging}'),
     '/amr/lift_state': ('lift', S, '가칭(이름 미정) 1호기 down|up|raising|lowering|error'),

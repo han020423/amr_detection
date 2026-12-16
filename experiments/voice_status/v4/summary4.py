@@ -94,7 +94,7 @@ class Legs:
             KO = {'person': '사람', 'kiosk': '키오스크', 'cart': '카트', 'obstacle ahead': '장애물', 'black chair': '검은 의자', 'another AMR': '다른 AMR', 'forklift': '지게차'}
             st = (f"정지 {len(g['stops'])}번(" + ', '.join(f'{KO.get(k, k)} {v}번' for k, v in c.items()) + ')') if g['stops'] else '정지 없음'
             bt = f", 배터리 {g['bat0']}%→{b['pct']}%" if b and g['bat0'] is not None else ''
-            head = '구간 완료' if kind == 'leg_done' else '진행 중'
+            head = '구간 완료' if kind == 'leg_done' else '구간 진행 중'
             return f"{head}: {dur_ko(now - g['t0'])} 동안 {int(round(g['dist']))}m 주행, {st}{bt}."
         st = (f"{len(g['stops'])} stop(s) (" + ', '.join(f'{k}: {v}' for k, v in c.items()) + ')') if g['stops'] else 'no stops'
         bt = f", battery {g['bat0']}% to {b['pct']}%" if b and g['bat0'] is not None else ''

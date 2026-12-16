@@ -11,7 +11,17 @@ amr_status_voice:
     tick_hz: 10.0
     tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
-    engine_overrides: ["__none__"]   # 예: ["battery.low_pct=35", "drive.rpm_moving=1.5"] (값은 JSON)
+    # 12/16 ACS 조그 녹화(bag_1216_0948) 뒤 고침 — 제어 정지 규칙(amr_ws_to_ros_acs.py)과 맞춤. 값은 JSON, 끄려면 줄을 빼면 예전 그대로
+    engine_overrides:
+      - "obstacle.near_m=1.5"            # ACS 감속 정지 거리(전진 앞·후진 뒤 1.5m)와 같게(예전 1.0)
+      - "obstacle.motion_gate=true"      # 가까운 물체 정지는 최근 3초 안에 실제로 움직였을 때만, 움직인 방향 물체만
+      - "obstacle.motion_recent_s=3.0"
+      - "obstacle.pivot_m=1.0"           # 제자리 회전은 앞뒤 1.0m
+      - "obstacle.depth_with_lidar=true" # 앞 거리 = 라이다·카메라(depth_valid true일 때만) 중 가까운 값, 전진 중 카메라 막힘이면 앞 장애물
+      - "obstacle.dist_hold_m=0.3"       # 같은 물체 거리는 0.3m 넘게 바뀔 때만 새 값
+      - "anomaly.depth_invalid=false"    # depth_valid=false(앞이 비면 늘 false)는 이상 아님. 카메라 토픽 끊김은 따로 잡음
+      - "voice.reverse_backup=true"      # 조작 명령 후진이면 출발 안내 대신 후진 안내
+      - "status.same_state_hold_s=5.0"   # 같은 상태에서 숫자만 바뀐 틀 문장은 5초 안에 다시 안 냄
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
