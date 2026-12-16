@@ -13,6 +13,11 @@
 - obstacle.depth_with_lidar: 앞 거리 = 라이다와 카메라(depth_valid가 true일 때만) 중 가까운 값.
 - obstacle.dist_hold_m: 같은 방향 물체 거리가 이만큼 넘게 바뀔 때만 새 거리(관제 문장이 0.6/0.7/0.8m로 흔들리지 않게).
 - anomaly.depth_invalid=false: depth_valid=false(앞이 비면 늘 false)를 이상으로 치지 않음. 카메라 토픽이 끊기면 '깊이 카메라 신호 끊김'.
+12/16 오후 AMR-02 제어 정지 토픽(/amr/safety/deceleration_stopped·emergency_stopped, 10Hz, '요청된 정지' — 다시 움직이면 false):
+- safety.emergency_is_obstacle: emergency_stopped=true는 비상정지 버튼이 아니라 장애물 즉시 정지(라이다 0.5m·카메라 막힘·회전 1.0m)
+  → 정지 이유 obstacle_<방향>(estop 아님). 감속 정지(deceleration_stopped)와 같게 다룬다.
+- safety.stop_signal_first: 두 신호가 오면(3초 안) 거리·바퀴 추정보다 신호를 먼저 쓴다. true면 움직이던 방향의 장애물로 정지
+  (전진 앞·후진 뒤·회전은 가까운 쪽, 거리는 그 방향 라이다·카메라 중 가까운 값), false면 장애물 정지 아님. 신호가 없거나 끊기면 위 추정 규칙.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
 
@@ -78,6 +83,7 @@ class FactBuilder:
         self.arrived_noroute = False
         self.move_t = None  # 12/16 마지막으로 실제 움직인 시각(motion_gate)
         self.move_dir = None  # forward | reverse | pivot
+        self.sig_dir = None  # 12/16 오후: 정지 신호가 켜진 순간의 움직임 방향(신호가 꺼질 때까지 유지)
 
     # ---------- 작은 판단 ----------
     def _battery_level(self, pct):
@@ -165,6 +171,26 @@ class FactBuilder:
         d, m, src = min(cand, key=lambda c: c[1])
         return {'dir': d, 'dist_m': round(m, 1), 'src': src, 'what': None, 'what_src': None}
 
+    def _obstacle_signal(self, g, cause):
+        """12/16 오후 stop_signal_first: 제어가 장애물 정지를 요청함(cause 'D' 감속 / 'E' 즉시). 방향은 움직이던 방향."""
+        o = self.cfg['obstacle']
+        lf, lr = g('lidar_front_m'), g('lidar_rear_m')
+        df, do, dv = g('depth_front_m'), g('depth_obstacle'), g('depth_valid')
+        ok = lambda x: x is not None and math.isfinite(x)  # noqa: E731
+        front, fsrc = (lf, 'lidar') if ok(lf) else (None, None)
+        if o.get('depth_with_lidar') and dv is True and ok(df) and (front is None or df < front):
+            front, fsrc = df, 'depth'
+        if front is None and do and ok(df):
+            front, fsrc = df, 'depth'
+        rear = lr if ok(lr) else None
+        md = self.sig_dir  # 신호가 켜진 순간 방향(다시 출발할 때 신호가 꺼지기 전 한순간 방향이 바뀌어도 그대로)
+        if md == 'forward' or (md != 'reverse' and (rear is None or (front is not None and front <= rear))):
+            side, dist, src = 'front', front, fsrc or 'lidar'
+        else:
+            side, dist, src = 'rear', rear, 'lidar'
+        return {'dir': side, 'dist_m': None if dist is None else round(dist, 1), 'src': src, 'what': None, 'what_src': None,
+                'signal': {'D': 'deceleration stop', 'E': 'immediate stop'}[cause]}
+
     def _hold_dist(self, ob):
         """12/16 dist_hold_m: 이미 서 있고 같은 방향 물체면 거리가 기준 넘게 바뀔 때만 새 값(멈추는 순간은 실제 거리)."""
         h = self.cfg['obstacle'].get('dist_hold_m')
@@ -244,9 +270,20 @@ class FactBuilder:
         pose = g('pose')
         estop, decel = g('estop_stopped'), g('decel_stopped')
         coll, router = g('collision'), g('safety_router')
+        sf = c.get('safety', {})
+        cause = None  # 12/16 오후: 제어 정지 신호 'D' | 'E' | False(정지 요청 없음) | None(신호 없음·끊김)
+        if sf.get('emergency_is_obstacle') or sf.get('stop_signal_first'):
+            if estop is not None or decel is not None:
+                cause = 'E' if estop else 'D' if decel else False
+            if sf.get('emergency_is_obstacle'):
+                decel, estop = bool(estop) or bool(decel), False  # 즉시 정지도 장애물 정지(비상정지 버튼 아님)
         if c['obstacle'].get('motion_gate'):  # 12/16
             self._motion(g, enc, now)
-            ob = self._obstacle_motion(g, now)
+            self.sig_dir = (self.sig_dir or self.move_dir) if cause else None
+            if sf.get('stop_signal_first') and cause is not None:
+                ob = self._obstacle_signal(g, cause) if cause else None
+            else:
+                ob = self._obstacle_motion(g, now)
         else:
             ob = self._obstacle(g)
         self._hold_dist(ob)
@@ -403,7 +440,7 @@ class FactBuilder:
             'request_ok': st.get('can_drive', True) and (st.get('result') or {}).get('success', True),
             'request_message': st.get('message') or None, 'stations_rev': st.get('revision'),
             'vlm_text': g('vlm_text'), 'hold': bool(g('geometry_hold')),
-            'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir,
+            'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir, 'stop_cause': cause,
             'goal_status': g('follow_status') if g('follow_status') is not None else g('nav_status'),
         }
         if drive == 'failed' or (diag and diag.get('failed')):

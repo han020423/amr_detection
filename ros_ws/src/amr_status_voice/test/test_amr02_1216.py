@@ -3,6 +3,7 @@
 - 전진하다 앞 1.4m에서 서면 앞 장애물 정지(②), 앞 거리는 라이다·카메라 중 가까운 값(④)
 - 조작 명령 후진이면 출발 대신 후진 안내(⑤)
 - depth_valid=false는 이상 아님(⑧)
+12/16 오후 제어 정지 토픽(/amr/safety/deceleration_stopped·emergency_stopped): 즉시 정지도 장애물 정지, '비상정지 중' 안내는 절대 안 나감
 """
 import json
 import os
@@ -12,23 +13,25 @@ from amr_status_voice import core
 HERE = os.path.dirname(os.path.abspath(__file__))
 OV = ['obstacle.near_m=1.5', 'obstacle.motion_gate=true', 'obstacle.motion_recent_s=3.0', 'obstacle.pivot_m=1.0',
       'obstacle.depth_with_lidar=true', 'obstacle.dist_hold_m=0.3', 'anomaly.depth_invalid=false', 'voice.reverse_backup=true',
-      'status.same_state_hold_s=5.0']
+      'status.same_state_hold_s=5.0', 'safety.emergency_is_obstacle=true', 'safety.stop_signal_first=true']
 
 
-def engine():
-    cfg = core.load_config(None, {k: json.loads(v) for k, v in (x.split('=', 1) for x in OV)})
+def engine(ov=None):
+    cfg = core.load_config(None, {k: json.loads(v) for k, v in (x.split('=', 1) for x in (OV if ov is None else ov))})
     return core.LiveEngine(cfg, None, sync_llm=True, log=lambda *a: None, people_debounce=True, min_interval_s=5.0,
                            ai_rosout_separate=True, restart_after_stop=True, stop_signal_immediate=True)
 
 
-def run(steps, dur):
-    """steps(t) → {토픽: 값}. 0.1초마다 넣고 판단."""
-    e = engine()
+def run(steps, dur, ov=None, watch=None):
+    """steps(t) → {토픽: 값}. 0.1초마다 넣고 판단. watch(t, f)로 매 판단 사실을 본다."""
+    e = engine(ov)
     for i in range(int(dur * 10)):
         t = i / 10
         for tp, v in steps(t).items():
             e.feed(tp, v, t)
         e.tick(t)
+        if watch:
+            watch(t, e.f)
     return e
 
 
@@ -65,3 +68,69 @@ def test_reverse_backup_not_start():
     kinds = [v['kind'] for v in e.voice_log]
     assert kinds == ['backup'], kinds
     assert e.voice_log[0]['text_ko_tmpl'] == '로봇이 뒤로 움직이니 비켜 서 주세요.'
+
+
+ES, DS = '/amr/safety/emergency_stopped', '/amr/safety/deceleration_stopped'
+
+
+def no_estop(e):
+    assert not [v for v in e.voice_log if v['kind'] == 'estop' or '비상정지' in v['text_ko_tmpl']], e.voice_log
+    assert not [s for s in e.status_log if '비상정지' in s['tmpl_ko'] or 'emergency' in s['text']]
+
+
+def forward_then_stop(t, lf=2.5, df=float('nan'), dv=False, e_from=3.0, zero_at=4.0):
+    """전진 300rpm → e_from부터 즉시 정지 신호 → zero_at부터 바퀴 0. 신호는 처음부터 10Hz(평소 false)."""
+    if t < 1:
+        d = base(t, lf=lf, df=df, dv=dv)
+    elif t < zero_at:
+        d = base(t, 300, 300, lf=lf, cmd='forward', df=df, dv=dv)
+    else:
+        d = base(t, 0, 0, lf=lf, cmd='forward', df=df, dv=dv)
+    d.update({ES: t >= e_from, DS: False})
+    return d
+
+
+def test_signal_lidar_05_stop_is_obstacle_not_estop():
+    e = run(lambda t: forward_then_stop(t, lf=0.45), 7)
+    no_estop(e)
+    assert [v['kind'] for v in e.voice_log] == ['start', 'obstacle_stop']
+    assert e.f['reason'] == 'obstacle_front' and e.f['obstacle']['dist_m'] == 0.5 and e.f['stop_cause'] == 'E'
+
+
+def test_signal_depth_stop_front_camera_distance():
+    e = run(lambda t: dict(forward_then_stop(t, lf=3.0, df=0.8, dv=True), **{'/amr/depth_obstacle': t >= 3}), 7)
+    no_estop(e)
+    assert e.f['reason'] == 'obstacle_front' and e.f['obstacle']['dist_m'] == 0.8 and e.f['obstacle']['src'] == 'depth'
+
+
+def test_signal_true_while_wheels_turn_then_immediate():
+    seen = []
+    e = run(lambda t: forward_then_stop(t, lf=1.2, e_from=2.0, zero_at=4.0), 7, watch=lambda t, f: seen.append((round(t, 1), f['drive'])))
+    no_estop(e)
+    d = dict(seen)
+    assert d[3.5] == 'moving'  # 신호 true지만 바퀴가 돌면 주행
+    assert d[4.0] == 'stopped'  # 바퀴 0이 되는 그 판단에서 바로 정지(1초 확인 없음, stop_signal_immediate)
+    stop = [v for v in e.voice_log if v['kind'] == 'obstacle_stop']
+    assert stop and stop[0]['t'] == 4.0
+
+
+def test_signal_lost_falls_back_to_estimate():
+    def s(t):
+        d = forward_then_stop(t, lf=1.2, e_from=99, zero_at=6.0)  # 신호는 false로 오다가 2초에 끊김(제어 노드 꺼짐)
+        if t >= 2:
+            d.pop(ES), d.pop(DS)
+        return d
+    e = run(s, 10)
+    no_estop(e)
+    assert e.f['stop_cause'] is None and e.f['reason'] == 'obstacle_front'  # 추정 규칙(전진 중 앞 1.2m, 바퀴 0 1초)
+    assert ('sensor_lost', 'estop_stopped') in {(a['kind'], a['what']) for a in e.f['anomalies']}
+
+
+def test_signal_false_operator_stop_not_obstacle():
+    e = run(lambda t: dict(forward_then_stop(t, lf=1.2, e_from=99, zero_at=4.0)), 7)  # 신호 false: 사람이 키를 놓아 섬
+    assert e.f['drive'] == 'idle' and not [v for v in e.voice_log if v['kind'] == 'obstacle_stop']
+
+
+def test_other_devices_unchanged_estop():
+    e = run(lambda t: forward_then_stop(t, lf=2.5), 7, ov=[])  # AMR-02 설정 없음: emergency_stopped는 예전처럼 비상정지
+    assert e.f['reason'] == 'estop' and 'estop' in [v['kind'] for v in e.voice_log]

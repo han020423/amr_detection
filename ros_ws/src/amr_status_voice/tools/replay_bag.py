@@ -3,6 +3,8 @@
 - 설정 yaml의 amr_status_voice.ros__parameters를 노드처럼 읽는다(engine_overrides·topics.remap·disable·change_only·고침 옵션).
 - 메시지는 노드 구독과 같은 변환(convert.table)으로 받은 시각(녹화 시각)에 넣고, 10Hz로 판단한다(timer 모드와 같음).
 - LLM은 쓰지 않는다(틀 문장). 녹화에 남은 실제 출력(/amr/voice/text·/amr/status/text)은 'live'로 같이 적는다.
+- --synth <json>: 녹화에 없는 제어 정지 토픽을 합성해 넣는다(12/16 오후). [{"cause": "D"|"E", "from": "09:51:05", "to": "09:51:13.6"}, ...]
+  /amr/safety/deceleration_stopped(D)·emergency_stopped(E)를 처음부터 10Hz로(평소 false, 구간 안에서만 그 원인 true) 판단 직전에 넣는다.
 """
 import argparse
 import json
@@ -37,6 +39,7 @@ def main():
     ap.add_argument('config')
     ap.add_argument('out')
     ap.add_argument('--tz', type=float, default=9.0)
+    ap.add_argument('--synth', default='')
     a = ap.parse_args()
     import rosbag2_py
     from rclpy.serialization import deserialize_message
@@ -66,13 +69,26 @@ def main():
     nxt = 0.0
     live = {'voice': [], 'status': []}
     fed = 0
+    synth = json.load(open(a.synth, encoding='utf-8')) if a.synth else None
+    spans = []
+
+    def rel(clock_s, t0):
+        h, m, x = clock_s.split(':')
+        d0 = datetime.fromtimestamp(t0, tz)
+        return d0.replace(hour=int(h), minute=int(m), second=0, microsecond=0).timestamp() + float(x) - t0
+
     while r.has_next():
         tp, data, stamp = r.read_next()
         ts = stamp / 1e9
         if t0 is None:
             t0 = ts
+            spans = [(x['cause'], rel(x['from'], t0), rel(x['to'], t0)) for x in synth or []]
         t = ts - t0
         while nxt <= t:
+            if synth is not None:
+                cause = next((c for c, f0, f1 in spans if f0 <= nxt < f1), None)
+                eng.feed('/amr/safety/deceleration_stopped', cause == 'D', nxt)
+                eng.feed('/amr/safety/emergency_stopped', cause == 'E', nxt)
             eng.tick(nxt)
             nxt = round(nxt + 0.1, 6)
         if tp in ('/amr/voice/text', '/amr/status/text'):
@@ -92,7 +108,7 @@ def main():
         eng.feed(etp, v, t)
         fed += 1
     clock = lambda t: (datetime.fromtimestamp(t0 + t, tz)).strftime('%H:%M:%S.%f')[:-4]  # noqa: E731
-    res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0,
+    res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth,
            'voice': [dict(v, clock=clock(v['t'])) for v in eng.voice_log],
            'dropped': eng.dropped,
            'status': [dict(s, clock=clock(s['t'])) for s in eng.status_log],

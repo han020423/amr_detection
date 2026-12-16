@@ -22,6 +22,14 @@ amr_status_voice:
       - "anomaly.depth_invalid=false"    # depth_valid=false(앞이 비면 늘 false)는 이상 아님. 카메라 토픽 끊김은 따로 잡음
       - "voice.reverse_backup=true"      # 조작 명령 후진이면 출발 안내 대신 후진 안내
       - "status.same_state_hold_s=5.0"   # 같은 상태에서 숫자만 바뀐 틀 문장은 5초 안에 다시 안 냄
+      # 12/16 오후 제어 정지 토픽(amr_ws_to_ros_acs.py 12/16 14:42 추가, Bool 10Hz, RELIABLE·TRANSIENT_LOCAL — best_effort 구독으로 받음)
+      #   /amr/safety/deceleration_stopped: 라이다 1.5m 감속 정지 요청(앞·뒤)
+      #   /amr/safety/emergency_stopped  : 장애물 즉시 정지 요청(앞·뒤 라이다 0.5m 막힘, 전진 중 카메라 막힘, 제자리 회전 1.0m)
+      #   둘 다 '요청된 정지'(물리적 0 속도 아님), 다시 움직이면(applied·actual 바퀴 0 아님) false. 둘이 같이 true는 안 됨.
+      #   ※ 빨간 비상정지 버튼은 여기에 없다. AMR-02에는 버튼 상태 토픽이 아직 없음(12/16 제어팀 확인 중) → 버튼 비상정지 안내는 지금 나가지 않는다.
+      #     버튼 토픽이 생기면 그 토픽을 /amr/safety/emergency_stopped 자리가 아닌 별도 입력으로 연결해야 함(emergency_is_obstacle=true인 동안 이 이름은 장애물 정지로 읽음).
+      - "safety.emergency_is_obstacle=true"  # emergency_stopped=true → 장애물 즉시 정지(정지 이유 obstacle_<방향>), 비상정지(estop) 안내 아님
+      - "safety.stop_signal_first=true"      # 두 신호가 오면 거리·바퀴 추정보다 먼저: true=움직이던 방향 장애물로 정지, false=장애물 정지 아님. 3초 넘게 안 오면 추정 규칙
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
