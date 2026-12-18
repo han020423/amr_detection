@@ -12,6 +12,7 @@ import json
 import signal
 import threading
 import time
+import zlib
 from collections import deque
 from pathlib import Path
 
@@ -80,6 +81,7 @@ class CameraBridge(Node):
         self.started = time.monotonic()
         self.last_frame, self.stalled_since, self.last_stall_warn = None, None, None
         self.published, self.stale_dropped, self.errors = 0, 0, 0
+        self.last_jpeg, self.repeated = None, 0     # mjpeg: 직전 장(길이, crc32)과 같은 장 건너뛴 수
         self.samples = deque(maxlen=10000)     # (받은 시각, 영상 나이 ms, 다리 지연 ms, 디코드 ms) — 시험 도구도 읽음
         self.window = []                       # stats_interval_s 동안의 같은 값
         log = lambda level, text: self._log(level, text)
@@ -120,6 +122,15 @@ class CameraBridge(Node):
         self.publish_safely(pair.stamp, pair.color_jpeg, pair.depth_raw, scale, model, recv_wall, recv_perf)
 
     def on_jpeg(self, jpeg, recv_wall, recv_perf):
+        # 제어 8090은 새 장면이 없어도 1/TARGET_FPS마다 latest_frame을 그대로 다시 보낸다(12/18 제어 코드 확인).
+        # 직전 장과 바이트가 같으면(길이+crc32) 새 시각으로 다시 내지 않는다. 같은 장만 1초 넘게 오면
+        # 발행이 멈추므로 감시(watchdog)가 '새 영상 없음'으로 경고한다.
+        key = (len(jpeg), zlib.crc32(jpeg))
+        if key == self.last_jpeg:
+            with self.lock:
+                self.repeated += 1
+            return
+        self.last_jpeg = key
         self.publish_safely(recv_wall, jpeg, None, 1.0, self.model, recv_wall, recv_perf)
 
     def publish_safely(self, *args):
@@ -213,9 +224,9 @@ class CameraBridge(Node):
     def log_stats(self):
         with self.lock:
             window, self.window = self.window, []
-            stale, errors = self.stale_dropped, self.errors
+            stale, errors, repeated = self.stale_dropped, self.errors, self.repeated
         c = self.client
-        tail = f"빈 응답 {c.empty_polls}, 연결 {c.connects}회, 끊김 {c.failures}, 형식 오류 {c.bad_frames}, 오래돼 버림 {stale}, 오류 {errors}"
+        tail = f"빈 응답 {c.empty_polls}, 연결 {c.connects}회, 끊김 {c.failures}, 형식 오류 {c.bad_frames}, 오래돼 버림 {stale}, 오류 {errors}" +             (f", 같은 장 반복 건너뜀 {repeated}" if self.settings["source"] == "mjpeg" else "")
         if not window:
             self.get_logger().info(f"최근 {self.settings['stats_interval_s']:.0f}초 발행 0장. 누적: {tail}")
             return
@@ -233,7 +244,7 @@ class CameraBridge(Node):
         """시험 도구용 요약."""
         c = self.client
         with self.lock:
-            return dict(published=self.published, stale_dropped=self.stale_dropped, errors=self.errors,
+            return dict(published=self.published, stale_dropped=self.stale_dropped, errors=self.errors, repeated=self.repeated,
                         connected=c.connected, connects=c.connects, failures=c.failures, empty_polls=c.empty_polls,
                         bad_frames=c.bad_frames, seq_resets=c.seq_resets)
 

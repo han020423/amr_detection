@@ -194,7 +194,7 @@ def test_pair_depth_scale(frames):
 
 @pytest.mark.parametrize("with_length", [True, False])
 def test_mjpeg_stream_and_reconnect(frames, with_length):
-    server = fake_mjpeg_server.make_server(frames[0], port=0, fps=20, with_length=with_length).start()
+    server = fake_mjpeg_server.make_server(frames[0], port=0, fps=20, with_length=with_length, resend=False).start()
     c = Collector()
     client = MjpegClient(f"http://127.0.0.1:{server.port}/stream.mjpg", c.jpeg, c.log, **FAST)
     client.start()
@@ -207,6 +207,26 @@ def test_mjpeg_stream_and_reconnect(frames, with_length):
         n = len(c.items)
         c.wait(n + 5)
         assert client.connects >= 2
+    finally:
+        client.stop(2)
+        server.stop()
+
+
+def test_mjpeg_resend_while_camera_stalls(frames):
+    """실제 제어 코드처럼 카메라가 멈춰도 같은 장을 계속 보냄: 연결은 유지되고 받은 바이트는 모두 같음."""
+    server = fake_mjpeg_server.make_server(frames[0], port=0, fps=20).start()
+    c = Collector()
+    client = MjpegClient(f"http://127.0.0.1:{server.port}/stream.mjpg", c.jpeg, c.log, **FAST)
+    client.start()
+    try:
+        c.wait(3)
+        server.producer.paused.set()
+        time.sleep(0.2)
+        n = len(c.items)
+        time.sleep(1.0)
+        repeated = [x[3] for x in c.items[n:]]
+        assert len(repeated) >= 10 and len(set(repeated)) == 1      # 같은 장이 주기마다 옴
+        assert client.connects == 1 and client.failures == 0
     finally:
         client.stop(2)
         server.stop()

@@ -148,3 +148,31 @@ def test_bad_params(bad):
     with pytest.raises(ValueError):
         node = CameraBridge(url=f"http://127.0.0.1:{free_port()}", **bad)
         node.close()
+
+
+def test_mjpeg_repeated_frame_skipped(make):
+    """제어 8090은 새 장면이 없어도 같은 장을 다시 보낸다: 같은 바이트면 다시 내지 않음."""
+    node, sent = make(source="mjpeg")
+    _, jpeg, _ = frame()
+    other = cv2.imencode(".png", np.full((48, 64, 3), 7, np.uint8))[1].tobytes()
+    for data in (jpeg, jpeg, jpeg, other, other, jpeg):
+        node.on_jpeg(data, time.time(), time.perf_counter())
+    assert node.published == 3 and node.repeated == 3          # jpeg, other, jpeg만 냄
+    assert [n for n, _ in sent] == ["color_pub"]*3
+    assert node.status()["repeated"] == 3
+
+
+def test_mjpeg_repeats_count_as_no_new_image(make):
+    """같은 장만 1초 넘게 오면 발행 0 + '새 영상 없음' 경고(끊김 처리와 같게)."""
+    node, sent = make(source="mjpeg", stale_timeout_s=1.0)
+    _, jpeg, _ = frame()
+    node.on_jpeg(jpeg, time.time(), time.perf_counter())
+    node.last_frame = time.monotonic() - 1.5                   # 마지막 새 장이 1.5초 전
+    for _ in range(5):
+        node.on_jpeg(jpeg, time.time(), time.perf_counter())
+    node.watchdog()
+    assert node.published == 1 and node.stalled_since is not None and node.last_stall_warn is not None
+    other = cv2.imencode(".png", np.full((48, 64, 3), 9, np.uint8))[1].tobytes()
+    node.on_jpeg(other, time.time(), time.perf_counter())       # 새 장면 → 다시 냄, 감시 풀림
+    node.watchdog()
+    assert node.published == 2 and node.stalled_since is None
