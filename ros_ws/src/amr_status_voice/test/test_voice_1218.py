@@ -121,3 +121,42 @@ def test_d_map_profile_keeps_diagnostics_and_transitions():
         assert 'map_profile=true' in p['engine_overrides']
         assert '/diagnostics' not in dis and not [x for x in dis if 'transition_event' in x], name
         assert '/real_amr/saved_map/stations/state' in dis  # 표에 없는 다른 토픽은 그대로 끔
+
+
+# ---- 12/18 규칙 ②(사용자 "2로 ㄱㄱ"): 새 시도 뒤 또 막히면 같은 정지 문장도 다시(최소 5초), 새 시도 없으면 30초 규칙 ----
+R2 = JOG + ['voice.retry_repeat_s=5.0']
+
+
+def jog_retry(press_at, twitch_key=True):
+    """전진하다 앞 1.2m에서 섬(정지 신호 없음 → 추정 규칙) → 키 뗌 → press_at에 다시 전진 키(또는 키 그대로) → 바퀴 잠깐 → 또 막혀 섬."""
+    def s(t):
+        if t < 1:
+            return J.base(t, lf=1.2, lr=2.5)
+        if t < 3:
+            return J.base(t, 300, 300, lf=1.2, lr=2.5, cmd='forward')
+        held = 'forward' if not twitch_key else ('forward' if press_at <= t < press_at + 1.5 else 'idle')
+        moving = press_at <= t < press_at + 0.4
+        return J.base(t, *((20, 20) if moving else (0, 0)), lf=1.2, lr=2.5, cmd='forward' if t < 4 else held)
+    return s
+
+
+def stops(e):
+    return [round(v['t'], 1) for v in e.voice_log if v['kind'] == 'obstacle_stop']
+
+
+def test_r2_new_key_blocked_again_repeats():
+    e = J.run(jog_retry(12.0), 16, ov=R2)
+    assert len(stops(e)) == 2, (stops(e), e.dropped)  # 첫 정지 + 새 키 뒤 다시 막힘(30초 안이지만 다시 말함)
+    old = J.run(jog_retry(12.0), 16, ov=JOG)  # ② 없음: 30초 규칙에 걸림
+    assert len(stops(old)) == 1 and any(d['why'] == 'same_text_in_interval' for d in old.dropped)
+
+
+def test_r2_no_new_key_keeps_30s_rule():
+    e = J.run(jog_retry(12.0, twitch_key=False), 16, ov=R2)  # 키를 계속 누른 채 바퀴만 잠깐 → 새 시도 아님
+    assert len(stops(e)) == 1 and any(d['kind'] == 'obstacle_stop' and d['why'] == 'same_text_in_interval' for d in e.dropped)
+
+
+def test_r2_new_key_within_5s_not_repeated():
+    e = J.run(jog_retry(5.0), 10, ov=R2)  # 첫 정지 안내 뒤 5초 안에 다시 막힘
+    first = stops(e)
+    assert len(first) == 1 and any(d['kind'] == 'obstacle_stop' and d['why'] == 'same_text_in_interval' for d in e.dropped), (first, e.dropped)

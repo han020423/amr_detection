@@ -14,7 +14,7 @@ amr_status_voice:
     tick_hz: 10.0
     tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
     engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
-    engine_overrides: ["map_profile=true", "voice.speak_only_if_moving=true"]   # 12/16 map_ 프로필(표 토픽 해석), 12/18 C 출발·회전 안내는 말할 차례에 아직 움직일 때만. 값은 JSON
+    engine_overrides: ["map_profile=true", "voice.speak_only_if_moving=true", "voice.retry_repeat_s=5.0"]   # 12/16 map_ 프로필(표 토픽 해석), 12/18 C 출발·회전 안내는 말할 차례에 아직 움직일 때만, ② ACS 출발을 새로 받아 또 막히면 같은 정지 문장도 5초 뒤 다시. 값은 JSON
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

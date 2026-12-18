@@ -203,6 +203,7 @@ class LiveEngine(engine8.Engine):
             self.fb.build = build0
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
         self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
+        self._attempt_t = None  # 12/18 ②: 마지막 새 시도(조작 키를 새로 누름, ACS 출발 수락) 시각
         if self.map_profile:
             self.inp.kind_over = dict(MAP_KIND)
         self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
@@ -379,6 +380,10 @@ class LiveEngine(engine8.Engine):
     def _triggers(self, f, p, now):
         """12/16 voice.reverse_backup: 조작 명령이 후진이면 출발 안내를 후진 안내로(주행 중 후진으로 바뀌어도 후진 안내)."""
         out = super()._triggers(f, p, now)
+        if p is not None and p.get('drive_cmd') in (None, 'idle') and f.get('drive_cmd') not in (None, 'idle'):
+            self._attempt_t = now  # 12/18 ②: 조작 키를 새로 누름
+        if any(e['kind'] == 'acs_ok' and e['t'] == now and e['detail'].startswith('drive start') for e in f['events']):
+            self._attempt_t = now  # ACS 출발 수락도 새 시도
         if any(e['kind'] == 'start' and e['t'] == now for e in f['events']):
             self._last_start_t = now
         if self.map_profile and p is not None and f.get('rot_guard') and not p.get('rot_guard'):
@@ -403,6 +408,17 @@ class LiveEngine(engine8.Engine):
         elif not _reverse(p.get('drive_cmd')) and f['drive'] in ('moving', 'rotating'):
             out.append('backup')
         return out
+
+    def _speak(self, now, f):
+        """12/18 ② voice.retry_repeat_s: 새 시도(키를 새로 누름·ACS 출발 수락) 뒤 또 막혀 멈추면, 같은 정지 문장 30초 규칙 안이라도
+        이 초가 지났으면 다시 말함. 새 시도가 없으면(같은 정지가 이어짐) 예전 30초 규칙 그대로."""
+        rs = float(self.cfg.get('voice', {}).get('retry_repeat_s', 0) or 0)
+        if rs > 0 and self.queue and self._attempt_t is not None:
+            q = self.queue[0]
+            last = self.last_text_t.get(q['text']) if q['kind'] == 'obstacle_stop' and not q['wait_llm'] else None
+            if last is not None and self._attempt_t > last and now - last >= rs:
+                self.last_text_t[q['text']] = -1e9  # 이번만 같은 문장 간격 검사를 넘김(말하면 엔진이 now로 다시 적음)
+        return super()._speak(now, f)
 
     def _set_status(self, now, text, mode, key, why=None, rec=None, snap=None):
         """12/16 status.same_state_hold_s: 같은 상태에서 틀 문장 숫자만 바뀐 것(거리 흔들림·정지 초)은 간격 안이면 넘김."""

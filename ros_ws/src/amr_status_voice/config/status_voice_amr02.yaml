@@ -37,6 +37,7 @@ amr_status_voice:
       # 12/18 B·C: 조그 제자리 회전 키(left·right)는 출발 대신 회전 안내, 출발·후진·회전 안내는 말할 차례에 아직 움직이고 키가 눌린 채일 때만
       - "voice.pivot_rotate=true"
       - "voice.speak_only_if_moving=true"
+      - "voice.retry_repeat_s=5.0"       # 12/18 ②: 새 키로 다시 시도했다가 또 막히면 같은 정지 문장도 30초 안에 다시(최소 5초 간격)
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
