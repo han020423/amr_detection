@@ -51,13 +51,22 @@
 | 주행 요청 결과 | /real_amr/saved_map/stations/state | ACS acs_destination result(requestId로 op 연결) |
 
 ## 받지 않는 토픽(표에 없음, map_ 설정의 topics.disable)
+- 12/18 D: `/diagnostics`와 Nav2 노드 9개 `transition_event`는 표에 없지만 ROS 기본 신호라 다시 받는다(사용자 결정).
 - `/frontier_sketch/candidate_plan`, `/real_amr/saved_map/perception_awake`, `/frontier/path_validation_diagnostic`, `/frontier/plan_policy`
 - `/real_amr/saved_map/stations/state`
 - `/real_amr/saved_map/navigate_to_pose`·`navigate_through_poses` 액션 status·feedback, `/compute_path_through_poses` status
 - `/backup`·`/spin`·`/wait` 액션 status·feedback
-- `/diagnostics`, Nav2 노드 9개 `transition_event`
 - `/amr/imu/rpy`, `/amr/battery`, `/amr/lift_state`(AMR-01만)
 
 코드는 그대로 남겨 두었다. 다른 설정에서는 예전처럼 받는다.
 
 AMR-02 제어 토픽(`/amr/safety/*`, `/amr/lidar_*`, `/amr/depth_*`, `/amr/acs_drive_command`)과 우리 AI 토픽(`/amr/vision/detections`)은 이 표 밖이다. 하지만 AMR-02 제어팀·우리 쪽 토픽이라 그대로 받는다.
+
+## 12/18 안내 고침(B·C·E·F)
+- E: 자율주행 제자리 회전 안내(rotation_path_guard)는 한 번 주행에 첫 회전 때만 낸다. 한 번 주행의 기준은 아래 순서다.
+  - 수락된 ACS 출발의 routeSessionId(없으면 actionId)
+  - 최종 목적지
+  - 마지막 출발 시각
+  - 회전이 출발 안내와 겹치면 회전 안내가 출발 안내를 대신한다.
+- F: ACS 출발 수락(acs_destination result accepted)은 관제에만 남긴다("ACS 출발 요청을 받았습니다."). 주변 출발 안내는 바퀴가 실제로 돌 때 낸다.
+- C(`voice.speak_only_if_moving`): 출발·후진·회전 안내는 말할 차례에 아직 움직이고 있을 때만 낸다. 조작 키가 있으면 키가 눌린 채여야 한다.

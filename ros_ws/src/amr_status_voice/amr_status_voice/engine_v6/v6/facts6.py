@@ -21,6 +21,8 @@
   방향은 신호가 켜진 순간 누른 조작 키(/amr/acs_drive_command) 방향, 키가 없으면 움직이던 방향(서 있다가 막힌 앞으로 키를 눌러도 E가 켜짐).
 - safety.idle_release_s: 조작 키가 이 초 넘게 idle이면 장애물 정지를 풀고 대기로 본다(신호는 다시 움직일 때까지 true로 남아
   "N분째 장애물로 정지"가 이어지는 것을 막음, 추정 규칙의 정지 유지도 같음). 조작 명령을 한 번도 못 받았으면 쓰지 않는다.
+  12/18 고침 A: 풀린 상태는 신호가 꺼질 때뿐 아니라 신호 종류가 바뀔 때(E↔D, 제어는 false를 거치지 않고 바로 바꿈), 그리고 풀린 뒤
+  새로 누른 조작 키로 0.5초 안에 못 움직일 때도 리셋한다(방향은 그 키). bag_1216_1529 15:32:28.98 후진 키 → 뒤 막힘을 놓치던 것.
 12/16 저녁 map_ 프로필(설정 map_profile, 제어팀 표 acs_map_slam_interfaces.xlsx 12/16 코드 기준 — 표에 있는 토픽만으로):
 - route_status phase는 대문자(RUNNING·PLANNING·REPLANNING·STOPPING) → 소문자, RUNNING=driving, STOPPING=stopped.
 - /mapex/collision_monitor_state action_type=1(polygon "invalid command")은 map_에서 명령 유효성·신선도 감시 → 장애물 안전 정지가 아니라
@@ -101,6 +103,8 @@ class FactBuilder:
         self.cmd_idle_since = None  # 조작 키가 idle(또는 끊김)이 된 시각
         self.cmd_on_since = None  # 조작 키를 누르기 시작한 시각
         self.acs_ops, self.acs_err = {}, None  # 12/16 map_: requestId → op, 마지막 ACS 거절 사유
+        self.acs_session = None  # 12/18 E: 수락된 ACS 출발의 routeSessionId(없으면 actionId) = 한 번 주행
+        self.prev_cause = None  # 12/18 A: 지난 판단의 정지 신호 종류(E↔D 바뀜 확인)
         self.sig_released = False  # 켜진 채 남은 정지 신호를 idle_release_s로 푼 상태(신호가 꺼지거나 키를 1초 넘게 눌러도 못 움직이면 다시 씀)
 
     # ---------- 작은 판단 ----------
@@ -338,12 +342,15 @@ class FactBuilder:
             rel_s = sf.get('idle_release_s')
             released = (rel_s is not None and 'drive_cmd' in inp.at and self.cmd_idle_since is not None
                         and now - self.cmd_idle_since >= rel_s)
+            if cause and self.prev_cause and cause != self.prev_cause:
+                self.sig_released, self.sig_dir = False, None  # 12/18 A: E↔D 바뀜 = 새 정지 요청(방향은 지금 키)
             if not cause:
                 self.sig_released = False
             elif released:
                 self.sig_released, self.sig_dir = True, None
-            elif self.sig_released and self.cmd_on_since is not None and now - self.cmd_on_since >= 1.0 and (rpm or 0) <= c['drive']['rpm_moving']:
-                self.sig_released = False  # 풀린 뒤 키를 1초 넘게 눌러도 못 움직임 = 다시 막힘(방향은 이번 키)
+            elif self.sig_released and self.cmd_on_since is not None and now - self.cmd_on_since >= 0.5 and (rpm or 0) <= c['drive']['rpm_moving']:
+                self.sig_released = False  # 12/18 A: 풀린 뒤 새로 누른 키로 0.5초 안에 못 움직임 = 다시 막힘(방향은 이번 키)
+            self.prev_cause = cause
             self.sig_dir = (self.sig_dir or CMD_DIR.get(dc) or self.move_dir) if cause and not self.sig_released else None
             if sf.get('stop_signal_first') and cause is not None:
                 ob = self._obstacle_signal(g, cause) if cause and not self.sig_released else None
@@ -517,7 +524,7 @@ class FactBuilder:
             'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir, 'stop_cause': cause,
             'goal_status': g('follow_status') if g('follow_status') is not None else g('nav_status'),
             'map_profile': mp, 'front_stop': fs, 'route_nodes': None, 'stop_target_m': None, 'rot_guard': False,
-            'lift_ready': g('lift_ready') if mp and self.lift_present else None, 'acs_start': False,
+            'lift_ready': g('lift_ready') if mp and self.lift_present else None, 'acs_session': self.acs_session,
         }
         if mp:
             sr = g('selected_route')
@@ -564,8 +571,8 @@ class FactBuilder:
                 if r['accepted']:
                     f['request_ok'] = True
                     self._add(f, 'acs_ok', f'{name} accepted')
-                    if op == 'start_driving':
-                        f['acs_start'] = True
+                    if op == 'start_driving':  # 12/18 F: 수락은 관제에만(acs_ok 사건), 출발 안내는 바퀴가 돌 때
+                        self.acs_session = f['acs_session'] = r.get('routeSessionId') or r.get('actionId') or r.get('requestId')
                 else:
                     self.acs_err = r.get('errorType') or 'no reason given'
                     f['request_ok'], f['request_message'] = False, self.acs_err

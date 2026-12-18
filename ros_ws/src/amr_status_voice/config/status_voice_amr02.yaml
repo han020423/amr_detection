@@ -34,6 +34,9 @@ amr_status_voice:
       - "safety.idle_release_s=10.0"         # 신호는 다시 움직일 때까지 true로 남음 → 조작 키가 10초 넘게 idle이면 장애물 정지를 풀고 대기로("N분째 정지" 방지)
       # 12/16 저녁 map_ 프로필(제어팀 표 acs_map_slam_interfaces.xlsx 12/16 코드 기준, 표에 있는 토픽만으로 — MAP_PROFILE.md)
       - "map_profile=true"
+      # 12/18 B·C: 조그 제자리 회전 키(left·right)는 출발 대신 회전 안내, 출발·후진·회전 안내는 말할 차례에 아직 움직이고 키가 눌린 채일 때만
+      - "voice.pivot_rotate=true"
+      - "voice.speak_only_if_moving=true"
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
@@ -80,7 +83,7 @@ amr_status_voice:
     topics:
       remap: ["/amr/lidar_obstacle=/amr/lidar_100_obstacle"]   # 설계 이름 → AMR-02 실제 이름(앞 라이다 막힘)
       types: ["__none__"]        # 타입 바꾸기. 예: ["/amr/battery=std_msgs/msg/String"] (JSON {percent, charging})
-      # 12/16 map_: 표에 없는 토픽은 받지 않음(코드는 남김, 다른 설정에서는 그대로). AMR-02 제어 토픽(/amr/safety·lidar·depth·acs_drive_command)과
+      # 12/16 map_: 표에 없는 토픽은 받지 않음(12/18 D: /diagnostics·Nav2 transition_event는 ROS 기본 신호라 다시 받음)(코드는 남김, 다른 설정에서는 그대로). AMR-02 제어 토픽(/amr/safety·lidar·depth·acs_drive_command)과
       # AI 토픽(/amr/vision/detections)은 이 표 밖이지만 AMR-02 제어·우리 쪽 토픽이라 그대로 받음.
       # ※ 배터리·비상정지 버튼·IMU 토픽은 표에 없음(받지 않음).
       disable:
@@ -100,16 +103,6 @@ amr_status_voice:
         - "/spin/_action/feedback"
         - "/wait/_action/status"
         - "/wait/_action/feedback"
-        - "/diagnostics"
-        - "/controller_server/transition_event"
-        - "/planner_server/transition_event"
-        - "/behavior_server/transition_event"
-        - "/bt_navigator/transition_event"
-        - "/collision_monitor/transition_event"
-        - "/map_server/transition_event"
-        - "/localization_map_server/transition_event"
-        - "/global_costmap/global_costmap/transition_event"
-        - "/local_costmap/local_costmap/transition_event"
         - "/amr/imu/rpy"
         - "/amr/battery"
 

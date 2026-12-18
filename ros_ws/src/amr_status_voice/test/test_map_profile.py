@@ -134,7 +134,7 @@ def test_acs_rejected_and_start_accepted():
         return d
     seen = []
     e = run(ok, 6, watch=lambda t, f: seen.append(core._control_map(f, 'ko')) if t == 1.5 else None)
-    assert [(v['kind'], v['t']) for v in e.voice_log] == [('start', 1.2)]  # 수락 때 출발 안내, 바퀴가 움직일 때 또 안 냄
+    assert [(v['kind'], v['t']) for v in e.voice_log] == [('start', 3.0)]  # 12/18 F: 수락은 관제에만, 출발 안내는 바퀴가 돌 때 한 번
     assert seen[0].endswith('ACS 출발 요청을 받았습니다.')
 
 

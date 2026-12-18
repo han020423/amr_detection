@@ -165,7 +165,11 @@ TEMPLATE_MODES = ('template', 'template_fallback')
 # 12/16 map_ 프로필: 표(acs_map_slam_interfaces.xlsx)의 발행 조건으로 칸 종류 바꾸기(근거는 MAP_PROFILE.md)
 MAP_KIND = {'route_status': 'stream', 'velocity_status': 'stream', 'geometry_hold': 'stream', 'collision': 'stream', 'loc_status': 'latched',
             'reverse_active': 'stream'}
-ACS_START_HOLD_S = 30.0  # ACS 출발 수락으로 출발 안내를 낸 뒤 이 안에 바퀴가 움직여 생긴 출발 안내는 버림
+MOVE_VOICES = ('start', 'backup', 'rotate')  # 12/18 C: 말할 차례에 아직 움직이고(조작 키가 있으면 눌린 채) 있을 때만 내는 안내
+
+
+def _pivot(cmd):
+    return cmd in ('left', 'right')  # 12/18 B: 조그 제자리 회전 키(대각선 forward_left 등은 출발)
 _NUM = re.compile(r'\d+(?:\.\d+)?')
 
 
@@ -198,7 +202,7 @@ class LiveEngine(engine8.Engine):
                 return _b0(inp, now)
             self.fb.build = build0
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
-        self.map_profile, self._acs_start_t = bool(cfg.get('map_profile')), -1e9
+        self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
         if self.map_profile:
             self.inp.kind_over = dict(MAP_KIND)
         self.voice_first, self.done_voices = bool(voice_first) and model is not None and not (sync_llm or model is None), []
@@ -319,6 +323,12 @@ class LiveEngine(engine8.Engine):
         self.log(f"주변 안내 미리 만들기: {len(self.prebuilt)}/{len(seeds)}개 " + '; '.join(f'{k}={v}' for k, v in self.prebuilt.items()))
 
     def _request(self, kind, f, now):
+        if kind == 'rotate':  # 12/18 E: 회전이 출발과 겹치면 회전 안내가 출발 안내를 대신함(회전이 끝난 뒤 늦게 말하지 않게)
+            for q in [q for q in self.queue if q['kind'] == 'start']:
+                self.queue.remove(q)
+                self.dropped.append({'t': round(now, 2), 'kind': 'start', 'why': 'replaced_by:rotate'})
+            if self.speaking and self.speaking['kind'] == 'start' and now < self.speaking_until:
+                self.speaking['cut_at'], self.speaking_until = round(now, 2), now
         n0 = len(self.queue)
         if self.restart_after_stop and kind == 'start' and any(q['prio'] < engine4.PRIO['start'] for q in self.queue):
             self._defer_start(f, now)  # 12/08 ③: 정지 안내가 기다리는 중이면 버리지 않고 그 뒤에 세움
@@ -351,25 +361,41 @@ class LiveEngine(engine8.Engine):
         self.deferred_starts += 1
 
     def _valid(self, q, f):
+        vc = self.cfg.get('voice', {})
+        if vc.get('speak_only_if_moving') and q['kind'] in MOVE_VOICES:  # 12/18 C: 바로 멈췄거나 키를 뗐으면 버림(지연 없음)
+            dc = f.get('drive_cmd')
+            ok = f['drive'] in ('moving', 'rotating', 'recovering') and (dc is None or dc != 'idle')
+            if q['kind'] == 'rotate':  # 회전 안내는 회전이 아직 이어질 때만
+                ok = ok and (bool(f.get('rot_guard')) or f['drive'] == 'rotating' or _pivot(dc))
+            return ok
         if q.get('after_stop'):
             return f['drive'] in ('moving', 'rotating')
         if q['kind'] == 'rotate':
-            return bool(f.get('rot_guard')) or f['drive'] == 'rotating'
-        if q['kind'] == 'backup' and not f['recovery'] and self.cfg.get('voice', {}).get('reverse_backup'):
+            return bool(f.get('rot_guard')) or f['drive'] == 'rotating' or (_pivot(f.get('drive_cmd')) and f['drive'] == 'moving')
+        if q['kind'] == 'backup' and not f['recovery'] and vc.get('reverse_backup'):
             return _reverse(f.get('drive_cmd')) or f['drive'] in ('moving', 'rotating')  # 12/16 조작 후진
         return super()._valid(q, f)
 
     def _triggers(self, f, p, now):
         """12/16 voice.reverse_backup: 조작 명령이 후진이면 출발 안내를 후진 안내로(주행 중 후진으로 바뀌어도 후진 안내)."""
         out = super()._triggers(f, p, now)
-        if self.map_profile and p is not None:  # 12/16 map_: ACS 출발 수락 때 출발 안내, 제자리 회전 안내
-            if 'start' in out and now - self._acs_start_t < ACS_START_HOLD_S:
-                out.remove('start')
-            if f.get('acs_start'):
-                out.append('start')
-                self._acs_start_t = now
-            if f.get('rot_guard') and not p.get('rot_guard'):
+        if any(e['kind'] == 'start' and e['t'] == now for e in f['events']):
+            self._last_start_t = now
+        if self.map_profile and p is not None and f.get('rot_guard') and not p.get('rot_guard'):
+            # 12/18 E: 자율주행 제자리 회전 안내는 한 번 주행에 첫 회전 때만(ACS 출발 세션 → 최종 목적지 → 마지막 출발 시각)
+            sess = f.get('acs_session') or ((f['route'] or {}).get('sig')) or ('start', self._last_start_t)
+            if sess != self._rot_session:
+                self._rot_session = sess
                 out.append('rotate')
+        vc = self.cfg.get('voice', {})
+        if p is not None and vc.get('pivot_rotate') and _pivot(f.get('drive_cmd')) and 'rotate' not in out:
+            # 12/18 B: 조그 제자리 회전 키 → 출발 대신 회전 안내(주행 중 회전 키로 바뀌어도)
+            if 'start' in out:
+                out[out.index('start')] = 'rotate'
+            elif not _pivot(p.get('drive_cmd')) and f['drive'] in ('moving', 'rotating'):
+                out.append('rotate')
+        elif _pivot(f.get('drive_cmd')) and 'rotate' in out and 'start' in out:
+            out.remove('start')
         if p is None or not self.cfg.get('voice', {}).get('reverse_backup') or not _reverse(f.get('drive_cmd')) or 'backup' in out:
             return out
         if 'start' in out:
