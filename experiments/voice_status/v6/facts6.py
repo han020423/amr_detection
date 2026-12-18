@@ -522,6 +522,7 @@ class FactBuilder:
             'request_message': self.acs_err if mp else (st.get('message') or None), 'stations_rev': st.get('revision'),
             'vlm_text': g('vlm_text'), 'hold': bool(g('geometry_hold')),
             'drive_src': drive_src, 'drive_cmd': g('drive_cmd'), 'move_dir': self.move_dir, 'stop_cause': cause,
+            'sig_dir': self.sig_dir,  # 12/18 3): 정지 신호가 켜진 방향(조작 키/움직임, 풀렸으면 None)
             'goal_status': g('follow_status') if g('follow_status') is not None else g('nav_status'),
             'map_profile': mp, 'front_stop': fs, 'route_nodes': None, 'stop_target_m': None, 'rot_guard': False,
             'lift_ready': g('lift_ready') if mp and self.lift_present else None, 'acs_session': self.acs_session,

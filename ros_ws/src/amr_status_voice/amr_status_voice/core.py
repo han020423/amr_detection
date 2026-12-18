@@ -165,7 +165,8 @@ TEMPLATE_MODES = ('template', 'template_fallback')
 # 12/16 map_ 프로필: 표(acs_map_slam_interfaces.xlsx)의 발행 조건으로 칸 종류 바꾸기(근거는 MAP_PROFILE.md)
 MAP_KIND = {'route_status': 'stream', 'velocity_status': 'stream', 'geometry_hold': 'stream', 'collision': 'stream', 'loc_status': 'latched',
             'reverse_active': 'stream'}
-MOVE_VOICES = ('start', 'backup', 'rotate')  # 12/18 C: 말할 차례에 아직 움직이고(조작 키가 있으면 눌린 채) 있을 때만 내는 안내
+MOVE_VOICES = ('start', 'backup', 'rotate')
+VOICE_DIR = {'start': 'forward', 'backup': 'reverse', 'rotate': 'pivot'}  # 12/18 3): 안내 → 움직임 방향(정지 신호 방향과 비교)  # 12/18 C: 말할 차례에 아직 움직이고(조작 키가 있으면 눌린 채) 있을 때만 내는 안내
 
 
 def _pivot(cmd):
@@ -331,8 +332,11 @@ class LiveEngine(engine8.Engine):
             if self.speaking and self.speaking['kind'] == 'start' and now < self.speaking_until:
                 self.speaking['cut_at'], self.speaking_until = round(now, 2), now
         n0 = len(self.queue)
-        if self.restart_after_stop and kind == 'start' and any(q['prio'] < engine4.PRIO['start'] for q in self.queue):
-            self._defer_start(f, now)  # 12/08 ③: 정지 안내가 기다리는 중이면 버리지 않고 그 뒤에 세움
+        defer = ('start',) + (MOVE_VOICES if self.cfg.get('voice', {}).get('speak_only_if_moving') else ())
+        if self.restart_after_stop and kind in defer and any(q['prio'] < engine4.PRIO[kind] for q in self.queue):
+            # 12/08 ③: 정지 안내가 기다리는 중이면 버리지 않고 그 뒤에 세움. 12/18 1): C 규칙이 켜져 있으면 회전·후진 안내도
+            # (말할 차례에 아직 그 움직임이면 냄 — 14:08:12 회전 안내가 앞 정지 안내에 밀려 버려지던 것)
+            self._defer_start(f, now, kind)
         else:
             super()._request(kind, f, now)
         if not (self.voice_prebuilt or self.voice_first) or kind not in engine4.LLM_VOICE or len(self.queue) <= n0:
@@ -352,13 +356,13 @@ class LiveEngine(engine8.Engine):
             q.update(text=txt, mode='llm', wait_llm=False, prebuilt=True)
             self.prebuilt_used += 1
 
-    def _defer_start(self, f, now):
-        """③ restart_after_stop: 더 급한 안내(정지 등) 뒤에 출발 안내를 세운다. 말할 차례에 아직 주행 중일 때만 낸다(_valid)."""
-        llm = self.writer is not None
-        self.last_kind_t['start'] = now
-        self.queue.append({'prio': engine4.PRIO['start'], 'kind': 'start', 't': now, 'clock': f['clock'], 'wait_llm': llm,
-                           'text': None if llm else T.public('start', f, 'en'), 'text_tmpl': T.public('start', f, 'en'),
-                           'text_ko_tmpl': T.public('start', f, 'ko'), 'mode': 'template', 'after_stop': True})
+    def _defer_start(self, f, now, kind='start'):
+        """③ restart_after_stop: 더 급한 안내(정지 등) 뒤에 출발(12/18: 회전·후진도) 안내를 세운다. 말할 차례에 아직 그 움직임일 때만 낸다(_valid)."""
+        llm = self.writer is not None and kind in engine4.LLM_VOICE
+        self.last_kind_t[kind] = now
+        self.queue.append({'prio': engine4.PRIO[kind], 'kind': kind, 't': now, 'clock': f['clock'], 'wait_llm': llm,
+                           'text': None if llm else T.public(kind, f, 'en'), 'text_tmpl': T.public(kind, f, 'en'),
+                           'text_ko_tmpl': T.public(kind, f, 'ko'), 'mode': 'template', 'after_stop': True})
         self.deferred_starts += 1
 
     def _valid(self, q, f):
@@ -368,6 +372,8 @@ class LiveEngine(engine8.Engine):
             ok = f['drive'] in ('moving', 'rotating', 'recovering') and (dc is None or dc != 'idle')
             if q['kind'] == 'rotate':  # 회전 안내는 회전이 아직 이어질 때만
                 ok = ok and (bool(f.get('rot_guard')) or f['drive'] == 'rotating' or _pivot(dc))
+            if ok and vc.get('skip_if_stop_signal') and f.get('stop_cause') and f.get('sig_dir') == VOICE_DIR[q['kind']]:
+                ok = False  # 12/18 3): 그 방향 정지 신호가 이미 켜짐(곧 장애물 정지 안내가 나감)
             return ok
         if q.get('after_stop'):
             return f['drive'] in ('moving', 'rotating')
@@ -393,6 +399,8 @@ class LiveEngine(engine8.Engine):
                 self._rot_session = sess
                 out.append('rotate')
         vc = self.cfg.get('voice', {})
+        if p is not None and vc.get('start_after_turn') and f.get('move_dir') == 'forward' and p.get('move_dir') in ('pivot', 'reverse')                 and f['drive'] in ('moving', 'rotating') and not {'start', 'backup', 'rotate'} & set(out):
+            out.append('start')  # 12/18 2): 회전·후진 뒤 멈춘 틈이 짧아도(바퀴 0 1초 전) 새로 앞으로 가면 출발 안내
         if p is not None and vc.get('pivot_rotate') and _pivot(f.get('drive_cmd')) and 'rotate' not in out:
             # 12/18 B: 조그 제자리 회전 키 → 출발 대신 회전 안내(주행 중 회전 키로 바뀌어도)
             if 'start' in out:

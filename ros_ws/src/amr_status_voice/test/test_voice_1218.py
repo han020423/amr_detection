@@ -160,3 +160,63 @@ def test_r2_new_key_within_5s_not_repeated():
     e = J.run(jog_retry(5.0), 10, ov=R2)  # 첫 정지 안내 뒤 5초 안에 다시 막힘
     first = stops(e)
     assert len(first) == 1 and any(d['kind'] == 'obstacle_stop' and d['why'] == 'same_text_in_interval' for d in e.dropped), (first, e.dropped)
+
+
+# ---- 12/18 오후 수정 3건(bag_1218_1405) ----
+R3 = R2 + ['voice.start_after_turn=true', 'voice.skip_if_stop_signal=true']
+
+
+def test_1_rotate_behind_pending_stop_kept():
+    """앞 정지 안내가 줄에 있을 때 들어온 회전 안내를 버리지 않고 뒤에 세움 → 말할 차례에 아직 회전 중이면 냄(14:08:12)."""
+    e = J.engine(R3)
+    for i in range(40):
+        t = i / 10
+        for tp, v in J.base(t, *((300, -300) if t >= 2 else (0, 0)), lr=2.5, cmd='right' if t >= 2 else 'idle').items():
+            e.feed(tp, v, t)
+        e.tick(t)
+        if t == 1.5:  # 회전 시작 직전, LLM을 기다리는 정지 안내(우선 3)가 줄에 있음
+            e.queue.append({'prio': 3, 'kind': 'obstacle_stop', 't': t, 'clock': '', 'wait_llm': True, 'text': None,
+                            'text_tmpl': 'x', 'text_ko_tmpl': 'x', 'mode': 'template', 'asked': True})
+        if t == 2.5:
+            e.queue = [q for q in e.queue if q['kind'] != 'obstacle_stop']  # 정지 안내가 빠짐(말함·버림)
+    assert ('rotate', 'lower_than_pending:obstacle_stop') not in [(d['kind'], d['why'].split(':')[0] + ':' + d['why'].split(':')[-1]) for d in e.dropped]
+    assert [v['kind'] for v in e.voice_log] == ['rotate']
+
+
+def test_2_start_after_short_gap_from_turn():
+    """왼쪽 회전 → 0.5초 멈춤(바퀴 0 1초 확인 전) → 전진: 출발 안내(14:06:12.98)."""
+    def s(t):
+        if t < 2:
+            return J.base(t, lr=2.5)
+        if t < 4:
+            return J.base(t, -300, 300, lr=2.5, cmd='left')
+        if t < 4.5:
+            return J.base(t, 0, 0, lr=2.5, cmd='idle')
+        return J.base(t, 300, 300, lr=2.5, cmd='forward')
+    e = J.run(s, 7, ov=R3)
+    assert [k for k, _ in kinds(e)] == ['rotate', 'start'] and [t for k, t in kinds(e) if k == 'start'][0] >= 4.5
+    old = J.run(s, 7, ov=JOG + ['voice.retry_repeat_s=5.0'])
+    assert [k for k, _ in kinds(old)] == ['rotate']  # 전에는 출발 안내 없음
+
+
+def test_3_no_start_when_stop_signal_already_on():
+    """전진 키와 거의 같이 감속 정지 신호(앞 1.21m) → 출발 안내 없이 앞 장애물 정지 안내(14:08:19.54)."""
+    def s(t):
+        d = J.base(t, *((150, 150) if 2.0 <= t < 3.2 else (0, 0)), lf=1.21, lr=2.5, cmd='forward' if t >= 2 else 'idle')  # 바퀴가 돌기 시작한 판단에 이미 신호가 켜짐
+        d.update({ES: False, DS: t >= 2.0})
+        return d
+    e = J.run(s, 6, ov=R3)
+    J.no_estop(e)
+    assert [k for k, _ in kinds(e)] == ['obstacle_stop'], kinds(e)
+    old = J.run(s, 6, ov=R2)
+    assert [k for k, _ in kinds(old)][0] == 'start', kinds(old)  # 전에는 감속 정지 신호가 켜진 채 움직일 때 출발 안내가 먼저 나감
+
+
+def test_3_backup_into_blocked_rear_skipped_forward_kept():
+    """뒤가 막힌 채 후진(신호 방향 reverse) → 후진 안내 생략. 다른 방향(전진)은 그대로."""
+    def s(t):
+        d = J.base(t, *((-30, -30) if 2 <= t < 2.6 else (0, 0)), lf=2.5, lr=0.84, cmd='reverse' if t >= 2 else 'idle')
+        d.update({ES: False, DS: t >= 2.0})
+        return d
+    e = J.run(s, 5, ov=R3)
+    assert 'backup' not in [k for k, _ in kinds(e)] and 'obstacle_stop' in [k for k, _ in kinds(e)]
