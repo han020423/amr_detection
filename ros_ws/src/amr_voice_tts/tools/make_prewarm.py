@@ -1,5 +1,5 @@
 """미리 만들 한국어 틀 문장 목록(config/prewarm_ko.txt)을 상태 안내 노드의 한국어 틀(ko.py + 엔진 templates)에서 뽑는다(12/15).
-틀 문장이 바뀌면 다시 돌린다.  python3 tools/make_prewarm.py <amr_status_voice 패키지 폴더> <출력 txt>
+틀 문장이 바뀌면 다시 돌린다.  python3 tools/make_prewarm.py <amr_status_voice 패키지 폴더> <출력 txt> [--no-split]
 주변 안내 틀: 비상정지·모터 오류·후진·출발·제자리 회전(12/16 map_)·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
 """
 import os
@@ -10,6 +10,7 @@ sys.path.insert(0, PKG)
 sys.path.insert(0, os.path.join(PKG, 'test'))
 import ko_cases  # noqa: E402
 from amr_status_voice import core, ko  # noqa: E402
+ko.PUBLIC_SPLIT = '--no-split' not in sys.argv  # 12/18: AMR-01·02 설정 voice.ko_split=true와 같게 끊어 말하는 문장으로(끄려면 --no-split)
 
 T = core.engine4.T
 out = set()

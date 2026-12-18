@@ -204,6 +204,7 @@ class LiveEngine(engine8.Engine):
             self.fb.build = build0
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
         self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
+        _ko.PUBLIC_SPLIT = bool(cfg.get('voice', {}).get('ko_split'))  # 12/18 주변 안내 끊어 말하기(로봇이 빼기)
         self._attempt_t = None  # 12/18 ②: 마지막 새 시도(조작 키를 새로 누름, ACS 출발 수락) 시각
         if self.map_profile:
             self.inp.kind_over = dict(MAP_KIND)

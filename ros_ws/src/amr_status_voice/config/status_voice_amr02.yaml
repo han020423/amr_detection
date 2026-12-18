@@ -42,6 +42,7 @@ amr_status_voice:
       #   그 방향 정지 신호(deceleration_stopped·emergency_stopped)가 이미 켜져 있으면 출발·후진·회전 안내 생략
       - "voice.start_after_turn=true"
       - "voice.skip_if_stop_signal=true"
+      - "voice.ko_split=true"            # 12/18 주변 안내 한국어 끊어 말하기("로봇이 출발하니 ~" → "출발합니다. ~"), 관제 문장은 그대로
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

@@ -63,6 +63,37 @@ def josa(word, a, b):
     return word + b
 
 
+# 12/18 주변 안내 문체 ②(사용자 "2로 ㄱㄱ"): "로봇이 ~하니 ~해 주세요." → "~합니다. ~해 주세요."(두 마디로 끊어 말하기).
+# 주변(public) 한국어에만, "로봇이 "로 시작하는 문장만. 아래 표에 없는 어미는 "로봇이 "만 빼고 그대로(이상한 문장을 만들지 않게).
+# 틀 문장(install의 public)과 node.py의 주변 안내 번역(ft3) 결과에 같이 건다. 켜고 끄기: 엔진 설정 voice.ko_split(LiveEngine이 PUBLIC_SPLIT을 바꿈).
+PUBLIC_SPLIT = False
+SPLIT_RULES = [
+    (re.compile(r'^뒤로 움직이니\s+(.+)$'), r'뒤로 갑니다. \1'),
+    (re.compile(r'^(\S+)하니\s+(.+)$'), r'\1합니다. \2'),  # 출발하니 → 출발합니다.
+    (re.compile(r'^((?:.+\s)?)움직이니\s+(.+)$'), r'\1움직입니다. \2'),
+    (re.compile(r'^((?:.+\s)?)도니\s+(.+)$'), r'\1돕니다. \2'),  # 제자리에서 도니 → 제자리에서 돕니다.
+]
+PAST_NI = re.compile(r'^(.*\S)으니\s+(.+)$')  # 과거 받침 ㅆ + 으니(멈췄으니·했으니·도착했으니) → ~습니다.
+
+
+def _jong_ss(ch):
+    return '가' <= ch <= '힣' and (ord(ch) - 0xAC00) % 28 == 20  # 받침 ㅆ
+
+
+def public_ko(text):
+    """주변 안내 한국어 끊어 말하기(PUBLIC_SPLIT일 때 부름). '로봇이 '로 시작하지 않으면 그대로."""
+    if not text or not text.startswith('로봇이 '):
+        return text
+    rest = text[len('로봇이 '):]
+    for pat, rep in SPLIT_RULES:
+        if pat.match(rest):
+            return pat.sub(rep, rest)
+    m = PAST_NI.match(rest)
+    if m and _jong_ss(m.group(1)[-1]):
+        return f'{m.group(1)}습니다. {m.group(2)}'
+    return rest
+
+
 def what_ko(what):
     if not what:
         return '장애물'
@@ -78,7 +109,8 @@ def install(engine4, summary_mod):
 
     def public(kind, f, lang='en'):
         if lang != 'ko' or kind != 'obstacle_stop':
-            return orig_public(kind, f, lang)
+            s = orig_public(kind, f, lang)
+            return public_ko(s) if lang == 'ko' and PUBLIC_SPLIT else s
         ob = f.get('obstacle')
         rear = ob and ob.get('dir') == 'rear'
         side = '뒤' if rear else '앞'
