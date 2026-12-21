@@ -1,0 +1,3317 @@
+{
+ "bag": "experiments/voice_status/bags_1218_map/map_inputs.jsonl",
+ "config": "ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true
+ },
+ "fed": 24481,
+ "t0": 1797583798.5261781,
+ "synth": null,
+ "llm": "hf_inproc:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+ "voice": [
+  {
+   "t": 275.1,
+   "clock": "17:54:33.62",
+   "text": "The robot has arrived at its destination.",
+   "text_tmpl": "The robot has arrived at its destination.",
+   "text_ko_tmpl": "목적지에 도착했습니다.",
+   "priority": 4,
+   "kind": "arrive",
+   "mode": "llm",
+   "wait_s": 2.2,
+   "llm_idx": 42,
+   "text_ko": "목적지에 도착했습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "text": "The robot has a motor fault, please keep away from it.",
+   "text_tmpl": "The robot has a motor fault, please keep away from it.",
+   "text_ko_tmpl": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "priority": 1,
+   "kind": "motor_fault",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "17:49:58.52",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 1.0,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 1.0,
+   "clock": "17:49:59.52",
+   "text": "The robot's drive state is unknown, with no route and an unknown battery level.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 0,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 153.2,
+   "text_ko": "로봇의 주행 상태를 알 수 없으며 경로가 없고 배터리 잔량도 알 수 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 154.2,
+   "clock": "17:52:32.72",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.3,
+   "clock": "17:52:32.82",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.4,
+   "clock": "17:52:32.92",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.6,
+   "clock": "17:52:33.12",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 155.9,
+   "clock": "17:52:34.42",
+   "text": "The robot is driving with no route and the battery level is unknown.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 2,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.7,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 161.6,
+   "clock": "17:52:40.12",
+   "text": "The robot has just stopped, cause unknown.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 161.7,
+   "clock": "17:52:40.22",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 162.2,
+   "clock": "17:52:40.72",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 162.3,
+   "clock": "17:52:40.82",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 162.4,
+   "clock": "17:52:40.92",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 1.2,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 163.6,
+   "clock": "17:52:42.12",
+   "text": "The robot is rotating in place with no route and the battery level is unknown.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 4,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 5.9,
+   "text_ko": "로봇이 경로 없이 제자리에서 회전 중이며 배터리 잔량은 알 수 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 169.5,
+   "clock": "17:52:48.02",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 169.6,
+   "clock": "17:52:48.12",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 171.3,
+   "clock": "17:52:49.82",
+   "text": "The robot is driving with no route and the battery level is unknown.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 6,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.1,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 173.4,
+   "clock": "17:52:51.92",
+   "text": "The robot has just stopped because of the path brake.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 173.5,
+   "clock": "17:52:52.02",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 175.7,
+   "clock": "17:52:54.22",
+   "text": "The robot is replanning the path with no route. Replanning occurred 1 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 8,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 경로 없이 경로를 재계획하고 있습니다. 1초 전 재계획이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 176.0,
+   "clock": "17:52:54.52",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 176.1,
+   "clock": "17:52:54.62",
+   "text": "The robot is replanning its path (replan 2 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 2번째 재계획).",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 2번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 177.1,
+   "clock": "17:52:55.62",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 177.2,
+   "clock": "17:52:55.72",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 177.4,
+   "clock": "17:52:55.92",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 180.1,
+   "clock": "17:52:58.62",
+   "text": "The robot is driving with no route and the battery level is unknown. Replanning occurred 4 s and 2 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 10,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.2,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 4초 전과 2초 전 재계획이 있었고 최근 10분 동안 2건이 있었고 재시도 2건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 181.3,
+   "clock": "17:52:59.82",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 181.9,
+   "clock": "17:53:00.42",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 183.6,
+   "clock": "17:53:02.12",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 183.7,
+   "clock": "17:53:02.22",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 183.9,
+   "clock": "17:53:02.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 186.8,
+   "clock": "17:53:05.32",
+   "text": "The robot is driving with no route and the battery level is unknown. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 13,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 4.7,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 11초 전과 8초 전 재계획이 있었고 최근 10분 동안 2번 있었고 재계획은 2번입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 191.5,
+   "clock": "17:53:10.02",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 192.1,
+   "clock": "17:53:10.62",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 3.6,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 195.7,
+   "clock": "17:53:14.22",
+   "text": "The robot is rotating in place with no route and replans in the last 10 min. Replans in last 10 min: 2, retry count 2.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 15,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 3.9,
+   "text_ko": "로봇이 경로 없이 제자리에서 최근 10분 동안 재계획 없이 회전 중입니다. 최근 10분 동안 재계획: 2번, 재시도 2번입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 199.6,
+   "clock": "17:53:18.12",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 199.7,
+   "clock": "17:53:18.22",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 199.9,
+   "clock": "17:53:18.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.6,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 203.5,
+   "clock": "17:53:22.02",
+   "text": "The robot is driving with no route and the battery level is unknown. It replanned 25 s ago and has had 2 replans in the last 10 min with a retry count of 2.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 17,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 4.1,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 25초 전 재계획했고 최근 10분 동안 재계획 2번이 있었고 재시도 2번이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 207.6,
+   "clock": "17:53:26.12",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 208.1,
+   "clock": "17:53:26.62",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 208.2,
+   "clock": "17:53:26.72",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 208.3,
+   "clock": "17:53:26.82",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 210.5,
+   "clock": "17:53:29.02",
+   "text": "The robot is rotating in place with no route and has replanned twice in the last 10 min.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 19,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 경로 없이 제자리에서 회전 중이며 최근 10분 동안 두 번 재계획했습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 212.7,
+   "clock": "17:53:31.22",
+   "text": "The robot has just stopped because of a drive hold.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 212.8,
+   "clock": "17:53:31.32",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 212.9,
+   "clock": "17:53:31.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 215.2,
+   "clock": "17:53:33.72",
+   "text": "The robot has just stopped because of the path brake.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 215.3,
+   "clock": "17:53:33.82",
+   "text": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 218.3,
+   "clock": "17:53:36.82",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 218.4,
+   "clock": "17:53:36.92",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 218.6,
+   "clock": "17:53:37.12",
+   "text": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 221.6,
+   "clock": "17:53:40.12",
+   "text": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 24,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 4초 전 재계획했고 최근 10분 동안 재계획 3건이 있었고 재시도 4건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 222.2,
+   "clock": "17:53:40.72",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 223.1,
+   "clock": "17:53:41.62",
+   "text": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 225.3,
+   "clock": "17:53:43.82",
+   "text": "The robot is rotating in place with no route and has replanned three times in the last 10 min.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 26,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 3.8,
+   "text_ko": "로봇이 경로 없이 제자리에서 회전 중이며 최근 10분 동안 세 번 재계획했습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 229.1,
+   "clock": "17:53:47.62",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 229.2,
+   "clock": "17:53:47.72",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 229.4,
+   "clock": "17:53:47.92",
+   "text": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 3.7,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 233.1,
+   "clock": "17:53:51.62",
+   "text": "The robot is driving with no route and the battery level is unknown. It replanned 16 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 28,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 16초 전 재계획했고 최근 10분 동안 재계획 3건이 있었고 재시도 4건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 233.4,
+   "clock": "17:53:51.92",
+   "text": "The robot has just stopped because of the path brake. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 233.5,
+   "clock": "17:53:52.02",
+   "text": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 235.2,
+   "clock": "17:53:53.72",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 235.3,
+   "clock": "17:53:53.82",
+   "text": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 236.3,
+   "clock": "17:53:54.82",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 236.4,
+   "clock": "17:53:54.92",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 236.6,
+   "clock": "17:53:55.12",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 239.6,
+   "clock": "17:53:58.12",
+   "text": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 31,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 6.8,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 4초 전 재계획했고 최근 10분 동안 재계획 4건이 있었고 재시도 6건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 246.4,
+   "clock": "17:54:04.92",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 246.5,
+   "clock": "17:54:05.02",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.5,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 250.0,
+   "clock": "17:54:08.52",
+   "text": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 33,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 경로 없이 제자리에서 회전 중이며 최근 10분 동안 네 번 재계획했고 재시도는 6건입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 250.7,
+   "clock": "17:54:09.22",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 250.8,
+   "clock": "17:54:09.32",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 251.0,
+   "clock": "17:54:09.52",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.6,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 254.6,
+   "clock": "17:54:13.12",
+   "text": "The robot is driving with no route and the battery level is unknown. It replanned 19 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 35,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.2,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 19초 전 재계획했고 최근 10분 동안 재계획 4건이 있었고 재시도 6건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 255.8,
+   "clock": "17:54:14.32",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 256.4,
+   "clock": "17:54:14.92",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 256.5,
+   "clock": "17:54:15.02",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 256.6,
+   "clock": "17:54:15.12",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 2.8,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 259.4,
+   "clock": "17:54:17.92",
+   "text": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 37,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.2,
+   "text_ko": "로봇이 경로 없이 제자리에서 회전 중이며 최근 10분 동안 네 번 재계획했고 재시도는 6건입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 262.6,
+   "clock": "17:54:21.12",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 262.7,
+   "clock": "17:54:21.22",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 262.9,
+   "clock": "17:54:21.42",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 265.9,
+   "clock": "17:54:24.42",
+   "text": "The robot is driving with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 39,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.9,
+   "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 최근 10분 동안 4번 재계획했고 재시도 6건이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 269.8,
+   "clock": "17:54:28.32",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 270.3,
+   "clock": "17:54:28.82",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 2.1,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 272.4,
+   "clock": "17:54:30.92",
+   "text": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 272.9,
+   "clock": "17:54:31.42",
+   "text": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 275.1,
+   "clock": "17:54:33.62",
+   "text": "The robot has arrived at the final goal with no route and a retry count of 6. Replanning occurred 4 times in the last 10 min.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 42,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 19.4,
+   "text_ko": "로봇이 경로 없이 최종 목적지에 도착했으며 재시도 6번입니다. 최근 10분 동안 재계획이 4번 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "text": "The robot has arrived at the final goal. Also, there is a motor fault (communication timeout) and the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 295.4,
+   "clock": "17:54:53.92",
+   "text": "The robot has arrived at the final goal with no route and a fault in motor communication.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 43,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 경로 없이 모터 통신에 고장이 있어 최종 목적지에 도착했습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 297.1,
+   "clock": "17:54:55.62",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, there is a motor fault (communication timeout) and the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "shown_s": 1.2,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 298.3,
+   "clock": "17:54:56.82",
+   "text": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout; motor communication timeout.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 44,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "shown_s": 0.8,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "mode_ko": "template(번역 검사: 낱말 communication timeout→통신 끊김 없음)"
+  },
+  {
+   "t": 299.1,
+   "clock": "17:54:57.62",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "shown_s": 0.4,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 299.5,
+   "clock": "17:54:58.02",
+   "text": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes and the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 903,
+     "tin": 916,
+     "tout": 18
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown, with no route and an unknown battery level.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown, with no route and an unknown battery level."
+   },
+   "llm_ms": 903,
+   "tokens_in": 916,
+   "tokens_out": 18,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown, with no route and an unknown battery level.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown, with no route and an unknown battery level.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.0,
+   "clock": "14:00:00",
+   "t_done": 1.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 845,
+     "tin": 882,
+     "tout": 17
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with no route and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot is planning a path with no route and the battery level is unknown."
+   },
+   "llm_ms": 845,
+   "tokens_in": 882,
+   "tokens_out": 17,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with no route and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is planning a path with no route and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 154.2,
+   "clock": "14:02:34",
+   "t_done": 155.1,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 743,
+     "tin": 899,
+     "tout": 15
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown."
+   },
+   "llm_ms": 743,
+   "tokens_in": 899,
+   "tokens_out": 15,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 155.1,
+   "clock": "14:02:35",
+   "t_done": 155.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: cause unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 0 s ago: stopped: cause unknown, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped, cause unknown.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1090,
+     "tin": 961,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped with cause unknown. There is no route, and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot has stopped with cause unknown. There is no route, and the battery level is unknown."
+   },
+   "llm_ms": 1090,
+   "tokens_in": 961,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped with cause unknown. There is no route, and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped with cause unknown. There is no route, and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 161.6,
+   "clock": "14:02:41",
+   "t_done": 162.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 851,
+     "tin": 882,
+     "tout": 17
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and the battery level is unknown."
+   },
+   "llm_ms": 851,
+   "tokens_in": 882,
+   "tokens_out": 17,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 162.7,
+   "clock": "14:02:42",
+   "t_done": 163.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 15 s ago: stopped: drive on hold, not cleared yet (15 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 974,
+     "tin": 916,
+     "tout": 18
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown, with no route and an unknown battery level.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown, with no route and an unknown battery level."
+   },
+   "llm_ms": 974,
+   "tokens_in": 916,
+   "tokens_out": 18,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown, with no route and an unknown battery level.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown, with no route and an unknown battery level.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 169.5,
+   "clock": "14:02:49",
+   "t_done": 170.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 9 s ago: stopped: drive on hold, not cleared yet (9 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 788,
+     "tin": 899,
+     "tout": 15
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown."
+   },
+   "llm_ms": 788,
+   "tokens_in": 899,
+   "tokens_out": 15,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 170.5,
+   "clock": "14:02:50",
+   "t_done": 171.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: path brake\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nFaults: none\nEvent 19 s ago: stopped: drive on hold, not cleared yet (19 s so far)\nEvent 12 s ago: stopped: drive on hold, not cleared yet (12 s so far)\nEvent 11 s ago: stopped: drive on hold, not cleared yet (11 s so far)\nEvent 0 s ago: stopped: path brake, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of the path brake.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1121,
+     "tin": 958,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (path brake). There is no route, and the battery level is unknown.\"}",
+   "outs": {
+    "control": "The robot has stopped (path brake). There is no route, and the battery level is unknown."
+   },
+   "llm_ms": 1121,
+   "tokens_in": 958,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (path brake). There is no route, and the battery level is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (path brake). There is no route, and the battery level is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 173.4,
+   "clock": "14:02:53",
+   "t_done": 174.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 1\nFaults: none\nEvent 20 s ago: stopped: drive on hold, cleared after 19 s, then replanning\nEvent 13 s ago: stopped: drive on hold, cleared after 12 s, then replanning\nEvent 12 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 1 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 1 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1079,
+     "tin": 904,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with no route. Replanning occurred 1 s ago.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with no route. Replanning occurred 1 s ago."
+   },
+   "llm_ms": 1079,
+   "tokens_in": 904,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with no route. Replanning occurred 1 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path with no route. Replanning occurred 1 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 174.6,
+   "clock": "14:02:54",
+   "t_done": 175.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 1, retry count 1\nFaults: none\nEvent 22 s ago: stopped: drive on hold, cleared after 19 s, then replanning\nEvent 14 s ago: stopped: drive on hold, cleared after 12 s, then replanning\nEvent 14 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 3 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 2 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1797,
+     "tin": 908,
+     "tout": 38
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with no route. It replanned 2 s ago and has replanned once in the last 10 min with a retry count of 1.\"}",
+   "outs": {
+    "control": "The robot is planning a path with no route. It replanned 2 s ago and has replanned once in the last 10 min with a retry count of 1."
+   },
+   "llm_ms": 1797,
+   "tokens_in": 908,
+   "tokens_out": 38,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with no route. It replanned 2 s ago and has replanned once in the last 10 min with a retry count of 1.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is planning a path with no route. It replanned 2 s ago and has replanned once in the last 10 min with a retry count of 1.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 176.0,
+   "clock": "14:02:56",
+   "t_done": 177.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 16 s ago: stopped: drive on hold, cleared after 12 s, then replanning\nEvent 16 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 4 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 2 s ago: replanning\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2232,
+     "tin": 934,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. Replanning occurred 4 s and 2 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. Replanning occurred 4 s and 2 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2232,
+   "tokens_in": 934,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. Replanning occurred 4 s and 2 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. Replanning occurred 4 s and 2 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 177.8,
+   "clock": "14:02:57",
+   "t_done": 180.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 19 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 8 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 8 s ago: replanning\nEvent 5 s ago: replanning\nEvent 4 s ago: stopped: drive on hold, not cleared yet (4 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2136,
+     "tin": 994,
+     "tout": 48
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 8 s and 5 s ago, and there have been 2 replans in the last 10 min with 2 retry count.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 8 s and 5 s ago, and there have been 2 replans in the last 10 min with 2 retry count."
+   },
+   "llm_ms": 2136,
+   "tokens_in": 994,
+   "tokens_out": 48,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 8 s and 5 s ago, and there have been 2 replans in the last 10 min with 2 retry count.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 8 s and 5 s ago, and there have been 2 replans in the last 10 min with 2 retry count.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 181.3,
+   "clock": "14:03:01",
+   "t_done": 183.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 21 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 10 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 10 s ago: replanning\nEvent 7 s ago: replanning\nEvent 6 s ago: stopped: drive on hold, not cleared yet (6 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1033,
+     "tin": 918,
+     "tout": 22
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and replanning events in the last 10 min.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and replanning events in the last 10 min."
+   },
+   "llm_ms": 1033,
+   "tokens_in": 918,
+   "tokens_out": 22,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and replanning events in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and replanning events in the last 10 min.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 183.5,
+   "clock": "14:03:03",
+   "t_done": 184.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 11 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 11 s ago: replanning\nEvent 8 s ago: replanning\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 3 s ago: stopped: drive on hold, not cleared yet (3 s so far)\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2123,
+     "tin": 935,
+     "tout": 47
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2123,
+   "tokens_in": 935,
+   "tokens_out": 47,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 184.6,
+   "clock": "14:03:04",
+   "t_done": 186.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 18 s ago: replanning\nEvent 15 s ago: replanning\nEvent 14 s ago: stopped: drive on hold, not cleared yet (14 s so far)\nEvent 10 s ago: stopped: drive on hold, not cleared yet (10 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2272,
+     "tin": 996,
+     "tout": 50
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 18 s and 15 s ago, and there have been 2 replans in the last 10 min with 2 retry counts.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 18 s and 15 s ago, and there have been 2 replans in the last 10 min with 2 retry counts."
+   },
+   "llm_ms": 2272,
+   "tokens_in": 996,
+   "tokens_out": 50,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 18 s and 15 s ago, and there have been 2 replans in the last 10 min with 2 retry counts.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 18 s and 15 s ago, and there have been 2 replans in the last 10 min with 2 retry counts.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 191.5,
+   "clock": "14:03:11",
+   "t_done": 193.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 20 s ago: replanning\nEvent 18 s ago: replanning\nEvent 17 s ago: stopped: drive on hold, not cleared yet (17 s so far)\nEvent 12 s ago: stopped: drive on hold, not cleared yet (12 s so far)\nEvent 10 s ago: stopped: drive on hold, not cleared yet (10 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1802,
+     "tin": 919,
+     "tout": 38
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and replans in the last 10 min. Replans in last 10 min: 2, retry count 2.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and replans in the last 10 min. Replans in last 10 min: 2, retry count 2."
+   },
+   "llm_ms": 1802,
+   "tokens_in": 919,
+   "tokens_out": 38,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and replans in the last 10 min. Replans in last 10 min: 2, retry count 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and replans in the last 10 min. Replans in last 10 min: 2, retry count 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 193.8,
+   "clock": "14:03:13",
+   "t_done": 195.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 24 s ago: replanning\nEvent 22 s ago: stopped: drive on hold, not cleared yet (22 s so far)\nEvent 18 s ago: stopped: drive on hold, not cleared yet (18 s so far)\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1726,
+     "tin": 986,
+     "tout": 37
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 24 s ago and has happened 2 times in the last 10 min.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 24 s ago and has happened 2 times in the last 10 min."
+   },
+   "llm_ms": 1726,
+   "tokens_in": 986,
+   "tokens_out": 37,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 24 s ago and has happened 2 times in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 24 s ago and has happened 2 times in the last 10 min.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 199.6,
+   "clock": "14:03:19",
+   "t_done": 201.4,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 25 s ago: replanning\nEvent 24 s ago: stopped: drive on hold, not cleared yet (24 s so far)\nEvent 20 s ago: stopped: drive on hold, not cleared yet (20 s so far)\nEvent 18 s ago: stopped: drive on hold, not cleared yet (18 s so far)\nEvent 10 s ago: stopped: drive on hold, not cleared yet (10 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2059,
+     "tin": 926,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It replanned 25 s ago and has had 2 replans in the last 10 min with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It replanned 25 s ago and has had 2 replans in the last 10 min with a retry count of 2."
+   },
+   "llm_ms": 2059,
+   "tokens_in": 926,
+   "tokens_out": 45,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It replanned 25 s ago and has had 2 replans in the last 10 min with a retry count of 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It replanned 25 s ago and has had 2 replans in the last 10 min with a retry count of 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 201.4,
+   "clock": "14:03:21",
+   "t_done": 203.5,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 26 s ago: stopped: drive on hold, not cleared yet (26 s so far)\nEvent 24 s ago: stopped: drive on hold, not cleared yet (24 s so far)\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1629,
+     "tin": 976,
+     "tout": 34
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2."
+   },
+   "llm_ms": 1629,
+   "tokens_in": 976,
+   "tokens_out": 34,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 207.6,
+   "clock": "14:03:27",
+   "t_done": 209.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 28 s ago: stopped: drive on hold, not cleared yet (28 s so far)\nEvent 26 s ago: stopped: drive on hold, not cleared yet (26 s so far)\nEvent 18 s ago: stopped: drive on hold, not cleared yet (18 s so far)\nEvent 10 s ago: stopped: drive on hold, not cleared yet (10 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1160,
+     "tin": 899,
+     "tout": 23
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and has replanned twice in the last 10 min.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and has replanned twice in the last 10 min."
+   },
+   "llm_ms": 1160,
+   "tokens_in": 899,
+   "tokens_out": 23,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and has replanned twice in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and has replanned twice in the last 10 min.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 209.3,
+   "clock": "14:03:29",
+   "t_done": 210.5,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 29 s ago: stopped: drive on hold, not cleared yet (29 s so far)\nEvent 21 s ago: stopped: drive on hold, not cleared yet (21 s so far)\nEvent 13 s ago: stopped: drive on hold, not cleared yet (13 s so far)\nEvent 5 s ago: stopped: drive on hold, not cleared yet (5 s so far)\nEvent 4 s ago: stopped: drive on hold, not cleared yet (4 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1592,
+     "tin": 976,
+     "tout": 34
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2."
+   },
+   "llm_ms": 1592,
+   "tokens_in": 976,
+   "tokens_out": 34,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanned twice in the last 10 min and has a retry count of 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 212.7,
+   "clock": "14:03:32",
+   "t_done": 214.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 23 s ago: stopped: drive on hold, not cleared yet (23 s so far)\nEvent 15 s ago: stopped: drive on hold, not cleared yet (15 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 6 s ago: stopped: drive on hold, not cleared yet (6 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1634,
+     "tin": 916,
+     "tout": 35
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It has replanned twice in the last 10 min and a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It has replanned twice in the last 10 min and a retry count of 2."
+   },
+   "llm_ms": 1634,
+   "tokens_in": 916,
+   "tokens_out": 35,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It has replanned twice in the last 10 min and a retry count of 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It has replanned twice in the last 10 min and a retry count of 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 214.3,
+   "clock": "14:03:34",
+   "t_done": 216.0,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nObstacle: ahead None m (lidar), type unknown (no AI result)\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 2\nFaults: none\nEvent 16 s ago: stopped: drive on hold, cleared after 16 s, then replanning\nEvent 8 s ago: stopped: drive on hold, cleared after 8 s, then replanning\nEvent 8 s ago: stopped: drive on hold, cleared after 7 s, then replanning\nEvent 3 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 1 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 1 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1936,
+     "tin": 927,
+     "tout": 44
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with no route and no obstacle detected ahead. Replanning occurred 1 s ago, with 3 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with no route and no obstacle detected ahead. Replanning occurred 1 s ago, with 3 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 1936,
+   "tokens_in": 927,
+   "tokens_out": 44,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with no route and no obstacle detected ahead. Replanning occurred 1 s ago, with 3 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path with no route and no obstacle detected ahead. Replanning occurred 1 s ago, with 3 replans in the last 10 min and retry count 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 216.0,
+   "clock": "14:03:36",
+   "t_done": 218.0,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 3\nFaults: none\nEvent 18 s ago: stopped: drive on hold, cleared after 16 s, then replanning\nEvent 10 s ago: stopped: drive on hold, cleared after 8 s, then replanning\nEvent 10 s ago: stopped: drive on hold, cleared after 7 s, then replanning\nEvent 5 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 3 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 3 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1613,
+     "tin": 909,
+     "tout": 38
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path after a 3 s event, with 3 replans and 3 retry attempts in the last 10 min. There is no route.\"}",
+   "outs": {
+    "control": "The robot is replanning the path after a 3 s event, with 3 replans and 3 retry attempts in the last 10 min. There is no route."
+   },
+   "llm_ms": 1613,
+   "tokens_in": 909,
+   "tokens_out": 38,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path after a 3 s event, with 3 replans and 3 retry attempts in the last 10 min. There is no route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path after a 3 s event, with 3 replans and 3 retry attempts in the last 10 min. There is no route.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 218.0,
+   "clock": "14:03:38",
+   "t_done": 219.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 12 s ago: stopped: drive on hold, cleared after 8 s, then replanning\nEvent 12 s ago: stopped: drive on hold, cleared after 7 s, then replanning\nEvent 7 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 4 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1851,
+     "tin": 925,
+     "tout": 44
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 3 replans in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 3 replans in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 1851,
+   "tokens_in": 925,
+   "tokens_out": 44,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 219.7,
+   "clock": "14:03:39",
+   "t_done": 221.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 14 s ago: stopped: drive on hold, cleared after 7 s, then replanning\nEvent 10 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 7 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 7 s ago: replanning\nEvent 4 s ago: stopped: drive on hold, not cleared yet (4 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1912,
+     "tin": 985,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 7 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 7 s ago, and there have been 3 replans in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 1912,
+   "tokens_in": 985,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 7 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 7 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 222.2,
+   "clock": "14:03:42",
+   "t_done": 224.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 16 s ago: stopped: drive on hold, cleared after 7 s, then replanning\nEvent 12 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 9 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 9 s ago: replanning\nEvent 6 s ago: stopped: drive on hold, not cleared yet (6 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1055,
+     "tin": 908,
+     "tout": 24
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and has replanned three times in the last 10 min.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and has replanned three times in the last 10 min."
+   },
+   "llm_ms": 1055,
+   "tokens_in": 908,
+   "tokens_out": 24,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and has replanned three times in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and has replanned three times in the last 10 min.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 224.2,
+   "clock": "14:03:44",
+   "t_done": 225.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 16 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 14 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 14 s ago: replanning\nEvent 11 s ago: stopped: drive on hold, not cleared yet (11 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2058,
+     "tin": 986,
+     "tout": 47
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 14 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 14 s ago, and there have been 3 replans in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 2058,
+   "tokens_in": 986,
+   "tokens_out": 47,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 14 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 14 s ago, and there have been 3 replans in the last 10 min with a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 229.1,
+   "clock": "14:03:49",
+   "t_done": 231.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 18 s ago: stopped: drive on hold, cleared after 3 s, then replanning\nEvent 16 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 16 s ago: replanning\nEvent 13 s ago: stopped: drive on hold, not cleared yet (13 s so far)\nEvent 9 s ago: stopped: drive on hold, not cleared yet (9 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1897,
+     "tin": 926,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It replanned 16 s ago and has had 3 replans in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It replanned 16 s ago and has had 3 replans in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 1897,
+   "tokens_in": 926,
+   "tokens_out": 45,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It replanned 16 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It replanned 16 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 231.2,
+   "clock": "14:03:51",
+   "t_done": 233.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: path brake\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 18 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 18 s ago: replanning\nEvent 15 s ago: stopped: drive on hold, not cleared yet (15 s so far)\nEvent 11 s ago: stopped: drive on hold, not cleared yet (11 s so far)\nEvent 4 s ago: stopped: drive on hold, not cleared yet (4 s so far)\nEvent 0 s ago: stopped: path brake, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of the path brake. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1940,
+     "tin": 985,
+     "tout": 43
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (path brake) with no route. Replanning occurred 18 s ago and has happened 3 times in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot has stopped (path brake) with no route. Replanning occurred 18 s ago and has happened 3 times in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 1940,
+   "tokens_in": 985,
+   "tokens_out": 43,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (path brake) with no route. Replanning occurred 18 s ago and has happened 3 times in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (path brake) with no route. Replanning occurred 18 s ago and has happened 3 times in the last 10 min with a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 233.4,
+   "clock": "14:03:53",
+   "t_done": 235.4,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 5\nFaults: none\nEvent 20 s ago: replanning\nEvent 17 s ago: stopped: drive on hold, cleared after 15 s, then replanning\nEvent 13 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 6 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 2 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 2 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2126,
+     "tin": 919,
+     "tout": 50
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with no route. Replanning occurred 20 s ago and 2 s ago, and it has replanned 4 times in the last 10 min with a retry count of 5.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with no route. Replanning occurred 20 s ago and 2 s ago, and it has replanned 4 times in the last 10 min with a retry count of 5."
+   },
+   "llm_ms": 2126,
+   "tokens_in": 919,
+   "tokens_out": 50,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with no route. Replanning occurred 20 s ago and 2 s ago, and it has replanned 4 times in the last 10 min with a retry count of 5.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path with no route. Replanning occurred 20 s ago and 2 s ago, and it has replanned 4 times in the last 10 min with a retry count of 5.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 235.4,
+   "clock": "14:03:55",
+   "t_done": 237.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 19 s ago: stopped: drive on hold, cleared after 15 s, then replanning\nEvent 15 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 8 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 4 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1925,
+     "tin": 925,
+     "tout": 44
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 4 replans in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 4 replans in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1925,
+   "tokens_in": 925,
+   "tokens_out": 44,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It replanned 4 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 237.6,
+   "clock": "14:03:57",
+   "t_done": 239.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 24 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 17 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 13 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 13 s ago: replanning\nEvent 10 s ago: stopped: drive on hold, not cleared yet (10 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2040,
+     "tin": 986,
+     "tout": 47
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 13 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 13 s ago, and there have been 4 replans in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 2040,
+   "tokens_in": 986,
+   "tokens_out": 47,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 13 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 13 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 246.4,
+   "clock": "14:04:06",
+   "t_done": 248.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 26 s ago: stopped: drive on hold, cleared after 11 s, then replanning\nEvent 19 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 15 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 15 s ago: replanning\nEvent 12 s ago: stopped: drive on hold, not cleared yet (12 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1403,
+     "tin": 909,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6."
+   },
+   "llm_ms": 1403,
+   "tokens_in": 909,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 248.5,
+   "clock": "14:04:08",
+   "t_done": 250.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 22 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 17 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 17 s ago: replanning\nEvent 14 s ago: stopped: drive on hold, not cleared yet (14 s so far)\nEvent 4 s ago: stopped: drive on hold, not cleared yet (4 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1950,
+     "tin": 986,
+     "tout": 47
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 17 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 17 s ago, and there have been 4 replans in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1950,
+   "tokens_in": 986,
+   "tokens_out": 47,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 17 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 17 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 250.7,
+   "clock": "14:04:10",
+   "t_done": 252.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 24 s ago: stopped: drive on hold, cleared after 4 s, then replanning\nEvent 19 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 19 s ago: replanning\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 6 s ago: stopped: drive on hold, not cleared yet (6 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1868,
+     "tin": 926,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It replanned 19 s ago and has had 4 replans in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It replanned 19 s ago and has had 4 replans in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1868,
+   "tokens_in": 926,
+   "tokens_out": 45,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It replanned 19 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It replanned 19 s ago and has had 4 replans in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 252.7,
+   "clock": "14:04:12",
+   "t_done": 254.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 22 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 22 s ago: replanning\nEvent 20 s ago: stopped: drive on hold, not cleared yet (20 s so far)\nEvent 9 s ago: stopped: drive on hold, not cleared yet (9 s so far)\nEvent 5 s ago: stopped: drive on hold, not cleared yet (5 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2056,
+     "tin": 986,
+     "tout": 47
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. Replanning occurred 22 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 22 s ago, and there have been 4 replans in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 2056,
+   "tokens_in": 986,
+   "tokens_out": 47,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. Replanning occurred 22 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. Replanning occurred 22 s ago, and there have been 4 replans in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 255.8,
+   "clock": "14:04:15",
+   "t_done": 257.9,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 24 s ago: replanning\nEvent 22 s ago: stopped: drive on hold, not cleared yet (22 s so far)\nEvent 11 s ago: stopped: drive on hold, not cleared yet (11 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1425,
+     "tin": 909,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6."
+   },
+   "llm_ms": 1425,
+   "tokens_in": 909,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and has replanned four times in the last 10 min, with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 257.9,
+   "clock": "14:04:17",
+   "t_done": 259.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 26 s ago: stopped: drive on hold, not cleared yet (26 s so far)\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 12 s ago: stopped: drive on hold, not cleared yet (12 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 6 s ago: stopped: drive on hold, not cleared yet (6 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1583,
+     "tin": 976,
+     "tout": 36
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6."
+   },
+   "llm_ms": 1583,
+   "tokens_in": 976,
+   "tokens_out": 36,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 262.6,
+   "clock": "14:04:22",
+   "t_done": 264.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 28 s ago: stopped: drive on hold, not cleared yet (28 s so far)\nEvent 18 s ago: stopped: drive on hold, not cleared yet (18 s so far)\nEvent 14 s ago: stopped: drive on hold, not cleared yet (14 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 8 s ago: stopped: drive on hold, not cleared yet (8 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1642,
+     "tin": 916,
+     "tout": 37
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is driving with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1642,
+   "tokens_in": 916,
+   "tokens_out": 37,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 264.2,
+   "clock": "14:04:24",
+   "t_done": 265.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: drive on hold\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 23 s ago: stopped: drive on hold, not cleared yet (23 s so far)\nEvent 19 s ago: stopped: drive on hold, not cleared yet (19 s so far)\nEvent 14 s ago: stopped: drive on hold, not cleared yet (14 s so far)\nEvent 13 s ago: stopped: drive on hold, not cleared yet (13 s so far)\nEvent 7 s ago: stopped: drive on hold, not cleared yet (7 s so far)\nEvent 0 s ago: stopped: drive on hold, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of a drive hold. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 보류 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1616,
+     "tin": 976,
+     "tout": 36
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6."
+   },
+   "llm_ms": 1616,
+   "tokens_in": 976,
+   "tokens_out": 36,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped (drive on hold) with no route. It has replanned 4 times in the last 10 min and a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 269.8,
+   "clock": "14:04:29",
+   "t_done": 271.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 25 s ago: stopped: drive on hold, not cleared yet (25 s so far)\nEvent 21 s ago: stopped: drive on hold, not cleared yet (21 s so far)\nEvent 16 s ago: stopped: drive on hold, not cleared yet (16 s so far)\nEvent 15 s ago: stopped: drive on hold, not cleared yet (15 s so far)\nEvent 9 s ago: stopped: drive on hold, not cleared yet (9 s so far)\nEvent 2 s ago: stopped: drive on hold, not cleared yet (2 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1630,
+     "tin": 899,
+     "tout": 39
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is rotating in place with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1630,
+   "tokens_in": 899,
+   "tokens_out": 39,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is rotating in place with no route and the battery level is unknown. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 271.5,
+   "clock": "14:04:31",
+   "t_done": 273.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "arrive",
+   "notice": null,
+   "facts": "Drive state: arrived\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 17 s ago: stopped: drive on hold, not cleared yet (17 s so far)\nEvent 17 s ago: stopped: drive on hold, not cleared yet (17 s so far)\nEvent 11 s ago: stopped: drive on hold, not cleared yet (11 s so far)\nEvent 3 s ago: stopped: drive on hold, not cleared yet (3 s so far)\nEvent 1 s ago: stopped: drive on hold, not cleared yet (1 s so far)\nEvent 0 s ago: arrived (route status or action succeeded)\nAnnouncement for people nearby: robot arrived",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has arrived at its destination.",
+   "control_tmpl": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": "목적지에 도착했습니다.",
+   "control_tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 379,
+     "tin": 348,
+     "tout": 9
+    },
+    {
+     "call": "control",
+     "ms": 1489,
+     "tin": 901,
+     "tout": 35
+    }
+   ],
+   "raw": "{\"public\": \"The robot has arrived at its destination.\", \"control\": \"The robot has arrived at the final goal with no route and a retry count of 6. Replanning occurred 4 times in the last 10 min.\"}",
+   "outs": {
+    "public": "The robot has arrived at its destination.",
+    "control": "The robot has arrived at the final goal with no route and a retry count of 6. Replanning occurred 4 times in the last 10 min."
+   },
+   "llm_ms": 1868,
+   "tokens_in": 1249,
+   "tokens_out": 44,
+   "parsed": true,
+   "public_llm": "The robot has arrived at its destination.",
+   "control_llm": "The robot has arrived at the final goal with no route and a retry count of 6. Replanning occurred 4 times in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has arrived at the final goal with no route and a retry count of 6. Replanning occurred 4 times in the last 10 min.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has arrived at its destination.",
+   "public_mode": "llm",
+   "t_start": 273.2,
+   "clock": "14:04:33",
+   "t_done": 275.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: arrived\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4, retry count 6\nFaults: RPM topic timeout; motor communication timeout\nEvent 25 s ago: stopped: drive on hold, not cleared yet (25 s so far)\nEvent 22 s ago: stopped: drive on hold, not cleared yet (22 s so far)\nEvent 22 s ago: arrived (route status or action succeeded)\nEvent 0 s ago: RPM topic timeout\nEvent 0 s ago: motor communication timeout\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has arrived at the final goal. Also, there is a motor fault (communication timeout) and the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 876,
+     "tin": 932,
+     "tout": 19
+    }
+   ],
+   "raw": "{\"control\": \"The robot has arrived at the final goal with no route and a fault in motor communication.\"}",
+   "outs": {
+    "control": "The robot has arrived at the final goal with no route and a fault in motor communication."
+   },
+   "llm_ms": 876,
+   "tokens_in": 932,
+   "tokens_out": 19,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has arrived at the final goal with no route and a fault in motor communication.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has arrived at the final goal with no route and a fault in motor communication.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 294.5,
+   "clock": "14:04:54",
+   "t_done": 295.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4\nFaults: drive phase signal lost; RPM topic timeout; motor communication timeout\nEvent 27 s ago: stopped: drive on hold, not cleared yet (27 s so far)\nEvent 25 s ago: stopped: drive on hold, not cleared yet (25 s so far)\nEvent 24 s ago: arrived (route status or action succeeded)\nEvent 3 s ago: RPM topic timeout\nEvent 3 s ago: motor communication timeout\nEvent 0 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing. Also, there is a motor fault (communication timeout) and the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 모터 오류(통신 끊김), 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1189,
+     "tin": 973,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout; motor communication timeout.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout; motor communication timeout."
+   },
+   "llm_ms": 1189,
+   "tokens_in": 973,
+   "tokens_out": 27,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout; motor communication timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout; motor communication timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 297.1,
+   "clock": "14:04:57",
+   "t_done": 298.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4\nFaults: drive phase signal lost; RPM topic timeout\nEvent 29 s ago: stopped: drive on hold, not cleared yet (29 s so far)\nEvent 27 s ago: stopped: drive on hold, not cleared yet (27 s so far)\nEvent 26 s ago: arrived (route status or action succeeded)\nEvent 5 s ago: RPM topic timeout\nEvent 5 s ago: motor communication timeout\nEvent 2 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1125,
+     "tin": 969,
+     "tout": 23
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout."
+   },
+   "llm_ms": 1125,
+   "tokens_in": 969,
+   "tokens_out": 23,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown with no route. Fault: drive phase signal lost; RPM topic timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 299.1,
+   "clock": "14:04:59",
+   "t_done": 300.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nPeople nearby: unknown (no AI result)\nBattery: unknown\nRoute: none\nLocation: no place name\nLocalization: unknown\nLift: unknown\nReplans in last 10 min: 4\nFaults: drive phase signal lost\nEvent 28 s ago: stopped: drive on hold, not cleared yet (28 s so far)\nEvent 27 s ago: arrived (route status or action succeeded)\nEvent 6 s ago: RPM topic timeout\nEvent 6 s ago: motor communication timeout\nEvent 3 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing. Also, the path was replanned 4 times in 10 minutes and the drive phase signal is lost.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1942,
+     "tin": 965,
+     "tout": 42
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown with no route and a fault: drive phase signal lost. Events 6 s ago: RPM topic timeout and motor communication timeout; 3 s ago: route_status.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown with no route and a fault: drive phase signal lost. Events 6 s ago: RPM topic timeout and motor communication timeout; 3 s ago: route_status."
+   },
+   "llm_ms": 1942,
+   "tokens_in": 965,
+   "tokens_out": 42,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown with no route and a fault: drive phase signal lost. Events 6 s ago: RPM topic timeout and motor communication timeout; 3 s ago: route_status.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown with no route and a fault: drive phase signal lost. Events 6 s ago: RPM topic timeout and motor communication timeout; 3 s ago: route_status.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 300.3,
+   "clock": "14:05:00"
+  }
+ ],
+ "events": [
+  {
+   "t": 154.3,
+   "clock": "17:52:32.82",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 161.6,
+   "clock": "17:52:40.12",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 162.3,
+   "clock": "17:52:40.82",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 173.4,
+   "clock": "17:52:51.92",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 173.5,
+   "clock": "17:52:52.02",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 176.1,
+   "clock": "17:52:54.62",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 177.1,
+   "clock": "17:52:55.62",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 181.3,
+   "clock": "17:52:59.82",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 183.6,
+   "clock": "17:53:02.12",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 191.5,
+   "clock": "17:53:10.02",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 199.6,
+   "clock": "17:53:18.12",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 207.6,
+   "clock": "17:53:26.12",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 208.2,
+   "clock": "17:53:26.72",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 212.7,
+   "clock": "17:53:31.22",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 215.2,
+   "clock": "17:53:33.72",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 215.3,
+   "clock": "17:53:33.82",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 218.3,
+   "clock": "17:53:36.82",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 222.2,
+   "clock": "17:53:40.72",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 229.1,
+   "clock": "17:53:47.62",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 233.4,
+   "clock": "17:53:51.92",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 233.5,
+   "clock": "17:53:52.02",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 236.3,
+   "clock": "17:53:54.82",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 246.4,
+   "clock": "17:54:04.92",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 250.7,
+   "clock": "17:54:09.22",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 255.8,
+   "clock": "17:54:14.32",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 256.5,
+   "clock": "17:54:15.02",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 262.6,
+   "clock": "17:54:21.12",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 269.8,
+   "clock": "17:54:28.32",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 272.4,
+   "clock": "17:54:30.92",
+   "kind": "stop",
+   "detail": "drive on hold"
+  },
+  {
+   "t": 272.9,
+   "clock": "17:54:31.42",
+   "kind": "arrive",
+   "detail": "arrived (route status or action succeeded)"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "kind": "error",
+   "detail": "motor communication timeout"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 297.1,
+   "clock": "17:54:55.62",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}
