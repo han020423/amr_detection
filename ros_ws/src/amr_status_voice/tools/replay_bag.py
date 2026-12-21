@@ -60,9 +60,11 @@ def bag_events(path, real):
         etp, fm = real[tp]
         msg = deserialize_message(data, get_message(types[tp]))
         if etp == '/rosout' and getattr(msg, 'name', '').startswith('amr_status_voice'):
+            yield ts, 'skip', None  # 판단 시각 격자는 예전처럼 모든 메시지 시각으로
             continue
         v = fm(msg)
         if v is convert.SKIP:
+            yield ts, 'skip', None
             continue
         yield ts, 'feed', (etp, v)
 

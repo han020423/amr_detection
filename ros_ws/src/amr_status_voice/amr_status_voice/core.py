@@ -85,6 +85,40 @@ def _control_map(f, lang='en'):
 
 
 engine4.T.control = _control_map
+# 12/21 ⑤⑦ map_ 사실 글: 모르는 항목 줄은 빼고(LLM이 "경로 없이·배터리 모름"을 말하지 않게), 경로 줄은 route_status 경유지 수·다음 정지 지점 거리로,
+# "Drive state: drive canceled"는 자연스러운 꼴로. 설정이 없으면 그대로(render8 그대로).
+engine4.PRIO.setdefault('cancel', 3)  # 12/21 ⑧ 자율주행 취소로 멈춤
+_render8 = engine8.render8
+MAP_DROP = {'People nearby: unknown (no AI result)', 'Battery: unknown', 'Location: no place name', 'Localization: unknown', 'Lift: unknown'}
+
+
+def _render_map(f, purpose=None, notice=None, all_events=None):
+    if f.get('map_session') is not None and all_events:  # ⑥ 새 주행이면 앞 주행 사건을 LLM 사실 글에서도 뺌
+        all_events = [e for e in all_events if e['t'] >= f['map_session']]
+    s = _render8(f, purpose, notice, all_events)
+    if not f.get('map_profile'):
+        return s
+    out = []
+    for line in s.split('\n'):
+        if line in MAP_DROP:
+            continue
+        if line == 'Route: none':
+            mr = f.get('map_route')
+            if not mr:
+                continue
+            parts = ['following the planned route']
+            if mr.get('waypoints'):
+                parts.append(f"{mr['waypoints']} waypoints")
+            if mr.get('next_stop_m'):  # 1m 아래(0 m)는 말하지 않음
+                parts.append(f"next stop point about {mr['next_stop_m']} m ahead")
+            line = 'Route: ' + ', '.join(parts)
+        line = line.replace('Drive state: drive canceled', 'Drive state: stopped because the drive was canceled')
+        out.append(line)
+    return '\n'.join(out)
+
+
+engine8.render8 = _render_map
+W.render = _render_map  # _fresh(숫자 확인)도 같은 사실 글
 # ---- 패치 끝 ----
 
 TOPICS = inputs6.TOPICS  # 토픽 → (칸 이름, 종류, 설명)
@@ -205,6 +239,8 @@ class LiveEngine(engine8.Engine):
         self.restart_after_stop, self.deferred_starts = bool(restart_after_stop), 0
         self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
         _ko.PUBLIC_SPLIT = bool(cfg.get('voice', {}).get('ko_split'))  # 12/18 주변 안내 끊어 말하기(로봇이 빼기)
+        self.inp.motor_fallback = bool(cfg.get('drive', {}).get('motor_actual_fallback'))  # 12/21 ④
+        self._brake_said, self._ob_count = False, {}  # 12/21 ⑩ 경로 제동 장애물 안내를 이번 제동에 냈는지, ⑪ 같은 정지에서 정지 안내 횟수
         self._attempt_t = None  # 12/18 ②: 마지막 새 시도(조작 키를 새로 누름, ACS 출발 수락) 시각
         if self.map_profile:
             self.inp.kind_over = dict(MAP_KIND)
@@ -368,6 +404,11 @@ class LiveEngine(engine8.Engine):
 
     def _valid(self, q, f):
         vc = self.cfg.get('voice', {})
+        if q['kind'] == 'cancel':
+            return f['drive'] in ('canceled', 'idle', 'stopped')
+        if q['kind'] == 'obstacle_stop' and self.map_profile and f['reason'] in ('path_brake', None) \
+                and f['drive'] in ('stopped', 'replanning', 'planning'):
+            return True  # 12/21 ⑩ 경로 안전 제동 뒤 재계획 중(근접 보호 침범)
         if vc.get('speak_only_if_moving') and q['kind'] in MOVE_VOICES:  # 12/18 C: 바로 멈췄거나 키를 뗐으면 버림(지연 없음)
             dc = f.get('drive_cmd')
             ok = f['drive'] in ('moving', 'rotating', 'recovering') and (dc is None or dc != 'idle')
@@ -393,9 +434,20 @@ class LiveEngine(engine8.Engine):
             self._attempt_t = now  # ACS 출발 수락도 새 시도
         if any(e['kind'] == 'start' and e['t'] == now for e in f['events']):
             self._last_start_t = now
-        if self.map_profile and p is not None and f.get('rot_guard') and not p.get('rot_guard'):
+        rot = lambda x: bool(x.get('rot_guard')) or (self.map_profile and x['drive'] == 'rotating')  # noqa: E731  12/21 ⑨ 주행 단계 ROTATING도
+        if self.map_profile and p is not None and f['drive'] == 'canceled' and p['drive'] != 'canceled':
+            out.append('cancel')  # 12/21 ⑧ 취소로 멈춤(CANCELING·CANCELED에서 한 번)
+        if self.map_profile and p is not None:  # 12/21 ⑩ 경로 안전 제동: 근접 보호 침범이거나 1초 넘게 서 있을 때만 장애물 안내
+            brake = (f['reason'] == 'path_brake' and f['drive'] == 'stopped' and (f['stopped_s'] or 0) >= 1) or \
+                (bool(f.get('front_stop')) and f['drive'] in ('stopped', 'replanning', 'planning'))
+            if f['drive'] in ('moving', 'rotating'):
+                self._brake_said = False
+            elif brake and not self._brake_said and 'obstacle_stop' not in out:
+                self._brake_said = True
+                out.append('obstacle_stop')
+        if self.map_profile and p is not None and rot(f) and not rot(p):
             # 12/18 E: 자율주행 제자리 회전 안내는 한 번 주행에 첫 회전 때만(ACS 출발 세션 → 최종 목적지 → 마지막 출발 시각)
-            sess = f.get('acs_session') or ((f['route'] or {}).get('sig')) or ('start', self._last_start_t)
+            sess = f.get('acs_session') or (('map', f.get('map_session')) if f.get('map_session') is not None else None)                 or ((f['route'] or {}).get('sig')) or ('start', self._last_start_t)  # 12/21: map_은 route_status 주행(busy) 단위
             if sess != self._rot_session:
                 self._rot_session = sess
                 out.append('rotate')
@@ -421,13 +473,26 @@ class LiveEngine(engine8.Engine):
     def _speak(self, now, f):
         """12/18 ② voice.retry_repeat_s: 새 시도(키를 새로 누름·ACS 출발 수락) 뒤 또 막혀 멈추면, 같은 정지 문장 30초 규칙 안이라도
         이 초가 지났으면 다시 말함. 새 시도가 없으면(같은 정지가 이어짐) 예전 30초 규칙 그대로."""
+        rmax = int(self.cfg.get('voice', {}).get('obstacle_repeat_max', 0) or 0)
+        okey = (self.fb.stop_since, self._attempt_t)  # 같은 정지(정지 시작 시각)·같은 시도
+        if rmax and self.queue and self.queue[0]['kind'] == 'obstacle_stop' and not self.queue[0]['wait_llm'] \
+                and self._ob_count.get(okey, 0) >= rmax and now >= self.speaking_until:
+            self.queue.pop(0)  # 12/21 ⑪ 같은 정지에서 이미 rmax번 말함 → 관제에만
+            self.dropped.append({'t': round(now, 2), 'kind': 'obstacle_stop', 'why': 'repeat_limit'})
+            return None
+        n0 = len(self.voice_log)
+        if self.map_profile and self.queue and self.queue[0]['kind'] == 'start' and not self.queue[0]['wait_llm']                 and f.get('map_session') is not None and self.last_text_t.get(self.queue[0]['text'], -1e9) < f['map_session']:
+            self.last_text_t[self.queue[0]['text']] = -1e9  # 12/21: 새 주행의 출발 안내는 앞 주행 출발 10초 안이어도 냄(취소 뒤 바로 다시 출발)
         rs = float(self.cfg.get('voice', {}).get('retry_repeat_s', 0) or 0)
         if rs > 0 and self.queue and self._attempt_t is not None:
             q = self.queue[0]
             last = self.last_text_t.get(q['text']) if q['kind'] == 'obstacle_stop' and not q['wait_llm'] else None
             if last is not None and self._attempt_t > last and now - last >= rs:
                 self.last_text_t[q['text']] = -1e9  # 이번만 같은 문장 간격 검사를 넘김(말하면 엔진이 now로 다시 적음)
-        return super()._speak(now, f)
+        out = super()._speak(now, f)
+        if rmax and len(self.voice_log) > n0 and self.voice_log[-1]['kind'] == 'obstacle_stop':
+            self._ob_count[okey] = self._ob_count.get(okey, 0) + 1
+        return out
 
     def _set_status(self, now, text, mode, key, why=None, rec=None, snap=None):
         """12/16 status.same_state_hold_s: 같은 상태에서 틀 문장 숫자만 바뀐 것(거리 흔들림·정지 초)은 간격 안이면 넘김."""

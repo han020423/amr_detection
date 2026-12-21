@@ -34,6 +34,14 @@
 - /frontier/path_stop_target + 위치 → 경로 제동 중 정지 목표까지 거리(stop_target_m).
 - /mapex/rotation_path_guard rotating → rot_guard(제자리 회전 안내용).
 - 리프트형: /lift/state·moving·command(1=상승 2=하강)로 lift 값(raising·lowering·up·down), ready_for_motion → lift_ready.
+12/21 자율주행 bag 두 개(RESULT_20261221_map_bag*.md) 뒤 고침(map_ 프로필에서만):
+- ① 단계 표: VALIDATING·WAKING = 주행 준비(planning), EDITING = 대기, CANCELING = 취소. 표에 없는 새 단계는 busy면 주행 준비, 아니면 대기.
+  출발 사건은 한 주행(route_status busy false → true)에 처음 움직일 때, 또는 그 주행에서 실제로 멈춘(정지 사건·재계획) 뒤 다시 움직일 때만.
+- ② STOPPING은 최대 1초 앞 단계로 둔다(구간 전환 정지 확인 → 정지 사건 아님). message에 "안전 제동"이 있으면 바로 경로 제동 정지.
+  RUNNING·ROTATING이 막 시작한 1초 동안은 바퀴 0을 정지로 보지 않는다(단계 바뀜 직후 바퀴가 아직 안 돎).
+- ③ 모터 WATCHDOG_TIMEOUT·timeout_latched인데 fault가 false이고 주행 중이 아니면(busy false 또는 휴면) 모터 고장으로 보지 않는다.
+- ⑥ 새 주행이 시작되면 앞 주행 사건을 사실(events·recent·재계획 수)에서 뺀다.
+- 경로 사실: route_status waypoints·"다음 정지 지점까지 N m"(1m 단위) → map_route.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
 
@@ -43,6 +51,7 @@ phase가 주행·회전인데 실제 바퀴가 1초 넘게 0이면 '정지'로 �
 남은 거리: follow_path 피드백 > navigate 피드백 > /plan 길이 > 직선. 뒤 구간(남은 경유지→목적지)은 직선으로 더한다.
 """
 import math
+import re
 
 PHASE = {'idle': 'idle', 'planning': 'planning', 'rotating': 'rotating', 'driving': 'moving', 'stopped': 'stopped',
          'replanning': 'replanning', 'arrived': 'arrived', 'canceled': 'canceled', 'failed': 'failed'}
@@ -103,6 +112,9 @@ class FactBuilder:
         self.cmd_idle_since = None  # 조작 키가 idle(또는 끊김)이 된 시각
         self.cmd_on_since = None  # 조작 키를 누르기 시작한 시각
         self.acs_ops, self.acs_err = {}, None  # 12/16 map_: requestId → op, 마지막 ACS 거절 사유
+        self.map_busy, self.session_t = None, -1e9  # 12/21 ⑥: route_status busy, 이번 주행 시작 시각
+        self.map_started, self.map_restop = False, False  # 12/21 ①: 이번 주행에서 출발 사건을 냈는지, 그 뒤 실제로 멈췄는지
+        self.stopping_since, self.map_phase_prev, self.phase_since, self.phase_raw = None, None, -1e9, None  # 12/21 ②
         self.acs_session = None  # 12/18 E: 수락된 ACS 출발의 routeSessionId(없으면 actionId) = 한 번 주행
         self.prev_cause = None  # 12/18 A: 지난 판단의 정지 신호 종류(E↔D 바뀜 확인)
         self.sig_released = False  # 켜진 채 남은 정지 신호를 idle_release_s로 푼 상태(신호가 꺼지거나 키를 1초 넘게 눌러도 못 움직이면 다시 씀)
@@ -315,8 +327,30 @@ class FactBuilder:
         bat = g('battery')
         lift = g('lift') if self.lift_present else None
         mp = bool(c.get('map_profile'))  # 12/16 map_ 프로필
+        brake = False
         if mp:
-            phase = MAP_PHASE.get(phase.lower(), phase.lower()) if isinstance(phase, str) else phase
+            raw = phase.upper() if isinstance(phase, str) else None
+            if raw != self.phase_raw:
+                self.phase_raw, self.phase_since = raw, now
+            if isinstance(phase, str):
+                low = phase.lower()
+                phase = MAP_PHASE.get(low, low)
+                if phase not in PHASE:  # ① 표에 없는 새 단계
+                    phase = 'planning' if rs.get('busy') else 'idle'
+            if raw == 'STOPPING':  # ② 구간 전환 정지 확인은 최대 1초 앞 단계로
+                brake = '안전 제동' in str(rs.get('message') or '')
+                self.stopping_since = now if self.stopping_since is None else self.stopping_since
+                if not brake and now - self.stopping_since < 1.0 and self.map_phase_prev is not None:
+                    phase = self.map_phase_prev
+            else:
+                self.stopping_since = None
+                if isinstance(phase, str):
+                    self.map_phase_prev = phase
+            if rs:  # route_status가 끊기면 마지막 값 유지(③ 주행 끝난 뒤 판단)
+                busy = bool(rs.get('busy'))
+                if busy and not self.map_busy:  # ⑥ 새 주행 시작
+                    self.session_t, self.map_started, self.map_restop = now, False, False
+                self.map_busy = busy
             if self.lift_present:
                 lift = self._lift_map(g)
         motor = g('motor')
@@ -387,6 +421,9 @@ class FactBuilder:
                 m_fault = motor.get('fault') or 'fault'
             elif motor.get('timeout_latched'):
                 m_fault = 'communication timeout'
+                idle = (not rs.get('busy') or rs.get('power_state') in ('pausing', 'asleep')) if rs is not None else self.map_busy is False
+                if mp and idle:
+                    m_fault = None  # ③ 주행이 끝난 뒤 명령이 없어 생긴 구동기 감시 시간 초과(고장 아님, RPM 시간 초과로만 남음)
             m_warn = int(motor.get('ack_warning_count', 0)) + int(motor.get('encoder_warning_count', 0))
         # 위치
         loc = g('loc_status')
@@ -408,7 +445,7 @@ class FactBuilder:
             drive = 'recovering'
         elif phase in PHASE:
             drive = PHASE[phase]
-            if drive in ('moving', 'rotating') and wheels_zero:
+            if drive in ('moving', 'rotating') and wheels_zero and not (mp and now - self.phase_since < c['drive']['rpm_zero_hold_s']):
                 drive = 'stopped'
         elif rpm is None:
             # v6: 바퀴·주행 단계가 둘 다 없으면 정지 신호로만 판단
@@ -449,6 +486,8 @@ class FactBuilder:
                 reason = 'loc_lost'
             elif fs:
                 reason = 'obstacle_' + ob['dir']
+            elif brake:
+                reason = 'path_brake'  # ② "SLAM 경로 안전 제동"
             elif mp and coll and coll.get('action_type') == 1:
                 reason = 'cmd_invalid'  # map_: 명령 유효성·신선도 감시 STOP(장애물 아님)
             elif not mp and ((coll and coll.get('action_type') == 1) or (router and router.get('monitor_stopped'))):
@@ -536,10 +575,14 @@ class FactBuilder:
                 f['stop_target_m'] = round(dist((tg['x'], tg['y']), (pose['x'], pose['y'])), 1)
             rg = g('rot_guard')
             f['rot_guard'] = isinstance(rg, dict) and bool(rg.get('rotating'))
+            f['map_session'] = self.session_t if self.map_busy is not None else None  # route_status를 받을 때만(조그 AMR-02는 없음)
+            if rs and rs.get('busy'):  # 경로 사실(⑤): 경유지 수·다음 정지 지점까지 거리(1m 단위)
+                m = re.search(r'다음 정지 지점까지 ([0-9.]+) ?m', str(rs.get('message') or ''))
+                f['map_route'] = {'waypoints': rs.get('waypoints'), 'next_stop_m': int(round(float(m.group(1)))) if m else None}
         if drive == 'failed' or (diag and diag.get('failed')):
             f['path_fail'] = (diag or {}).get('reason') or f['route_message'] or 'path failed'
         self._events(f, inp, now)
-        f['events'] = [e for e in self.events if now - e['t'] <= c['events']['window_s']]
+        f['events'] = [e for e in self.events if now - e['t'] <= c['events']['window_s'] and (not mp or e['t'] >= self.session_t)]  # ⑥
         f['replans_10min'] = sum(1 for e in f['events'] if e['kind'] == 'replan')
         f['stop_repeat'] = self._repeat(f)
         f['recent'] = [e for e in f['events'] if now - e['t'] <= c['events']['recent_s'] and e['kind'] in NOTICE_KINDS]
@@ -597,8 +640,12 @@ class FactBuilder:
             self._add(f, 'stop', REASON_EN[f['reason']] + (f' ({what})' if what else ''))
         elif d == 'stopped' and pd == 'stopped' and f['reason'] != p['reason'] and self.events and self.events[-1]['kind'] == 'stop':
             self.events[-1]['detail'] = REASON_EN[f['reason']]
-        if d == 'moving' and pd in START_FROM:
-            self._add(f, 'start', 'started moving')
+        mp = f.get('map_profile') and self.map_busy is not None  # route_status를 받는 자율주행만(조그 AMR-02는 예전 규칙)
+        if d == 'moving' and pd in START_FROM and (not mp or not self.map_started or self.map_restop):
+            self._add(f, 'start', 'started moving')  # 12/21 ①: map_은 한 주행에 처음, 또는 실제로 멈춘 뒤 다시 움직일 때만
+            self.map_started, self.map_restop = True, False
+        if mp and ((d == 'stopped' and pd != 'stopped') or (d == 'replanning' and pd != 'replanning')):
+            self.map_restop = True
         if f['recovery'] and not p['recovery']:
             r = f['recovery']['kind']
             self._add(f, 'recovery_start', {'backup': 'backing up', 'spin': 'rotating in place', 'wait': 'waiting'}[r] + ' to recover')
@@ -670,7 +717,8 @@ class FactBuilder:
         return {'count': len(same), 'clocks': [e['clock'][:5] for e in same]}
 
 
-MAP_PHASE = {'running': 'driving', 'stopping': 'stopped'}  # 12/16 map_ route_status phase(대문자) → 엔진 단계
+MAP_PHASE = {'running': 'driving', 'stopping': 'stopped', 'validating': 'planning', 'waking': 'planning', 'editing': 'idle',
+             'canceling': 'canceled'}  # 12/16 map_ route_status phase(대문자) → 엔진 단계
 ACS_OP_EN = {'stage_destination': 'destination request', 'start_driving': 'drive start request', 'cancel_driving': 'drive cancel request'}
 CMD_DIR = {'forward': 'forward', 'forward_left': 'forward', 'forward_right': 'forward', 'reverse': 'reverse',
            'reverse_left': 'reverse', 'reverse_right': 'reverse', 'left': 'pivot', 'right': 'pivot'}  # 12/16 조작 키 → 방향

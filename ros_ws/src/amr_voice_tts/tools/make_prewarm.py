@@ -15,7 +15,7 @@ ko.PUBLIC_SPLIT = '--no-split' not in sys.argv  # 12/18: AMR-01·02 설정 voice
 T = core.engine4.T
 out = set()
 for kind, kv in [('estop', dict(reason='estop', drive='stopped')), ('motor_fault', dict(motor_fault='overcurrent', drive='stopped')),
-                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('rotate', dict(drive='rotating')), ('arrive', dict(drive='arrived')),
+                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('rotate', dict(drive='rotating')), ('cancel', dict(drive='canceled')), ('arrive', dict(drive='arrived')),
                  ('lift', dict(lift='raising', drive='lift')), ('lift', dict(lift='lowering', drive='lift')), ('lift', dict(lift='unknown'))]:
     f = ko_cases.base()
     f.update(kv)

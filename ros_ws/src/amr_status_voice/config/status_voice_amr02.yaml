@@ -43,6 +43,10 @@ amr_status_voice:
       - "voice.start_after_turn=true"
       - "voice.skip_if_stop_signal=true"
       - "voice.ko_split=true"            # 12/18 주변 안내 한국어 끊어 말하기("로봇이 출발하니 ~" → "출발합니다. ~"), 관제 문장은 그대로
+      # 12/21 자율주행 bag 고침: 엔코더 토픽이 없으면 모터 상태 actual로 바퀴 움직임, 장애물 정지 반복 안내 15초마다·같은 정지에서 3번까지
+      - "drive.motor_actual_fallback=true"
+      - "voice.interval_s.3=15"
+      - "voice.obstacle_repeat_max=3"
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

@@ -113,6 +113,7 @@ class Inputs:
         self.stale_s, self.lift_present = stale_s, lift_present
         self.val, self.at, self.events = {}, {}, {}
         self.real_encoder_seen = set()
+        self.motor_fallback = False  # 12/21 ④: 엔코더 토픽이 없으면 /amr_motor_state actual로 바퀴 실제 RPM을 대신(설정 drive.motor_actual_fallback)
         self.kind_over = {}  # 12/16 map_ 프로필: 칸 → 종류(stream/latched) 바꾸기(표의 발행 조건 기준)
 
     def update(self, topic, msg, now):
@@ -124,7 +125,14 @@ class Inputs:
             self.events.setdefault(key, []).append((now, v))
         else:
             self.val[key], self.at[key] = v, now
-        if key in ('wheel_cmd_left', 'wheel_cmd_right') and 'encoder' not in self.real_encoder_seen:
+        if key == 'motor' and self.motor_fallback and 'encoder' not in self.real_encoder_seen and isinstance(v, dict):
+            a = v.get('actual')
+            if isinstance(a, (list, tuple)) and len(a) == 2 and all(isinstance(x, (int, float)) for x in a):
+                # actual은 구동기 raw 부호(왼쪽이 반대): encoder_wheel_delta(전진 기준) = [-actual[0], actual[1]], 단위는 같은 모터축 RPM
+                self.val['encoder'], self.at['encoder'] = [now, -float(a[0]), float(a[1])], now
+                self.real_encoder_seen.add('motor_actual')
+        if key in ('wheel_cmd_left', 'wheel_cmd_right') and 'encoder' not in self.real_encoder_seen \
+                and 'motor_actual' not in self.real_encoder_seen:
             l, r = self.val.get('wheel_cmd_left'), self.val.get('wheel_cmd_right')
             if l is not None and r is not None:
                 self.val['encoder'], self.at['encoder'] = [now, l, r], now  # 실제 RPM이 없으면 지령값으로 대신

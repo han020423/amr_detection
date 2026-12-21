@@ -172,6 +172,8 @@ def _second(f, lang):
     for e in reversed(f['recent']):
         if (e['kind'] == 'node_down' and down) or (e['kind'] == 'loc_lost' and f['loc_lost']):
             continue
+        if e['kind'] == 'canceled' and f['drive'] == 'canceled':
+            continue  # 12/21 ⑦: 상태 문장이 이미 취소를 말함
         if e['kind'] not in ('request_rejected',) and e['kind'] in NOTE_KO:
             items.append(NOTE_KO[e['kind']] if ko else NOTE_EN[e['kind']])
             break
@@ -212,6 +214,8 @@ def public(kind, f, lang='en'):
             return '로봇 가까이에 사람이 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
         return (f"{'뒤' if rear else '앞'}에 장애물이 있어 멈췄으니 길을 비워 주세요." if ko else
                 f"The robot has stopped for an obstacle {'behind' if rear else 'in front'}, please clear the path.")
+    if kind == 'cancel':  # 12/21 ⑧ 자율주행 취소로 멈춤(끊어 말하기면 "주행을 멈춥니다.")
+        return '로봇이 주행을 멈춥니다.' if ko else 'The robot is stopping its drive.'
     if kind == 'rotate':  # 12/16 map_ /mapex/rotation_path_guard rotating
         return '로봇이 제자리에서 도니 떨어져 주세요.' if ko else 'The robot is turning in place, please keep clear.'
     if kind == 'start':
