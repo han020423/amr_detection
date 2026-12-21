@@ -37,7 +37,7 @@ launch에서 바꾸기: `ros2 launch amr_vision vision.launch.py show_window:=tr
 
 ## 한글 이름 표(상태 안내 노드와 같음)
 
-상태 안내: 이름 → `facts6.NAMES` → `ko.WHAT_KO`, 표에 없으면 '물건'(브랜치 `claude/voice-status-ko-20261214`). 같은 표를 `amr_vision/display.py`에 옮김.
+상태 안내: 이름 → `facts6.NAMES` → `ko.WHAT_KO`, 표에 없으면 '물건'(브랜치 `claude/voice-status-ko-20261214`). 같은 표를 `amr_vision/display.py`에 옮김. AMR만 화면 전용 표 `SCREEN_KO`로 "AMR".
 
 | 화면 원래 이름 | 한글 |
 |---|---|
@@ -45,7 +45,7 @@ launch에서 바꾸기: `ros2 launch amr_vision vision.launch.py show_window:=tr
 | cart | 카트 |
 | forklift | 지게차 |
 | palletjack | 핸드 파렛트 |
-| AMR, registered:our_amr | 다른 AMR |
+| AMR, registered:our_amr | AMR (12/21 사용자: "다른 AMR" 대신. 화면만, 음성은 "다른 AMR" 그대로) |
 | registered:kiosk | 키오스크 |
 | registered:black_chair | 검은 의자 |
 | registered:chair/box/pallet/desk/table/rack/door | 의자/상자/파렛트/책상/탁자/선반/문 |
@@ -67,19 +67,19 @@ YOLO 물체에 등록 이름이 붙으면(Jetson t<n> 이름 힌트) 등록 이�
 
 | 한 장 그리기(update_preview) | 중앙값 | 90% |
 |---|---|---|
-| 3D 분할 names_ko | 5.91ms | 7.29ms |
-| 3D 분할 detail | 7.36ms | 8.35ms |
-| 2D names_ko | 5.19ms | 5.82ms |
-| 2D detail | 5.31ms | 5.82ms |
+| 3D 분할 names_ko | 5.60ms | 7.73ms |
+| 3D 분할 detail | 6.50ms | 6.93ms |
+| 2D names_ko | 4.74ms | 5.33ms |
+| 2D detail | 4.96ms | 5.38ms |
 
 | 글씨 하나 | 시간 |
 |---|---|
-| 한글 이름 처음(글자 모양 만들기) | 0.48ms(이름마다 한 번) |
+| 한글 이름 처음(글자 모양 만들기) | 0.45ms(이름마다 한 번) |
 | 한글 이름 두 번째부터(기억한 모양 덮기) | 0.023ms |
-| 예전 영어 putText 한 줄 | 0.015ms |
+| 예전 영어 putText 한 줄 | 0.014ms |
 
-- 화면 창은 ROS 주 스레드에서 그리므로 YOLO 스레드와 따로다. 그리는 것이 줄어 names_ko가 오히려 빠르다.
-- YOLO 스레드에서 그리는 곳은 확인용 영상 토픽(구독자가 있을 때만)뿐이고, 물체당 약 0.02ms 늘어난다(처음 보는 이름만 0.5ms 한 번).
+- 화면 창은 ROS 주 스레드에서 그리므로 YOLO 스레드와 따로다. 그리는 것이 줄어 names_ko가 중앙값으로는 빠르다(3D 분할 90%값은 names_ko가 0.8ms 느림, 같은 장 반복이라 흔들림 범위).
+- YOLO 스레드에서 그리는 곳은 확인용 영상 토픽(구독자가 있을 때만)뿐이고, 물체당 약 0.02ms 늘어난다(처음 보는 이름만 약 0.5ms 한 번). 12/21 AMR 이름 바꾼 뒤 다시 잰 값.
 
 ## 같은 상자를 다른 곳에서 그리는 곳(VLM 저장소, 고치지 않음)
 

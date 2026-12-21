@@ -34,9 +34,9 @@ def scene_entries():
 
 class NameTests(unittest.TestCase):
     def test_same_names_as_status_voice(self):
-        """상태 안내와 같은 한글 이름(이름 → NAMES → WHAT_KO, 표에 없으면 '물건')."""
-        expect = {"person": "사람", "cart": "카트", "forklift": "지게차", "palletjack": "핸드 파렛트", "AMR": "다른 AMR",
-                  "our_amr": "다른 AMR", "kiosk": "키오스크", "black_chair": "검은 의자", "chair": "의자", "white_box": "물건"}
+        """상태 안내와 같은 한글 이름(이름 → NAMES → WHAT_KO, 표에 없으면 '물건'). AMR·our_amr만 화면에서 "AMR"(12/21)."""
+        expect = {"person": "사람", "cart": "카트", "forklift": "지게차", "palletjack": "핸드 파렛트", "AMR": "AMR",
+                  "our_amr": "AMR", "kiosk": "키오스크", "black_chair": "검은 의자", "chair": "의자", "white_box": "물건"}
         self.assertEqual({k: display.korean_name(k) for k in expect}, expect)
 
     def test_object_name(self):
@@ -51,7 +51,7 @@ class NameTests(unittest.TestCase):
     def test_item_label_uses_registered_name(self):
         """YOLO 물체에 등록 이름이 붙으면(display_class) 그 이름, 사람 출처 표시([FT+COCO])는 무시."""
         item = dict(class_name="forklift", display_class="registered:our_amr", box_xyxy=[0, 0, 10, 10])
-        self.assertEqual(display.item_label(item), ("다른 AMR", "our_amr", True))
+        self.assertEqual(display.item_label(item), ("AMR", "our_amr", True))
         self.assertEqual(display.item_label(dict(class_name="person", box_xyxy=[0, 0, 10, 10])), ("사람", "person", False))
 
 
@@ -180,7 +180,7 @@ class NodeStyleTests(unittest.TestCase):
         shown = self.node.with_scene_distance(self.fake("names_ko"), [item], 0, scene_yolo)
         self.assertEqual(shown[0]["display_class"], "registered:our_amr")
         self.assertEqual(shown[0]["depth"]["z_m"], 2.0)
-        self.assertEqual(display.item_label(shown[0])[0], "다른 AMR")
+        self.assertEqual(display.item_label(shown[0])[0], "AMR")
 
 
 if __name__ == "__main__":

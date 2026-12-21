@@ -3,30 +3,30 @@
  "font_size": 20,
  "update_preview_ms": {
   "3d_names_ko": {
-   "median": 5.91,
-   "p90": 7.29,
+   "median": 5.6,
+   "p90": 7.73,
    "n": 120
   },
   "3d_detail": {
-   "median": 7.36,
-   "p90": 8.35,
+   "median": 6.5,
+   "p90": 6.93,
    "n": 120
   },
   "2d_names_ko": {
-   "median": 5.19,
-   "p90": 5.82,
+   "median": 4.74,
+   "p90": 5.33,
    "n": 120
   },
   "2d_detail": {
-   "median": 5.31,
-   "p90": 5.82,
+   "median": 4.96,
+   "p90": 5.38,
    "n": 120
   }
  },
  "label_ms": {
-  "korean_first": 0.475,
-  "korean_cached": 0.0233,
-  "english_puttext": 0.015
+  "korean_first": 0.451,
+  "korean_cached": 0.0226,
+  "english_puttext": 0.0141
  },
  "shots": [
   {
@@ -51,10 +51,6 @@
     [
      "registered",
      "registered:black_chair"
-    ],
-    [
-     "registered",
-     "registered:our_amr"
     ],
     [
      "obstacle",
@@ -94,11 +90,15 @@
     [
      "obstacle",
      "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
     ]
    ],
    "yolo": [
     [
-     2,
+     3,
      "person"
     ]
    ]

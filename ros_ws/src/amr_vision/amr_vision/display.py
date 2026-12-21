@@ -6,7 +6,8 @@ display_style
 - detail: 예전 그대로(영어 종류·신뢰도·ID·거리, 장애물·벽 상자 모두).
 상자가 아닌 겹쳐 그리기(바닥·벽 칠하기, 가운데 십자·Center Z 글씨, 위쪽 상태 줄, STALE 경고, 오른쪽 깊이 색 영상)는 두 방식 같다.
 
-한글 이름은 상태 안내 노드(amr_status_voice)와 같다: 이름 → facts NAMES → ko.WHAT_KO, 표에 없으면 '물건'
+한글 이름은 상태 안내 노드(amr_status_voice)와 같다: 이름 → facts NAMES → ko.WHAT_KO, 표에 없으면 '물건'.
+단 AMR·our_amr은 화면에서만 "AMR"(12/21 사용자, SCREEN_KO). 음성은 "다른 AMR" 그대로
 (브랜치 claude/voice-status-ko-20261214 engine_v6/v6/facts6.py NAMES, amr_status_voice/ko.py WHAT_KO를 그대로 옮김).
 OpenCV putText는 한글을 못 그려서 Pillow로 글자 모양(마스크)을 만들어 이름별로 기억해 두고 numpy로 덮는다.
 글꼴·Pillow가 없으면 영어 이름(신뢰도·거리 없이)을 OpenCV로 그리고 경고를 한 번 낸다(노드는 멈추지 않음).
@@ -28,6 +29,9 @@ WHAT_KO = {"person": "사람", "kiosk": "키오스크", "black chair": "검은 �
            "cart": "카트", "pallet jack": "핸드 파렛트", "chair": "의자", "box": "상자", "pallet": "파렛트", "desk": "책상",
            "table": "탁자", "rack": "선반", "door": "문", "obstacle": "장애물"}
 UNKNOWN_KO = "물건"
+# 화면만 다른 이름(상태 안내 표보다 먼저 봄). 12/21 사용자: "다른 amr이라 하지말고 그냥 amr이라고만해" — YOLO AMR·등록 our_amr 둘 다.
+# 상태 안내 음성은 그대로 "다른 AMR"(ko.py는 고치지 않음).
+SCREEN_KO = {"AMR": "AMR", "our_amr": "AMR"}
 
 # 자동으로 찾는 한글 글꼴(앞에서부터). 없으면 fc-list :lang=ko로 찾는다. Windows 경로는 개발 PC 오프라인 그림용.
 FONT_CANDIDATES = (
@@ -56,8 +60,8 @@ def object_name(class_id, yolo_class=None):
 
 
 def korean_name(name):
-    """상태 안내와 같은 한글 이름. 표에 없으면 '물건'."""
-    return WHAT_KO.get(VOICE_NAMES.get(name, name), UNKNOWN_KO)
+    """화면 한글 이름: SCREEN_KO에 있으면 그것, 아니면 상태 안내와 같은 이름. 표에 없으면 '물건'."""
+    return SCREEN_KO.get(name) or WHAT_KO.get(VOICE_NAMES.get(name, name), UNKNOWN_KO)
 
 
 def named(entry):
