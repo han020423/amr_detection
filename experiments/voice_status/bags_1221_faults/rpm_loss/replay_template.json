@@ -1,0 +1,237 @@
+{
+ "bag": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/experiments/voice_status/bags_1221_faults/rpm_loss/bag",
+ "config": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_max": 3
+ },
+ "fed": 1890,
+ "t0": 1797826917.39569,
+ "synth": null,
+ "llm": null,
+ "voice": [
+  {
+   "t": 12.6,
+   "clock": "13:22:09.99",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "text": "The robot has a motor fault, please keep away from it.",
+   "text_tmpl": "The robot has a motor fault, please keep away from it.",
+   "text_ko_tmpl": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "priority": 1,
+   "kind": "motor_fault",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "13:21:57.39",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "13:21:57.49",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 11.6,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 11.7,
+   "clock": "13:22:09.09",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 12.6,
+   "clock": "13:22:09.99",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 7.1,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 19.7,
+   "clock": "13:22:17.09",
+   "text": "The robot has just stopped, cause unknown.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 20.7,
+   "clock": "13:22:18.09",
+   "text": "The robot has been stopped for 1 s, cause unknown.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 1초째 멈춰 있고 원인은 모릅니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 1초째 멈춰 있고 원인은 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 21.7,
+   "clock": "13:22:19.09",
+   "text": "The robot has been stopped for 2 s, cause unknown.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 2초째 멈춰 있고 원인은 모릅니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 2초째 멈춰 있고 원인은 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 22.2,
+   "clock": "13:22:19.59",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 2.5,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes). Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "shown_s": 2.6,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 27.3,
+   "clock": "13:22:24.69",
+   "text": "The robot is idle. Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 대기 중입니다. 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 28.3,
+   "clock": "13:22:25.69",
+   "text": "The robot is idle. Also, the robot reports RPM topic timeout and the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: RPM 시간 초과, 주행 단계 신호 끊김.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 대기 중입니다. 참고: RPM 시간 초과, 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 28.9,
+   "clock": "13:22:26.29",
+   "text": "The robot is idle. Also, the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "text_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [],
+ "events": [
+  {
+   "t": 12.6,
+   "clock": "13:22:09.99",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 19.7,
+   "clock": "13:22:17.09",
+   "kind": "stop",
+   "detail": "cause unknown"
+  },
+  {
+   "t": 22.2,
+   "clock": "13:22:19.59",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "kind": "error",
+   "detail": "motor communication timeout"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 27.3,
+   "clock": "13:22:24.69",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}

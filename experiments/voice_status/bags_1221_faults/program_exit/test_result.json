@@ -1,0 +1,21 @@
+{
+  "scenario": "program-exit",
+  "simulated": false,
+  "passed": true,
+  "delay_s": 5.0,
+  "evidence": {},
+  "drive_requested_time_ns": 1797827215458197098,
+  "event_time_ns": 1797827220473641664,
+  "injected_after_s": 5.015447263,
+  "rpm_before_event": [
+    -18,
+    27
+  ],
+  "navigation_exit_code": 0,
+  "web_can_restored": true,
+  "navigation_exited_time_ns": 1797827227356411169,
+  "bag_finalized": true,
+  "bag_evidence": {},
+  "moving_before_event": true,
+  "stopped_after_event": true
+}

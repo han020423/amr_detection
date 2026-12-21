@@ -1,0 +1,107 @@
+{
+  "scenario": "rpm-loss",
+  "simulated": false,
+  "passed": true,
+  "delay_s": 5.0,
+  "evidence": {
+    "/amr_motor_state": {
+      "time_ns": 1797826934495688166,
+      "data": {
+        "status": "WATCHDOG_TIMEOUT",
+        "armed": true,
+        "web_authorized": false,
+        "control_mode": "local",
+        "control_owner": null,
+        "stop_verified": true,
+        "fault": false,
+        "timeout_latched": true,
+        "applied": [
+          0,
+          0
+        ],
+        "actual": [
+          -755,
+          203
+        ],
+        "actual_at": 15560.457477351,
+        "stop_epoch": 0,
+        "encoder_enabled": true,
+        "actual_rpm_verified": true,
+        "ack_warning_count": 0,
+        "last_ack_warning": null,
+        "encoder_warning_count": 0,
+        "last_encoder_warning": null,
+        "stop_verify_count": 1,
+        "stop_verified_at": 15544.627257975,
+        "transport": "peak20",
+        "zero_only": false,
+        "feedback_object": "0x606c",
+        "ready_for_motion": true,
+        "phase": "cyclic",
+        "first_error": null,
+        "cleanup_error": null
+      }
+    },
+    "/rpm_topic_timeout": {
+      "time_ns": 1797826934495881502,
+      "data": true
+    }
+  },
+  "drive_requested_time_ns": 1797826929077753711,
+  "event_time_ns": 1797826934096754205,
+  "injected_after_s": 5.019004019,
+  "rpm_before_event": [
+    -833,
+    121
+  ],
+  "stopped_after_event": true,
+  "navigation_exit_code": 0,
+  "web_can_restored": true,
+  "navigation_exited_time_ns": 1797826943346831723,
+  "bag_finalized": true,
+  "bag_evidence": {
+    "/amr_motor_state": {
+      "time_ns": 1797826934496096120,
+      "data": {
+        "status": "WATCHDOG_TIMEOUT",
+        "armed": true,
+        "web_authorized": false,
+        "control_mode": "local",
+        "control_owner": null,
+        "stop_verified": true,
+        "fault": false,
+        "timeout_latched": true,
+        "applied": [
+          0,
+          0
+        ],
+        "actual": [
+          -755,
+          203
+        ],
+        "actual_at": 15560.457477351,
+        "stop_epoch": 0,
+        "encoder_enabled": true,
+        "actual_rpm_verified": true,
+        "ack_warning_count": 0,
+        "last_ack_warning": null,
+        "encoder_warning_count": 0,
+        "last_encoder_warning": null,
+        "stop_verify_count": 1,
+        "stop_verified_at": 15544.627257975,
+        "transport": "peak20",
+        "zero_only": false,
+        "feedback_object": "0x606c",
+        "ready_for_motion": true,
+        "phase": "cyclic",
+        "first_error": null,
+        "cleanup_error": null
+      }
+    },
+    "/rpm_topic_timeout": {
+      "time_ns": 1797826934496148878,
+      "data": true
+    }
+  },
+  "moving_before_event": true
+}
