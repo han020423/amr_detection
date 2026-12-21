@@ -9,6 +9,7 @@ WBF로 합치고 나머지4종은 기존 모델 결과를 쓴다. person_fusion:
 params_file:=<파일>을 주면 그 파일을 쓴다. 컴퓨터 이름과 무관하게 정하려면 AMR_ROBOT=lift 또는 conveyor.
 장면 기능은 vision.yaml에서 켜거나 아래 인자로 덮어쓴다(비우면 vision.yaml 값):
   detections_enable:=true  registry_enable:=true  registry_threshold:=0.xx  record_enable:=true
+화면 표시(창·확인용 영상 토픽): display_style:=names_ko(기본, 이름 있는 물체만 상자+한글 이름) 또는 detail(예전 상세 표시)
 """
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
@@ -28,7 +29,8 @@ from amr_vision.robot_config import LABELS, select
 # 비어 있지 않을 때만 vision.yaml을 덮어쓰는 장면 인자와 형식.
 SCENE_OVERRIDES = dict(detections_enable=bool, registry_enable=bool, record_enable=bool, obstacle_boxes_enable=bool, obstacle_points_enable=bool,
                        registry_threshold=float, registry_path=str, embedding_model_path=str,
-                       embedding_device=str, record_dir=str, registry_max_crops=int, registry_max_rate_hz=float)
+                       embedding_device=str, record_dir=str, registry_max_crops=int, registry_max_rate_hz=float,
+                       display_style=str, display_font_path=str)
 
 
 def shutdown_if_running(context):

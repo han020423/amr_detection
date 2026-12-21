@@ -23,6 +23,14 @@ amr_vision:
     show_window: false
     # 창의 RGB 쪽 표시(2026-11-12): true=3D 분할(물체 점 색칠·3D 상자·이름·거리, 장당 약 2ms), false=2D 사각형. 창에서 O 키로 바꿈.
     show_segments: true
+    # 화면 표시 방식(2026-12-21 사용자 요청, 창·확인용 영상 토픽·S 캡처에 같이 적용):
+    # names_ko = 이름 있는 물체(YOLO 5종·등록 이름)만 상자 + 한글 이름만(신뢰도·거리·영어 없음, 이름 없는 장애물·벽 상자 안 그림)
+    # detail = 예전 상세 표시(영어 종류·신뢰도·ID·거리, 장애물·벽 상자 모두). launch display_style:=detail로도 바꿈.
+    display_style: names_ko
+    # 한글 글꼴 경로. 비우면 나눔고딕 → Noto Sans CJK(fonts-noto-cjk) → fc-list :lang=ko 순서로 찾는다.
+    # 못 찾으면 영어 이름(신뢰도·거리 없이)으로 그리고 경고 한 번.
+    display_font_path: ""
+    display_font_size: 20
     snapshot_dir: ~/amr_vision_int8_wbf_rag_ws/captures
     # 공식 Orbbec ROS 드라이버는 SDK scale을 적용한 mm의16UC1을 발행한다.
     # 다른 드라이버를 쓰면 실제 단위 확인 후 수정. 컬러화 Depth는 거부한다.
