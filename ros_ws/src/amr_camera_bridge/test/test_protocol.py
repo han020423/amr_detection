@@ -157,3 +157,31 @@ def test_mjpeg_reader_truncated():
     stream = io.BytesIO(b"--frame\r\nContent-Length: 100\r\n\r\n\xff\xd8short")
     with pytest.raises(EOFError):
         MjpegReader(stream, b"frame").next()
+
+
+# 제어 실제 구현(12/18 amr_openvino_camera_depth_amr02.py read_rgbd_calibration + depth_scale) 형식
+CONTROL_INFO = {"fx": 369.07, "fy": 368.93, "cx": 317.58, "cy": 239.91, "calibration_id": "a"*32,
+                "distortion": {"k1": 0.1, "k2": -0.2, "p1": 0.01, "p2": -0.02, "k3": 0.3, "k4": 0.0, "k5": 0.0, "k6": 0.0},
+                "distortion_model": "BROWN_CONRADY_K6", "width": 640, "height": 480, "depth_unit": "mm",
+                "depth_scale_unit": "mm_per_raw_unit", "depth_format": "uint16", "depth_byte_order": "little-endian",
+                "depth_layout": "row-major", "depth_aligned_to": "color", "rotated": False, "rotation_degrees": 0,
+                "acs_rotation_degrees": 180, "mirrored": False, "depth_scale": 0.5}
+
+
+def test_info_control_names():
+    m = parse_info(json.dumps(CONTROL_INFO))
+    assert m.depth_scale_mm == 0.5 and m.rotation_deg == 0 and m.calibration_id == "a"*32
+    assert m.source_distortion_model == "BROWN_CONRADY_K6" and m.mirrored is False
+    assert m.d == [0.1, -0.2, 0.01, -0.02, 0.3, 0.0, 0.0, 0.0]
+    assert parse_info(dict(CONTROL_INFO, rotation_degrees=180)).rotation_deg == 180
+    assert parse_info(dict(CONTROL_INFO, depth_scale_mm=1.0)).depth_scale_mm == 1.0   # 우리 이름이 있으면 그쪽
+    r = parse_info(CONTROL_INFO).rotated(180)
+    assert r.calibration_id == "a"*32 and r.source_distortion_model == "BROWN_CONRADY_K6"
+
+
+def test_pair_control_headers():
+    depth = np.ones((3, 4), "<u2")
+    h = pair_headers(**{"X-Stamp": "1797000000.123456789", "X-Depth-Scale": "0.5", "X-Calibration-Id": "b"*32})
+    p = parse_pair(h, JPEG + depth.tobytes())
+    assert p.stamp == pytest.approx(1797000000.1234568, abs=1e-6) and p.depth_scale_mm == 0.5
+    assert p.calibration_id == "b"*32

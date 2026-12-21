@@ -34,7 +34,7 @@ DEFAULTS = dict(source="pair", url="", frame_id="camera_color_optical_frame",
                 color_info_topic="/camera/color/camera_info", depth_info_topic="/camera/depth/camera_info",
                 rotate_deg=0, camera_info_file="", qos="default", qos_depth=10,
                 stale_timeout_s=1.0, max_age_s=1.0, warn_interval_s=10.0, stats_interval_s=10.0,
-                timeout_s=3.0, retry_min_s=0.5, retry_max_s=5.0)
+                timeout_s=3.0, retry_min_s=0.5, retry_max_s=1.0)
 
 
 def make_qos(name, depth):
@@ -82,7 +82,7 @@ class CameraBridge(Node):
         self.last_frame, self.stalled_since, self.last_stall_warn = None, None, None
         self.published, self.stale_dropped, self.errors = 0, 0, 0
         self.last_jpeg, self.repeated = None, 0     # mjpeg: 직전 장(길이, crc32)과 같은 장 건너뛴 수
-        self.samples = deque(maxlen=10000)     # (받은 시각, 영상 나이 ms, 다리 지연 ms, 디코드 ms) — 시험 도구도 읽음
+        self.samples = deque(maxlen=10000)     # (받은 시각, 영상 나이 ms, 다리 지연 ms, 디코드 ms, 받은 단조 시각) — 시험 도구도 읽음
         self.window = []                       # stats_interval_s 동안의 같은 값
         log = lambda level, text: self._log(level, text)
         common = dict(timeout_s=s["timeout_s"], retry_min_s=s["retry_min_s"], retry_max_s=s["retry_max_s"],
@@ -114,6 +114,8 @@ class CameraBridge(Node):
     def on_info(self, model):
         with self.lock:
             self.model, self.model_note = model, None
+        if model.mirrored:
+            self.say("warn", "/info mirrored=true — 다리 노드는 좌우를 뒤집지 않음. 영상 방향 확인 필요", key="mirrored")
 
     def on_pair(self, pair, recv_wall, recv_perf):
         with self.lock:
@@ -196,7 +198,7 @@ class CameraBridge(Node):
             self.depth_pub.publish(depth_msg)
         self.color_pub.publish(color)
         bridge_ms = (time.perf_counter() - recv_perf)*1000.
-        sample = (recv_wall, age_ms, bridge_ms, decode_ms)
+        sample = (recv_wall, age_ms, bridge_ms, decode_ms, time.monotonic())
         with self.lock:
             self.published += 1
             self.last_frame = time.monotonic()
@@ -214,7 +216,7 @@ class CameraBridge(Node):
                 self.stalled_since = now - idle
             if self.last_stall_warn is None or now - self.last_stall_warn >= s["warn_interval_s"]:
                 self.last_stall_warn = now
-                state = "연결됨, 새 영상 없음" if self.client.connected else f"연결 안 됨({self.client.last_error})"
+                state = self.client.state_text()
                 what = "아직 영상 없음" if last is None else f"새 영상이 {idle:.1f}초째 없음"
                 self.get_logger().warning(f"{what} — 아무것도 내지 않음. {s['url']} {state}")
         elif self.stalled_since is not None:
@@ -226,12 +228,16 @@ class CameraBridge(Node):
             window, self.window = self.window, []
             stale, errors, repeated = self.stale_dropped, self.errors, self.repeated
         c = self.client
-        tail = f"빈 응답 {c.empty_polls}, 연결 {c.connects}회, 끊김 {c.failures}, 형식 오류 {c.bad_frames}, 오래돼 버림 {stale}, 오류 {errors}" +             (f", 같은 장 반복 건너뜀 {repeated}" if self.settings["source"] == "mjpeg" else "")
+        tail = f"빈 응답 {c.empty_polls}, 연결 {c.connects}회, 끊김 {c.failures}, 형식 오류 {c.bad_frames}, 오래돼 버림 {stale}, 오류 {errors}"
+        if self.settings["source"] == "mjpeg":
+            tail += f", 같은 장 반복 건너뜀 {repeated}"
+        else:
+            tail += f", TCP 연결 {c.tcp_connects}, /info 503 {c.info_waits}, 보정 번호 바뀜 {c.calibration_changes}"
         if not window:
             self.get_logger().info(f"최근 {self.settings['stats_interval_s']:.0f}초 발행 0장. 누적: {tail}")
             return
-        arr = np.array([x[1:] for x in window])
-        span = max(window[-1][0] - window[0][0], 1e-6)
+        arr = np.array([x[1:4] for x in window])
+        span = max(window[-1][4] - window[0][4], 1e-6)   # WSL 등에서 시스템 시계가 튀어도 주기는 단조 시계로
         rate = (len(window) - 1)/span if len(window) > 1 else 0.
         self.get_logger().info(
             f"최근 {len(window)}장 {rate:.1f}Hz | 영상 나이 평균 {arr[:, 0].mean():.1f}ms 최대 {arr[:, 0].max():.1f}ms | "
@@ -246,7 +252,8 @@ class CameraBridge(Node):
         with self.lock:
             return dict(published=self.published, stale_dropped=self.stale_dropped, errors=self.errors, repeated=self.repeated,
                         connected=c.connected, connects=c.connects, failures=c.failures, empty_polls=c.empty_polls,
-                        bad_frames=c.bad_frames, seq_resets=c.seq_resets)
+                        bad_frames=c.bad_frames, seq_resets=c.seq_resets, tcp_connects=c.tcp_connects,
+                        info_waits=c.info_waits, calibration_changes=c.calibration_changes, duplicates=c.duplicates)
 
 
 def main(args=None):

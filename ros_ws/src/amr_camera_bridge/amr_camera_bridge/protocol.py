@@ -5,7 +5,7 @@
 """
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -26,12 +26,15 @@ class CameraModel:
     d: list = field(default_factory=lambda: [0.0]*8)   # DISTORTION_KEYS 순서
     depth_scale_mm: float = 1.0                       # 깊이 raw 한 칸 = 몇 mm
     rotation_deg: int = 0                             # 제어 프로그램이 이미 돌려서 내놓은 각도(기록용)
+    calibration_id: str = ""                          # 제어 구현: 보정값을 읽을 때마다(재시작 포함) 새 uuid
+    source_distortion_model: str = ""                 # 제어 구현: SDK 왜곡 모델 이름(기록용)
+    mirrored: bool = False                            # 제어 구현: SDK is_mirrored(다리 노드는 뒤집지 않음, 경고만)
 
     def scaled(self, width, height):
         """영상 크기가 /info와 다를 때 초점·중심을 비율로 맞춘 사본."""
         rx, ry = width/self.width, height/self.height
-        return CameraModel(width, height, self.fx*rx, self.fy*ry, self.cx*rx, self.cy*ry, list(self.d),
-                           self.depth_scale_mm, self.rotation_deg)
+        return replace(self, width=width, height=height, fx=self.fx*rx, fy=self.fy*ry, cx=self.cx*rx, cy=self.cy*ry,
+                       d=list(self.d))
 
     def rotated(self, rotation_deg):
         """영상을 180° 돌릴 때의 내부값. 중심은 반대쪽, 접선 왜곡(p1·p2)은 부호가 바뀐다."""
@@ -39,8 +42,7 @@ class CameraModel:
             return self
         d = list(self.d)
         d[2], d[3] = -d[2], -d[3]
-        return CameraModel(self.width, self.height, self.fx, self.fy, (self.width-1)-self.cx, (self.height-1)-self.cy,
-                           d, self.depth_scale_mm, self.rotation_deg)
+        return replace(self, cx=(self.width-1)-self.cx, cy=(self.height-1)-self.cy, d=d)
 
     def k(self):
         return [self.fx, 0.0, self.cx, 0.0, self.fy, self.cy, 0.0, 0.0, 1.0]
@@ -61,8 +63,9 @@ def _number(data, key, positive=False):
 def parse_info(data):
     """/info JSON(dict 또는 bytes/str) → CameraModel.
 
-    필수: width, height, fx, fy, cx, cy, depth_scale_mm
-    선택: distortion({"k1":..,"p1":..} 또는 ROS 순서 8개 목록, 없으면 0), rotation_deg(0/180, 없으면 0)
+    필수: width, height, fx, fy, cx, cy, depth_scale_mm(제어 구현 이름 depth_scale도 받음)
+    선택: distortion({"k1":..,"p1":..} 또는 ROS 순서 8개 목록, 없으면 0), rotation_deg(제어 구현 rotation_degrees, 없으면 0),
+          calibration_id, distortion_model, mirrored. 그 밖의 키(depth_unit 등)는 무시
     """
     if isinstance(data, (bytes, str)):
         data = json.loads(data)
@@ -71,7 +74,7 @@ def parse_info(data):
     width, height = int(_number(data, "width", True)), int(_number(data, "height", True))
     fx, fy = _number(data, "fx", True), _number(data, "fy", True)
     cx, cy = _number(data, "cx"), _number(data, "cy")
-    scale = _number(data, "depth_scale_mm", True)
+    scale = _number(data, "depth_scale_mm" if "depth_scale_mm" in data else "depth_scale", True)
     raw = data.get("distortion") or {}
     if isinstance(raw, dict):
         unknown = set(raw) - set(DISTORTION_KEYS)
@@ -85,10 +88,11 @@ def parse_info(data):
         d += [0.0]*(8-len(d))
     if not all(math.isfinite(v) for v in d):
         raise ValueError("/info distortion 값이 잘못됐습니다")
-    rotation = int(data.get("rotation_deg", 0))
+    rotation = int(data.get("rotation_deg", data.get("rotation_degrees", 0)))
     if rotation not in ROTATIONS:
         raise ValueError(f"/info rotation_deg는 0 또는 180: {rotation}")
-    return CameraModel(width, height, fx, fy, cx, cy, d, scale, rotation)
+    return CameraModel(width, height, fx, fy, cx, cy, d, scale, rotation, str(data.get("calibration_id") or ""),
+                       str(data.get("distortion_model") or ""), bool(data.get("mirrored", False)))
 
 
 @dataclass
@@ -97,7 +101,8 @@ class Pair:
     stamp: float          # 제어 프로그램이 받은 시각(시스템 시계 초)
     color_jpeg: bytes
     depth_raw: object     # np.ndarray uint16 (h, w) 또는 None(깊이 없음)
-    depth_scale_mm: object = None   # 머리글 X-Depth-Scale-Mm가 있으면 그 값(/info보다 우선)
+    depth_scale_mm: object = None   # 머리글 X-Depth-Scale-Mm(제어 구현 X-Depth-Scale)가 있으면 그 값(/info보다 우선)
+    calibration_id: str = ""        # 머리글 X-Calibration-Id(제어 구현). 바뀌면 /info를 다시 읽음
 
 
 def _header(headers, name, kind=int, default=None):
@@ -121,6 +126,9 @@ def parse_pair(headers, body):
     color_bytes = _header(headers, "X-Color-Bytes")
     w, h = _header(headers, "X-Depth-Width", default=0), _header(headers, "X-Depth-Height", default=0)
     scale = _header(headers, "X-Depth-Scale-Mm", float, default=-1.0)
+    if scale <= 0:
+        scale = _header(headers, "X-Depth-Scale", float, default=-1.0)
+    calibration_id = _header(headers, "X-Calibration-Id", str, default="")
     if not math.isfinite(stamp) or stamp <= 0:
         raise ValueError(f"X-Stamp가 잘못됐습니다: {stamp}")
     if color_bytes <= 0 or w < 0 or h < 0:
@@ -135,7 +143,7 @@ def parse_pair(headers, body):
     depth = None
     if w and h:
         depth = np.frombuffer(body, dtype="<u2", count=w*h, offset=color_bytes).reshape(h, w)
-    return Pair(seq, stamp, color, depth, scale if scale > 0 else None)
+    return Pair(seq, stamp, color, depth, scale if scale > 0 else None, calibration_id)
 
 
 def depth_to_mm(raw, scale_mm):

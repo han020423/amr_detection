@@ -5,7 +5,7 @@
   ... source:=mjpeg camera_info_file:=~/amr02_info.json                       # 8090이어도 camera_info를 냄(/info와 같은 JSON)
   ... url:=http://127.0.0.1:8091  rotate_deg:=180  nice:=10
 
-통신 설정(G안 Fast DDS)은 다음 단계. 지금은 fastdds_profile:=<xml>(또는 환경변수 AMR_FASTDDS_PROFILE)을 주면
+제어 토픽도 받는 통신 설정(Fast DDS 프로필)은 다음 단계. 지금은 fastdds_profile:=<xml>(또는 환경변수 AMR_FASTDDS_PROFILE)을 주면
 이 노드에만 RMW_IMPLEMENTATION=rmw_fastrtps_cpp와 FASTDDS_DEFAULT_PROFILES_FILE을 넣는다. 비우면 터미널 환경 그대로.
 """
 from pathlib import Path
@@ -50,5 +50,5 @@ def generate_launch_description():
     return LaunchDescription(
         [DeclareLaunchArgument(name, default_value=default, description=text) for name, (default, text) in ARGS.items()] +
         [DeclareLaunchArgument("fastdds_profile", default_value=EnvironmentVariable("AMR_FASTDDS_PROFILE", default_value=""),
-                               description="G안 Fast DDS 프로필 xml(다음 단계). 비우면 터미널 환경 그대로"),
+                               description="제어 토픽도 받는 Fast DDS 프로필 xml(다음 단계). 비우면 터미널 환경 그대로"),
          OpaqueFunction(function=_node)])

@@ -243,3 +243,137 @@ def test_mjpeg_wrong_path(frames):
     finally:
         client.stop(2)
         server.stop()
+
+
+# ---- 제어 실제 구현(RgbdServer 복사본)으로 ----
+import fake_control_rgbd_server as ctrl   # noqa: E402
+
+
+@pytest.fixture
+def control(frames):
+    server = ctrl.FakeControl(*frames, port=0, fps=20).start()
+    yield server
+    server.stop()
+
+
+def start_control_client(server, c, **kw):
+    client = PairClient(f"http://127.0.0.1:{server.port}", c.info, c.pair, c.log, **dict(FAST, **kw))
+    client.start()
+    return client
+
+
+def first_new_calibration(c, old_cal, timeout=6.0):
+    """calibration_id가 old_cal과 다른 첫 쌍(seq, 받은 시각, Pair)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        with c.cond:
+            for seq, stamp, wall, pair in c.items:
+                if pair.calibration_id != old_cal:
+                    return seq, wall, pair
+            c.cond.wait(0.05)
+    raise AssertionError(f"{timeout}초 안에 다시 받지 못함, 로그 {c.logs[-5:]}")
+
+
+def test_control_each_response_closes(control):
+    """HTTP/1.0: 응답마다 연결이 닫혀도 끊김으로 세지 않고 바로 새 연결, 빠진 번호 없음."""
+    c = Collector()
+    client = start_control_client(control, c)
+    try:
+        c.wait(30)
+        seqs = [x[0] for x in c.items]
+        assert seqs == list(range(seqs[0], seqs[0] + len(seqs)))    # 20Hz에서도 번호가 하나도 안 빠짐
+        assert client.failures == 0 and client.connects == 1
+        assert client.tcp_connects >= len(seqs)                       # 요청마다 새 TCP 연결
+        assert c.infos[0].calibration_id and c.items[0][3].calibration_id == c.infos[0].calibration_id
+        assert c.items[0][3].depth_scale_mm == 1.0
+    finally:
+        client.stop(2)
+
+
+def test_control_503_before_first_frame(frames):
+    server = ctrl.FakeControl(*frames, port=0, fps=20)
+    server.paused.set()
+    server.start()
+    c = Collector()
+    client = start_control_client(server, c)
+    try:
+        time.sleep(1.0)
+        assert client.info_waits >= 3 and client.failures == 0 and client.connected   # 끊김이 아니라 기다림
+        assert "503" in client.state_text() and not c.items
+        server.resume()
+        c.wait(5)
+        assert client.failures == 0 and client.connects == 1
+    finally:
+        client.stop(2)
+        server.stop()
+
+
+def test_control_camera_error_invalidate(control):
+    c = Collector()
+    client = start_control_client(control, c)
+    try:
+        c.wait(5)
+        control.pause()
+        control.invalidate()
+        time.sleep(1.5)
+        assert client.empty_polls >= 1 and client.failures == 0
+        control.resume()
+        n = len(c.items)
+        c.wait(n + 5)
+    finally:
+        client.stop(2)
+
+
+def test_control_recalibrate_same_program(control):
+    """같은 프로그램 안에서 보정값을 다시 읽음: 번호는 이어지고 /info를 다시 읽음."""
+    c = Collector()
+    client = start_control_client(control, c)
+    try:
+        c.wait(5)
+        old = c.infos[-1].calibration_id
+        control.recalibrate()
+        n = len(c.items)
+        c.wait(n + 10)
+        assert c.infos[-1].calibration_id != old and client.calibration_changes == 1
+        assert client.seq_resets == 0 and client.failures == 0
+    finally:
+        client.stop(2)
+
+
+@pytest.mark.parametrize("downtime", [0.0, 1.0])
+def test_control_restart(control, downtime):
+    """제어 재시작(번호 1부터, 새 calibration_id). downtime 0 = 포트가 안 닫히는 가장 빠른 재시작."""
+    c = Collector()
+    client = start_control_client(control, c)
+    try:
+        c.wait(50)                         # after(약 50)를 새 서버가 1초(20장) 안에 따라잡지 못하게. 실제는 수천
+        old_cal, old_seq = c.items[-1][3].calibration_id, c.items[-1][0]
+        t0 = time.time()
+        control.restart(downtime)
+        seq, wall, pair = first_new_calibration(c, old_cal)
+        took = wall - (t0 + downtime)      # 서버가 다시 켜진 뒤 첫 쌍까지
+        assert seq < old_seq               # 새 서버 번호(1부터 다시). 롱폴 1초 동안 쌓인 것 중 최신을 받음
+        assert took < 2.0                  # 3초 예비(after=0)보다 빨리
+        assert c.infos[-1].calibration_id == pair.calibration_id
+        if downtime == 0:
+            assert client.calibration_changes == 1 and client.failures == 0
+    finally:
+        client.stop(2)
+
+
+def test_control_max_clients(control):
+    """제어 서버는 최대 4연결. 다리 노드는 1개만 씀 → 다른 3개가 붙어 있어도 받음."""
+    import http.client as hc
+    others = []
+    for _ in range(3):
+        conn = hc.HTTPConnection("127.0.0.1", control.port, timeout=3)
+        conn.request("GET", "/pair?after=999999")   # 1초씩 붙잡는 요청
+        others.append(conn)
+    c = Collector()
+    client = start_control_client(control, c)
+    try:
+        c.wait(10)
+    finally:
+        client.stop(2)
+        for conn in others:
+            conn.close()
