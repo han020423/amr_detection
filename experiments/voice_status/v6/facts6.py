@@ -41,6 +41,15 @@
   RUNNING·ROTATING이 막 시작한 1초 동안은 바퀴 0을 정지로 보지 않는다(단계 바뀜 직후 바퀴가 아직 안 돎).
 - ③ 모터 WATCHDOG_TIMEOUT·timeout_latched인데 fault가 false이고 주행 중이 아니면(busy false 또는 휴면) 모터 고장으로 보지 않는다.
 - ⑥ 새 주행이 시작되면 앞 주행 사건을 사실(events·recent·재계획 수)에서 뺀다.
+12/21 고장 상황 bag 3개(RESULT_20261221_fault_bags.md) 뒤 고침(map_ 프로필, route_status를 받을 때만):
+- 주행 중(busy) 고장 정지: 짧은 신호(구동기 감시 시간 초과·rpm_topic_timeout = RPM 입력 끊김, safety_router stale_zero = 속도 입력 끊김)를
+  받은 시각(Inputs.flags)으로 보거나 route_status·velocity_status가 0.5초 안에 함께 끊기면(주행 프로그램 종료) 고장 정지 시작.
+  0.5초 뒤 원인을 정해(종료 > 속도 > RPM) 그 주행이 끝날 때까지 정지 이유 fault_*로 둔다. 이 동안 감시 시간 초과는 모터 고장이 아님.
+- 주행 끝난 뒤 시간 초과 규칙(③)은 마지막 단계가 ARRIVED·EDITING·CANCELING·CANCELED·IDLE일 때만.
+- message에 "Nav2 drive 종료"·"주행 프로그램을 다시 실행하세요"가 있으면(고장 정지가 아니면) 재계획이 아니라 주행 실패(drive_aborted).
+- 모터 actual로 바퀴를 볼 때 route_status 단계가 없으면 주행 기준 10rpm(정지 뒤 actual이 약 5rpm 남음, 954rpm ≈ 0.48m/s라 10rpm ≈ 5mm/s).
+  단계(RUNNING 등)가 있을 때는 그대로(회전 전 3~8rpm으로 서 있는 몇 초를 '원인 모를 정지'로 세지 않게).
+  route_status를 받다가 끊기면 바퀴만으로 새 '주행'을 만들지 않는다(주행 프로그램 종료 뒤 가짜 출발 방지).
 - 경로 사실: route_status waypoints·"다음 정지 지점까지 N m"(1m 단위) → map_route.
 v2 원래 설명:
 v2 사실 정리(규칙, 10Hz).
@@ -115,6 +124,7 @@ class FactBuilder:
         self.map_busy, self.session_t = None, -1e9  # 12/21 ⑥: route_status busy, 이번 주행 시작 시각
         self.map_started, self.map_restop = False, False  # 12/21 ①: 이번 주행에서 출발 사건을 냈는지, 그 뒤 실제로 멈췄는지
         self.stopping_since, self.map_phase_prev, self.phase_since, self.phase_raw = None, None, -1e9, None  # 12/21 ②
+        self.fault_t, self.fault_cause, self.drive_aborted = None, None, False  # 12/21 고장 bag: 고장 정지 시작 시각·원인, 주행 실패
         self.acs_session = None  # 12/18 E: 수락된 ACS 출발의 routeSessionId(없으면 actionId) = 한 번 주행
         self.prev_cause = None  # 12/18 A: 지난 판단의 정지 신호 종류(E↔D 바뀜 확인)
         self.sig_released = False  # 켜진 채 남은 정지 신호를 idle_release_s로 푼 상태(신호가 꺼지거나 키를 1초 넘게 눌러도 못 움직이면 다시 씀)
@@ -330,8 +340,11 @@ class FactBuilder:
         brake = False
         if mp:
             raw = phase.upper() if isinstance(phase, str) else None
-            if raw != self.phase_raw:
+            if rs and raw != self.phase_raw:  # route_status가 끊기면 마지막 단계 유지
                 self.phase_raw, self.phase_since = raw, now
+            msg = str(rs.get('message') or '') if rs else ''
+            if rs:
+                self.drive_aborted = 'Nav2 drive 종료' in msg or '주행 프로그램을 다시 실행하세요' in msg
             if isinstance(phase, str):
                 low = phase.lower()
                 phase = MAP_PHASE.get(low, low)
@@ -350,7 +363,19 @@ class FactBuilder:
                 busy = bool(rs.get('busy'))
                 if busy and not self.map_busy:  # ⑥ 새 주행 시작
                     self.session_t, self.map_started, self.map_restop = now, False, False
+                    self.fault_t, self.fault_cause = None, None
                 self.map_busy = busy
+            # 12/21 고장 bag: 주행 중 고장 정지
+            fl, at = inp.flags, inp.at
+            seen = lambda k, since: k in fl and fl[k] >= since  # noqa: E731
+            dead = ('route_status' in at and 'velocity_status' in at and now - at['route_status'] > 0.5 and now - at['velocity_status'] > 0.5
+                    and abs(at['route_status'] - at['velocity_status']) <= 0.5)
+            if self.fault_t is None and self.map_busy and (seen('rpm_loss', now - 1.0) or seen('stale_zero', now - 1.0) or dead):
+                self.fault_t = now
+            if self.fault_t is not None and self.fault_cause is None and now - self.fault_t >= 0.5:
+                self.fault_cause = 'exit' if dead else 'velocity' if seen('stale_zero', self.fault_t - 1.0) else 'rpm'
+            if self.drive_aborted and self.fault_t is None and isinstance(phase, str):
+                phase = 'failed'  # 재계획이 아니라 주행 실패
             if self.lift_present:
                 lift = self._lift_map(g)
         motor = g('motor')
@@ -421,15 +446,18 @@ class FactBuilder:
                 m_fault = motor.get('fault') or 'fault'
             elif motor.get('timeout_latched'):
                 m_fault = 'communication timeout'
-                idle = (not rs.get('busy') or rs.get('power_state') in ('pausing', 'asleep')) if rs is not None else self.map_busy is False
-                if mp and idle:
+                idle = self.phase_raw in ('ARRIVED', 'EDITING', 'CANCELING', 'CANCELED', 'IDLE')  # 12/21: 주행이 끝난 단계에서만
+                if mp and (idle or self.fault_t is not None):  # 고장 정지 중이면 정지 이유(fault_*)로 말함(모터 오류로 두 번 말하지 않음)
                     m_fault = None  # ③ 주행이 끝난 뒤 명령이 없어 생긴 구동기 감시 시간 초과(고장 아님, RPM 시간 초과로만 남음)
             m_warn = int(motor.get('ack_warning_count', 0)) + int(motor.get('encoder_warning_count', 0))
         # 위치
         loc = g('loc_status')
         loc_lost = loc is not None and loc != 'TRACKING'
         # 주행 상태
-        if rpm is not None and rpm > c['drive']['rpm_moving']:
+        rpm_moving = c['drive']['rpm_moving']
+        if mp and rs is None and 'motor_actual' in inp.real_encoder_seen and 'encoder' not in inp.real_encoder_seen:
+            rpm_moving = max(rpm_moving, 10.0)  # 12/21: 모터 actual은 정지 뒤 약 5rpm이 남음(route_status 단계가 없을 때만, 있으면 단계가 정함)
+        if rpm is not None and rpm > rpm_moving:
             self.zero_since = None
         elif rpm is not None:
             self.zero_since = now if self.zero_since is None else self.zero_since
@@ -463,7 +491,7 @@ class FactBuilder:
                 drive = 'unknown'
             if drive != 'unknown':
                 drive_src = 'stop_signal'
-        elif not wheels_zero and (rpm > c['drive']['rpm_moving'] or self.drive == 'moving'):
+        elif not wheels_zero and (rpm > rpm_moving or self.drive == 'moving'):
             drive = 'moving'
         else:
             route_active = bool(g('markers')) and self.arrived_sig is None
@@ -474,11 +502,17 @@ class FactBuilder:
                 drive = 'idle'  # v6: 목적지 근처에서 멈춤 = 대기(주행 단계가 없을 때 도착을 원인 모를 정지로 세던 것)
             else:
                 drive = 'stopped' if (route_active or estop or ob) else 'idle'
+        if mp and self.map_busy is not None and rs is None and drive == 'moving' and self.drive not in ('moving', 'rotating'):
+            drive = 'idle'  # 12/21: route_status가 끊긴 뒤 바퀴만으로 새 주행을 만들지 않음
+        if mp and self.fault_t is not None:
+            drive = 'stopped'  # 12/21 고장 정지(그 주행이 끝날 때까지)
         if drive in ('moving', 'rotating') and route is not None:
             self.moved_sig = route['sig']
         reason = None
         if drive == 'stopped':
-            if estop:
+            if mp and self.fault_t is not None:
+                reason = 'fault_' + (self.fault_cause or 'pending')
+            elif estop:
                 reason = 'estop'
             elif m_fault:
                 reason = 'motor_fault'
@@ -575,12 +609,15 @@ class FactBuilder:
                 f['stop_target_m'] = round(dist((tg['x'], tg['y']), (pose['x'], pose['y'])), 1)
             rg = g('rot_guard')
             f['rot_guard'] = isinstance(rg, dict) and bool(rg.get('rotating'))
-            f['map_session'] = self.session_t if self.map_busy is not None else None  # route_status를 받을 때만(조그 AMR-02는 없음)
+            f['map_session'] = self.session_t if self.map_busy is not None else None
+            f['fault'] = {'t': self.fault_t, 'cause': self.fault_cause} if self.fault_t is not None else None
+            f['drive_aborted'] = self.drive_aborted and self.fault_t is None  # route_status를 받을 때만(조그 AMR-02는 없음)
             if rs and rs.get('busy'):  # 경로 사실(⑤): 경유지 수·다음 정지 지점까지 거리(1m 단위)
                 m = re.search(r'다음 정지 지점까지 ([0-9.]+) ?m', str(rs.get('message') or ''))
                 f['map_route'] = {'waypoints': rs.get('waypoints'), 'next_stop_m': int(round(float(m.group(1)))) if m else None}
         if drive == 'failed' or (diag and diag.get('failed')):
-            f['path_fail'] = (diag or {}).get('reason') or f['route_message'] or 'path failed'
+            f['path_fail'] = 'drive aborted, restart needed' if f.get('drive_aborted') else \
+                ((diag or {}).get('reason') or f['route_message'] or 'path failed')
         self._events(f, inp, now)
         f['events'] = [e for e in self.events if now - e['t'] <= c['events']['window_s'] and (not mp or e['t'] >= self.session_t)]  # ⑥
         f['replans_10min'] = sum(1 for e in f['events'] if e['kind'] == 'replan')
@@ -722,7 +759,9 @@ MAP_PHASE = {'running': 'driving', 'stopping': 'stopped', 'validating': 'plannin
 ACS_OP_EN = {'stage_destination': 'destination request', 'start_driving': 'drive start request', 'cancel_driving': 'drive cancel request'}
 CMD_DIR = {'forward': 'forward', 'forward_left': 'forward', 'forward_right': 'forward', 'reverse': 'reverse',
            'reverse_left': 'reverse', 'reverse_right': 'reverse', 'left': 'pivot', 'right': 'pivot'}  # 12/16 조작 키 → 방향
-REASON_EN = {'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
+REASON_EN = {'fault_rpm': 'wheel speed commands lost (RPM input timeout)', 'fault_velocity': 'velocity commands lost (stale command)',
+             'fault_exit': 'drive program shut down', 'fault_pending': 'a drive problem', 
+             'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
              'path_brake': 'path brake', 'obstacle_front': 'obstacle ahead', 'obstacle_rear': 'obstacle behind', 'hold': 'drive on hold',
              'stale_cmd': 'stale velocity command', 'cmd_invalid': 'invalid drive command', 'unknown': 'cause unknown'}
 START_FROM = {'stopped', 'idle', 'arrived', 'charging', 'lift', 'recovering', 'canceled', 'failed', 'planning', 'replanning'}

@@ -113,6 +113,7 @@ class Inputs:
         self.stale_s, self.lift_present = stale_s, lift_present
         self.val, self.at, self.events = {}, {}, {}
         self.real_encoder_seen = set()
+        self.flags = {}  # 12/21 고장 bag 1: 짧게(0.1초) 켜지는 신호를 받은 시각(rpm_loss·stale_zero) — 판단 시각 사이에 꺼져도 남김
         self.motor_fallback = False  # 12/21 ④: 엔코더 토픽이 없으면 /amr_motor_state actual로 바퀴 실제 RPM을 대신(설정 drive.motor_actual_fallback)
         self.kind_over = {}  # 12/16 map_ 프로필: 칸 → 종류(stream/latched) 바꾸기(표의 발행 조건 기준)
 
@@ -125,6 +126,11 @@ class Inputs:
             self.events.setdefault(key, []).append((now, v))
         else:
             self.val[key], self.at[key] = v, now
+        if (key == 'motor' and isinstance(v, dict) and (v.get('timeout_latched') or v.get('status') == 'WATCHDOG_TIMEOUT')) \
+                or (key == 'rpm_timeout' and v is True):
+            self.flags['rpm_loss'] = now
+        if key == 'safety_router' and isinstance(v, dict) and v.get('mode') == 'stale_zero':
+            self.flags['stale_zero'] = now
         if key == 'motor' and self.motor_fallback and 'encoder' not in self.real_encoder_seen and isinstance(v, dict):
             a = v.get('actual')
             if isinstance(a, (list, tuple)) and len(a) == 2 and all(isinstance(x, (int, float)) for x in a):

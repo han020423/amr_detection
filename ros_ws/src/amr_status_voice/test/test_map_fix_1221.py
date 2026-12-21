@@ -102,7 +102,8 @@ def test_3_watchdog_after_arrival_not_fault_but_while_driving_fault():
     def driving(t):
         return st('RUNNING', True, '다음 정지 지점까지 2.0 m', 300, status='WATCHDOG_TIMEOUT' if t >= 3 else 'ARMED', latched=t >= 3)
     e = run(driving, 6)
-    assert 'motor_fault' in kinds(e)
+    assert 'motor_fault' not in kinds(e) and 'fault_stop' in kinds(e)  # 12/21 고장 bag: 주행 중 감시 시간 초과 = RPM 입력 끊김 고장 정지
+    assert e.f['reason'] == 'fault_rpm'
 
 
 def test_4_motor_actual_as_wheels():

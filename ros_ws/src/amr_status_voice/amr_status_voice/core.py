@@ -63,7 +63,22 @@ ACS_KO = {'destination request accepted': 'ACS 목적지 요청을 받았습니�
           'drive cancel request accepted': 'ACS 주행 취소 요청을 받았습니다.', 'ACS request accepted': 'ACS 요청을 받았습니다.'}
 
 
+# 12/21 고장 상황 bag: 주행 중 고장 정지 관제 문장(원인별, 사용자 확정), 주행 실패(Nav2 drive 종료·주행 프로그램 다시 실행)
+FAULT_CTRL = {'rpm': ('The robot stopped because the wheel speed commands were lost (RPM input timeout). Restart the drive program.',
+                      '바퀴 속도 명령이 끊겨 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.'),
+              'velocity': ('The robot stopped because its velocity commands stopped arriving (stale command).',
+                           '속도 명령이 끊겨 로봇이 멈췄습니다.'),
+              'exit': ('The drive program shut down and the robot stopped. Restart the drive program.',
+                       '주행 프로그램이 꺼져 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.'),
+              None: ('The robot stopped because of a problem.', '로봇이 문제가 생겨 멈췄습니다.')}
+ABORT_CTRL = ('The drive was aborted and the robot stopped. Restart the drive program.', '주행이 중단되어 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.')
+
+
 def _control_map(f, lang='en'):
+    if f.get('map_profile') and f.get('fault'):
+        return FAULT_CTRL[f['fault']['cause']][lang == 'ko']
+    if f.get('map_profile') and f.get('drive_aborted') and f['drive'] == 'failed':
+        return ABORT_CTRL[lang == 'ko']
     s = _control_ko(f, lang)
     if not f.get('map_profile'):
         return s
@@ -88,6 +103,28 @@ engine4.T.control = _control_map
 # 12/21 ⑤⑦ map_ 사실 글: 모르는 항목 줄은 빼고(LLM이 "경로 없이·배터리 모름"을 말하지 않게), 경로 줄은 route_status 경유지 수·다음 정지 지점 거리로,
 # "Drive state: drive canceled"는 자연스러운 꼴로. 설정이 없으면 그대로(render8 그대로).
 engine4.PRIO.setdefault('cancel', 3)  # 12/21 ⑧ 자율주행 취소로 멈춤
+engine4.PRIO.setdefault('fault_stop', 1)  # 12/21 주행 중 고장 정지(급한 안내)
+# 12/21 고장 bag 6: LLM 문장에 사실 글 이름표 꼴("Route: …", "Faults: …")이 있으면 검사 탈락(틀 문장으로)
+FACT_LABEL = re.compile(r'(?:^|[.!?]\s+)(Route|Drive state|Stop reason|Battery|Faults?|Location|Localization|Lift|People nearby|Obstacle|'
+                        r'Recovery|Sensors|Path failure|Replans in last 10 min|Time|Event \d+ s ago)\s*:', re.I)
+_check_control, _check_public = C23.check_control, C23.check_public
+
+
+def _label_check_control(text, f, facts, purpose, ago=True, extra19=True):
+    ok, why = _check_control(text, f, facts, purpose, ago, extra19)
+    if text and FACT_LABEL.search(text):
+        why = list(why) + ['label']
+    return not why, why
+
+
+def _label_check_public(text, f, facts, purpose):
+    ok, why = _check_public(text, f, facts, purpose)
+    if text and FACT_LABEL.search(text):
+        why = list(why) + ['label']
+    return not why, why
+
+
+C23.check_control, C23.check_public = _label_check_control, _label_check_public
 _render8 = engine8.render8
 MAP_DROP = {'People nearby: unknown (no AI result)', 'Battery: unknown', 'Location: no place name', 'Localization: unknown', 'Lift: unknown'}
 
@@ -307,6 +344,8 @@ class LiveEngine(engine8.Engine):
         """관제만 바뀌었을 때 최소 간격 안이면 False(want_llm은 그대로 두어 간격이 지나면 보냄). 주변 안내 기다림이 있으면 늘 보냄."""
         if any(q['wait_llm'] and not q.get('asked') for q in self.queue):
             return True
+        if self.map_profile and self.f is not None and (self.f.get('fault') or self.f.get('drive_aborted')):
+            return False  # 12/21: 고장 정지·주행 실패 관제는 확정 문장(LLM으로 바꿔 쓰지 않음)
         if self.min_interval_s > 0 and not self._major(key) and now - self._last_req[0] < self.min_interval_s:
             if not getattr(self, '_gated_once', False):
                 self.gated_n += 1  # 막힌 요청 수(같은 기다림을 한 번만 셈)
@@ -406,6 +445,8 @@ class LiveEngine(engine8.Engine):
         vc = self.cfg.get('voice', {})
         if q['kind'] == 'cancel':
             return f['drive'] in ('canceled', 'idle', 'stopped')
+        if q['kind'] == 'fault_stop':
+            return True
         if q['kind'] == 'obstacle_stop' and self.map_profile and f['reason'] in ('path_brake', None) \
                 and f['drive'] in ('stopped', 'replanning', 'planning'):
             return True  # 12/21 ⑩ 경로 안전 제동 뒤 재계획 중(근접 보호 침범)
@@ -435,6 +476,8 @@ class LiveEngine(engine8.Engine):
         if any(e['kind'] == 'start' and e['t'] == now for e in f['events']):
             self._last_start_t = now
         rot = lambda x: bool(x.get('rot_guard')) or (self.map_profile and x['drive'] == 'rotating')  # noqa: E731  12/21 ⑨ 주행 단계 ROTATING도
+        if self.map_profile and p is not None and f.get('fault') and not p.get('fault'):
+            out.append('fault_stop')  # 12/21 주행 중 고장 정지 순간 한 번(우선 1)
         if self.map_profile and p is not None and f['drive'] == 'canceled' and p['drive'] != 'canceled':
             out.append('cancel')  # 12/21 ⑧ 취소로 멈춤(CANCELING·CANCELED에서 한 번)
         if self.map_profile and p is not None:  # 12/21 ⑩ 경로 안전 제동: 근접 보호 침범이거나 1초 넘게 서 있을 때만 장애물 안내

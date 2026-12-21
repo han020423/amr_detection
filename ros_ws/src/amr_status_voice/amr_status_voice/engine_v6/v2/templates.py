@@ -56,11 +56,15 @@ def _reason(f, lang):
         return {'estop': '비상정지', 'motor_fault': f"모터 오류({f['motor_fault']})", 'loc_lost': f"위치 잃음({f['loc']})",
                 'safety_stop': f"안전 구역 정지({f['safety_zone'] or '구역 이름 없음'})", 'path_brake': '경로 제동',
                 'obstacle_front': _ob(f, lang), 'obstacle_rear': _ob(f, lang), 'hold': '주행 보류',
-                'stale_cmd': '오래된 속도 명령', 'cmd_invalid': '주행 명령 이상(명령이 잘못되었거나 끊김)', 'unknown': '원인 모름'}[r]
+                'stale_cmd': '오래된 속도 명령', 'cmd_invalid': '주행 명령 이상(명령이 잘못되었거나 끊김)',
+                'fault_rpm': '바퀴 속도 명령 끊김', 'fault_velocity': '속도 명령 끊김', 'fault_exit': '주행 프로그램 종료', 'fault_pending': '주행 문제',
+                'unknown': '원인 모름'}[r]
     return {'estop': 'an emergency stop', 'motor_fault': f"a motor fault ({f['motor_fault']})", 'loc_lost': f"lost localization ({f['loc']})",
             'safety_stop': f"a safety zone stop ({f['safety_zone'] or 'zone name unknown'})", 'path_brake': 'the path brake',
             'obstacle_front': _ob(f, lang), 'obstacle_rear': _ob(f, lang), 'hold': 'a drive hold',
-            'stale_cmd': 'a stale velocity command', 'cmd_invalid': 'an invalid or expired drive command', 'unknown': None}[r]
+            'stale_cmd': 'a stale velocity command', 'cmd_invalid': 'an invalid or expired drive command',
+            'fault_rpm': 'lost wheel speed commands', 'fault_velocity': 'lost velocity commands', 'fault_exit': 'the drive program shutting down',
+            'fault_pending': 'a drive problem', 'unknown': None}[r]
 
 
 def control(f, lang='en'):
@@ -214,6 +218,8 @@ def public(kind, f, lang='en'):
             return '로봇 가까이에 사람이 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
         return (f"{'뒤' if rear else '앞'}에 장애물이 있어 멈췄으니 길을 비워 주세요." if ko else
                 f"The robot has stopped for an obstacle {'behind' if rear else 'in front'}, please clear the path.")
+    if kind == 'fault_stop':  # 12/21 주행 중 고장 정지(RPM·속도 입력 끊김, 주행 프로그램 종료), 끊어 말하기면 "문제가 생겨 멈췄습니다. 가까이 오지 마세요."
+        return '로봇이 문제가 생겨 멈췄으니 가까이 오지 마세요.' if ko else 'The robot stopped because of a problem, please keep away.'
     if kind == 'cancel':  # 12/21 ⑧ 자율주행 취소로 멈춤(끊어 말하기면 "주행을 멈춥니다.")
         return '로봇이 주행을 멈춥니다.' if ko else 'The robot is stopping its drive.'
     if kind == 'rotate':  # 12/16 map_ /mapex/rotation_path_guard rotating

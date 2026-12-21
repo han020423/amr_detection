@@ -65,7 +65,9 @@ def test_router_monitor_stopped_ignored_stale_zero_kept():
         d['/mapex/safety_router/status'] = {'mode': 'stale_zero', 'monitor_stopped': True}
         return d
     e = run(s, 5)
-    assert e.f['reason'] == 'stale_cmd'
+    assert e.f['reason'] == 'fault_velocity'  # 12/21 고장 bag: 주행 중(busy) stale_zero = 속도 입력 끊김 고장 정지(예전 stale_cmd)
+    old = run(s, 5, ov=['map_profile=true'])
+    assert old.f['reason'] == 'fault_velocity'
 
 
 def test_localization_status_latched():

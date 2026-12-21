@@ -1,0 +1,366 @@
+{
+ "bag": "experiments/voice_status/bags_1221_faults/velocity_loss/inputs.jsonl",
+ "config": "ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_max": 3
+ },
+ "fed": 1680,
+ "t0": 1797827138.6305668,
+ "synth": null,
+ "llm": "hf_inproc:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+ "voice": [
+  {
+   "t": 15.0,
+   "clock": "13:25:53.63",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.3,
+   "llm_idx": 3,
+   "cut_at": 18.1,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 18.1,
+   "clock": "13:25:56.73",
+   "text": "The robot stopped because of a problem, please keep away.",
+   "text_tmpl": "The robot stopped because of a problem, please keep away.",
+   "text_ko_tmpl": "문제가 생겨 멈췄습니다. 가까이 오지 마세요.",
+   "priority": 1,
+   "kind": "fault_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "문제가 생겨 멈췄습니다. 가까이 오지 마세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "13:25:38.63",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "13:25:38.73",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 1.0,
+   "clock": "13:25:39.63",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 1,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 11.8,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 12.8,
+   "clock": "13:25:51.43",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 13.6,
+   "clock": "13:25:52.23",
+   "text": "The robot is planning a path and following the planned route.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 2,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중이며 계획된 경로를 따라가고 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 13.7,
+   "clock": "13:25:52.33",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 15.0,
+   "clock": "13:25:53.63",
+   "text": "The robot is driving and following the planned route.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 3,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.1,
+   "text_ko": "로봇이 주행 중이며 계획된 경로를 따라가고 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 18.1,
+   "clock": "13:25:56.73",
+   "text": "The robot stopped because of a problem.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 문제가 생겨 멈췄습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 문제가 생겨 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 18.6,
+   "clock": "13:25:57.23",
+   "text": "The robot stopped because its velocity commands stopped arriving (stale command).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "속도 명령이 끊겨 로봇이 멈췄습니다.",
+   "text_ko": "속도 명령이 끊겨 로봇이 멈췄습니다.",
+   "mode_ko": "template"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 557,
+     "tin": 905,
+     "tout": 9
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown."
+   },
+   "llm_ms": 557,
+   "tokens_in": 905,
+   "tokens_out": 9,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.0,
+   "clock": "14:00:00",
+   "t_done": 0.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 375,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 375,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.6,
+   "clock": "14:00:00",
+   "t_done": 1.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 735,
+     "tin": 926,
+     "tout": 13
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path and following the planned route.\"}",
+   "outs": {
+    "control": "The robot is planning a path and following the planned route."
+   },
+   "llm_ms": 735,
+   "tokens_in": 926,
+   "tokens_out": 13,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path and following the planned route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is planning a path and following the planned route.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 12.8,
+   "clock": "14:00:12",
+   "t_done": 13.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route\nFaults: none\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 596,
+     "tin": 344,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 616,
+     "tin": 993,
+     "tout": 11
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving and following the planned route.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving and following the planned route."
+   },
+   "llm_ms": 1212,
+   "tokens_in": 1337,
+   "tokens_out": 26,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving and following the planned route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving and following the planned route.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 13.7,
+   "clock": "14:00:13",
+   "t_done": 15.0,
+   "used": "yes"
+  }
+ ],
+ "events": [
+  {
+   "t": 13.7,
+   "clock": "13:25:52.33",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 18.1,
+   "clock": "13:25:56.73",
+   "kind": "stop",
+   "detail": "velocity commands lost (stale command)"
+  },
+  {
+   "t": 25.5,
+   "clock": "13:26:04.13",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 28.3,
+   "clock": "13:26:06.93",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}
