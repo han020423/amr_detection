@@ -1,0 +1,112 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  duration:
+    nanoseconds: 216034514656
+  starting_time:
+    nanoseconds_since_epoch: 1797816779448335046
+  message_count: 19749
+  topics_with_message_count:
+    - topic_metadata:
+        name: /real_amr/operator_config/status
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 212
+    - topic_metadata:
+        name: /real_amr/saved_map/route_status
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 2966
+    - topic_metadata:
+        name: /rpm_topic_timeout
+        type: std_msgs/msg/Bool
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 15
+    - topic_metadata:
+        name: /mapex/collision_monitor_state
+        type: nav2_msgs/msg/CollisionMonitorState
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 4113
+    - topic_metadata:
+        name: /real_amr/saved_map/geometry_hold
+        type: std_msgs/msg/Bool
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 4116
+    - topic_metadata:
+        name: /real_amr/operator_config/hold
+        type: std_msgs/msg/Bool
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 2062
+    - topic_metadata:
+        name: /mapex/safety_router/status
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 1
+    - topic_metadata:
+        name: /real_amr/saved_map/velocity_status
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 4125
+    - topic_metadata:
+        name: /frontier/front_stop_active
+        type: std_msgs/msg/Bool
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 1
+    - topic_metadata:
+        name: /frontier/path_stop_active
+        type: std_msgs/msg/Bool
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 1
+    - topic_metadata:
+        name: /amr_motor_state
+        type: std_msgs/msg/String
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 2137
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - bag_0.mcap
+  files:
+    - path: bag_0.mcap
+      starting_time:
+        nanoseconds_since_epoch: 1797816779448335046
+      duration:
+        nanoseconds: 216034514656
+      message_count: 19749
+  custom_data:
+    source_modified_time: 2026-12-17T02:46:04.825Z
+    source_url: https://drive.google.com/file/d/1X_2sV-7luBHyU8HYCJCwqvjit_nFx8Zo/view?usp=drivesdk
+  ros_distro: jazzy

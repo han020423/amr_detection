@@ -1,0 +1,100 @@
+# 12/16 HA-AMR-001(리프트형) map_ 프로필 설정. status_voice_amr.yaml을 바탕으로 map_ 표(제어팀 acs_map_slam_interfaces.xlsx, 12/16 코드 기준)에
+# 있는 토픽만으로 해석하게 바꾼 것(MAP_PROFILE.md). 리프트는 /amr/lift_state(가칭) 대신 /lift/state·/lift/moving·/lift/ready_for_motion·/lift/command.
+# 실제 AMR(IPC)용 설정(0.26.0, 12/09 점검). IPC에서 노드를 띄우고 젯슨 LLM 서버(~/amr_status_llm, 1.7B INT4)에 접속.
+# 실행은 ~/amr_status_voice/start_status_voice.sh(AI 쪽 ipc_env.bash를 그대로 불러 domain 61·Fast DDS·주소 제한 없음으로 맞춤).
+# 기본값: B′ 지시문, 고침 1·2·3 켬, 다시 출발 켬, VLM 설명 끔(AI 입력은 /amr/vision/detections만), 미리 만들기 끔.
+# 바꿀 곳(이 파일 또는 env.sh):
+#   - 젯슨 주소: env.sh JETSON_LLM(이 파일 llm.server보다 우선)
+#   - 리프트형/컨베이어형: env.sh LIFT_PRESENT 또는 아래 lift_present(리프트형 HA-AMR-001 true, 컨베이어형 HA-AMR-002 false)
+#   - 토픽 이름·타입이 설계와 다를 때: topics.remap·types. 배터리 /amr/battery·리프트 /amr/lift_state는 가칭(AMR 쪽 확인 필요)
+#   - preflight(ros2 run amr_status_voice preflight --config 이 파일)로 실제 토픽과 맞는지 먼저 본다.
+amr_status_voice:
+  ros__parameters:
+    lift_present: true           # HA-AMR-001 리프트형
+    tick_hz: 10.0
+    tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
+    engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
+    engine_overrides: ["map_profile=true", "voice.speak_only_if_moving=true", "voice.retry_repeat_s=5.0", "voice.ko_split=true", "drive.motor_actual_fallback=true", "voice.interval_s.3=15", "voice.obstacle_repeat_max=3"]   # 12/16 map_ 프로필(표 토픽 해석), 12/18 C 출발·회전 안내는 말할 차례에 아직 움직일 때만, ② ACS 출발을 새로 받아 또 막히면 같은 정지 문장도 5초 뒤 다시, 주변 안내 한국어 끊어 말하기(로봇이 빼기), 12/21 엔코더 없으면 모터 actual, 장애물 정지 반복 15초·3번까지. 값은 JSON
+
+    drive:
+      stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
+
+    voice:
+      restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
+
+    llm:
+      backend: ros_action        # 12/09 구조 변경 A 기본: ros_action(젯슨 jetson.launch llm_enable:=true의 LLM 노드, ROS 2 액션). 예전 TCP 서버는 jetson_edge_llm(server에 젯슨 주소:39511)
+      model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
+      worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
+      server: /amr/llm/generate_text   # ros_action이면 액션 이름(/로 시작). jetson_edge_llm이면 젯슨 주소:39511(env.sh JETSON_LLM이 덮어씀)
+      sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
+      prompt_version: v23_bprime # 문장 만들기 판: v23_bprime(기본, 12/07) | v22_a | v15b | v8(예전 한 번 부르기). 표는 README
+      ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
+      summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
+      public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+      people_debounce: true      # 고침1(12/08 기본 켬, 끄려면 false): 사람 수는 2초 넘게 유지돼야 바뀜, 거리는 1m 경계를 넘을 때만(관제 LLM 요청 줄이기)
+      min_interval_s: 5.0        # 고침1(12/08 기본 5, 끄려면 0.0): 같은 큰 상태(주행·정지·장애물·배터리 단계·고장·리프트)면 관제 LLM 요청 최소 간격(초, 0이면 끔, 시험값 5)
+      voice_first: true          # 고침3(12/08 기본 켬, 끄려면 false): 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 먼저, 돌고 있는 호출은 끊지 않음)
+      voice_prebuilt: false      # 나중 후보(12/07 시험 안 함): 시작 때 주변 안내 문장을 LLM으로 미리 만들어 두고 바로 냄
+      voice_seeds: ""            # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
+
+    inputs:
+      vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
+      ai_rosout_separate: true   # 고침2(12/08 기본 켬, 끄려면 false): AI 노드(amr_vision·ipc_vlm 등) /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
+
+    change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
+      mode: latched              # latched | stream(3초)
+      max_age_s: 60.0
+      keys: ["route_status", "velocity_status"]
+
+    qos:                         # 기본: BEST_EFFORT·VOLATILE 구독 → RELIABLE/BEST_EFFORT 발행 모두 받음
+      reliability: best_effort
+      durability: volatile
+      depth: 10
+      # 12/16 map_: 표에 transient-local로 적힌 토픽은 켤 때 마지막 값을 받게
+      overrides:
+        - "/real_amr/saved_map/route_status=reliable,transient_local,1"
+        - "/frontier/path_stop_active=reliable,transient_local,1"
+        - "/frontier/front_stop_active=reliable,transient_local,1"
+        - "/real_amr/saved_map/localization_status=reliable,transient_local,1"
+
+    topics:
+      remap: ["__none__"]        # 설계 이름 → 실제 이름. 배터리·리프트는 가칭이라 실제 이름 확인 후 예: ["/amr/battery=/battery_state", "/amr/lift_state=/lift/state"]
+      types: ["__none__"]        # 타입 바꾸기. 예: ["/amr/battery=std_msgs/msg/String"] (JSON {percent, charging})
+      # 12/16 map_: 표에 없는 토픽은 받지 않음(12/18 D: /diagnostics·Nav2 transition_event는 ROS 기본 신호라 다시 받음)(배터리·비상정지 버튼·IMU는 표에 없음). 리프트 가칭 /amr/lift_state도 끔(/lift/* 로 대신)
+      disable:
+        - "/frontier_sketch/candidate_plan"
+        - "/real_amr/saved_map/perception_awake"
+        - "/frontier/path_validation_diagnostic"
+        - "/frontier/plan_policy"
+        - "/real_amr/saved_map/stations/state"
+        - "/real_amr/saved_map/navigate_to_pose/_action/feedback"
+        - "/real_amr/saved_map/navigate_to_pose/_action/status"
+        - "/real_amr/saved_map/navigate_through_poses/_action/feedback"
+        - "/real_amr/saved_map/navigate_through_poses/_action/status"
+        - "/compute_path_through_poses/_action/status"
+        - "/backup/_action/status"
+        - "/backup/_action/feedback"
+        - "/spin/_action/status"
+        - "/spin/_action/feedback"
+        - "/wait/_action/status"
+        - "/wait/_action/feedback"
+        - "/amr/imu/rpy"
+        - "/amr/battery"
+        - "/amr/lift_state"
+
+    ko:
+      enable: true               # 12/14: 한국어 틀 문장(새 토픽 + JSON text_ko·mode_ko), 끄려면 false
+      translate_model: ""        # 12/14 ft3: LLM 영어 문장을 옮길 번역 모델 폴더 절대 경로(~ 안 됨). 비우면 늘 틀 문장
+      threads: 2                 # 번역 CPU 스레드
+
+    out:
+      voice: /amr/voice/text
+      voice_plain: /amr/voice/text_plain
+      voice_plain_ko: /amr/voice/text_plain_ko   # 12/14: 한국어 주변 안내 글만(TTS용)
+      status: /amr/status/text
+      summary: /amr/status/summary
+
+    dump_path: ""                # 시험용: 끝날 때 엔진 기록 저장
+    dump_id: live
+    dump_stage: live

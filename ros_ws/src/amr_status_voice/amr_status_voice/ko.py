@@ -24,11 +24,13 @@ LOC_KO = {'TRACKING': '정상', 'WAITING_FOR_MAP_TO_BASE_TF': '지도 기준 위
 PATH_FAIL_KO = {'no valid path': '쓸 수 있는 경로 없음', 'no path': '경로 없음', 'no collision-free path': '부딪히지 않는 경로 없음',
                 'no collision-free path to goal': '목적지까지 부딪히지 않는 경로 없음', 'path failed': '원인 모름'}
 ZONE_KO = {'front_stop': '앞 정지 구역'}
-REQUEST_KO = {'station is not reachable from the current map': '현재 지도에서 갈 수 없는 스테이션'}
+REQUEST_KO = {'station is not reachable from the current map': '현재 지도에서 갈 수 없는 스테이션',
+              'DRIVE_BUSY': '다른 주행 중', 'no reason given': '사유 없음'}  # 12/16 map_ ACS errorType
 # 요약 정지 원인(엔진 facts.REASON_EN 값) → 한국어
 REASON_KO = {'emergency stop': '비상정지', 'motor fault': '모터 오류', 'localization lost': '위치 잃음', 'safety zone stop': '안전 구역 정지',
              'path brake': '경로 제동', 'obstacle ahead': '장애물', 'obstacle behind': '뒤 장애물', 'drive on hold': '주행 보류',
-             'stale velocity command': '오래된 속도 명령', 'cause unknown': '원인 모름'}
+             'stale velocity command': '오래된 속도 명령', 'invalid drive command': '주행 명령 이상',
+             'cause unknown': '원인 모름'}
 
 
 def _v(table, x):
@@ -47,11 +49,49 @@ def stop_ko(k):
     return REASON_KO.get(k) or WHAT_KO.get(k) or '물건'
 
 
+LATIN_BATCHIM = set('LMNRlmnr')  # 영어 글자 읽기 끝에 받침: 엘·엠·엔·알 (AMR → 에이엠알 → "AMR이")
+DIGIT_BATCHIM = set('013678')  # 영·일·삼·육·칠·팔
+
+
 def josa(word, a, b):
-    ch = word[-1]
+    """a: 받침 있을 때(이·을·은), b: 없을 때(가·를·는). 끝이 영어 글자·숫자면 읽는 소리로 정한다(12/15)."""
+    ch = word.rstrip()[-1]
     if '가' <= ch <= '힣':
         return word + (a if (ord(ch) - 0xAC00) % 28 else b)
+    if ch in LATIN_BATCHIM or ch in DIGIT_BATCHIM:
+        return word + a
     return word + b
+
+
+# 12/18 주변 안내 문체 ②(사용자 "2로 ㄱㄱ"): "로봇이 ~하니 ~해 주세요." → "~합니다. ~해 주세요."(두 마디로 끊어 말하기).
+# 주변(public) 한국어에만, "로봇이 "로 시작하는 문장만. 아래 표에 없는 어미는 "로봇이 "만 빼고 그대로(이상한 문장을 만들지 않게).
+# 틀 문장(install의 public)과 node.py의 주변 안내 번역(ft3) 결과에 같이 건다. 켜고 끄기: 엔진 설정 voice.ko_split(LiveEngine이 PUBLIC_SPLIT을 바꿈).
+PUBLIC_SPLIT = False
+SPLIT_RULES = [
+    (re.compile(r'^뒤로 움직이니\s+(.+)$'), r'뒤로 갑니다. \1'),
+    (re.compile(r'^(\S+)하니\s+(.+)$'), r'\1합니다. \2'),  # 출발하니 → 출발합니다.
+    (re.compile(r'^((?:.+\s)?)움직이니\s+(.+)$'), r'\1움직입니다. \2'),
+    (re.compile(r'^((?:.+\s)?)도니\s+(.+)$'), r'\1돕니다. \2'),  # 제자리에서 도니 → 제자리에서 돕니다.
+]
+PAST_NI = re.compile(r'^(.*\S)으니\s+(.+)$')  # 과거 받침 ㅆ + 으니(멈췄으니·했으니·도착했으니) → ~습니다.
+
+
+def _jong_ss(ch):
+    return '가' <= ch <= '힣' and (ord(ch) - 0xAC00) % 28 == 20  # 받침 ㅆ
+
+
+def public_ko(text):
+    """주변 안내 한국어 끊어 말하기(PUBLIC_SPLIT일 때 부름). '로봇이 '로 시작하지 않으면 그대로."""
+    if not text or not text.startswith('로봇이 '):
+        return text
+    rest = text[len('로봇이 '):]
+    for pat, rep in SPLIT_RULES:
+        if pat.match(rest):
+            return pat.sub(rep, rest)
+    m = PAST_NI.match(rest)
+    if m and _jong_ss(m.group(1)[-1]):
+        return f'{m.group(1)}습니다. {m.group(2)}'
+    return rest
 
 
 def what_ko(what):
@@ -69,7 +109,8 @@ def install(engine4, summary_mod):
 
     def public(kind, f, lang='en'):
         if lang != 'ko' or kind != 'obstacle_stop':
-            return orig_public(kind, f, lang)
+            s = orig_public(kind, f, lang)
+            return public_ko(s) if lang == 'ko' and PUBLIC_SPLIT else s
         ob = f.get('obstacle')
         rear = ob and ob.get('dir') == 'rear'
         side = '뒤' if rear else '앞'

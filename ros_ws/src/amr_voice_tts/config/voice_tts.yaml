@@ -1,0 +1,13 @@
+# 상태 안내 음성(TTS) 노드 설정(12/15). launch 인자가 model_dir·melo_src·play_mode·output_dir·log_path·prewarm_file을 덮어씀.
+amr_voice_tts:
+  ros__parameters:
+    precision: fp16          # OpenVINO IR(fp16: 277MB, 속도·소리 fp32와 같음 — RESULT_20261215_tts_openvino.md)
+    threads: 2               # OpenVINO CPU 스레드(IPC i5-10400에서 늘려도 이득 없음, 제어에 CPU 남김)
+    speed: 1.2               # 말 속도(MeloTTS length_scale = 1/speed)
+    max_age_s: 5.0           # 상태 안내 노드가 낸 뒤 이보다 오래 밀린 안내는 버림
+    interrupt_priority: 1    # priority가 이 값 이하(1 비상정지·모터 오류)면 말하던 것을 끊고 바로
+    cache_size: 300          # 만든 소리 기억 개수(LRU)
+    cache_dir: /tmp/amr_voice_tts_cache
+    player: ["pw-play"]      # PipeWire 재생(음량은 시스템 값 그대로)
+    input_topic: /amr/voice/text
+    speaking_topic: /amr/voice/speaking

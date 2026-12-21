@@ -1,0 +1,72 @@
+== amr_status_voice 설치 전 점검 (live) 설정: /home/amr/amr_status_voice/status_voice_amr.yaml
+DDS: ROS_DOMAIN_ID=61, RMW_IMPLEMENTATION=rmw_fastrtps_cpp, ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST, ROS_STATIC_PEERS=192.168.0.26, FASTRTPS_DEFAULT_PROFILES_FILE=/home/amr/vlm_git/.cache/ros2_link/fastdds_ethernet.xml, FASTDDS_DEFAULT_PROFILES_FILE=/home/amr/vlm_git/.cache/ros2_link/fastdds_ethernet.xml, ROS_DISTRO=jazzy
+받을 토픽 64개(끈 것 1개: /vlm_live/situation)
+토픽                                                           판정        받은 수  Hz   타입
+/amr/battery                                                 받음           101  10.1  sensor_msgs/msg/BatteryState
+/amr/depth_front_distance                                    받음           109  10.9  std_msgs/msg/Float64
+/amr/depth_obstacle                                          받음           109  10.9  std_msgs/msg/Bool
+/amr/depth_valid                                             받음           109  10.9  std_msgs/msg/Bool
+/amr/imu/rpy                                                 받음           101  10.1  std_msgs/msg/Float64MultiArray
+/amr/lidar_front_distance                                    받음           110  11.0  std_msgs/msg/Float64
+/amr/lidar_obstacle                                          받음           110  11.0  std_msgs/msg/Bool
+/amr/lidar_rear_distance                                     받음           110  11.0  std_msgs/msg/Float64
+/amr/lift_state                                              받음           100  10.0  std_msgs/msg/String
+/amr/safety/deceleration_stopped                             받음           111  11.1  std_msgs/msg/Bool
+/amr/safety/emergency_stopped                                받음           111  11.1  std_msgs/msg/Bool
+/amr/vision/detections                                       받음            99   9.9  vision_msgs/msg/Detection2DArray
+/amr_motor_state                                             받음           116  11.6  std_msgs/msg/String
+/diagnostics                                                 받음            37   3.7  diagnostic_msgs/msg/DiagnosticArray
+/frontier/path_stop_active                                   받음           113  11.3  std_msgs/msg/Bool
+/frontier/path_validation_diagnostic                         받음           112  11.2  std_msgs/msg/String
+/frontier/plan_policy                                        받음           111  11.1  std_msgs/msg/String
+/frontier/reverse_recovery_active                            받음           112  11.2  std_msgs/msg/Bool
+/lidar_icp/odom                                              받음           115  11.5  nav_msgs/msg/Odometry
+/lidar_icp/status                                            받음           114  11.4  std_msgs/msg/String
+/mapex/safety_router/status                                  받음           113  11.3  std_msgs/msg/String
+/real_amr/localization/matcher_status                        받음           114  11.4  std_msgs/msg/String
+/real_amr/localization/pose                                  받음           119  11.8  geometry_msgs/msg/PoseStamped
+/real_amr/localization/status                                받음           115  11.5  std_msgs/msg/String
+/real_amr/saved_map/geometry_hold                            받음           117  11.7  std_msgs/msg/Bool
+/real_amr/saved_map/localization_status                      받음           114  11.4  std_msgs/msg/String
+/real_amr/saved_map/perception_awake                         받음           116  11.6  std_msgs/msg/Bool
+/real_amr/saved_map/route_status                             받음           117  11.7  std_msgs/msg/String
+/real_amr/saved_map/stations/state                           받음           108  10.8  std_msgs/msg/String
+/real_amr/saved_map/velocity_status                          받음           117  11.7  std_msgs/msg/String
+/rpm_topic_timeout                                           받음           116  11.6  std_msgs/msg/Bool
+/sensor_calibration/encoder_wheel_delta                      받음           115  11.5  std_msgs/msg/Float64MultiArray
+/backup/_action/status                                       있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/behavior_server/transition_event                            있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/bt_navigator/transition_event                               있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/collision_monitor/transition_event                          있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/compute_path_through_poses/_action/status                   있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/compute_path_to_pose/_action/status                         있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/controller_server/transition_event                          있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/follow_path/_action/status                                  있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/frontier/path_stop_decelerate                               있음·0건          0     -  std_msgs/msg/Header
+/frontier/replan_now                                         있음·0건          0     -  std_msgs/msg/Empty
+/frontier_sketch/candidate_plan                              있음·0건          0     -  nav_msgs/msg/Path
+/global_costmap/global_costmap/transition_event              있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/local_costmap/local_costmap/transition_event                있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/localization_map_server/transition_event                    있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/map_server/transition_event                                 있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/plan                                                        있음·0건          0     -  nav_msgs/msg/Path
+/planner_server/transition_event                             있음·0건          0     -  lifecycle_msgs/msg/TransitionEvent
+/real_amr/saved_map/navigate_through_poses/_action/status    있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/real_amr/saved_map/navigate_to_pose/_action/status          있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/real_amr/saved_map/route_markers                            있음·0건          0     -  visualization_msgs/msg/MarkerArray
+/rosout                                                      있음·0건          0     -  rcl_interfaces/msg/Log
+/spin/_action/status                                         있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/wait/_action/status                                         있음·0건          0     -  action_msgs/msg/GoalStatusArray
+/wheel_rpm_left                                              있음·0건          0     -  std_msgs/msg/Float64
+/wheel_rpm_right                                             있음·0건          0     -  std_msgs/msg/Float64
+/backup/_action/feedback                                     타입없음           -     -  nav2_msgs/action/BackUp_FeedbackMessage
+/follow_path/_action/feedback                                타입없음           -     -  nav2_msgs/action/FollowPath_FeedbackMessage
+/mapex/collision_monitor_state                               타입없음           -     -  nav2_msgs/msg/CollisionMonitorState
+/real_amr/saved_map/navigate_through_poses/_action/feedback  타입없음           -     -  nav2_msgs/action/NavigateThroughPoses_FeedbackMessage
+/real_amr/saved_map/navigate_to_pose/_action/feedback        타입없음           -     -  nav2_msgs/action/NavigateToPose_FeedbackMessage
+/spin/_action/feedback                                       타입없음           -     -  nav2_msgs/action/Spin_FeedbackMessage
+/wait/_action/feedback                                       타입없음           -     -  nav2_msgs/action/Wait_FeedbackMessage
+요약: 있음·0건 25, 받음 32, 타입없음 7
+판정: 받음=메시지 옴 / 있음·0건=발행자는 있으나 이 시간 동안 메시지 없음(바뀔 때만 오는 토픽·액션은 정상일 수 있음) / 없음=그래프에 없음 / 타입다름=실제 타입이 다름(topics.types로 맞춤) / 타입없음=메시지 패키지 없음(노드가 건너뜀)
+노드 출력 토픽: 4개 모두 비어 있음(겹침 없음)
+기록: /home/amr/amr_status_voice/logs/preflight.json

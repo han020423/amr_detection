@@ -1,0 +1,37 @@
+{
+  "scenario": "velocity-loss",
+  "simulated": false,
+  "passed": true,
+  "delay_s": 5.0,
+  "evidence": {
+    "/mapex/safety_router/status": {
+      "time_ns": 1797827156703920738,
+      "data": {
+        "mode": "stale_zero",
+        "monitor_stopped": false
+      }
+    }
+  },
+  "drive_requested_time_ns": 1797827151389409555,
+  "event_time_ns": 1797827156402690347,
+  "injected_after_s": 5.01328768,
+  "rpm_before_event": [
+    -185,
+    597
+  ],
+  "stopped_after_event": true,
+  "navigation_exit_code": 0,
+  "web_can_restored": true,
+  "navigation_exited_time_ns": 1797827165607848665,
+  "bag_finalized": true,
+  "bag_evidence": {
+    "/mapex/safety_router/status": {
+      "time_ns": 1797827156703747777,
+      "data": {
+        "mode": "stale_zero",
+        "monitor_stopped": false
+      }
+    }
+  },
+  "moving_before_event": true
+}

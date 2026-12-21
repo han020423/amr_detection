@@ -1,0 +1,719 @@
+{
+ "bag": "experiments/voice_status/bags_1221_faults/rpm_loss/inputs.jsonl",
+ "config": "ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_max": 3
+ },
+ "fed": 1890,
+ "t0": 1797826917.39569,
+ "synth": null,
+ "llm": "hf_inproc:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+ "voice": [
+  {
+   "t": 13.8,
+   "clock": "13:22:11.19",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.2,
+   "llm_idx": 3,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "text": "The robot has a motor fault, please keep away from it.",
+   "text_tmpl": "The robot has a motor fault, please keep away from it.",
+   "text_ko_tmpl": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "priority": 1,
+   "kind": "motor_fault",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "모터 오류가 생겼으니 로봇에서 떨어져 주세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "13:21:57.39",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "13:21:57.49",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 1.0,
+   "clock": "13:21:58.39",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 1,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 10.7,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 11.7,
+   "clock": "13:22:09.09",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 12.4,
+   "clock": "13:22:09.79",
+   "text": "The robot is planning a path and following the planned route.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 2,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중이며 계획된 경로를 따라가고 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 12.6,
+   "clock": "13:22:09.99",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.2,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 13.8,
+   "clock": "13:22:11.19",
+   "text": "The robot is driving and following the planned route.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 3,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.9,
+   "text_ko": "로봇이 주행 중이며 계획된 경로를 따라가고 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 19.7,
+   "clock": "13:22:17.09",
+   "text": "The robot has just stopped, cause unknown.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 20.6,
+   "clock": "13:22:17.99",
+   "text": "The robot has stopped with cause unknown. Route: following the planned route.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 4,
+   "tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "shown_s": 1.6,
+   "text_ko": "로봇이 원인을 모르게 멈췄습니다. 경로: 계획된 경로를 따라.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 22.2,
+   "clock": "13:22:19.59",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 23.1,
+   "clock": "13:22:20.49",
+   "text": "The robot is replanning the path. Replanning occurred 0 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 5,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 1.6,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다. 방금 재계획이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes). Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 25.8,
+   "clock": "13:22:23.19",
+   "text": "The robot is replanning the path while following the planned route. Fault: RPM topic timeout; motor communication timeout.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 6,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "shown_s": 1.5,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "mode_ko": "template(번역 검사: 낱말 communication timeout→통신 끊김 없음)"
+  },
+  {
+   "t": 27.3,
+   "clock": "13:22:24.69",
+   "text": "The robot is idle. Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 대기 중입니다. 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 28.3,
+   "clock": "13:22:25.69",
+   "text": "The robot is idle. Also, the robot reports RPM topic timeout and the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: RPM 시간 초과, 주행 단계 신호 끊김.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 대기 중입니다. 참고: RPM 시간 초과, 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 28.9,
+   "clock": "13:22:26.29",
+   "text": "The robot is idle. Also, the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 30.6,
+   "clock": "13:22:27.99",
+   "text": "The robot is idle with a fault: drive phase signal lost. Replanning occurred 7 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 9,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "text_ko": "로봇이 대기 중이며 주행 단계 신호가 끊기는 고장이 있습니다. 7초 전 재계획이 있었습니다.",
+   "mode_ko": "translate"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 511,
+     "tin": 905,
+     "tout": 9
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown."
+   },
+   "llm_ms": 511,
+   "tokens_in": 905,
+   "tokens_out": 9,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.0,
+   "clock": "14:00:00",
+   "t_done": 0.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 381,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 381,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.6,
+   "clock": "14:00:00",
+   "t_done": 1.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 610,
+     "tin": 926,
+     "tout": 13
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path and following the planned route.\"}",
+   "outs": {
+    "control": "The robot is planning a path and following the planned route."
+   },
+   "llm_ms": 610,
+   "tokens_in": 926,
+   "tokens_out": 13,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path and following the planned route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is planning a path and following the planned route.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 11.7,
+   "clock": "14:00:11",
+   "t_done": 12.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route\nFaults: none\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 592,
+     "tin": 344,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 587,
+     "tin": 993,
+     "tout": 11
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving and following the planned route.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving and following the planned route."
+   },
+   "llm_ms": 1179,
+   "tokens_in": 1337,
+   "tokens_out": 26,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving and following the planned route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving and following the planned route.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 12.6,
+   "clock": "14:00:12",
+   "t_done": 13.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: cause unknown\nRoute: following the planned route\nFaults: none\nEvent 7 s ago: started moving\nEvent 0 s ago: stopped: cause unknown, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped, cause unknown.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 815,
+     "tin": 1002,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped with cause unknown. Route: following the planned route.\"}",
+   "outs": {
+    "control": "The robot has stopped with cause unknown. Route: following the planned route."
+   },
+   "llm_ms": 815,
+   "tokens_in": 1002,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped with cause unknown. Route: following the planned route.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped with cause unknown. Route: following the planned route.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 19.7,
+   "clock": "14:00:19",
+   "t_done": 20.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route\nReplans in last 10 min: 1\nFaults: none\nEvent 10 s ago: started moving\nEvent 2 s ago: stopped: cause unknown, cleared after 2 s, then replanning\nEvent 0 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 833,
+     "tin": 948,
+     "tout": 18
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path. Replanning occurred 0 s ago.\"}",
+   "outs": {
+    "control": "The robot is replanning the path. Replanning occurred 0 s ago."
+   },
+   "llm_ms": 833,
+   "tokens_in": 948,
+   "tokens_out": 18,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path. Replanning occurred 0 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path. Replanning occurred 0 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 22.2,
+   "clock": "14:00:22",
+   "t_done": 23.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route\nReplans in last 10 min: 1\nFaults: RPM topic timeout; motor communication timeout\nEvent 12 s ago: started moving\nEvent 5 s ago: stopped: cause unknown, cleared after 2 s, then replanning\nEvent 2 s ago: replanning\nEvent 0 s ago: RPM topic timeout\nEvent 0 s ago: motor communication timeout\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 1 in the last 10 minutes). Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획). 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1059,
+     "tin": 979,
+     "tout": 24
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path while following the planned route. Fault: RPM topic timeout; motor communication timeout.\"}",
+   "outs": {
+    "control": "The robot is replanning the path while following the planned route. Fault: RPM topic timeout; motor communication timeout."
+   },
+   "llm_ms": 1059,
+   "tokens_in": 979,
+   "tokens_out": 24,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path while following the planned route. Fault: RPM topic timeout; motor communication timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is replanning the path while following the planned route. Fault: RPM topic timeout; motor communication timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 24.7,
+   "clock": "14:00:24",
+   "t_done": 25.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nReplans in last 10 min: 1\nFaults: drive phase signal lost; RPM topic timeout; motor communication timeout\nEvent 15 s ago: started moving\nEvent 8 s ago: stopped: cause unknown, cleared after 2 s, then replanning\nEvent 5 s ago: replanning\nEvent 3 s ago: RPM topic timeout\nEvent 3 s ago: motor communication timeout\nEvent 0 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle. Also, there is a motor fault (communication timeout) and the robot reports RPM topic timeout.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다. 참고: 모터 오류(통신 끊김), RPM 시간 초과.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 904,
+     "tin": 949,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle with fault: drive phase signal lost; RPM topic timeout; motor communication timeout.\"}",
+   "outs": {
+    "control": "The robot is idle with fault: drive phase signal lost; RPM topic timeout; motor communication timeout."
+   },
+   "llm_ms": 904,
+   "tokens_in": 949,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle with fault: drive phase signal lost; RPM topic timeout; motor communication timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle with fault: drive phase signal lost; RPM topic timeout; motor communication timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 27.3,
+   "clock": "14:00:27",
+   "t_done": 28.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nReplans in last 10 min: 1\nFaults: drive phase signal lost; RPM topic timeout\nEvent 16 s ago: started moving\nEvent 9 s ago: stopped: cause unknown, cleared after 2 s, then replanning\nEvent 6 s ago: replanning\nEvent 4 s ago: RPM topic timeout\nEvent 4 s ago: motor communication timeout\nEvent 1 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle. Also, the robot reports RPM topic timeout and the drive phase signal is lost.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다. 참고: RPM 시간 초과, 주행 단계 신호 끊김.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1178,
+     "tin": 945,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle with a fault: drive phase signal lost; RPM topic timeout. Motor communication timeout occurred 4 s ago.\"}",
+   "outs": {
+    "control": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout. Motor communication timeout occurred 4 s ago."
+   },
+   "llm_ms": 1178,
+   "tokens_in": 945,
+   "tokens_out": 27,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout. Motor communication timeout occurred 4 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout. Motor communication timeout occurred 4 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 28.3,
+   "clock": "14:00:28",
+   "t_done": 29.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nReplans in last 10 min: 1\nFaults: drive phase signal lost\nEvent 17 s ago: started moving\nEvent 10 s ago: stopped: cause unknown, cleared after 2 s, then replanning\nEvent 7 s ago: replanning\nEvent 5 s ago: RPM topic timeout\nEvent 5 s ago: motor communication timeout\nEvent 2 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle. Also, the drive phase signal is lost.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다. 참고: 주행 단계 신호 끊김.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1039,
+     "tin": 941,
+     "tout": 23
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle with a fault: drive phase signal lost. Replanning occurred 7 s ago.\"}",
+   "outs": {
+    "control": "The robot is idle with a fault: drive phase signal lost. Replanning occurred 7 s ago."
+   },
+   "llm_ms": 1039,
+   "tokens_in": 941,
+   "tokens_out": 23,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle with a fault: drive phase signal lost. Replanning occurred 7 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle with a fault: drive phase signal lost. Replanning occurred 7 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 29.5,
+   "clock": "14:00:29",
+   "t_done": 30.6,
+   "used": "yes"
+  }
+ ],
+ "events": [
+  {
+   "t": 12.6,
+   "clock": "13:22:09.99",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 19.7,
+   "clock": "13:22:17.09",
+   "kind": "stop",
+   "detail": "cause unknown"
+  },
+  {
+   "t": 22.2,
+   "clock": "13:22:19.59",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "kind": "error",
+   "detail": "motor communication timeout"
+  },
+  {
+   "t": 24.7,
+   "clock": "13:22:22.09",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 27.3,
+   "clock": "13:22:24.69",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}

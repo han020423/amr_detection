@@ -395,7 +395,9 @@ class FactBuilder:
         return {'count': len(same), 'clocks': [e['clock'][:5] for e in same]}
 
 
-REASON_EN = {'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
+REASON_EN = {'fault_rpm': 'wheel speed commands lost (RPM input timeout)', 'fault_velocity': 'velocity commands lost (stale command)',
+             'fault_exit': 'drive program shut down', 'fault_pending': 'a drive problem', 'cmd_invalid': 'invalid drive command',
+             'estop': 'emergency stop', 'motor_fault': 'motor fault', 'loc_lost': 'localization lost', 'safety_stop': 'safety zone stop',
              'path_brake': 'path brake', 'obstacle_front': 'obstacle ahead', 'obstacle_rear': 'obstacle behind', 'hold': 'drive on hold',
              'stale_cmd': 'stale velocity command', 'unknown': 'cause unknown'}
 START_FROM = {'stopped', 'idle', 'arrived', 'charging', 'lift', 'recovering', 'canceled', 'failed', 'planning', 'replanning'}

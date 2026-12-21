@@ -1,0 +1,3136 @@
+{
+ "bag": "experiments/voice_status/bags_1218_map/map_inputs.jsonl",
+ "config": "ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_max": 3
+ },
+ "fed": 24481,
+ "t0": 1797583798.5261781,
+ "synth": null,
+ "llm": "hf_inproc:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+ "voice": [
+  {
+   "t": 156.3,
+   "clock": "17:52:34.82",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.7,
+   "llm_idx": 3,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 162.4,
+   "clock": "17:52:40.92",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 179.7,
+   "clock": "17:52:58.22",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 2.3,
+   "llm_idx": 11,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 217.8,
+   "clock": "17:53:36.32",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template_fallback",
+   "wait_s": 2.4,
+   "llm_idx": 21,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 222.8,
+   "clock": "17:53:41.32",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 4.2,
+   "llm_idx": 23,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 239.8,
+   "clock": "17:53:58.32",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 3.2,
+   "llm_idx": 30,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 249.8,
+   "clock": "17:54:08.32",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 3.4,
+   "llm_idx": 32,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 274.7,
+   "clock": "17:54:33.22",
+   "text": "The robot has arrived at its destination.",
+   "text_tmpl": "The robot has arrived at its destination.",
+   "text_ko_tmpl": "목적지에 도착했습니다.",
+   "priority": 4,
+   "kind": "arrive",
+   "mode": "llm",
+   "wait_s": 1.8,
+   "llm_idx": 40,
+   "text_ko": "목적지에 도착했습니다.",
+   "mode_ko": "translate"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "17:49:58.52",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "17:49:58.62",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 1.0,
+   "clock": "17:49:59.52",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 1,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 152.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 153.4,
+   "clock": "17:52:31.92",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.1,
+   "clock": "17:52:32.62",
+   "text": "The robot is planning a path.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 2,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.6,
+   "clock": "17:52:33.12",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 156.3,
+   "clock": "17:52:34.82",
+   "text": "The robot is driving.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 3,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 162.2,
+   "clock": "17:52:40.72",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 162.4,
+   "clock": "17:52:40.92",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 163.8,
+   "clock": "17:52:42.32",
+   "text": "The robot is rotating in place.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 5,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 5.7,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 169.5,
+   "clock": "17:52:48.02",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 169.6,
+   "clock": "17:52:48.12",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 171.4,
+   "clock": "17:52:49.92",
+   "text": "The robot is driving.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 7,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 173.4,
+   "clock": "17:52:51.92",
+   "text": "The robot has just stopped because of the path brake.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 173.5,
+   "clock": "17:52:52.02",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 175.7,
+   "clock": "17:52:54.22",
+   "text": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 9,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 176.0,
+   "clock": "17:52:54.52",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 176.1,
+   "clock": "17:52:54.62",
+   "text": "The robot is replanning its path (replan 2 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 2번째 재계획).",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 2번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 177.2,
+   "clock": "17:52:55.72",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 177.4,
+   "clock": "17:52:55.92",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 179.7,
+   "clock": "17:52:58.22",
+   "text": "The robot is driving.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 11,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.2,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 181.9,
+   "clock": "17:53:00.42",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 183.7,
+   "clock": "17:53:02.22",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 183.9,
+   "clock": "17:53:02.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 186.6,
+   "clock": "17:53:05.12",
+   "text": "The robot is driving following the planned route with the next stop point about 1 m ahead. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 13,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.5,
+   "text_ko": "로봇이 계획된 경로를 따라 주행 중이며 다음 정지 지점은 약 1m입니다. 11초와 8초 전 재계획이 있었고 최근 10분 동안 2건이 재계획하고 2건을 다시 시도했습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 192.1,
+   "clock": "17:53:10.62",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 194.4,
+   "clock": "17:53:12.92",
+   "text": "The robot is rotating in place.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 14,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 5.3,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 199.7,
+   "clock": "17:53:18.22",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 199.9,
+   "clock": "17:53:18.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.5,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 203.4,
+   "clock": "17:53:21.92",
+   "text": "The robot is driving.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 16,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 4.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 208.1,
+   "clock": "17:53:26.62",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 208.3,
+   "clock": "17:53:26.82",
+   "text": "The robot is rotating in place.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 3.1,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 211.4,
+   "clock": "17:53:29.92",
+   "text": "The robot is rotating in place.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 18,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 제자리에서 회전 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 212.8,
+   "clock": "17:53:31.32",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 212.9,
+   "clock": "17:53:31.42",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 215.2,
+   "clock": "17:53:33.72",
+   "text": "The robot has just stopped because of the path brake.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 215.3,
+   "clock": "17:53:33.82",
+   "text": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "shown_s": 3.1,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 218.4,
+   "clock": "17:53:36.92",
+   "text": "The robot is planning a path. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 218.6,
+   "clock": "17:53:37.12",
+   "text": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 3.1,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 221.7,
+   "clock": "17:53:40.22",
+   "text": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 23,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 223.1,
+   "clock": "17:53:41.62",
+   "text": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 2.0,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 225.1,
+   "clock": "17:53:43.62",
+   "text": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 24,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 4.1,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 229.2,
+   "clock": "17:53:47.72",
+   "text": "The robot is planning a path. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 229.4,
+   "clock": "17:53:47.92",
+   "text": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 4.0,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 233.4,
+   "clock": "17:53:51.92",
+   "text": "The robot has just stopped because of the path brake. Also, the path was replanned 3 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다. 참고: 10분 안에 재계획 3번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 233.5,
+   "clock": "17:53:52.02",
+   "text": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 234.9,
+   "clock": "17:53:53.42",
+   "text": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 27,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 235.2,
+   "clock": "17:53:53.72",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 235.3,
+   "clock": "17:53:53.82",
+   "text": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "mode_ko": "template"
+  },
+  {
+   "t": 236.4,
+   "clock": "17:53:54.92",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 236.6,
+   "clock": "17:53:55.12",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.2,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 239.8,
+   "clock": "17:53:58.32",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 30,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 5.3,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 245.1,
+   "clock": "17:54:03.62",
+   "text": "The robot has just stopped, cause unknown. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 방금 멈췄고 원인은 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 246.1,
+   "clock": "17:54:04.62",
+   "text": "The robot has been stopped for 1 s, cause unknown. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 1초째 멈춰 있고 원인은 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 1초째 멈춰 있고 원인은 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 246.4,
+   "clock": "17:54:04.92",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 246.5,
+   "clock": "17:54:05.02",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.3,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 249.8,
+   "clock": "17:54:08.32",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 32,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 250.8,
+   "clock": "17:54:09.32",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 251.0,
+   "clock": "17:54:09.52",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.8,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 254.8,
+   "clock": "17:54:13.32",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 34,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.6,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 256.4,
+   "clock": "17:54:14.92",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 256.6,
+   "clock": "17:54:15.12",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.8,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 260.4,
+   "clock": "17:54:18.92",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 36,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 262.7,
+   "clock": "17:54:21.22",
+   "text": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 262.9,
+   "clock": "17:54:21.42",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 4.2,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 267.1,
+   "clock": "17:54:25.62",
+   "text": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 38,
+   "tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 3.2,
+   "text_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 270.3,
+   "clock": "17:54:28.82",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.9,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 272.2,
+   "clock": "17:54:30.72",
+   "text": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template_fallback",
+   "why": "check_failed",
+   "llm_idx": 39,
+   "tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 272.9,
+   "clock": "17:54:31.42",
+   "text": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 274.7,
+   "clock": "17:54:33.22",
+   "text": "The robot has arrived at the final goal. There have been 4 replans and 6 retry attempts in the last 10 min.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 40,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "shown_s": 19.8,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 최근 10분 동안 재계획 4번과 재시도 6번이 있었습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "text": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 295.3,
+   "clock": "17:54:53.82",
+   "text": "The robot has arrived at the final goal. Fault: RPM topic timeout.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 41,
+   "tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 최종 목적지에 도착했습니다. 고장: RPM 토픽 응답이 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 297.1,
+   "clock": "17:54:55.62",
+   "text": "The robot is idle. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 298.0,
+   "clock": "17:54:56.52",
+   "text": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 42,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "shown_s": 1.5,
+   "text_ko": "로봇이 대기 중이며 고장: 주행 단계 신호 끊김, RPM 토픽 응답이 없습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 299.5,
+   "clock": "17:54:58.02",
+   "text": "The robot is idle. Also, the path was replanned 4 times in 10 minutes and the drive phase signal is lost.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 300.6,
+   "clock": "17:54:59.12",
+   "text": "The robot is idle with a fault: drive phase signal lost. RPM topic timeout occurred 5 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 43,
+   "tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "text_ko": "로봇이 대기 중이며 주행 단계 신호가 끊기는 고장이 있습니다. 5초 전 RPM 토픽 응답이 없었습니다.",
+   "mode_ko": "translate"
+  }
+ ],
+ "summaries": [
+  {
+   "t": 272.9,
+   "clock": "17:54:31.42",
+   "kind": "leg_done",
+   "facts": [
+    "Summary type: leg completed (the robot has arrived)",
+    "Time since this leg started: 1 min 58 s",
+    "Distance driven in this leg: unknown (no position data)",
+    "Stops in this leg: 4",
+    "- stop 99 s ago: path brake, cleared after 4 s",
+    "- stop 58 s ago: path brake, cleared after 3 s",
+    "- stop 39 s ago: path brake, cleared after 3 s",
+    "- stop 28 s ago: cause unknown, cleared after 1 s",
+    "Replans in this leg: 4",
+    "Faults now: none"
+   ],
+   "tmpl_en": "The leg was completed after 1 min 58 s (distance unknown), with 4 stop(s) (path brake: 3, cause unknown: 1).",
+   "tmpl_ko": "구간 완료: 1분 58초 동안 주행(거리 모름), 정지 4번(경로 제동 3번, 원인 모름 1번).",
+   "n_stops": 4,
+   "raw": "{\"summary\": \"The robot has completed the leg in 1 min 58 s with four stops, including three path brakes cleared after 3 s each and one stop with unknown cause cleared after 1 s, and four replans.\"}",
+   "text": "The robot has completed the leg in 1 min 58 s with four stops, including three path brakes cleared after 3 s each and one stop with unknown cause cleared after 1 s, and four replans.",
+   "ms": 2074,
+   "check": {
+    "ok": true,
+    "why": [],
+    "bad_numbers": [],
+    "fragments": []
+   },
+   "tokens_in": 577,
+   "tokens_out": 51,
+   "mode": "llm",
+   "out": "The robot has completed the leg in 1 min 58 s with four stops, including three path brakes cleared after 3 s each and one stop with unknown cause cleared after 1 s, and four replans.",
+   "text_ko": "로봇이 1분 58초 동안 구간을 마쳤고 네 번 멈췄으며 경로 제동 세 번이 각각 3초 뒤 풀렸고 원인 모를 멈췄다가 1초 뒤 풀렸고 재계획 4건이 있었습니다.",
+   "mode_ko": "translate"
+  }
+ ],
+ "llm_log": [
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 538,
+     "tin": 905,
+     "tout": 9
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown."
+   },
+   "llm_ms": 538,
+   "tokens_in": 905,
+   "tokens_out": 9,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.0,
+   "clock": "14:00:00",
+   "t_done": 0.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 378,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 378,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.6,
+   "clock": "14:00:00",
+   "t_done": 1.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 5 waypoints\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 630,
+     "tin": 930,
+     "tout": 12
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 5 waypoints.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 5 waypoints."
+   },
+   "llm_ms": 630,
+   "tokens_in": 930,
+   "tokens_out": 12,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 5 waypoints.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 153.4,
+   "clock": "14:02:33",
+   "t_done": 154.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 5 waypoints, next stop point about 1 m ahead\nFaults: none\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 616,
+     "tin": 344,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 1064,
+     "tin": 1006,
+     "tout": 24
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead."
+   },
+   "llm_ms": 1680,
+   "tokens_in": 1350,
+   "tokens_out": 39,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving.",
+   "control_mode": "template",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 154.6,
+   "clock": "14:02:34",
+   "t_done": 156.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 5 waypoints\nFaults: none\nEvent 8 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 642,
+     "tin": 930,
+     "tout": 12
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 5 waypoints.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 5 waypoints."
+   },
+   "llm_ms": 642,
+   "tokens_in": 930,
+   "tokens_out": 12,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 5 waypoints.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 162.2,
+   "clock": "14:02:42",
+   "t_done": 162.9,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 5 waypoints\nFaults: none\nEvent 8 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 830,
+     "tin": 930,
+     "tout": 17
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 5 waypoints.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 5 waypoints."
+   },
+   "llm_ms": 830,
+   "tokens_in": 930,
+   "tokens_out": 17,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 5 waypoints.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 162.9,
+   "clock": "14:02:42",
+   "t_done": 163.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 5 waypoints\nFaults: none\nEvent 15 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 647,
+     "tin": 930,
+     "tout": 12
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 5 waypoints.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 5 waypoints."
+   },
+   "llm_ms": 647,
+   "tokens_in": 930,
+   "tokens_out": 12,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 5 waypoints.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 169.5,
+   "clock": "14:02:49",
+   "t_done": 170.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 5 waypoints, next stop point about 1 m ahead\nFaults: none\nEvent 16 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1118,
+     "tin": 1006,
+     "tout": 24
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead."
+   },
+   "llm_ms": 1118,
+   "tokens_in": 1006,
+   "tokens_out": 24,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with 5 waypoints and the next stop point about 1 m ahead.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 170.2,
+   "clock": "14:02:50",
+   "t_done": 171.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: path brake\nRoute: following the planned route, 5 waypoints\nFaults: none\nEvent 19 s ago: started moving\nEvent 0 s ago: stopped: path brake, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of the path brake.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로 제동 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 937,
+     "tin": 1003,
+     "tout": 19
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped (path brake) while following the planned route with 5 waypoints.\"}",
+   "outs": {
+    "control": "The robot has stopped (path brake) while following the planned route with 5 waypoints."
+   },
+   "llm_ms": 937,
+   "tokens_in": 1003,
+   "tokens_out": 19,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped (path brake) while following the planned route with 5 waypoints.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot has just stopped because of the path brake.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 173.4,
+   "clock": "14:02:53",
+   "t_done": 174.4,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 1\nFaults: none\nEvent 20 s ago: started moving\nEvent 1 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 1 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 1번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1256,
+     "tin": 952,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path while following the planned route with 4 waypoints. Replanning occurred 1 s ago.\"}",
+   "outs": {
+    "control": "The robot is replanning the path while following the planned route with 4 waypoints. Replanning occurred 1 s ago."
+   },
+   "llm_ms": 1256,
+   "tokens_in": 952,
+   "tokens_out": 27,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path while following the planned route with 4 waypoints. Replanning occurred 1 s ago.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is replanning its path (replan 1 in the last 10 minutes).",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 174.4,
+   "clock": "14:02:54",
+   "t_done": 175.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 1, retry count 1\nFaults: none\nEvent 21 s ago: started moving\nEvent 3 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 2 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1586,
+     "tin": 956,
+     "tout": 36
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path following the planned route with 4 waypoints. It replanned 2 s ago and has replanned once in the last 10 min.\"}",
+   "outs": {
+    "control": "The robot is planning a path following the planned route with 4 waypoints. It replanned 2 s ago and has replanned once in the last 10 min."
+   },
+   "llm_ms": 1586,
+   "tokens_in": 956,
+   "tokens_out": 36,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path following the planned route with 4 waypoints. It replanned 2 s ago and has replanned once in the last 10 min.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 176.0,
+   "clock": "14:02:56",
+   "t_done": 177.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 23 s ago: started moving\nEvent 4 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 2 s ago: replanning\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 2086,
+     "tin": 1032,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving following the planned route with 4 waypoints. Replanning occurred 4 s ago and 2 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving following the planned route with 4 waypoints. Replanning occurred 4 s ago and 2 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2086,
+   "tokens_in": 1032,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving following the planned route with 4 waypoints. Replanning occurred 4 s ago and 2 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving.",
+   "control_mode": "template",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 177.6,
+   "clock": "14:02:57",
+   "t_done": 179.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 27 s ago: started moving\nEvent 8 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 8 s ago: replanning\nEvent 6 s ago: replanning\nEvent 4 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2279,
+     "tin": 965,
+     "tout": 48
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 8 s and 6 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 8 s and 6 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2279,
+   "tokens_in": 965,
+   "tokens_out": 48,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 8 s and 6 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 181.9,
+   "clock": "14:03:01",
+   "t_done": 184.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 4 waypoints, next stop point about 1 m ahead\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 30 s ago: started moving\nEvent 11 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 11 s ago: replanning\nEvent 8 s ago: replanning\nEvent 7 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2342,
+     "tin": 1042,
+     "tout": 52
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with the next stop point about 1 m ahead. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with the next stop point about 1 m ahead. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2342,
+   "tokens_in": 1042,
+   "tokens_out": 52,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with the next stop point about 1 m ahead. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving following the planned route with the next stop point about 1 m ahead. Replanning occurred 11 s and 8 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 184.2,
+   "clock": "14:03:04",
+   "t_done": 186.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 19 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 19 s ago: replanning\nEvent 16 s ago: replanning\nEvent 15 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2297,
+     "tin": 967,
+     "tout": 50
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 19 s and 16 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 19 s and 16 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 2297,
+   "tokens_in": 967,
+   "tokens_out": 50,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 4 waypoints. Replanning occurred 19 s and 16 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 192.1,
+   "clock": "14:03:12",
+   "t_done": 194.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 26 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 26 s ago: replanning\nEvent 24 s ago: replanning\nEvent 22 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1989,
+     "tin": 967,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path following 4 waypoints. Replanning occurred 26 s and 24 s ago, with 2 replans in the last 10 min and retry count 2.\"}",
+   "outs": {
+    "control": "The robot is planning a path following 4 waypoints. Replanning occurred 26 s and 24 s ago, with 2 replans in the last 10 min and retry count 2."
+   },
+   "llm_ms": 1989,
+   "tokens_in": 967,
+   "tokens_out": 45,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path following 4 waypoints. Replanning occurred 26 s and 24 s ago, with 2 replans in the last 10 min and retry count 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 199.7,
+   "clock": "14:03:19",
+   "t_done": 201.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nEvent 28 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 28 s ago: replanning\nEvent 26 s ago: replanning\nEvent 24 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1605,
+     "tin": 1034,
+     "tout": 35
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with 4 waypoints. Replans have occurred twice in the last 10 min, with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with 4 waypoints. Replans have occurred twice in the last 10 min, with a retry count of 2."
+   },
+   "llm_ms": 1605,
+   "tokens_in": 1034,
+   "tokens_out": 35,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with 4 waypoints. Replans have occurred twice in the last 10 min, with a retry count of 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 201.7,
+   "clock": "14:03:21",
+   "t_done": 203.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1481,
+     "tin": 947,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2."
+   },
+   "llm_ms": 1481,
+   "tokens_in": 947,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 208.1,
+   "clock": "14:03:28",
+   "t_done": 209.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1706,
+     "tin": 947,
+     "tout": 37
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2."
+   },
+   "llm_ms": 1706,
+   "tokens_in": 947,
+   "tokens_out": 37,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 209.6,
+   "clock": "14:03:29",
+   "t_done": 211.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1492,
+     "tin": 947,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2."
+   },
+   "llm_ms": 1492,
+   "tokens_in": 947,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path following 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 212.8,
+   "clock": "14:03:32",
+   "t_done": 214.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 4 waypoints\nReplans in last 10 min: 2, retry count 2\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1517,
+     "tin": 1014,
+     "tout": 34
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2."
+   },
+   "llm_ms": 1517,
+   "tokens_in": 1014,
+   "tokens_out": 34,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with 4 waypoints. It has replanned twice in the last 10 min with a retry count of 2.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 214.3,
+   "clock": "14:03:34",
+   "t_done": 215.9,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: replanning the path\nObstacle: ahead None m (lidar), type unknown (no AI result)\nRoute: following the planned route, 2 waypoints\nReplans in last 10 min: 3, retry count 2\nFaults: none\nEvent 1 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 1 s ago: replanning\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "control_tmpl": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "public_tmpl_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 730,
+     "tin": 367,
+     "tout": 17
+    },
+    {
+     "call": "control",
+     "ms": 1090,
+     "tin": 975,
+     "tout": 22
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because of an unknown obstacle ahead, please clear the path.\", \"control\": \"The robot is replanning the path with 2 waypoints. Replanning occurred 1 s ago.\"}",
+   "outs": {
+    "public": "The robot has stopped because of an unknown obstacle ahead, please clear the path.",
+    "control": "The robot is replanning the path with 2 waypoints. Replanning occurred 1 s ago."
+   },
+   "llm_ms": 1820,
+   "tokens_in": 1342,
+   "tokens_out": 39,
+   "parsed": true,
+   "public_llm": "The robot has stopped because of an unknown obstacle ahead, please clear the path.",
+   "control_llm": "The robot is replanning the path with 2 waypoints. Replanning occurred 1 s ago.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "control_mode": "template",
+   "check_public": {
+    "ok": false,
+    "why": [
+     "state"
+    ]
+   },
+   "public": "The robot has stopped for an obstacle in front, please clear the path.",
+   "public_mode": "template",
+   "t_start": 215.9,
+   "clock": "14:03:35",
+   "t_done": 217.8,
+   "used": "voice_only"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route, 2 waypoints\nReplans in last 10 min: 3, retry count 3\nFaults: none\nEvent 3 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 2 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 3번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1924,
+     "tin": 957,
+     "tout": 43
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with 2 waypoints. Replanning occurred 2 s ago, and it has replanned 3 times in the last 10 min with 3 retry attempts.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with 2 waypoints. Replanning occurred 2 s ago, and it has replanned 3 times in the last 10 min with 3 retry attempts."
+   },
+   "llm_ms": 1924,
+   "tokens_in": 957,
+   "tokens_out": 43,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with 2 waypoints. Replanning occurred 2 s ago, and it has replanned 3 times in the last 10 min with 3 retry attempts.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is replanning its path (replan 3 in the last 10 minutes).",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 217.8,
+   "clock": "14:03:37",
+   "t_done": 219.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 2 waypoints\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 5 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 1 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 1809,
+     "tin": 1023,
+     "tout": 40
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving following the planned route with 2 waypoints. It replanned 4 s ago, with 3 replans in the last 10 min and retry count 4.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving following the planned route with 2 waypoints. It replanned 4 s ago, with 3 replans in the last 10 min and retry count 4."
+   },
+   "llm_ms": 1809,
+   "tokens_in": 1023,
+   "tokens_out": 40,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving following the planned route with 2 waypoints. It replanned 4 s ago, with 3 replans in the last 10 min and retry count 4.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "control_mode": "template",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 219.8,
+   "clock": "14:03:39",
+   "t_done": 221.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 2 waypoints\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 8 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 8 s ago: replanning\nEvent 4 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1983,
+     "tin": 956,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 2 waypoints. It replanned 8 s ago and has had 3 replans in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 2 waypoints. It replanned 8 s ago and has had 3 replans in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 1983,
+   "tokens_in": 956,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 2 waypoints. It replanned 8 s ago and has had 3 replans in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place. Also, the path was replanned 3 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 223.1,
+   "clock": "14:03:43",
+   "t_done": 225.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 2 waypoints\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 14 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 14 s ago: replanning\nEvent 11 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2008,
+     "tin": 957,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path following the planned route with 2 waypoints. It replanned 14 s ago and has replanned 3 times in the last 10 min with a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot is planning a path following the planned route with 2 waypoints. It replanned 14 s ago and has replanned 3 times in the last 10 min with a retry count of 4."
+   },
+   "llm_ms": 2008,
+   "tokens_in": 957,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path following the planned route with 2 waypoints. It replanned 14 s ago and has replanned 3 times in the last 10 min with a retry count of 4.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path. Also, the path was replanned 3 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 229.2,
+   "clock": "14:03:49",
+   "t_done": 231.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 2 waypoints, next stop point about 3 m ahead\nReplans in last 10 min: 3, retry count 4\nFaults: none\nEvent 16 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 16 s ago: replanning\nEvent 13 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 3 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 3번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2185,
+     "tin": 1033,
+     "tout": 49
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with the next stop point about 3 m ahead. It replanned 16 s ago, with 3 replans in the last 10 min and a retry count of 4.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with the next stop point about 3 m ahead. It replanned 16 s ago, with 3 replans in the last 10 min and a retry count of 4."
+   },
+   "llm_ms": 2185,
+   "tokens_in": 1033,
+   "tokens_out": 49,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with the next stop point about 3 m ahead. It replanned 16 s ago, with 3 replans in the last 10 min and a retry count of 4.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving following the planned route with the next stop point about 3 m ahead. It replanned 16 s ago, with 3 replans in the last 10 min and a retry count of 4.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 231.3,
+   "clock": "14:03:51",
+   "t_done": 233.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 4\nFaults: none\nEvent 18 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 18 s ago: replanning\nEvent 15 s ago: started moving\nEvent 0 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 0 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1347,
+     "tin": 967,
+     "tout": 30
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with 1 waypoint left. Replanning occurred 18 s ago and again 0 s ago.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with 1 waypoint left. Replanning occurred 18 s ago and again 0 s ago."
+   },
+   "llm_ms": 1347,
+   "tokens_in": 967,
+   "tokens_out": 30,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with 1 waypoint left. Replanning occurred 18 s ago and again 0 s ago.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 233.5,
+   "clock": "14:03:53",
+   "t_done": 234.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 5\nFaults: none\nEvent 20 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 20 s ago: replanning\nEvent 17 s ago: started moving\nEvent 2 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 2 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 977,
+     "tin": 966,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 1 waypoint. Replanning occurred 2 s ago.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 1 waypoint. Replanning occurred 2 s ago."
+   },
+   "llm_ms": 977,
+   "tokens_in": 966,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 1 waypoint. Replanning occurred 2 s ago.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 235.2,
+   "clock": "14:03:55",
+   "t_done": 236.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: replanning the path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 5\nFaults: none\nEvent 21 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 21 s ago: replanning\nEvent 18 s ago: started moving\nEvent 3 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 3 s ago: replanning\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 재계획하고 있습니다(10분 안에 4번째 재계획).",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1442,
+     "tin": 967,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is replanning the path with 1 waypoint left. Replanning occurred 3 s ago and was last initiated 21 s ago.\"}",
+   "outs": {
+    "control": "The robot is replanning the path with 1 waypoint left. Replanning occurred 3 s ago and was last initiated 21 s ago."
+   },
+   "llm_ms": 1442,
+   "tokens_in": 967,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is replanning the path with 1 waypoint left. Replanning occurred 3 s ago and was last initiated 21 s ago.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is replanning its path (replan 4 in the last 10 minutes).",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 236.2,
+   "clock": "14:03:56",
+   "t_done": 237.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 22 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 22 s ago: replanning\nEvent 19 s ago: started moving\nEvent 4 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 4 s ago: replanning\nEvent 1 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 2059,
+     "tin": 1033,
+     "tout": 46
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving following the planned route with 1 waypoint. Replan events occurred 22 s and 4 s ago, with 4 replans in the last 10 min and retry count 6.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving following the planned route with 1 waypoint. Replan events occurred 22 s and 4 s ago, with 4 replans in the last 10 min and retry count 6."
+   },
+   "llm_ms": 2059,
+   "tokens_in": 1033,
+   "tokens_out": 46,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving following the planned route with 1 waypoint. Replan events occurred 22 s and 4 s ago, with 4 replans in the last 10 min and retry count 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 237.7,
+   "clock": "14:03:57",
+   "t_done": 239.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: cause unknown\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 30 s ago: replanning\nEvent 26 s ago: started moving\nEvent 12 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 12 s ago: replanning\nEvent 8 s ago: started moving\nEvent 0 s ago: stopped: cause unknown, not cleared yet (0 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped, cause unknown. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 방금 멈췄고 원인은 모릅니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1872,
+     "tin": 1043,
+     "tout": 42
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped with cause unknown. Replan events occurred 30 s and 12 s ago, with 4 replans in the last 10 min and retry count 6.\"}",
+   "outs": {
+    "control": "The robot has stopped with cause unknown. Replan events occurred 30 s and 12 s ago, with 4 replans in the last 10 min and retry count 6."
+   },
+   "llm_ms": 1872,
+   "tokens_in": 1043,
+   "tokens_out": 42,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped with cause unknown. Replan events occurred 30 s and 12 s ago, with 4 replans in the last 10 min and retry count 6.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped with cause unknown. Replan events occurred 30 s and 12 s ago, with 4 replans in the last 10 min and retry count 6.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 245.1,
+   "clock": "14:04:05",
+   "t_done": 247.0,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 28 s ago: started moving\nEvent 14 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 14 s ago: replanning\nEvent 10 s ago: started moving\nEvent 2 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 671,
+     "tin": 346,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 2036,
+     "tin": 1053,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 14 s ago, with 4 replans in the last 10 min and retry count 6.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 14 s ago, with 4 replans in the last 10 min and retry count 6."
+   },
+   "llm_ms": 2707,
+   "tokens_in": 1399,
+   "tokens_out": 60,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 14 s ago, with 4 replans in the last 10 min and retry count 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 247.0,
+   "clock": "14:04:07",
+   "t_done": 249.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 17 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 17 s ago: replanning\nEvent 14 s ago: started moving\nEvent 6 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1968,
+     "tin": 1019,
+     "tout": 43
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 1 waypoint left. It replanned 17 s ago and has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 1 waypoint left. It replanned 17 s ago and has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1968,
+   "tokens_in": 1019,
+   "tokens_out": 43,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 1 waypoint left. It replanned 17 s ago and has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 250.8,
+   "clock": "14:04:10",
+   "t_done": 252.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 1 waypoints, next stop point about 1 m ahead\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 19 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 19 s ago: replanning\nEvent 16 s ago: started moving\nEvent 8 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1911,
+     "tin": 1082,
+     "tout": 44
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. It stopped 8 s ago with cause unknown, cleared after 1 s, and started again.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. It stopped 8 s ago with cause unknown, cleared after 1 s, and started again."
+   },
+   "llm_ms": 1911,
+   "tokens_in": 1082,
+   "tokens_out": 44,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. It stopped 8 s ago with cause unknown, cleared after 1 s, and started again.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 252.8,
+   "clock": "14:04:12",
+   "t_done": 254.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 23 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 23 s ago: replanning\nEvent 20 s ago: started moving\nEvent 11 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1893,
+     "tin": 1019,
+     "tout": 43
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 1 waypoint left. It replanned 23 s ago and has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 1 waypoint left. It replanned 23 s ago and has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1893,
+   "tokens_in": 1019,
+   "tokens_out": 43,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 1 waypoint left. It replanned 23 s ago and has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 256.4,
+   "clock": "14:04:16",
+   "t_done": 258.3,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 25 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 25 s ago: replanning\nEvent 22 s ago: started moving\nEvent 13 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2088,
+     "tin": 1053,
+     "tout": 45
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 25 s ago, with 4 replans in the last 10 min and retry count 6.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 25 s ago, with 4 replans in the last 10 min and retry count 6."
+   },
+   "llm_ms": 2088,
+   "tokens_in": 1053,
+   "tokens_out": 45,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 1 waypoint. Replanning occurred 25 s ago, with 4 replans in the last 10 min and retry count 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 258.3,
+   "clock": "14:04:18",
+   "t_done": 260.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: planning a path\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 29 s ago: stopped: path brake, cleared after 0 s, then replanning\nEvent 29 s ago: replanning\nEvent 26 s ago: started moving\nEvent 18 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 경로를 계산 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1953,
+     "tin": 1019,
+     "tout": 43
+    }
+   ],
+   "raw": "{\"control\": \"The robot is planning a path with 1 waypoint left. It replanned 29 s ago and has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is planning a path with 1 waypoint left. It replanned 29 s ago and has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1953,
+   "tokens_in": 1019,
+   "tokens_out": 43,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is planning a path with 1 waypoint left. It replanned 29 s ago and has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is planning a path. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 262.7,
+   "clock": "14:04:22",
+   "t_done": 264.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nRoute: following the planned route, 1 waypoints, next stop point about 1 m ahead\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 28 s ago: started moving\nEvent 20 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 2309,
+     "tin": 1073,
+     "tout": 48
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. A stop occurred 20 s ago with cause unknown, cleared after 1 s, and the robot started again.\"}",
+   "outs": {
+    "control": "The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. A stop occurred 20 s ago with cause unknown, cleared after 1 s, and the robot started again."
+   },
+   "llm_ms": 2309,
+   "tokens_in": 1073,
+   "tokens_out": 48,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving following the planned route with 1 waypoint and the next stop point about 1 m ahead. A stop occurred 20 s ago with cause unknown, cleared after 1 s, and the robot started again.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is driving. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 264.7,
+   "clock": "14:04:24",
+   "t_done": 267.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: rotating in place\nRoute: following the planned route, 1 waypoints\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 25 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 제자리에서 회전 중입니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1885,
+     "tin": 1043,
+     "tout": 39
+    }
+   ],
+   "raw": "{\"control\": \"The robot is rotating in place while following the planned route with 1 waypoint. It has replanned 4 times in the last 10 min with a retry count of 6.\"}",
+   "outs": {
+    "control": "The robot is rotating in place while following the planned route with 1 waypoint. It has replanned 4 times in the last 10 min with a retry count of 6."
+   },
+   "llm_ms": 1885,
+   "tokens_in": 1043,
+   "tokens_out": 39,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is rotating in place while following the planned route with 1 waypoint. It has replanned 4 times in the last 10 min with a retry count of 6.",
+   "check_control": {
+    "ok": false,
+    "why": [
+     "v19:waypoints (no Waypoints line)"
+    ]
+   },
+   "control": "The robot is rotating in place. Also, the path was replanned 4 times in 10 minutes.",
+   "control_mode": "template",
+   "public": null,
+   "public_mode": null,
+   "t_start": 270.3,
+   "clock": "14:04:30",
+   "t_done": 272.2,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "arrive",
+   "notice": null,
+   "facts": "Drive state: arrived\nReplans in last 10 min: 4, retry count 6\nFaults: none\nEvent 28 s ago: stopped: cause unknown, cleared after 1 s, robot started again\nEvent 0 s ago: arrived (route status or action succeeded)\nAnnouncement for people nearby: robot arrived",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has arrived at its destination.",
+   "control_tmpl": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes.",
+   "public_tmpl_ko": "목적지에 도착했습니다.",
+   "control_tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 396,
+     "tin": 343,
+     "tout": 9
+    },
+    {
+     "call": "control",
+     "ms": 1371,
+     "tin": 1034,
+     "tout": 30
+    }
+   ],
+   "raw": "{\"public\": \"The robot has arrived at its destination.\", \"control\": \"The robot has arrived at the final goal. There have been 4 replans and 6 retry attempts in the last 10 min.\"}",
+   "outs": {
+    "public": "The robot has arrived at its destination.",
+    "control": "The robot has arrived at the final goal. There have been 4 replans and 6 retry attempts in the last 10 min."
+   },
+   "llm_ms": 1767,
+   "tokens_in": 1377,
+   "tokens_out": 39,
+   "parsed": true,
+   "public_llm": "The robot has arrived at its destination.",
+   "control_llm": "The robot has arrived at the final goal. There have been 4 replans and 6 retry attempts in the last 10 min.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has arrived at the final goal. There have been 4 replans and 6 retry attempts in the last 10 min.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has arrived at its destination.",
+   "public_mode": "llm",
+   "t_start": 272.9,
+   "clock": "14:04:32",
+   "t_done": 274.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: arrived\nReplans in last 10 min: 4, retry count 6\nFaults: RPM topic timeout\nEvent 22 s ago: arrived (route status or action succeeded)\nEvent 0 s ago: RPM topic timeout\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has arrived at the final goal. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 최종 목적지에 도착했습니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 778,
+     "tin": 914,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"control\": \"The robot has arrived at the final goal. Fault: RPM topic timeout.\"}",
+   "outs": {
+    "control": "The robot has arrived at the final goal. Fault: RPM topic timeout."
+   },
+   "llm_ms": 778,
+   "tokens_in": 914,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has arrived at the final goal. Fault: RPM topic timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has arrived at the final goal. Fault: RPM topic timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 294.5,
+   "clock": "14:04:54",
+   "t_done": 295.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nReplans in last 10 min: 4\nFaults: drive phase signal lost; RPM topic timeout\nEvent 24 s ago: arrived (route status or action succeeded)\nEvent 3 s ago: RPM topic timeout\nEvent 0 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle. Also, the path was replanned 4 times in 10 minutes and the robot reports RPM topic timeout.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, RPM 시간 초과.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 807,
+     "tin": 926,
+     "tout": 18
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle with a fault: drive phase signal lost; RPM topic timeout.\"}",
+   "outs": {
+    "control": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout."
+   },
+   "llm_ms": 807,
+   "tokens_in": 926,
+   "tokens_out": 18,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle with a fault: drive phase signal lost; RPM topic timeout.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 297.1,
+   "clock": "14:04:57",
+   "t_done": 298.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nReplans in last 10 min: 4\nFaults: drive phase signal lost\nEvent 27 s ago: arrived (route status or action succeeded)\nEvent 5 s ago: RPM topic timeout\nEvent 2 s ago: route_status\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle. Also, the path was replanned 4 times in 10 minutes and the drive phase signal is lost.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다. 참고: 10분 안에 재계획 4번, 주행 단계 신호 끊김.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1049,
+     "tin": 922,
+     "tout": 23
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle with a fault: drive phase signal lost. RPM topic timeout occurred 5 s ago.\"}",
+   "outs": {
+    "control": "The robot is idle with a fault: drive phase signal lost. RPM topic timeout occurred 5 s ago."
+   },
+   "llm_ms": 1049,
+   "tokens_in": 922,
+   "tokens_out": 23,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle with a fault: drive phase signal lost. RPM topic timeout occurred 5 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle with a fault: drive phase signal lost. RPM topic timeout occurred 5 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 299.5,
+   "clock": "14:04:59",
+   "t_done": 300.6,
+   "used": "yes"
+  }
+ ],
+ "events": [
+  {
+   "t": 154.6,
+   "clock": "17:52:33.12",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 173.4,
+   "clock": "17:52:51.92",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 173.5,
+   "clock": "17:52:52.02",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 176.1,
+   "clock": "17:52:54.62",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 177.4,
+   "clock": "17:52:55.92",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 215.2,
+   "clock": "17:53:33.72",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 215.3,
+   "clock": "17:53:33.82",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 218.6,
+   "clock": "17:53:37.12",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 233.4,
+   "clock": "17:53:51.92",
+   "kind": "stop",
+   "detail": "path brake"
+  },
+  {
+   "t": 233.5,
+   "clock": "17:53:52.02",
+   "kind": "replan",
+   "detail": "replanning"
+  },
+  {
+   "t": 236.6,
+   "clock": "17:53:55.12",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 245.1,
+   "clock": "17:54:03.62",
+   "kind": "stop",
+   "detail": "cause unknown"
+  },
+  {
+   "t": 246.4,
+   "clock": "17:54:04.92",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 272.9,
+   "clock": "17:54:31.42",
+   "kind": "arrive",
+   "detail": "arrived (route status or action succeeded)"
+  },
+  {
+   "t": 294.5,
+   "clock": "17:54:53.02",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 297.1,
+   "clock": "17:54:55.62",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}

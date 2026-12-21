@@ -1,0 +1,133 @@
+# HA-AMR-002(컨베이어형) IPC용 상태 안내 설정. 원본: amr_detection 51c33af config/status_voice_amr.yaml(VERSION 참고).
+# 실행: ros2 launch amr_status_voice ai_status_voice.launch.py (launch가 이 파일을 쓰고, 번역 모델 경로·통신 설정을 덧붙임)
+# AMR-02 실제 토픽에 맞춘 점(12/15 IPC 확인):
+#   - /amr/lidar_obstacle → /amr/lidar_100_obstacle(앞 라이다). 뒤 /amr/lidar_101_obstacle은 받지 않음(뒤 거리는 /amr/lidar_rear_distance)
+#   - 지금 없는 토픽(그대로 둠 = 한 번도 안 오면 "없음"으로 보고 이상으로 치지 않음, 생기면 자동으로 씀):
+#     /amr/battery, /amr/lift_state, /amr/safety/emergency_stopped·deceleration_stopped, /amr/imu/rpy, /amr/depth_front_distance, /amr/depth_valid
+#   - 컨베이어형이라 lift_present: false
+amr_status_voice:
+  ros__parameters:
+    lift_present: false          # 리프트형(HA-AMR-001)이면 true, 컨베이어형(HA-AMR-002)이면 false
+    tick_hz: 10.0
+    tick_mode: timer             # 실제 운용은 timer. lockstep은 재생 시험 전용
+    engine_config: ""            # 비우면 v6 기준값(engine_v6/v2/config.json)
+    # 12/16 ACS 조그 녹화(bag_1216_0948) 뒤 고침 — 제어 정지 규칙(amr_ws_to_ros_acs.py)과 맞춤. 값은 JSON, 끄려면 줄을 빼면 예전 그대로
+    engine_overrides:
+      - "obstacle.near_m=1.5"            # ACS 감속 정지 거리(전진 앞·후진 뒤 1.5m)와 같게(예전 1.0)
+      - "obstacle.motion_gate=true"      # 가까운 물체 정지는 최근 3초 안에 실제로 움직였을 때만, 움직인 방향 물체만
+      - "obstacle.motion_recent_s=3.0"
+      - "obstacle.pivot_m=1.0"           # 제자리 회전은 앞뒤 1.0m
+      - "obstacle.depth_with_lidar=true" # 앞 거리 = 라이다·카메라(depth_valid true일 때만) 중 가까운 값, 전진 중 카메라 막힘이면 앞 장애물
+      - "obstacle.dist_hold_m=0.3"       # 같은 물체 거리는 0.3m 넘게 바뀔 때만 새 값
+      - "anomaly.depth_invalid=false"    # depth_valid=false(앞이 비면 늘 false)는 이상 아님. 카메라 토픽 끊김은 따로 잡음
+      - "voice.reverse_backup=true"      # 조작 명령 후진이면 출발 안내 대신 후진 안내
+      - "status.same_state_hold_s=5.0"   # 같은 상태에서 숫자만 바뀐 틀 문장은 5초 안에 다시 안 냄
+      # 12/16 오후 제어 정지 토픽(amr_ws_to_ros_acs.py 12/16 14:42 추가, Bool 10Hz, RELIABLE·TRANSIENT_LOCAL — best_effort 구독으로 받음)
+      #   /amr/safety/deceleration_stopped: 라이다 1.5m 감속 정지 요청(앞·뒤)
+      #   /amr/safety/emergency_stopped  : 장애물 즉시 정지 요청(앞·뒤 라이다 0.5m 막힘, 전진 중 카메라 막힘, 제자리 회전 1.0m)
+      #   둘 다 '요청된 정지'(물리적 0 속도 아님), 다시 움직이면(applied·actual 바퀴 0 아님) false. 둘이 같이 true는 안 됨.
+      #   ※ 빨간 비상정지 버튼은 여기에 없다. AMR-02에는 버튼 상태 토픽이 아직 없음(12/16 제어팀 확인 중) → 버튼 비상정지 안내는 지금 나가지 않는다.
+      #     버튼 토픽이 생기면 그 토픽을 /amr/safety/emergency_stopped 자리가 아닌 별도 입력으로 연결해야 함(emergency_is_obstacle=true인 동안 이 이름은 장애물 정지로 읽음).
+      - "safety.emergency_is_obstacle=true"  # emergency_stopped=true → 장애물 즉시 정지(정지 이유 obstacle_<방향>), 비상정지(estop) 안내 아님
+      - "safety.stop_signal_first=true"      # 두 신호가 오면 거리·바퀴 추정보다 먼저: true=신호가 켜진 순간 누른 조작 키 방향(없으면 움직이던 방향) 장애물로 정지,
+                                             #   false=장애물 정지 아님. 3초 넘게 안 오면 추정 규칙. 서 있다가 막힌 앞으로 키를 눌러도 E가 켜짐 → 앞 장애물 정지 안내(출발하려다 막힘)
+      - "safety.idle_release_s=10.0"         # 신호는 다시 움직일 때까지 true로 남음 → 조작 키가 10초 넘게 idle이면 장애물 정지를 풀고 대기로("N분째 정지" 방지)
+      # 12/16 저녁 map_ 프로필(제어팀 표 acs_map_slam_interfaces.xlsx 12/16 코드 기준, 표에 있는 토픽만으로 — MAP_PROFILE.md)
+      - "map_profile=true"
+      # 12/18 B·C: 조그 제자리 회전 키(left·right)는 출발 대신 회전 안내, 출발·후진·회전 안내는 말할 차례에 아직 움직이고 키가 눌린 채일 때만
+      - "voice.pivot_rotate=true"
+      - "voice.speak_only_if_moving=true"
+      - "voice.retry_repeat_s=5.0"       # 12/18 ②: 새 키로 다시 시도했다가 또 막히면 같은 정지 문장도 30초 안에 다시(최소 5초 간격)
+      # 12/18 1)~3): 회전·후진 안내도 앞 안내 뒤에 세워 말할 차례에 아직 그 움직임이면 냄(C 규칙과 같이), 회전·후진 뒤 바로 전진이면 출발 안내,
+      #   그 방향 정지 신호(deceleration_stopped·emergency_stopped)가 이미 켜져 있으면 출발·후진·회전 안내 생략
+      - "voice.start_after_turn=true"
+      - "voice.skip_if_stop_signal=true"
+      - "voice.ko_split=true"            # 12/18 주변 안내 한국어 끊어 말하기("로봇이 출발하니 ~" → "출발합니다. ~"), 관제 문장은 그대로
+      # 12/21 자율주행 bag 고침: 엔코더 토픽이 없으면 모터 상태 actual로 바퀴 움직임, 장애물 정지 반복 안내 15초마다·같은 정지에서 3번까지
+      - "drive.motor_actual_fallback=true"
+      - "voice.interval_s.3=15"
+      - "voice.obstacle_repeat_max=3"
+
+    drive:
+      stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false
+
+    voice:
+      restart_after_stop: true   # 12/08: 정지 안내가 기다리는 중 온 "다시 출발" 안내를 버리지 않고 뒤에 세움(아직 주행 중일 때만 냄), 끄려면 false
+
+    llm:
+      backend: ros_action        # 12/09 구조 변경 A 기본: ros_action(젯슨 jetson.launch llm_enable:=true의 LLM 노드, ROS 2 액션). 예전 TCP 서버는 jetson_edge_llm(server에 젯슨 주소:39511)
+      model_path: ""             # 예: /mnt/c/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507 (WSL), C:/... (Windows 일꾼)
+      worker_cmd: ""             # hf_worker 일꾼 명령. 비우면 노드와 같은 파이썬으로 llm_worker.py
+      server: /amr/llm/generate_text   # ros_action이면 액션 이름(/로 시작). jetson_edge_llm이면 젯슨 주소:39511(env.sh JETSON_LLM이 덮어씀)
+      sync: false                # 시험용(오프라인처럼 LLM을 기다림). 운용은 false
+      prompt_version: v23_bprime # 문장 만들기 판: v23_bprime(기본, 12/07) | v22_a | v15b | v8(예전 한 번 부르기). 표는 README
+      ago_check: true            # "N s ago"를 정지 길이로 쓴 관제 문장은 틀 문장으로(12/07 더한 검사)
+      summary_no_battery_example: true   # 요약 예시에 배터리 줄 없는 것 하나 더(배터리 지어냄 막기, v23)
+      public_reuse: 64           # 주변 안내: 같은 입력이면 LLM을 다시 부르지 않고 앞 답(개수, 0이면 끔)
+      people_debounce: true      # 고침1(12/08 기본 켬, 끄려면 false): 사람 수는 2초 넘게 유지돼야 바뀜, 거리는 1m 경계를 넘을 때만(관제 LLM 요청 줄이기)
+      min_interval_s: 5.0        # 고침1(12/08 기본 5, 끄려면 0.0): 같은 큰 상태(주행·정지·장애물·배터리 단계·고장·리프트)면 관제 LLM 요청 최소 간격(초, 0이면 끔, 시험값 5)
+      voice_first: true          # 고침3(12/08 기본 켬, 끄려면 false): 주변 안내를 LLM 요청 줄 맨 앞에(관제 요청에 묶지 않고 따로 먼저, 돌고 있는 호출은 끊지 않음)
+      voice_prebuilt: false      # 나중 후보(12/07 시험 안 함): 시작 때 주변 안내 문장을 LLM으로 미리 만들어 두고 바로 냄
+      voice_seeds: ""            # 위 씨앗 파일(비우면 패키지 voice_seeds.json)
+
+    inputs:
+      vlm: false                 # /vlm_live/situation(VLM 설명 줄) 받기. 기본 끔(AI 입력은 /amr/vision/detections만, 12/04 결정)
+      ai_rosout_separate: true   # 고침2(12/08 기본 켬, 끄려면 false): AI 노드(amr_vision·ipc_vlm 등) /rosout ERROR는 로봇 사건에서 빼고 상태 JSON ai_delay로만
+
+    change_only:                 # 바뀔 때만 오는 토픽(v6: 기본 latched, 60초 넘으면 모름)
+      mode: latched              # latched | stream(3초)
+      max_age_s: 60.0
+      keys: ["route_status", "velocity_status"]
+
+    qos:                         # 기본: BEST_EFFORT·VOLATILE 구독 → RELIABLE/BEST_EFFORT 발행 모두 받음
+      reliability: best_effort
+      durability: volatile
+      depth: 10
+      # 12/16 map_: 표에 transient-local로 적힌 토픽은 켤 때 마지막 값을 받게
+      overrides:
+        - "/real_amr/saved_map/route_status=reliable,transient_local,1"
+        - "/frontier/path_stop_active=reliable,transient_local,1"
+        - "/frontier/front_stop_active=reliable,transient_local,1"
+        - "/real_amr/saved_map/localization_status=reliable,transient_local,1"
+
+    topics:
+      remap: ["/amr/lidar_obstacle=/amr/lidar_100_obstacle"]   # 설계 이름 → AMR-02 실제 이름(앞 라이다 막힘)
+      types: ["__none__"]        # 타입 바꾸기. 예: ["/amr/battery=std_msgs/msg/String"] (JSON {percent, charging})
+      # 12/16 map_: 표에 없는 토픽은 받지 않음(12/18 D: /diagnostics·Nav2 transition_event는 ROS 기본 신호라 다시 받음)(코드는 남김, 다른 설정에서는 그대로). AMR-02 제어 토픽(/amr/safety·lidar·depth·acs_drive_command)과
+      # AI 토픽(/amr/vision/detections)은 이 표 밖이지만 AMR-02 제어·우리 쪽 토픽이라 그대로 받음.
+      # ※ 배터리·비상정지 버튼·IMU 토픽은 표에 없음(받지 않음).
+      disable:
+        - "/frontier_sketch/candidate_plan"
+        - "/real_amr/saved_map/perception_awake"
+        - "/frontier/path_validation_diagnostic"
+        - "/frontier/plan_policy"
+        - "/real_amr/saved_map/stations/state"
+        - "/real_amr/saved_map/navigate_to_pose/_action/feedback"
+        - "/real_amr/saved_map/navigate_to_pose/_action/status"
+        - "/real_amr/saved_map/navigate_through_poses/_action/feedback"
+        - "/real_amr/saved_map/navigate_through_poses/_action/status"
+        - "/compute_path_through_poses/_action/status"
+        - "/backup/_action/status"
+        - "/backup/_action/feedback"
+        - "/spin/_action/status"
+        - "/spin/_action/feedback"
+        - "/wait/_action/status"
+        - "/wait/_action/feedback"
+        - "/amr/imu/rpy"
+        - "/amr/battery"
+
+    ko:
+      enable: true               # 12/14: 한국어 틀 문장(새 토픽 + JSON text_ko·mode_ko), 끄려면 false
+      translate_model: ""        # 번역 모델 폴더. launch 인자 translate_model(기본 ~/ai_status_voice/models/quickmt_en_ko_voice_ft3_20261214)이 덮어씀
+      threads: 2                 # 번역 CPU 스레드
+
+    out:
+      voice: /amr/voice/text
+      voice_plain: /amr/voice/text_plain
+      voice_plain_ko: /amr/voice/text_plain_ko   # 12/14: 한국어 주변 안내 글만(TTS용)
+      status: /amr/status/text
+      summary: /amr/status/summary
+
+    dump_path: ""                # 시험용: 끝날 때 엔진 기록 저장
+    dump_id: live
+    dump_stage: live

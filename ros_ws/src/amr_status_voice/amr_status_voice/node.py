@@ -289,6 +289,8 @@ class StatusVoiceNode(Node):
         self.sent['status'] = len(e.status_log)
         for v in e.voice_log[self.sent['voice']:]:
             ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
+            if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
+                ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
             self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']}, ko)
             self.pub_plain.publish(String(data=v['text']))
             if self.pub_plain_ko is not None and ko:
