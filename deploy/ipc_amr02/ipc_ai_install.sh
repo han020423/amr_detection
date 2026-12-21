@@ -149,10 +149,10 @@ vlm_report() {  # VLM 설치본별 기능 확인(읽기만)
     grep -q "stop_qos" "$ip" 2>/dev/null && grep -q "TRANSIENT_LOCAL" <(grep stop_qos "$ip") && feats+=("정지 구독 TRANSIENT_LOCAL")
     local pr; pr="$(cat "$d/ros2_install/vlm_bridge/share/vlm_bridge/project_root.txt" 2>/dev/null)"
     local mark=""; [[ -n "$used" && "$used" == "$d"* ]] && mark=" [~/.bashrc가 씀]"
-    row "VLM ${d/#$HOME/~}" "$ver${pr:+, 빌드 위치 ${pr/#$HOME/~}}$mark" "$(IFS=,; echo "${feats[*]}")"
+    row "VLM ${d/#$HOME/\~}" "$ver${pr:+, 빌드 위치 ${pr/#$HOME/\~}}$mark" "$(IFS=,; echo "${feats[*]}")"
   done
-  [[ $any == 1 ]] || row "VLM" "후보 폴더 없음" "${VLM_CANDIDATES[*]/#$HOME/~}"
-  [[ -n "$used" ]] && row "VLM ~/.bashrc" "${used/#$HOME/~}" "이 설치본의 ros2_install을 씀" || row "VLM ~/.bashrc" "VLM 블록 없음" "-"
+  [[ $any == 1 ]] || row "VLM" "후보 폴더 없음" "${VLM_CANDIDATES[*]/#$HOME/\~}"
+  [[ -n "$used" ]] && row "VLM ~/.bashrc" "${used/#$HOME/\~}" "이 설치본의 ros2_install을 씀" || row "VLM ~/.bashrc" "VLM 블록 없음" "-"
 }
 
 vision_python() {  # 객체탐지 실행 파이썬(vision_node 첫 줄)
@@ -173,10 +173,10 @@ do_check() {
   for key in voice vision; do
     if [[ $key == voice ]]; then ws="$VOICE_WS"; pk="${VOICE_PKGS[*]}"; else ws="$VISION_WS"; pk="${VISION_PKGS[*]}"; fi
     local label; [[ $key == voice ]] && label="상태 안내 ws" || label="객체탐지 ws"
-    if [[ ! -d "$ws" ]]; then row "$label" "없음(${ws/#$HOME/~})" "install이 새로 만듦"; continue; fi
+    if [[ ! -d "$ws" ]]; then row "$label" "없음(${ws/#$HOME/\~})" "install이 새로 만듦"; continue; fi
     local m; m="$(marker "$ws")"
     WS_FOR_VER="$ws"
-    row "$label" "${ws/#$HOME/~}, src $(src_kind "$ws")" "설치 커밋 ${m:-표시 없음(이 스크립트 전 설치)}, 빌드 $(build_mode "$ws"): $(built_pkgs "$ws")"
+    row "$label" "${ws/#$HOME/\~}, src $(src_kind "$ws")" "설치 커밋 ${m:-표시 없음(이 스크립트 전 설치)}, 빌드 $(build_mode "$ws"): $(built_pkgs "$ws")"
     row "  └ 패키지 버전" "$(pkg_versions $pk)" "$( [[ -d "$ws/src" ]] && compare_src "$ws" "$pk" || echo 'src 없음')"
   done
   repo_state
@@ -185,7 +185,7 @@ do_check() {
   [[ -n "$REPO_DIRTY_OTHER" ]] && do=$(printf '%s\n' "$REPO_DIRTY_OTHER" | wc -l)
   if [[ $REPO_GIT == 1 ]]; then
     row "amr_detection 저장소" "$REPO_DESC" "더러운 파일 ros_ws 안 ${dw}개$( ((dw)) && echo '(install 멈춤)'), 밖 ${do}개(참고)"
-  else row "amr_detection 저장소" "$REPO_DESC (${DET_REPO/#$HOME/~})" "-"; fi
+  else row "amr_detection 저장소" "$REPO_DESC (${DET_REPO/#$HOME/\~})" "-"; fi
   vlm_report
   local f; f="$(ko_fonts)"
   row "한글 글꼴" "${f:-없음}" "$( [[ -n "$f" ]] && echo ○ || echo '없음 → 사용자가: sudo apt install fonts-nanum (없으면 화면 이름이 영어)')"
@@ -230,7 +230,7 @@ colcon_cmd() { if "$PY" -c 'import colcon_core' 2>/dev/null; then echo "$PY -m c
 build_ws() {  # build_ws <ws> <mode> <로그> <패키지...>
   local ws="$1" mode="$2" log="$3"; shift 3
   local sym=(); [[ "$mode" == symlink ]] && sym=(--symlink-install)
-  info "빌드: ${ws/#$HOME/~} ($mode) $*"
+  info "빌드: ${ws/#$HOME/\~} ($mode) $*"
   ( cd "$ws" && ros_env && nice -n 19 $(colcon_cmd) build "${sym[@]}" --packages-select "$@" \
       --cmake-args "-DPython3_EXECUTABLE=$PY" ) >"$log" 2>&1
   local rc=$?
@@ -298,7 +298,7 @@ PYEOF
   while read -r tag rest; do [[ $tag == OK ]] && ok "객체탐지 $rest" || ng "객체탐지 $rest"; done <<<"$out"
   grep -q display_style "$ishare/launch/vision.launch.py" 2>/dev/null && ok "vision.launch.py display_style 인자" || ng "vision.launch.py display_style 인자 없음"
   local exe="$VISION_WS/install/amr_camera_bridge/lib/amr_camera_bridge/camera_bridge"
-  [[ -x "$exe" ]] && ok "다리 노드 실행 파일 ${exe/#$HOME/~}" || ng "다리 노드 실행 파일 없음"
+  [[ -x "$exe" ]] && ok "다리 노드 실행 파일 ${exe/#$HOME/\~}" || ng "다리 노드 실행 파일 없음"
   [[ -f "$VISION_WS/install/amr_camera_bridge/share/amr_camera_bridge/launch/camera_bridge.launch.py" ]] && ok "camera_bridge.launch.py" || ng "camera_bridge.launch.py 없음"
   local vp; vp="$(vision_python)"
   out="$( ros_env; set +u; source "$VISION_WS/install/setup.bash"; set -u
@@ -334,7 +334,7 @@ do_install() {
   local bk="$BACKUP_ROOT/$(date +%Y%m%d_%H%M%S)"
   mkdir -p "$bk" || die "백업 폴더를 만들 수 없습니다: $bk"
   cp "$BUNDLE/BUNDLE_INFO.txt" "$bk/INSTALLED_BUNDLE.txt"
-  info "백업: ${bk/#$HOME/~} (예전 src·build·install·log를 옮김, 지우지 않음)"
+  info "백업: ${bk/#$HOME/\~} (예전 src·build·install·log를 옮김, 지우지 않음)"
   backup_ws voice "$VOICE_WS" "$bk"
   backup_ws vision "$VISION_WS" "$bk"
   local vmode imode
@@ -345,12 +345,12 @@ do_install() {
   build_ws "$VOICE_WS" "$vmode" "$bk/build_voice.log" "${VOICE_PKGS[@]}" || fail=1
   build_ws "$VISION_WS" "$imode" "$bk/build_vision.log" "${VISION_PKGS[@]}" || fail=1
   if ((fail)); then
-    info "빌드 실패. 로그: ${bk/#$HOME/~}/build_*.log"
+    info "빌드 실패. 로그: ${bk/#$HOME/\~}/build_*.log"
     die "되돌리려면: bash $0 rollback ${bk}"
   fi
   verify_install
   info ""
-  info "설치 끝: 확인 ○ ${V_OK}개, ✗ ${V_NG}개. 백업 ${bk/#$HOME/~}"
+  info "설치 끝: 확인 ○ ${V_OK}개, ✗ ${V_NG}개. 백업 ${bk/#$HOME/\~}"
   info "되돌리기: bash $0 rollback ${bk}"
   ((V_NG)) && info "✗ 항목(글꼴·Pillow 등)은 위 안내대로 처리하세요. 노드 실행은 deploy/ipc_amr02/로봇_테스트_순서.md 순서대로."
   return 0
@@ -363,7 +363,7 @@ do_rollback() {
   [[ -n "$bk" && -f "$bk/voice/META" && -f "$bk/vision/META" ]] || die "백업 폴더가 없거나 비었습니다: ${bk:-$BACKUP_ROOT}"
   [[ -f "$bk/RESTORED_AT" ]] && die "이미 되돌린 백업입니다($(cat "$bk/RESTORED_AT")). 다른 백업을 고르세요."
   [[ -f "$ROS_SETUP" ]] || die "ROS 설정 파일이 없습니다: $ROS_SETUP"
-  info "되돌리기: ${bk/#$HOME/~} — $(date '+%F %T')"
+  info "되돌리기: ${bk/#$HOME/\~} — $(date '+%F %T')"
   stop_if_ai_running
   local now; now="$(date +%Y%m%d_%H%M%S)"
   local key fail=0
@@ -379,9 +379,9 @@ do_rollback() {
     for x in src build install log; do
       [[ -e "$d/$x" || -L "$d/$x" ]] && { mkdir -p "$ws"; mv "$d/$x" "$ws/$x" || die "되돌리기 실패: $x"; }
     done
-    info "$key: 예전 것으로 되돌림 (${ws/#$HOME/~}, src $(meta "$d" src_kind))"
+    info "$key: 예전 것으로 되돌림 (${ws/#$HOME/\~}, src $(meta "$d" src_kind))"
     if [[ -n "$pkgs" && "$mode" != none ]]; then
-      build_ws "$ws" "$mode" "$bk/rebuild_${key}_$now.log" $pkgs || { fail=1; info "  다시 빌드 실패: ${bk/#$HOME/~}/rebuild_${key}_$now.log"; }
+      build_ws "$ws" "$mode" "$bk/rebuild_${key}_$now.log" $pkgs || { fail=1; info "  다시 빌드 실패: ${bk/#$HOME/\~}/rebuild_${key}_$now.log"; }
     else
       info "  예전에 빌드된 것이 없어 빌드 건너뜀"
     fi
@@ -389,7 +389,7 @@ do_rollback() {
   echo "$now" > "$bk/RESTORED_AT"
   info ""
   ((fail)) && die "되돌렸지만 다시 빌드가 실패했습니다. 위 로그를 보세요(예전 install은 그대로 둠)."
-  info "되돌리기 끝. 새 설치본은 ${bk/#$HOME/~}/replaced_$now/에 있습니다."
+  info "되돌리기 끝. 새 설치본은 ${bk/#$HOME/\~}/replaced_$now/에 있습니다."
 }
 
 case "$MODE" in
