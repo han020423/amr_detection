@@ -312,12 +312,16 @@ fix_lfs_models() {  # checkout 뒤 모델이 포인터면 git lfs pull, 안 되�
     timeout 300 git -C "$DET_REPO" lfs pull -I "$MODEL_DIR_REL/**" >&2 || true
     left="$(pointer_models)"; [[ -z "$left" ]] && { echo "git lfs pull로 받음"; return 0; }
   fi
-  local f rel oid
+  local f rel oid rels=()
   for f in $left; do
     rel="${f#"$DET_REPO"/}"; oid="$(sed -n 's/^oid sha256://p' "$f")"
     [[ -f "$BUNDLE/$rel" && "$(sha256sum "$BUNDLE/$rel" | cut -d' ' -f1)" == "$oid" ]] || { info "묶음에도 맞는 모델 없음: $rel" >&2; return 1; }
     cp "$BUNDLE/$rel" "$f" || return 1
+    rels+=("$rel")
   done
+  # 내용은 커밋과 같지만(LFS clean 필터 기준) 크기가 바뀌어 git status가 "고침"으로 봄 → 내용이 같을 때만 색인 정보만 새로 씀
+  if git -C "$DET_REPO" diff --quiet -- "${rels[@]}"; then git -C "$DET_REPO" add -- "${rels[@]}"
+  else info "주의: git-lfs 설정이 없어 모델이 '고친 파일'로 보임(내용은 커밋의 LFS 파일과 같음)" >&2; fi
   echo "묶음의 실제 파일로 채움"
 }
 

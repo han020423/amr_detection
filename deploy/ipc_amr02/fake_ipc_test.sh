@@ -17,7 +17,9 @@ export HOME="$(mktemp -d "$REAL_HOME/ipcdep_fake_${FORM}.XXXX")"
 export PYTHONDONTWRITEBYTECODE=1
 export AMR_ROBOT=conveyor   # 개발 PC 컴퓨터 이름은 hana-amr-02가 아니므로 IPC처럼 컨베이어형을 고르게 함
 export GIT_CONFIG_NOSYSTEM=1
-git config --global user.name fake; git config --global user.email fake@example.invalid; git config --global init.defaultBranch master
+cd "$HOME"   # Windows 쪽 worktree 폴더에서 시작하면 WSL git이 그 저장소를 못 읽어 git 명령이 실패함
+git config --global user.name fake && git config --global user.email fake@example.invalid && git config --global init.defaultBranch master \
+  || { echo "가짜 HOME git 설정 실패"; exit 1; }
 PASS=0; FAIL=0
 t() { if eval "$2"; then echo "[통과] $1"; PASS=$((PASS+1)); else echo "[실패] $1"; FAIL=$((FAIL+1)); fi; }
 echo "가짜 IPC HOME: $HOME (형태 $FORM)"
@@ -43,7 +45,7 @@ else printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %s\
 rm -f "$f"
 EOF
 ( cd "$REPO" && git init -q && git config filter.lfs.clean "bash $HOME/fake_lfs_clean.sh" && git config filter.lfs.smudge cat \
-  && git config filter.lfs.required false && git add -A && git commit -qm "IPC 11/25 흉내" )
+  && git config filter.lfs.required false && git add -A && git commit -qm "IPC 11/25 흉내" ) || { echo "가짜 저장소 커밋 실패"; exit 1; }
 if [[ "$FORM" == dirlink ]]; then
   git -C "$REPO" remote add origin "$HOME/없는_원격.git"     # 연결 안 됨 → 묶음 파일로
   ln -s "$REPO/ros_ws/src" "$VWS/src"
