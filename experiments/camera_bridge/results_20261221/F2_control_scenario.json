@@ -1,0 +1,321 @@
+{
+ "source": "pair",
+ "url": "http://127.0.0.1:45941",
+ "seconds": 30.0,
+ "warmup": 0.0,
+ "qos": "default",
+ "executor": "split",
+ "topics": {
+  "color": {
+   "count": 196,
+   "hz": 7.03,
+   "gap_ms": {
+    "n": 195,
+    "mean": 142.32,
+    "p50": 99.92,
+    "p95": 108.17,
+    "max": 3560.67
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 196,
+    "mean": 8.42,
+    "p50": 7.41,
+    "p95": 10.94,
+    "max": 65.13
+   },
+   "encodings": [
+    "rgb8"
+   ],
+   "steps": [
+    1920
+   ],
+   "bytes": [
+    921600
+   ]
+  },
+  "depth": {
+   "count": 196,
+   "hz": 7.03,
+   "gap_ms": {
+    "n": 195,
+    "mean": 142.32,
+    "p50": 99.91,
+    "p95": 108.18,
+    "max": 3560.67
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 196,
+    "mean": 8.63,
+    "p50": 7.61,
+    "p95": 11.16,
+    "max": 65.34
+   },
+   "encodings": [
+    "16UC1"
+   ],
+   "steps": [
+    1280
+   ],
+   "bytes": [
+    614400
+   ]
+  },
+  "color_info": {
+   "count": 196,
+   "hz": 7.03,
+   "gap_ms": {
+    "n": 195,
+    "mean": 142.33,
+    "p50": 99.89,
+    "p95": 107.66,
+    "max": 3560.67
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 196,
+    "mean": 7.74,
+    "p50": 6.68,
+    "p95": 9.98,
+    "max": 64.67
+   },
+   "k": [
+    369.0672302246094,
+    0.0,
+    317.5751037597656,
+    0.0,
+    368.92608642578125,
+    239.91424560546875,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distortion_model": "rational_polynomial"
+  },
+  "depth_info": {
+   "count": 196,
+   "hz": 7.03,
+   "gap_ms": {
+    "n": 195,
+    "mean": 142.33,
+    "p50": 99.96,
+    "p95": 107.4,
+    "max": 3560.67
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 196,
+    "mean": 7.91,
+    "p50": 6.8,
+    "p95": 10.12,
+    "max": 64.75
+   },
+   "k": [
+    369.0672302246094,
+    0.0,
+    317.5751037597656,
+    0.0,
+    368.92608642578125,
+    239.91424560546875,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distortion_model": "rational_polynomial"
+  }
+ },
+ "stamp_match": {
+  "color": 196,
+  "color_with_depth": 1.0,
+  "color_with_color_info": 1.0,
+  "color_with_depth_info": 1.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 30,
+  "passed": 30,
+  "errors": {}
+ },
+ "bridge": {
+  "status": {
+   "published": 196,
+   "stale_dropped": 0,
+   "errors": 0,
+   "repeated": 0,
+   "connected": true,
+   "connects": 2,
+   "failures": 3,
+   "empty_polls": 6,
+   "bad_frames": 0,
+   "seq_resets": 0,
+   "tcp_connects": 222,
+   "info_waits": 11,
+   "calibration_changes": 2,
+   "duplicates": 0
+  },
+  "age_ms": {
+   "n": 196,
+   "mean": 4.16,
+   "p50": 3.12,
+   "p95": 6.17,
+   "max": 61.86
+  },
+  "bridge_ms": {
+   "n": 196,
+   "mean": 3.16,
+   "p50": 3.14,
+   "p95": 3.77,
+   "max": 5.83
+  },
+  "decode_ms": {
+   "n": 196,
+   "mean": 1.14,
+   "p50": 1.08,
+   "p95": 1.52,
+   "max": 2.43
+  }
+ },
+ "scenario": {
+  "events": [
+   {
+    "t": 2.02,
+    "action": "카메라 첫 영상(그 전엔 /info 503)",
+    "published": 0
+   },
+   {
+    "t": 5.0,
+    "action": "카메라 멈춤 3초(/pair 204)",
+    "published": 29
+   },
+   {
+    "t": 8.03,
+    "action": "다시 찍음",
+    "published": 29
+   },
+   {
+    "t": 10.04,
+    "action": "카메라 오류 1초(store.invalidate)",
+    "published": 49
+   },
+   {
+    "t": 11.0,
+    "action": "오류 풀림",
+    "published": 49
+   },
+   {
+    "t": 13.01,
+    "action": "보정값 다시 읽음(번호 이어짐, calibration_id만 바뀜)",
+    "published": 69
+   },
+   {
+    "t": 15.01,
+    "action": "제어 재시작, 포트 안 닫힘(번호 1부터·새 calibration_id)",
+    "published": 89
+   },
+   {
+    "t": 19.02,
+    "action": "제어 재시작, 포트 3초 닫힘(번호 1부터·새 calibration_id)",
+    "published": 120
+   }
+  ],
+  "stall_windows": [
+   {
+    "start": 1.01,
+    "end": 2.27,
+    "published_during": 1
+   },
+   {
+    "start": 6.01,
+    "end": 8.25,
+    "published_during": 2
+   },
+   {
+    "start": 11.0,
+    "end": 11.27,
+    "published_during": 2
+   },
+   {
+    "start": 16.03,
+    "end": 16.25,
+    "published_during": 2
+   },
+   {
+    "start": 20.03,
+    "end": 22.78,
+    "published_during": 3
+   }
+  ],
+  "recovery": [
+   {
+    "action": "카메라 첫 영상(그 전엔 /info 503)",
+    "back_to_first_s": 0.217,
+    "gap_s": null
+   },
+   {
+    "action": "다시 찍음",
+    "back_to_first_s": 0.058,
+    "gap_s": 3.097
+   },
+   {
+    "action": "오류 풀림",
+    "back_to_first_s": 0.089,
+    "gap_s": 1.107
+   },
+   {
+    "action": "보정값 다시 읽음(번호 이어짐, calibration_id만 바뀜)",
+    "back_to_first_s": 0.086,
+    "gap_s": 0.1
+   },
+   {
+    "action": "제어 재시작, 포트 안 닫힘(번호 1부터·새 calibration_id)",
+    "back_to_first_s": 0.988,
+    "gap_s": 1.014
+   },
+   {
+    "action": "제어 재시작, 포트 3초 닫힘(번호 1부터·새 calibration_id)",
+    "back_to_first_s": 0.352,
+    "gap_s": 3.561
+   }
+  ]
+ }
+}

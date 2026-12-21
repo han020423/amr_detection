@@ -1,0 +1,82 @@
+## A_pair30
+  color: n=271 hz=10.0 gap_p95=102.62 max=103.8 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.95 p95=9.02 enc=['rgb8'] bytes=[921600]
+  depth: n=271 hz=10.0 gap_p95=102.68 max=103.77 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=7.13 p95=9.21 enc=['16UC1'] bytes=[614400]
+  color_info: n=271 hz=10.0 gap_p95=102.61 max=103.86 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.48 p95=8.54 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  depth_info: n=271 hz=10.0 gap_p95=102.5 max=103.89 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.6 p95=8.61 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  stamp_match {'color': 271, 'color_with_depth': 1.0, 'color_with_color_info': 1.0, 'color_with_depth_info': 1.0}
+  validate {'checked': 30, 'passed': 30, 'errors': {}}
+  bridge {'published': 302, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 1, 'failures': 0, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 271, 'mean': 3.99, 'p50': 3.96, 'p95': 4.92, 'max': 5.67}
+  age_ms {'n': 271, 'mean': 2.07, 'p50': 2.04, 'p95': 3.33, 'max': 4.66}
+  decode_ms {'n': 271, 'mean': 1.77, 'p50': 1.75, 'p95': 2.5, 'max': 3.26}
+  compare {'pairs': 30, 'depth_equal_to_record_mm': 30, 'color_equal_to_jpeg_decode': 30, 'color_max_diff': 0}
+## B_scale025
+  color: n=121 hz=10.0 gap_p95=102.75 max=104.7 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.07 p95=7.68 enc=['rgb8'] bytes=[921600]
+  depth: n=121 hz=10.0 gap_p95=102.77 max=104.73 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.26 p95=7.86 enc=['16UC1'] bytes=[614400]
+  color_info: n=121 hz=10.0 gap_p95=102.73 max=104.75 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=5.6 p95=7.15 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  depth_info: n=121 hz=10.0 gap_p95=102.75 max=104.74 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=5.72 p95=7.59 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  stamp_match {'color': 121, 'color_with_depth': 1.0, 'color_with_color_info': 1.0, 'color_with_depth_info': 1.0}
+  validate {'checked': 30, 'passed': 30, 'errors': {}}
+  bridge {'published': 152, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 1, 'failures': 0, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 121, 'mean': 2.87, 'p50': 2.94, 'p95': 3.54, 'max': 3.95}
+  age_ms {'n': 121, 'mean': 2.42, 'p50': 2.39, 'p95': 3.65, 'max': 4.7}
+  decode_ms {'n': 121, 'mean': 1.55, 'p50': 1.59, 'p95': 2.02, 'max': 2.27}
+  compare {'pairs': 30, 'depth_equal_to_record_mm': 30, 'color_equal_to_jpeg_decode': 30, 'color_max_diff': 0}
+## C_rot180
+  color: n=121 hz=10.0 gap_p95=102.86 max=104.36 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=7.6 p95=9.33 enc=['rgb8'] bytes=[921600]
+  depth: n=121 hz=10.0 gap_p95=102.83 max=104.33 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=7.76 p95=9.48 enc=['16UC1'] bytes=[614400]
+  color_info: n=121 hz=10.0 gap_p95=102.65 max=104.3 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=7.14 p95=8.86 cx=321.42 cy=239.09 d0..3=[0.0, 0.0, -0.0, -0.0]
+  depth_info: n=121 hz=10.0 gap_p95=102.71 max=104.29 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=7.23 p95=8.95 cx=321.42 cy=239.09 d0..3=[0.0, 0.0, -0.0, -0.0]
+  stamp_match {'color': 121, 'color_with_depth': 1.0, 'color_with_color_info': 1.0, 'color_with_depth_info': 1.0}
+  validate {'checked': 30, 'passed': 30, 'errors': {}}
+  bridge {'published': 152, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 1, 'failures': 0, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 121, 'mean': 4.36, 'p50': 4.41, 'p95': 5.05, 'max': 5.51}
+  age_ms {'n': 121, 'mean': 2.36, 'p50': 2.33, 'p95': 3.36, 'max': 4.73}
+  decode_ms {'n': 121, 'mean': 2.47, 'p50': 2.53, 'p95': 3.17, 'max': 3.54}
+  compare {'pairs': 30, 'depth_equal_to_record_mm': 30, 'color_equal_to_jpeg_decode': 30, 'color_max_diff': 0}
+## D_mjpeg
+  color: n=170 hz=10.0 gap_p95=102.84 max=104.12 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=4.19 p95=5.52 enc=['rgb8'] bytes=[921600]
+  depth: 0
+  color_info: 0
+  depth_info: 0
+  stamp_match {'color': 170, 'color_with_depth': 0.0, 'color_with_color_info': 0.0, 'color_with_depth_info': 0.0}
+  validate {'checked': 0, 'passed': 0, 'errors': {}}
+  bridge {'published': 201, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 1, 'failures': 0, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 170, 'mean': 3.7, 'p50': 3.8, 'p95': 4.96, 'max': 5.28}
+  age_ms {'n': 170, 'mean': 0.0, 'p50': 0.0, 'p95': 0.0, 'max': 0.0}
+  decode_ms {'n': 170, 'mean': 2.01, 'p50': 2.03, 'p95': 3.21, 'max': 3.47}
+## E_mjpeg_nolen_info
+  color: n=120 hz=10.0 gap_p95=102.97 max=105.62 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=4.98 p95=6.19 enc=['rgb8'] bytes=[921600]
+  depth: 0
+  color_info: n=120 hz=10.0 gap_p95=102.96 max=105.66 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=4.62 p95=5.82 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  depth_info: 0
+  stamp_match {'color': 120, 'color_with_depth': 0.0, 'color_with_color_info': 1.0, 'color_with_depth_info': 0.0}
+  validate {'checked': 0, 'passed': 0, 'errors': {}}
+  bridge {'published': 150, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 1, 'failures': 0, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 120, 'mean': 4.19, 'p50': 4.27, 'p95': 5.46, 'max': 5.78}
+  age_ms {'n': 120, 'mean': 0.0, 'p50': 0.0, 'p95': 0.0, 'max': 0.0}
+  decode_ms {'n': 120, 'mean': 2.43, 'p50': 2.51, 'p95': 3.44, 'max': 3.94}
+## F_scenario_pair
+  color: n=223 hz=7.67 gap_p95=102.96 max=3548.15 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.69 p95=8.61 enc=['rgb8'] bytes=[921600]
+  depth: n=223 hz=7.67 gap_p95=102.98 max=3548.17 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.87 p95=8.78 enc=['16UC1'] bytes=[614400]
+  color_info: n=223 hz=7.67 gap_p95=102.96 max=3548.18 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.1 p95=7.77 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  depth_info: n=223 hz=7.67 gap_p95=103.1 max=3548.18 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=6.25 p95=8.05 cx=317.58 cy=239.91 d0..3=[0.0, 0.0, 0.0, 0.0]
+  stamp_match {'color': 223, 'color_with_depth': 1.0, 'color_with_color_info': 1.0, 'color_with_depth_info': 1.0}
+  validate {'checked': 30, 'passed': 30, 'errors': {}}
+  bridge {'published': 233, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 3, 'failures': 4, 'empty_polls': 3, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 223, 'mean': 2.93, 'p50': 2.93, 'p95': 3.84, 'max': 4.5}
+  age_ms {'n': 223, 'mean': 2.8, 'p50': 2.21, 'p95': 3.46, 'max': 95.97}
+  decode_ms {'n': 223, 'mean': 1.45, 'p50': 1.49, 'p95': 2.04, 'max': 2.45}
+  scenario {"events": [{"t": 5.04, "action": "카메라 멈춤(서버 204) 3초", "published": 51}, {"t": 8.01, "action": "다시 찍음", "published": 51}, {"t": 11.03, "action": "연결 강제로 끊기", "published": 81}, {"t": 14.05, "action": "서버 끄기 3초", "published": 112}, {"t": 17.05, "action": "서버 다시 켜기(번호 1부터)", "published": 112}], "stall_windows": [{"start": 6.25, "end": 8.26, "published_during": 2}, {"start": 15.74, "end": 18.26, "published_during": 4}]}
+## G_scenario_mjpeg
+  color: n=219 hz=7.53 gap_p95=102.15 max=3549.02 frame=['camera_color_optical_frame'] size=['640x480'] recv-stamp mean=3.71 p95=5.09 enc=['rgb8'] bytes=[921600]
+  depth: 0
+  color_info: 0
+  depth_info: 0
+  stamp_match {'color': 219, 'color_with_depth': 0.0, 'color_with_color_info': 0.0, 'color_with_depth_info': 0.0}
+  validate {'checked': 0, 'passed': 0, 'errors': {}}
+  bridge {'published': 230, 'stale_dropped': 0, 'errors': 0, 'connected': True, 'connects': 4, 'failures': 5, 'empty_polls': 0, 'bad_frames': 0, 'seq_resets': 0}
+  bridge_ms {'n': 219, 'mean': 3.16, 'p50': 2.94, 'p95': 4.41, 'max': 5.42}
+  age_ms {'n': 219, 'mean': 0.0, 'p50': 0.0, 'p95': 0.0, 'max': 0.0}
+  decode_ms {'n': 219, 'mean': 1.75, 'p50': 1.61, 'p95': 2.87, 'max': 3.61}
+  scenario {"events": [{"t": 5.04, "action": "카메라 멈춤(서버 204) 3초", "published": 51}, {"t": 8.01, "action": "다시 찍음", "published": 51}, {"t": 11.03, "action": "연결 강제로 끊기", "published": 77}, {"t": 14.04, "action": "서버 끄기 3초", "published": 108}, {"t": 17.04, "action": "서버 다시 켜기(번호 1부터)", "published": 108}], "stall_windows": [{"start": 6.25, "end": 8.76, "published_during": 3}, {"start": 15.79, "end": 18.25, "published_during": 4}]}
