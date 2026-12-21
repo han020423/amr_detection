@@ -32,7 +32,7 @@ info() { printf '%s\n' "$*"; }
 die() { printf '\n중단: %s\n' "$*" >&2; exit 1; }
 ros_env() { set +u; source "$ROS_SETUP"; set -u; }
 bundle_val() { sed -n "s/^$1=//p" "$BUNDLE/BUNDLE_INFO.txt" 2>/dev/null | head -1; }
-row() { printf '| %-22s | %s | %s |\n' "$1" "$2" "$3"; }
+row() { printf '| %s | %s | %s |\n' "$1" "$2" "$3"; }
 
 # ---------- 공통 조사 ----------
 list_procs() {  # 출력: 종류<TAB>pid<TAB>nice<TAB>명령
@@ -127,6 +127,7 @@ repo_state() {  # DET_REPO 깃 상태 → 전역 REPO_* 채움
 vlm_report() {  # VLM 설치본별 기능 확인(읽기만)
   local d any=0 used=""
   used="$(sed -n '/BEGIN VLM IPC ENV/,/END VLM IPC ENV/p' "$HOME/.bashrc" 2>/dev/null | grep -o '[^ "]*ipc_env.bash' | head -1)"
+  used="${used/#\~/$HOME}"; used="${used//\$HOME/$HOME}"; used="${used//\$\{HOME\}/$HOME}"
   for d in "${VLM_CANDIDATES[@]}"; do
     [[ -d "$d" ]] || continue
     any=1
@@ -143,6 +144,8 @@ vlm_report() {  # VLM 설치본별 기능 확인(읽기만)
     grep -q dds_whitelist "$lf" 2>/dev/null && feats+=("dds_whitelist ○")
     grep -q acs_token_file "$lf" 2>/dev/null && feats+=("acs_token ○")
     grep -q acs_serial_number "$lf" 2>/dev/null && feats+=("기체번호 인자 ○")
+    [[ -f "$d/tools/acs_mock/server.py" ]] && feats+=("가짜 ACS 도구 ○")
+    grep -q llm_enable "$lf" 2>/dev/null && feats+=("llm_enable(12/09) ○")
     grep -q "stop_qos" "$ip" 2>/dev/null && grep -q "TRANSIENT_LOCAL" <(grep stop_qos "$ip") && feats+=("정지 구독 TRANSIENT_LOCAL")
     local pr; pr="$(cat "$d/ros2_install/vlm_bridge/share/vlm_bridge/project_root.txt" 2>/dev/null)"
     local mark=""; [[ -n "$used" && "$used" == "$d"* ]] && mark=" [~/.bashrc가 씀]"
@@ -164,7 +167,7 @@ ko_fonts() { fc-list :lang=ko family 2>/dev/null | sort -u | head -3 | paste -sd
 do_check() {
   local bc; bc="$(bundle_val commit_short)"
   info "AMR-02 AI 설치 확인(읽기만) — $(date '+%F %T') $(hostname), 묶음 커밋 ${bc:-?}"
-  info "| 항목                   | 지금 IPC | 판단 |"
+  info "| 항목 | 지금 IPC | 판단 |"
   info "|---|---|---|"
   local ws key pk
   for key in voice vision; do
