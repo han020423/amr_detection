@@ -59,11 +59,12 @@ def entry_label(entry):
     return " ".join(x for x in (name, dist) if x)
 
 
-def draw_segments(canvas, segments, entries, boxes, k, stride, alpha=0.6):
+def draw_segments(canvas, segments, entries, boxes, k, stride, alpha=0.6, label=entry_label, painter=None, fallback=None):
     """canvas(BGR, 처리 영상과 같은 화소 좌표)에 물체 점·3D 상자·글씨를 그린다(제자리 변경).
 
     entries: 물체 항목(kind yolo/obstacle/registered, segments owner 순서와 같음).
     boxes: 같은 순서의 3D 상자(box3d). 상자가 없으면 2D 사각형으로 대신 그린다.
+    label: 항목 → 글씨. painter(display.TextPainter)를 주면 한글 글씨로 그리고, 한글 글꼴이 없으면 fallback(항목 → 영어)을 쓴다.
     """
     height, width = canvas.shape[:2]
     colors, n_obstacle = [], 0
@@ -96,11 +97,14 @@ def draw_segments(canvas, segments, entries, boxes, k, stride, alpha=0.6):
     for i in order:
         entry, color = entries[i], colors[i]
         x1, y1 = (int(round(t)) for t in entry["box_xyxy"][:2])
-        label = entry_label(entry)
-        if not label:
+        text = label(entry)
+        if not text:
             continue
-        (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+        if painter is not None:
+            painter.label(canvas, text, x1, y1, color, fallback=fallback(entry) if fallback else None)
+            continue
+        (tw, th), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
         tx = max(0, min(x1, width - tw - 6))
         ty = max(th + 6, y1 - 4)
         cv2.rectangle(canvas, (tx, ty - th - 5), (tx + tw + 6, ty + base - 1), (0, 0, 0), -1)
-        cv2.putText(canvas, label, (tx + 3, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
+        cv2.putText(canvas, text, (tx + 3, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
