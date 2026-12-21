@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# AMR-02 IPC에 넣을 AI 묶음(tar.gz)을 개발 PC에서 만든다. GitHub 푸시 없이 scp로 옮긴다.
+# AMR-02 IPC에 넣을 AI 묶음(tar.gz)을 개발 PC에서 만든다. scp로 옮긴다(객체탐지는 IPC에서 git으로도 받음).
 #
-#   bash deploy/ipc_amr02/make_bundle.sh [커밋(기본 HEAD)] [출력 폴더(기본 dist/ipc_amr02)]
+#   bash deploy/ipc_amr02/make_bundle.sh [커밋(기본 HEAD)] [출력 폴더(기본 dist/ipc_amr02)] [브랜치(기본 지금 브랜치)]
 #
+# - 객체탐지는 IPC 저장소(~/Desktop/amr/amr_detection)에서 git으로 받는다(origin). origin이 안 되면 쓰도록
+#   묶음 안에 amr_detection.bundle(브랜치 전체 이력, 약 20MB)을 넣는다. 커밋은 브랜치 끝이어야 한다.
 # - 커밋에 들어 있는 파일만 넣는다(git archive). 작업 중인 미커밋 파일은 들어가지 않는다.
 # - 모델(LFS)은 실제 파일로 들어가야 한다. git-lfs가 있는 셸(Windows Git Bash)에서 실행한다.
 # - 묶음 안 BUNDLE_INFO.txt에 커밋 번호, MANIFEST.sha256에 파일별 sha256을 적는다.
@@ -14,6 +16,10 @@ cd "$repo"
 ref="${1:-HEAD}"
 out="${2:-dist/ipc_amr02}"
 commit="$(git rev-parse --verify "${ref}^{commit}")"
+branch="${3:-$(git branch --show-current)}"
+[[ -n "$branch" ]] || { echo "브랜치 이름을 셋째 인자로 주세요." >&2; exit 1; }
+[[ "$(git rev-parse --verify "refs/heads/${branch}^{commit}" 2>/dev/null)" == "$commit" ]] || {
+  echo "커밋 ${commit:0:7}이 브랜치 ${branch} 끝이 아닙니다(IPC에서 git checkout -B ${branch} <커밋>으로 받음)." >&2; exit 1; }
 short="${commit:0:7}"
 name="amr_ai_ipc_$(date +%Y%m%d)_${short}"
 paths=(ros_ws/src/amr_llm_msgs ros_ws/src/amr_status_voice ros_ws/src/amr_voice_tts
@@ -40,11 +46,12 @@ fi
   echo "commit_short=${short}"
   echo "commit_subject=$(git -C "$repo" log -1 --format=%s "$commit" | head -c 200)"
   echo "commit_date=$(git -C "$repo" log -1 --format=%ci "$commit")"
-  echo "branch=$(git -C "$repo" branch --show-current 2>/dev/null || true)"
+  echo "branch=${branch}"
   echo "made_at=$(date '+%Y-%m-%d %H:%M:%S %z')"
   echo "voice_pkgs=amr_llm_msgs amr_status_voice amr_voice_tts"
   echo "vision_pkgs=amr_vision_msgs amr_vision amr_camera_bridge"
 } > BUNDLE_INFO.txt
+git -C "$repo" bundle create "$PWD/amr_detection.bundle" "refs/heads/${branch}" 2>/dev/null   || { echo "git bundle 만들기 실패" >&2; exit 1; }
 find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256
 cd "$stage"
 tar -czf "${name}.tar.gz" "$name"

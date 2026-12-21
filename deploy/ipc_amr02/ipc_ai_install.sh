@@ -2,14 +2,18 @@
 # AMR-02 IPC AI 묶음 설치·확인·되돌리기. 묶음을 푼 폴더 안에서 실행한다(sudo 쓰지 않음).
 #
 #   bash <묶음>/deploy/ipc_amr02/ipc_ai_install.sh check              # 읽기만: 지금 설치 상태를 표로
-#   bash <묶음>/deploy/ipc_amr02/ipc_ai_install.sh install            # 백업 → 상태 안내 ws·객체탐지 ws 교체·빌드 → 확인
+#   bash <묶음>/deploy/ipc_amr02/ipc_ai_install.sh install            # 백업 → 상태 안내 ws 교체·객체탐지 저장소 checkout → 빌드 → 확인
 #   bash <묶음>/deploy/ipc_amr02/ipc_ai_install.sh rollback [백업폴더] # 백업으로 되돌리고 다시 빌드(기본: 가장 최근 백업)
 #
-# 바꾸는 것: 상태 안내 ws(~/ai_status_voice_ws)와 객체탐지 ws(~/Desktop/amr/amr_vision_int8_wbf_rag_ws)의 src·build·install·log 뿐.
-#   예전 것은 지우지 않고 ~/ai_deploy_backup/<날짜>/로 옮긴다.
+# 상태 안내 ws(~/ai_status_voice_ws): 묶음 패키지를 ws/src에 복사(예전 src·build·install·log는 백업 폴더로 옮김).
+# 객체탐지(10/30 결정 "실행 폴더는 깃으로 통일"): ws/src가 가리키는 ~/Desktop/amr/amr_detection에서
+#   묶음 커밋을 git fetch(origin, 안 되면 묶음 안 amr_detection.bundle) → git checkout -B <묶음 브랜치> <묶음 커밋>
+#   → ws에서 colcon build --symlink-install. ws/src 링크 구조는 그대로(패키지별 링크면 amr_camera_bridge 링크만 더함).
+#   예전 브랜치·커밋은 백업 폴더 META에 적고, ws의 build·install·log는 백업 폴더로 옮긴다.
 # 건드리지 않는 것: 제어(~/amr_remote_client, ~/hana-amr-project 등)·제어 프로세스, VLM(~/Desktop/amr/vlm 등), 젯슨,
-#   ~/Desktop/amr/amr_detection 저장소 파일(읽기만), ~/ai_status_voice(번역·TTS 모델), ~/.bashrc, 시스템 패키지.
+#   ~/ai_status_voice(번역·TTS 모델), ~/.bashrc, 시스템 패키지. 저장소에 커밋 안 된 변경이 있으면 멈춤.
 # 경로는 환경변수로 바꿀 수 있다(개발 PC 가짜 설치 확인용): AI_VOICE_WS, AI_VISION_WS, AI_DET_REPO, AI_BACKUP_ROOT, AI_ROS_SETUP.
+# 받는 곳: AI_GIT_SOURCE=auto(기본: origin → 안 되면 묶음) / origin / bundle
 set -uo pipefail
 
 MODE="${1:-}"
@@ -20,19 +24,27 @@ VISION_WS="${AI_VISION_WS:-$HOME/Desktop/amr/amr_vision_int8_wbf_rag_ws}"
 DET_REPO="${AI_DET_REPO:-$HOME/Desktop/amr/amr_detection}"
 BACKUP_ROOT="${AI_BACKUP_ROOT:-$HOME/ai_deploy_backup}"
 ROS_SETUP="${AI_ROS_SETUP:-/opt/ros/jazzy/setup.bash}"
+GIT_SOURCE="${AI_GIT_SOURCE:-auto}"
+GIT_BUNDLE="$BUNDLE/amr_detection.bundle"
 PY=/usr/bin/python3
 VOICE_PKGS=(amr_llm_msgs amr_status_voice amr_voice_tts)
 VISION_PKGS=(amr_vision_msgs amr_vision amr_camera_bridge)
+MODEL_DIR_REL=ros_ws/src/amr_vision/models
 VLM_CANDIDATES=("$HOME/Desktop/amr/vlm" "$HOME/hana-vlm-integration/2_vlm_IPC" "$HOME/vlm_git" "$HOME/vlm")
 # 제어 프로세스(절대 건드리지 않음) / AI 프로세스(설치 전에 사용자가 끔)
 CTRL_RE='amr_remote_client|hana-amr-project|amr_openvino_camera|amr02_cms_observer|amr_ws_to_ros|con02_equipment|real_amr|nav2|bt_navigator|controller_server|planner_server|amcl|map_server'
 AI_RE='status_voice_node|ai_status_voice|voice_tts_node|amr_voice_tts|vision_node|amr_vision|camera_bridge|vlm_bridge|ipc_vlm|ipc_gemini_vlm|event_forwarder|ipc\.launch\.py|vlm\.launch\.py|orbbec_camera'
+# 원격 접속은 묻지 않고(비밀번호 창 없이) 짧게
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=10}"
 
 info() { printf '%s\n' "$*"; }
 die() { printf '\n중단: %s\n' "$*" >&2; exit 1; }
 ros_env() { set +u; source "$ROS_SETUP"; set -u; }
 bundle_val() { sed -n "s/^$1=//p" "$BUNDLE/BUNDLE_INFO.txt" 2>/dev/null | head -1; }
 row() { printf '| %s | %s | %s |\n' "$1" "$2" "$3"; }
+tl() { local s="$1"; [[ "$s" == "$HOME"* ]] && s="~${s#"$HOME"}"; printf '%s' "$s"; }
+g() { git -C "$DET_REPO" "$@"; }
 
 # ---------- 공통 조사 ----------
 list_procs() {  # 출력: 종류<TAB>pid<TAB>nice<TAB>명령
@@ -47,11 +59,21 @@ list_procs() {  # 출력: 종류<TAB>pid<TAB>nice<TAB>명령
 
 src_kind() {  # ws/src 모양: 없음 / 링크→대상 / 폴더(패키지 링크 있으면 표시)
   local s="$1/src"
-  if [[ -L "$s" ]]; then echo "링크→$(readlink "$s")"
+  if [[ -L "$s" ]]; then echo "링크→$(tl "$(readlink "$s")")"
   elif [[ -d "$s" ]]; then
-    local links; links="$(find "$s" -maxdepth 1 -mindepth 1 -type l -printf '%f→%l ' 2>/dev/null)"
+    local links; links="$(find "$s" -maxdepth 1 -mindepth 1 -type l -printf '%f ' 2>/dev/null)"
     [[ -n "$links" ]] && echo "폴더(패키지 링크: ${links% })" || echo "폴더"
   else echo "없음"; fi
+}
+
+vision_layout() {  # 객체탐지 ws/src가 저장소를 어떻게 가리키나: dirlink / pkglinks / 그 밖(이유)
+  local s="$VISION_WS/src" repo_src; repo_src="$(readlink -f "$DET_REPO/ros_ws/src" 2>/dev/null)"
+  if [[ -L "$s" ]]; then
+    [[ "$(readlink -f "$s")" == "$repo_src" ]] && echo dirlink || echo "other:src 링크가 다른 곳($(readlink -f "$s"))"
+  elif [[ -L "$s/amr_vision" ]]; then
+    [[ "$(readlink -f "$s/amr_vision")" == "$repo_src/amr_vision" ]] && echo pkglinks || echo "other:amr_vision 링크가 다른 곳($(readlink -f "$s/amr_vision"))"
+  elif [[ -d "$s" ]]; then echo "other:src가 저장소 링크가 아닌 복사본"
+  else echo "other:src 없음"; fi
 }
 
 build_mode() {  # install 안 share에 링크가 있으면 symlink 설치
@@ -66,12 +88,11 @@ built_pkgs() {  # install에 실제로 빌드된 패키지
   echo "${out[*]:-}"
 }
 
-marker() {  # 이 스크립트로 설치했으면 커밋 번호
-  local f="$1/src/.ai_bundle_info"
-  [[ -f "$f" ]] && sed -n 's/^commit_short=//p' "$f" | head -1
+marker() {  # 이 스크립트로 설치했으면 커밋 번호(상태 안내: ws/src/.ai_bundle_info, 객체탐지: ws/.ai_bundle_info)
+  [[ -f "$1" ]] && sed -n 's/^commit_short=//p' "$1" | head -1
 }
 
-compare_src() {  # 묶음 패키지와 ws/src 비교 → "같음" 또는 "다른 파일 N(…)"
+compare_src() {  # 묶음 패키지와 ws/src 비교 → "묶음과 같음" 또는 패키지별 차이
   "$PY" - "$BUNDLE/ros_ws/src" "$1/src" "$2" <<'PYEOF'
 import hashlib, os, sys
 bsrc, wsrc, pkgs = sys.argv[1], sys.argv[2], sys.argv[3].split()
@@ -102,26 +123,43 @@ print('묶음과 같음' if not parts else ', '.join(parts))
 PYEOF
 }
 
-pkg_versions() {
-  local p out=()
+pkg_versions() {  # pkg_versions <ws> <패키지...>
+  local ws="$1" p out=(); shift
   for p in "$@"; do
-    local x="$WS_FOR_VER/src/$p/package.xml"
+    local x="$ws/src/$p/package.xml"
     [[ -f "$x" ]] && out+=("$p $(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$x" | head -1)")
   done
   local IFS=,; echo "${out[*]:-없음}"
 }
 
 repo_state() {  # DET_REPO 깃 상태 → 전역 REPO_* 채움
-  REPO_GIT=0; REPO_DESC="없음"; REPO_DIRTY_WS=""; REPO_DIRTY_OTHER=""
+  REPO_GIT=0; REPO_DESC="없음"; REPO_BRANCH=""; REPO_COMMIT=""; REPO_DIRTY_STOP=""; REPO_DIRTY_INFO=""
   [[ -e "$DET_REPO" ]] || return 0
-  if ! GIT_OPTIONAL_LOCKS=0 git -C "$DET_REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then REPO_DESC="깃 아님"; return 0; fi
+  if ! GIT_OPTIONAL_LOCKS=0 g rev-parse --is-inside-work-tree >/dev/null 2>&1; then REPO_DESC="깃 아님"; return 0; fi
   REPO_GIT=1
-  local br c st
-  br="$(git -C "$DET_REPO" branch --show-current 2>/dev/null)"; c="$(git -C "$DET_REPO" log -1 --format='%h %cs' 2>/dev/null)"
-  st="$(GIT_OPTIONAL_LOCKS=0 git -C "$DET_REPO" status --porcelain --untracked-files=normal 2>/dev/null)"
-  REPO_DIRTY_WS="$(printf '%s\n' "$st" | awk 'NF && $NF ~ /^ros_ws\//')"
-  REPO_DIRTY_OTHER="$(printf '%s\n' "$st" | awk 'NF && $NF !~ /^ros_ws\//')"
-  REPO_DESC="${br:-분리됨} ${c}"
+  local st
+  REPO_BRANCH="$(g branch --show-current 2>/dev/null)"; REPO_COMMIT="$(g rev-parse HEAD 2>/dev/null)"
+  st="$(GIT_OPTIONAL_LOCKS=0 g status --porcelain --untracked-files=normal 2>/dev/null)"
+  # 멈추는 것: 추적 파일 변경(어디든) + ros_ws 안 새 파일. 참고만: ros_ws 밖 새 파일(예: 등록 사진)
+  REPO_DIRTY_STOP="$(printf '%s\n' "$st" | awk 'NF && ($1 != "??" || $NF ~ /^ros_ws\//)')"
+  REPO_DIRTY_INFO="$(printf '%s\n' "$st" | awk 'NF && $1 == "??" && $NF !~ /^ros_ws\//')"
+  REPO_DESC="${REPO_BRANCH:-(브랜치 아님)} $(g log -1 --format='%h %cs' 2>/dev/null)"
+}
+
+lines() { [[ -z "$1" ]] && echo 0 || printf '%s\n' "$1" | wc -l; }
+
+pointer_models() {  # 저장소 모델 .bin 가운데 LFS 포인터로 남은 것
+  local f
+  for f in "$DET_REPO/$MODEL_DIR_REL"/*/*.bin; do
+    [[ -f "$f" ]] || continue
+    head -c 40 "$f" | grep -q '^version https://git-lfs' && echo "$f"
+  done
+}
+
+model_sizes() {
+  local f out=()
+  for f in "$DET_REPO/$MODEL_DIR_REL"/*/*.bin; do [[ -f "$f" ]] && out+=("$(basename "$f") $(( $(stat -c %s "$f") / 1024 ))KB"); done
+  local IFS=,; echo "${out[*]:-모델 파일 없음}"
 }
 
 vlm_report() {  # VLM 설치본별 기능 확인(읽기만)
@@ -149,10 +187,10 @@ vlm_report() {  # VLM 설치본별 기능 확인(읽기만)
     grep -q "stop_qos" "$ip" 2>/dev/null && grep -q "TRANSIENT_LOCAL" <(grep stop_qos "$ip") && feats+=("정지 구독 TRANSIENT_LOCAL")
     local pr; pr="$(cat "$d/ros2_install/vlm_bridge/share/vlm_bridge/project_root.txt" 2>/dev/null)"
     local mark=""; [[ -n "$used" && "$used" == "$d"* ]] && mark=" [~/.bashrc가 씀]"
-    row "VLM ${d/#$HOME/\~}" "$ver${pr:+, 빌드 위치 ${pr/#$HOME/\~}}$mark" "$(IFS=,; echo "${feats[*]}")"
+    row "VLM $(tl "$d")" "$ver${pr:+, 빌드 위치 $(tl "$pr")}$mark" "$(IFS=,; echo "${feats[*]}")"
   done
-  [[ $any == 1 ]] || row "VLM" "후보 폴더 없음" "${VLM_CANDIDATES[*]/#$HOME/\~}"
-  [[ -n "$used" ]] && row "VLM ~/.bashrc" "${used/#$HOME/\~}" "이 설치본의 ros2_install을 씀" || row "VLM ~/.bashrc" "VLM 블록 없음" "-"
+  [[ $any == 1 ]] || row "VLM" "후보 폴더 없음" "$(for d in "${VLM_CANDIDATES[@]}"; do tl "$d"; echo -n ' '; done)"
+  [[ -n "$used" ]] && row "VLM ~/.bashrc" "$(tl "$used")" "이 설치본의 ros2_install을 씀" || row "VLM ~/.bashrc" "VLM 블록 없음" "-"
 }
 
 vision_python() {  # 객체탐지 실행 파이썬(vision_node 첫 줄)
@@ -165,27 +203,38 @@ ko_fonts() { fc-list :lang=ko family 2>/dev/null | sort -u | head -3 | paste -sd
 
 # ---------- check ----------
 do_check() {
-  local bc; bc="$(bundle_val commit_short)"
-  info "AMR-02 AI 설치 확인(읽기만) — $(date '+%F %T') $(hostname), 묶음 커밋 ${bc:-?}"
+  local bc br; bc="$(bundle_val commit_short)"; br="$(bundle_val branch)"
+  info "AMR-02 AI 설치 확인(읽기만) — $(date '+%F %T') $(hostname), 묶음 ${br:-?} 커밋 ${bc:-?}"
   info "| 항목 | 지금 IPC | 판단 |"
   info "|---|---|---|"
-  local ws key pk
-  for key in voice vision; do
-    if [[ $key == voice ]]; then ws="$VOICE_WS"; pk="${VOICE_PKGS[*]}"; else ws="$VISION_WS"; pk="${VISION_PKGS[*]}"; fi
-    local label; [[ $key == voice ]] && label="상태 안내 ws" || label="객체탐지 ws"
-    if [[ ! -d "$ws" ]]; then row "$label" "없음(${ws/#$HOME/\~})" "install이 새로 만듦"; continue; fi
-    local m; m="$(marker "$ws")"
-    WS_FOR_VER="$ws"
-    row "$label" "${ws/#$HOME/\~}, src $(src_kind "$ws")" "설치 커밋 ${m:-표시 없음(이 스크립트 전 설치)}, 빌드 $(build_mode "$ws"): $(built_pkgs "$ws")"
-    row "  └ 패키지 버전" "$(pkg_versions $pk)" "$( [[ -d "$ws/src" ]] && compare_src "$ws" "$pk" || echo 'src 없음')"
-  done
+  # 상태 안내 ws(복사 방식)
+  if [[ -d "$VOICE_WS" ]]; then
+    local m; m="$(marker "$VOICE_WS/src/.ai_bundle_info")"
+    row "상태 안내 ws" "$(tl "$VOICE_WS"), src $(src_kind "$VOICE_WS")" "설치 커밋 ${m:-표시 없음(이 스크립트 전 설치)}, 빌드 $(build_mode "$VOICE_WS"): $(built_pkgs "$VOICE_WS")"
+    row "  └ 패키지 버전" "$(pkg_versions "$VOICE_WS" "${VOICE_PKGS[@]}")" "$( [[ -d "$VOICE_WS/src" ]] && compare_src "$VOICE_WS" "${VOICE_PKGS[*]}" || echo 'src 없음')"
+  else row "상태 안내 ws" "없음($(tl "$VOICE_WS"))" "install이 새로 만듦"; fi
+  # 객체탐지 ws(깃 방식)
+  local lay; lay="$(vision_layout)"
+  if [[ -d "$VISION_WS" ]]; then
+    row "객체탐지 ws" "$(tl "$VISION_WS"), src $(src_kind "$VISION_WS")" "$( [[ $lay == other:* ]] && echo "✗ ${lay#other:} → install 멈춤" || echo "○ 저장소를 가리킴($lay)"), 설치 커밋 $(m="$(marker "$VISION_WS/.ai_bundle_info")"; echo "${m:-표시 없음}"), 빌드 $(build_mode "$VISION_WS"): $(built_pkgs "$VISION_WS")"
+    row "  └ 패키지 버전" "$(pkg_versions "$VISION_WS" "${VISION_PKGS[@]}")" "$( [[ -d "$VISION_WS/src" ]] && compare_src "$VISION_WS" "${VISION_PKGS[*]}" || echo 'src 없음')"
+  else row "객체탐지 ws" "없음($(tl "$VISION_WS"))" "✗ install 멈춤(처음 설치는 ros_ws/install.sh)"; fi
   repo_state
-  local dw=0 do=0
-  [[ -n "$REPO_DIRTY_WS" ]] && dw=$(printf '%s\n' "$REPO_DIRTY_WS" | wc -l)
-  [[ -n "$REPO_DIRTY_OTHER" ]] && do=$(printf '%s\n' "$REPO_DIRTY_OTHER" | wc -l)
+  local ds di; ds=$(lines "$REPO_DIRTY_STOP"); di=$(lines "$REPO_DIRTY_INFO")
   if [[ $REPO_GIT == 1 ]]; then
-    row "amr_detection 저장소" "$REPO_DESC" "더러운 파일 ros_ws 안 ${dw}개$( ((dw)) && echo '(install 멈춤)'), 밖 ${do}개(참고)"
-  else row "amr_detection 저장소" "$REPO_DESC (${DET_REPO/#$HOME/\~})" "-"; fi
+    row "amr_detection 저장소" "$(tl "$DET_REPO"): $REPO_DESC" "커밋 안 된 변경 ${ds}개$( ((ds)) && echo '(install 멈춤)'), ros_ws 밖 새 파일 ${di}개(참고)"
+    local url lfs fx reach have
+    url="$(g remote get-url origin 2>/dev/null)"
+    lfs="$(git lfs version 2>/dev/null | cut -d' ' -f1)"; fx="$(g config --get lfs.fetchexclude 2>/dev/null)"
+    if [[ -n "$url" ]]; then
+      local out; out="$(timeout 20 git -C "$DET_REPO" ls-remote --heads origin "$br" 2>/dev/null)"; local rc=$?
+      if ((rc == 0)); then reach="연결됨, 묶음 브랜치 $( [[ -n "$out" ]] && echo "있음 ${out:0:7}" || echo '없음(묶음 파일로 받음)')"
+      else reach="연결 안 됨 → 묶음 파일로 받음"; fi
+    else reach="origin 없음 → 묶음 파일로 받음"; fi
+    g cat-file -e "$(bundle_val commit)^{commit}" 2>/dev/null && have="묶음 커밋 이미 있음" || have="묶음 커밋 아직 없음"
+    row "  └ 원격·LFS" "origin ${url:-없음}, git-lfs ${lfs:-없음}${fx:+, lfs.fetchexclude=$fx}" "$reach, $have"
+    row "  └ 모델 파일" "$(model_sizes)" "$( [[ -n "$(pointer_models)" ]] && echo '✗ LFS 포인터 있음' || echo '○ 실제 파일')"
+  else row "amr_detection 저장소" "$REPO_DESC ($(tl "$DET_REPO"))" "✗ install 멈춤(깃 저장소여야 함)"; fi
   vlm_report
   local f; f="$(ko_fonts)"
   row "한글 글꼴" "${f:-없음}" "$( [[ -n "$f" ]] && echo ○ || echo '없음 → 사용자가: sudo apt install fonts-nanum (없으면 화면 이름이 영어)')"
@@ -203,7 +252,7 @@ do_check() {
     info ""; info "실행 중(제어는 건드리지 않음):"
     printf '%s\n' "$procs" | awk -F'\t' '{printf "  [%s] pid %s nice %s  %s\n", $1, $2, $3, $4}'
   fi
-  if ((dw)); then info ""; info "amr_detection ros_ws 안 커밋 안 된 파일:"; printf '%s\n' "$REPO_DIRTY_WS" | sed 's/^/  /'; fi
+  if ((ds)); then info ""; info "amr_detection 커밋 안 된 변경:"; printf '%s\n' "$REPO_DIRTY_STOP" | sed 's/^/  /'; fi
 }
 
 # ---------- install ----------
@@ -211,6 +260,7 @@ verify_bundle() {
   [[ -f "$BUNDLE/BUNDLE_INFO.txt" && -f "$BUNDLE/MANIFEST.sha256" ]] || die "묶음 파일(BUNDLE_INFO.txt·MANIFEST.sha256)이 없습니다. 묶음을 푼 폴더 안의 스크립트를 실행하세요."
   (cd "$BUNDLE" && sha256sum --quiet -c MANIFEST.sha256) || die "묶음 파일이 손상됐습니다(sha256 불일치). 다시 옮기세요."
   local p; for p in "${VOICE_PKGS[@]}" "${VISION_PKGS[@]}"; do [[ -f "$BUNDLE/ros_ws/src/$p/package.xml" ]] || die "묶음에 $p가 없습니다."; done
+  [[ -n "$(bundle_val commit)" && -n "$(bundle_val branch)" ]] || die "BUNDLE_INFO.txt에 commit·branch가 없습니다."
   [[ -f "$ROS_SETUP" ]] || die "ROS 설정 파일이 없습니다: $ROS_SETUP"
 }
 
@@ -225,12 +275,58 @@ stop_if_ai_running() {
   info "제어 프로세스 ${nc}개 실행 중 — 건드리지 않음. 빌드는 nice -n 19로 낮춰 돌림."
 }
 
+stop_if_repo_dirty() {
+  repo_state
+  [[ $REPO_GIT == 1 ]] || die "$(tl "$DET_REPO")가 깃 저장소가 아닙니다(객체탐지는 깃으로 받음)."
+  if [[ -n "$REPO_DIRTY_STOP" ]]; then
+    info "$(tl "$DET_REPO")에 커밋 안 된 변경이 있습니다(IPC에서 직접 고친 것일 수 있음):"
+    printf '%s\n' "$REPO_DIRTY_STOP" | sed 's/^/  /'
+    info "덮어쓰지 않으려고 멈춥니다. 내용을 확인(git -C $(tl "$DET_REPO") diff)하고 사용자가 정리한 뒤 다시 실행하세요."
+    die "amr_detection 저장소에 커밋 안 된 변경"
+  fi
+  [[ -n "$REPO_DIRTY_INFO" ]] && info "참고: ros_ws 밖 새 파일 $(lines "$REPO_DIRTY_INFO")개(건드리지 않음)"
+  return 0
+}
+
+fetch_commit() {  # 묶음 커밋을 저장소에 들여옴. 출력: 받은 곳
+  local c br; c="$(bundle_val commit)"; br="$(bundle_val branch)"
+  if g cat-file -e "$c^{commit}" 2>/dev/null; then echo "이미 있음"; return 0; fi
+  if [[ "$GIT_SOURCE" != bundle ]] && g remote get-url origin >/dev/null 2>&1; then
+    if timeout 300 git -C "$DET_REPO" fetch -q origin "+refs/heads/$br:refs/remotes/origin/$br" >&2 && g cat-file -e "$c^{commit}" 2>/dev/null; then
+      echo "origin"; return 0
+    fi
+    info "origin에서 받지 못함(연결·인증 또는 브랜치 없음)." >&2
+  fi
+  [[ "$GIT_SOURCE" == origin ]] && return 1
+  [[ -f "$GIT_BUNDLE" ]] || { info "묶음 파일도 없음: $GIT_BUNDLE" >&2; return 1; }
+  if git -C "$DET_REPO" fetch -q "$GIT_BUNDLE" "refs/heads/$br" >&2 && g cat-file -e "$c^{commit}" 2>/dev/null; then
+    echo "묶음 파일(amr_detection.bundle)"; return 0
+  fi
+  return 1
+}
+
+fix_lfs_models() {  # checkout 뒤 모델이 포인터면 git lfs pull, 안 되면 묶음의 실제 파일로(내용 sha256 = 포인터 oid 확인)
+  local left; left="$(pointer_models)"
+  [[ -z "$left" ]] && { echo "실제 파일"; return 0; }
+  if git lfs version >/dev/null 2>&1; then
+    timeout 300 git -C "$DET_REPO" lfs pull -I "$MODEL_DIR_REL/**" >&2 || true
+    left="$(pointer_models)"; [[ -z "$left" ]] && { echo "git lfs pull로 받음"; return 0; }
+  fi
+  local f rel oid
+  for f in $left; do
+    rel="${f#"$DET_REPO"/}"; oid="$(sed -n 's/^oid sha256://p' "$f")"
+    [[ -f "$BUNDLE/$rel" && "$(sha256sum "$BUNDLE/$rel" | cut -d' ' -f1)" == "$oid" ]] || { info "묶음에도 맞는 모델 없음: $rel" >&2; return 1; }
+    cp "$BUNDLE/$rel" "$f" || return 1
+  done
+  echo "묶음의 실제 파일로 채움"
+}
+
 colcon_cmd() { if "$PY" -c 'import colcon_core' 2>/dev/null; then echo "$PY -m colcon"; else echo colcon; fi; }
 
 build_ws() {  # build_ws <ws> <mode> <로그> <패키지...>
   local ws="$1" mode="$2" log="$3"; shift 3
   local sym=(); [[ "$mode" == symlink ]] && sym=(--symlink-install)
-  info "빌드: ${ws/#$HOME/\~} ($mode) $*"
+  info "빌드: $(tl "$ws") ($mode) $*"
   ( cd "$ws" && ros_env && nice -n 19 $(colcon_cmd) build "${sym[@]}" --packages-select "$@" \
       --cmake-args "-DPython3_EXECUTABLE=$PY" ) >"$log" 2>&1
   local rc=$?
@@ -238,31 +334,23 @@ build_ws() {  # build_ws <ws> <mode> <로그> <패키지...>
   return $rc
 }
 
-backup_ws() {  # backup_ws <key> <ws> <dir>
-  local key="$1" ws="$2" d="$3/$1" x
+write_meta() {  # write_meta <dir> <ws> [추가 줄...]
+  local d="$1" ws="$2"; shift 2
   mkdir -p "$d"
   { echo "path=$ws"; echo "existed=$([[ -d "$ws" ]] && echo 1 || echo 0)"
     echo "src_kind=$(src_kind "$ws")"; echo "mode=$(build_mode "$ws")"; echo "pkgs=$(built_pkgs "$ws")"
-    echo "marker=$(marker "$ws")"; } > "$d/META"
-  for x in src build install log; do
-    if [[ -e "$ws/$x" || -L "$ws/$x" ]]; then mv "$ws/$x" "$d/$x" || die "백업 옮기기 실패: $ws/$x"; fi
+    printf '%s\n' "$@"; } > "$d/META"
+}
+
+move_out() {  # move_out <ws> <대상 폴더> <이름...> : 있으면 옮김
+  local ws="$1" d="$2" x; shift 2
+  mkdir -p "$d"
+  for x in "$@"; do
+    if [[ -e "$ws/$x" || -L "$ws/$x" ]]; then mv "$ws/$x" "$d/$x" || die "옮기기 실패: $ws/$x"; fi
   done
 }
 
 meta() { sed -n "s/^$2=//p" "$1/META" | head -1; }
-
-new_mode() {  # 예전과 같은 빌드 방식(없으면 상태 안내 copy, 객체탐지 symlink)
-  local m; m="$(meta "$1" mode)"
-  [[ "$m" == none || -z "$m" ]] && m="$2"
-  echo "$m"
-}
-
-place_src() {  # place_src <ws> <패키지...>
-  local ws="$1" p; shift
-  mkdir -p "$ws/src"
-  for p in "$@"; do cp -a "$BUNDLE/ros_ws/src/$p" "$ws/src/" || die "복사 실패: $p"; done
-  cp "$BUNDLE/BUNDLE_INFO.txt" "$ws/src/.ai_bundle_info"
-}
 
 V_OK=0; V_NG=0
 ok() { info "  ○ $*"; V_OK=$((V_OK+1)); }
@@ -287,6 +375,11 @@ print(('OK ' if p.get('lift_present') is False else 'NG ') + f"lift_present={p.g
 PYEOF
 )" || out="NG status_voice_amr02.yaml 읽기 실패"
   while read -r tag rest; do [[ $tag == OK ]] && ok "상태 안내 설정 $rest" || ng "상태 안내 설정 $rest"; done <<<"$out"
+  local c; c="$(bundle_val commit)"
+  [[ "$(g rev-parse HEAD 2>/dev/null)" == "$c" && "$(g branch --show-current)" == "$(bundle_val branch)" ]] \
+    && ok "저장소 $(bundle_val branch) ${c:0:7}" || ng "저장소 커밋이 묶음과 다름: $(g branch --show-current) $(g rev-parse --short HEAD)"
+  [[ -z "$(GIT_OPTIONAL_LOCKS=0 g status --porcelain --untracked-files=no 2>/dev/null)" ]] && ok "저장소 깨끗(추적 파일 변경 없음)" || ng "저장소에 변경 생김: $(g status --porcelain --untracked-files=no | head -3 | tr '\n' ' ')"
+  [[ -z "$(pointer_models)" ]] && ok "모델 실제 파일($(model_sizes))" || ng "모델이 LFS 포인터로 남음: $(pointer_models | tr '\n' ' ')"
   out="$("$PY" - "$ishare/config/vision_conveyor.yaml" "$ishare/config/vision.yaml" <<'PYEOF'
 import sys, yaml
 for f in sys.argv[1:]:
@@ -297,8 +390,9 @@ PYEOF
 )" || out="NG vision 설정 읽기 실패"
   while read -r tag rest; do [[ $tag == OK ]] && ok "객체탐지 $rest" || ng "객체탐지 $rest"; done <<<"$out"
   grep -q display_style "$ishare/launch/vision.launch.py" 2>/dev/null && ok "vision.launch.py display_style 인자" || ng "vision.launch.py display_style 인자 없음"
+  [[ "$(build_mode "$VISION_WS")" == symlink ]] && ok "객체탐지 symlink 설치(설정 파일이 저장소를 가리킴)" || ng "객체탐지 symlink 설치 아님"
   local exe="$VISION_WS/install/amr_camera_bridge/lib/amr_camera_bridge/camera_bridge"
-  [[ -x "$exe" ]] && ok "다리 노드 실행 파일 ${exe/#$HOME/\~}" || ng "다리 노드 실행 파일 없음"
+  [[ -x "$exe" ]] && ok "다리 노드 실행 파일 $(tl "$exe")" || ng "다리 노드 실행 파일 없음"
   [[ -f "$VISION_WS/install/amr_camera_bridge/share/amr_camera_bridge/launch/camera_bridge.launch.py" ]] && ok "camera_bridge.launch.py" || ng "camera_bridge.launch.py 없음"
   local vp; vp="$(vision_python)"
   out="$( ros_env; set +u; source "$VISION_WS/install/setup.bash"; set -u
@@ -319,39 +413,50 @@ PYEOF
 
 do_install() {
   verify_bundle
-  local bc; bc="$(bundle_val commit_short)"
-  info "묶음 $(bundle_val bundle) (커밋 $bc) 설치 시작 — $(date '+%F %T')"
+  local bc c br; bc="$(bundle_val commit_short)"; c="$(bundle_val commit)"; br="$(bundle_val branch)"
+  info "묶음 $(bundle_val bundle) ($br, 커밋 $bc) 설치 시작 — $(date '+%F %T')"
   stop_if_ai_running
-  repo_state
-  if [[ $REPO_GIT == 1 && -n "$REPO_DIRTY_WS" && "${AI_ALLOW_DIRTY:-0}" != 1 ]]; then
-    info "~/Desktop/amr/amr_detection의 ros_ws 안에 커밋 안 된 파일이 있습니다(IPC에서 직접 고친 것일 수 있음):"
-    printf '%s\n' "$REPO_DIRTY_WS" | sed 's/^/  /'
-    info "새 설치는 이 저장소를 바꾸지 않지만, 객체탐지가 이 변경 대신 묶음 파일을 쓰게 됩니다."
-    info "내용을 확인한 뒤(git -C $DET_REPO diff) 그래도 진행하려면: AI_ALLOW_DIRTY=1 bash $0 install"
-    die "amr_detection 저장소에 커밋 안 된 파일"
-  fi
-  [[ $REPO_GIT == 1 && -n "$REPO_DIRTY_OTHER" ]] && info "참고: amr_detection ros_ws 밖 커밋 안 된 파일 $(printf '%s\n' "$REPO_DIRTY_OTHER" | wc -l)개(건드리지 않음)"
+  [[ -d "$VISION_WS" ]] || die "객체탐지 ws가 없습니다: $(tl "$VISION_WS") (처음 설치는 ros_ws/install.sh)"
+  local lay; lay="$(vision_layout)"
+  [[ $lay == other:* ]] && die "객체탐지 ws/src가 $(tl "$DET_REPO")/ros_ws/src를 가리키지 않습니다: ${lay#other:}"
+  stop_if_repo_dirty
+  local old_branch="$REPO_BRANCH" old_commit="$REPO_COMMIT"
+  # 1) 받기(작업 파일은 안 바뀜)
+  local from; from="$(fetch_commit)" || die "묶음 커밋 $bc를 받지 못했습니다(origin·묶음 파일 모두 실패). 아무것도 바꾸지 않았습니다."
+  info "묶음 커밋 받기: $from"
+  # 2) 백업 기록
   local bk="$BACKUP_ROOT/$(date +%Y%m%d_%H%M%S)"
   mkdir -p "$bk" || die "백업 폴더를 만들 수 없습니다: $bk"
   cp "$BUNDLE/BUNDLE_INFO.txt" "$bk/INSTALLED_BUNDLE.txt"
-  info "백업: ${bk/#$HOME/\~} (예전 src·build·install·log를 옮김, 지우지 않음)"
-  backup_ws voice "$VOICE_WS" "$bk"
-  backup_ws vision "$VISION_WS" "$bk"
-  local vmode imode
-  vmode="$(new_mode "$bk/voice" copy)"; imode="$(new_mode "$bk/vision" symlink)"
-  place_src "$VOICE_WS" "${VOICE_PKGS[@]}"
-  place_src "$VISION_WS" "${VISION_PKGS[@]}"
-  local fail=0
+  local added=""; [[ $lay == pkglinks && ! -e "$VISION_WS/src/amr_camera_bridge" && ! -L "$VISION_WS/src/amr_camera_bridge" ]] && added=amr_camera_bridge
+  write_meta "$bk/voice" "$VOICE_WS"
+  write_meta "$bk/vision" "$VISION_WS" "layout=$lay" "repo=$DET_REPO" "repo_branch=$old_branch" "repo_commit=$old_commit" "added_links=$added"
+  info "백업: $(tl "$bk") — 객체탐지 예전 저장소 ${old_branch:-(브랜치 아님)} ${old_commit:0:7}, 두 ws의 build·install·log와 상태 안내 src를 옮김(지우지 않음)"
+  # 3) 객체탐지 저장소 checkout(LFS 내려받기는 미룸: 바뀐 LFS는 번역 모델뿐, 객체탐지 모델은 아래에서 확인)
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$DET_REPO" checkout -q -B "$br" "$c" \
+    || die "git checkout 실패(저장소는 예전 ${old_commit:0:7} 그대로일 수 있음). 되돌리려면: bash $0 rollback $bk"
+  local lfsr; lfsr="$(fix_lfs_models)" || die "객체탐지 모델을 채우지 못했습니다. 되돌리려면: bash $0 rollback $bk"
+  info "저장소: $br ${c:0:7}로 바꿈, 모델: $lfsr"
+  # 4) ws 정리: build·install·log 옮김, 패키지별 링크면 다리 노드 링크 추가
+  move_out "$VISION_WS" "$bk/vision" build install log .ai_bundle_info
+  [[ -n "$added" ]] && ln -s "$(readlink -f "$DET_REPO/ros_ws/src")/amr_camera_bridge" "$VISION_WS/src/amr_camera_bridge"
+  move_out "$VOICE_WS" "$bk/voice" src build install log
+  mkdir -p "$VOICE_WS/src"
+  local p; for p in "${VOICE_PKGS[@]}"; do cp -a "$BUNDLE/ros_ws/src/$p" "$VOICE_WS/src/" || die "복사 실패: $p. 되돌리려면: bash $0 rollback $bk"; done
+  cp "$BUNDLE/BUNDLE_INFO.txt" "$VOICE_WS/src/.ai_bundle_info"
+  cp "$BUNDLE/BUNDLE_INFO.txt" "$VISION_WS/.ai_bundle_info"
+  # 5) 빌드
+  local vmode fail=0; vmode="$(meta "$bk/voice" mode)"; [[ "$vmode" == none || -z "$vmode" ]] && vmode=copy
   build_ws "$VOICE_WS" "$vmode" "$bk/build_voice.log" "${VOICE_PKGS[@]}" || fail=1
-  build_ws "$VISION_WS" "$imode" "$bk/build_vision.log" "${VISION_PKGS[@]}" || fail=1
+  build_ws "$VISION_WS" symlink "$bk/build_vision.log" "${VISION_PKGS[@]}" || fail=1
   if ((fail)); then
-    info "빌드 실패. 로그: ${bk/#$HOME/\~}/build_*.log"
-    die "되돌리려면: bash $0 rollback ${bk}"
+    info "빌드 실패. 로그: $(tl "$bk")/build_*.log"
+    die "되돌리려면: bash $0 rollback $bk"
   fi
   verify_install
   info ""
-  info "설치 끝: 확인 ○ ${V_OK}개, ✗ ${V_NG}개. 백업 ${bk/#$HOME/\~}"
-  info "되돌리기: bash $0 rollback ${bk}"
+  info "설치 끝: 확인 ○ ${V_OK}개, ✗ ${V_NG}개. 백업 $(tl "$bk")"
+  info "되돌리기: bash $0 rollback $bk"
   ((V_NG)) && info "✗ 항목(글꼴·Pillow 등)은 위 안내대로 처리하세요. 노드 실행은 deploy/ipc_amr02/로봇_테스트_순서.md 순서대로."
   return 0
 }
@@ -363,33 +468,43 @@ do_rollback() {
   [[ -n "$bk" && -f "$bk/voice/META" && -f "$bk/vision/META" ]] || die "백업 폴더가 없거나 비었습니다: ${bk:-$BACKUP_ROOT}"
   [[ -f "$bk/RESTORED_AT" ]] && die "이미 되돌린 백업입니다($(cat "$bk/RESTORED_AT")). 다른 백업을 고르세요."
   [[ -f "$ROS_SETUP" ]] || die "ROS 설정 파일이 없습니다: $ROS_SETUP"
-  info "되돌리기: ${bk/#$HOME/\~} — $(date '+%F %T')"
+  info "되돌리기: $(tl "$bk") — $(date '+%F %T')"
   stop_if_ai_running
-  local now; now="$(date +%Y%m%d_%H%M%S)"
-  local key fail=0
-  for key in voice vision; do
-    local d="$bk/$key" ws mode pkgs x
-    ws="$(meta "$d" path)"; mode="$(meta "$d" mode)"; pkgs="$(meta "$d" pkgs)"
-    [[ -n "$ws" ]] || die "META에 경로 없음: $d"
-    # 지금 것(새 설치)은 지우지 않고 백업 폴더 안 replaced_<시각>/로 옮긴다
-    mkdir -p "$bk/replaced_$now/$key"
-    for x in src build install log; do
-      [[ -e "$ws/$x" || -L "$ws/$x" ]] && { mv "$ws/$x" "$bk/replaced_$now/$key/$x" || die "옮기기 실패: $ws/$x"; }
-    done
-    for x in src build install log; do
-      [[ -e "$d/$x" || -L "$d/$x" ]] && { mkdir -p "$ws"; mv "$d/$x" "$ws/$x" || die "되돌리기 실패: $x"; }
-    done
-    info "$key: 예전 것으로 되돌림 (${ws/#$HOME/\~}, src $(meta "$d" src_kind))"
-    if [[ -n "$pkgs" && "$mode" != none ]]; then
-      build_ws "$ws" "$mode" "$bk/rebuild_${key}_$now.log" $pkgs || { fail=1; info "  다시 빌드 실패: ${bk/#$HOME/\~}/rebuild_${key}_$now.log"; }
-    else
-      info "  예전에 빌드된 것이 없어 빌드 건너뜀"
-    fi
-  done
+  local vd="$bk/vision" ob oc
+  ob="$(meta "$vd" repo_branch)"; oc="$(meta "$vd" repo_commit)"
+  [[ -n "$oc" ]] || die "META에 예전 저장소 커밋이 없습니다: $vd"
+  repo_state
+  if [[ -n "$REPO_DIRTY_STOP" ]]; then
+    printf '%s\n' "$REPO_DIRTY_STOP" | sed 's/^/  /'
+    die "$(tl "$DET_REPO")에 커밋 안 된 변경이 있어 되돌리지 않습니다(설치 뒤 고친 것). 사용자가 정리한 뒤 다시."
+  fi
+  local now; now="$(date +%Y%m%d_%H%M%S)"; local rp="$bk/replaced_$now" fail=0 x
+  # 객체탐지: 저장소를 예전 브랜치·커밋으로, ws build·install·log를 예전 것으로
+  if [[ -n "$ob" ]]; then GIT_LFS_SKIP_SMUDGE=1 git -C "$DET_REPO" checkout -q -B "$ob" "$oc"
+  else GIT_LFS_SKIP_SMUDGE=1 git -C "$DET_REPO" checkout -q --detach "$oc"; fi || die "예전 커밋 ${oc:0:7} checkout 실패"
+  local lfsr; lfsr="$(fix_lfs_models)" || info "주의: 예전 커밋의 모델이 LFS 포인터로 남음(git lfs pull 필요)"
+  local ws; ws="$(meta "$vd" path)"
+  move_out "$ws" "$rp/vision" build install log .ai_bundle_info
+  for x in $(meta "$vd" added_links); do [[ -L "$ws/src/$x" ]] && mv "$ws/src/$x" "$rp/vision/link_$x"; done
+  for x in build install log; do [[ -e "$vd/$x" ]] && { mv "$vd/$x" "$ws/$x" || die "되돌리기 실패: $x"; }; done
+  info "vision: 저장소 ${ob:-(브랜치 아님)} ${oc:0:7}로, ws 빌드 결과 예전 것으로 (모델: ${lfsr:-확인 필요})"
+  local pk; pk="$(meta "$vd" pkgs)"
+  if [[ -n "$pk" && "$(meta "$vd" mode)" != none ]]; then
+    build_ws "$ws" "$(meta "$vd" mode)" "$bk/rebuild_vision_$now.log" $pk || { fail=1; info "  다시 빌드 실패: $(tl "$bk")/rebuild_vision_$now.log"; }
+  fi
+  # 상태 안내: src·build·install·log 통째로 예전 것으로
+  local sd="$bk/voice"; ws="$(meta "$sd" path)"
+  move_out "$ws" "$rp/voice" src build install log
+  for x in src build install log; do [[ -e "$sd/$x" || -L "$sd/$x" ]] && { mkdir -p "$ws"; mv "$sd/$x" "$ws/$x" || die "되돌리기 실패: $x"; }; done
+  info "voice: 예전 것으로 되돌림 ($(tl "$ws"), src $(meta "$sd" src_kind))"
+  pk="$(meta "$sd" pkgs)"
+  if [[ -n "$pk" && "$(meta "$sd" mode)" != none ]]; then
+    build_ws "$ws" "$(meta "$sd" mode)" "$bk/rebuild_voice_$now.log" $pk || { fail=1; info "  다시 빌드 실패: $(tl "$bk")/rebuild_voice_$now.log"; }
+  fi
   echo "$now" > "$bk/RESTORED_AT"
   info ""
-  ((fail)) && die "되돌렸지만 다시 빌드가 실패했습니다. 위 로그를 보세요(예전 install은 그대로 둠)."
-  info "되돌리기 끝. 새 설치본은 ${bk/#$HOME/\~}/replaced_$now/에 있습니다."
+  ((fail)) && die "되돌렸지만 다시 빌드가 실패했습니다. 위 로그를 보세요."
+  info "되돌리기 끝. 새 설치본(상태 안내 src·두 ws 빌드 결과)은 $(tl "$rp")/에 있습니다. 저장소의 $(bundle_val branch) 브랜치는 남겨 둠."
 }
 
 case "$MODE" in
