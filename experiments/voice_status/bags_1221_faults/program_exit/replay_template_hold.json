@@ -1,0 +1,173 @@
+{
+ "bag": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/experiments/voice_status/bags_1221_faults/program_exit/inputs.jsonl",
+ "config": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/ros_ws/src/amr_status_voice/config/status_voice_amr01.yaml",
+ "overrides": {
+  "map_profile": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_gap_s": 2.0,
+  "voice.obstacle_cause_gone_s": 3.0,
+  "voice.obstacle_release_s": 2.0
+ },
+ "fed": 2051,
+ "t0": 1797827197.9929502,
+ "synth": null,
+ "llm": null,
+ "voice": [
+  {
+   "t": 18.6,
+   "clock": "13:26:56.59",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 27.9,
+   "clock": "13:27:05.89",
+   "text": "The robot stopped because of a problem, please keep away.",
+   "text_tmpl": "The robot stopped because of a problem, please keep away.",
+   "text_ko_tmpl": "문제가 생겨 멈췄습니다. 가까이 오지 마세요.",
+   "priority": 1,
+   "kind": "fault_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "문제가 생겨 멈췄습니다. 가까이 오지 마세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "13:26:37.99",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "13:26:38.09",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 17.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 17.5,
+   "clock": "13:26:55.49",
+   "text": "The robot is planning a path.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 경로를 계산 중입니다.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 경로를 계산 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 18.6,
+   "clock": "13:26:56.59",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 9.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 27.6,
+   "clock": "13:27:05.59",
+   "text": "The drive was aborted and the robot stopped. Restart the drive program.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "주행이 중단되어 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.",
+   "shown_s": 0.3,
+   "text_ko": "주행이 중단되어 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 27.9,
+   "clock": "13:27:05.89",
+   "text": "The robot stopped because of a problem.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 문제가 생겨 멈췄습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 문제가 생겨 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 28.4,
+   "clock": "13:27:06.39",
+   "text": "The drive program shut down and the robot stopped. Restart the drive program.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "주행 프로그램이 꺼져 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.",
+   "text_ko": "주행 프로그램이 꺼져 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [],
+ "events": [
+  {
+   "t": 18.6,
+   "clock": "13:26:56.59",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 27.6,
+   "clock": "13:27:05.59",
+   "kind": "path_fail",
+   "detail": "path failed: drive aborted, restart needed"
+  },
+  {
+   "t": 27.9,
+   "clock": "13:27:05.89",
+   "kind": "stop",
+   "detail": "a drive problem"
+  },
+  {
+   "t": 27.9,
+   "clock": "13:27:05.89",
+   "kind": "error",
+   "detail": "RPM topic timeout"
+  },
+  {
+   "t": 30.6,
+   "clock": "13:27:08.59",
+   "kind": "error",
+   "detail": "route_status"
+  }
+ ],
+ "live": {
+  "voice": [],
+  "status": []
+ }
+}

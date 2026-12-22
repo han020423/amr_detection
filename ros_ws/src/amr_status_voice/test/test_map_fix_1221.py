@@ -12,7 +12,7 @@ import test_amr02_1216 as J  # noqa: E402
 from amr_status_voice import core  # noqa: E402
 
 AMR01 = ['map_profile=true', 'voice.speak_only_if_moving=true', 'voice.retry_repeat_s=5.0', 'voice.ko_split=true',
-         'drive.motor_actual_fallback=true', 'voice.interval_s.3=15', 'voice.obstacle_repeat_max=3']
+         'drive.motor_actual_fallback=true', 'voice.interval_s.3=15', 'voice.obstacle_repeat_gap_s=2.0', 'voice.obstacle_cause_gone_s=3.0']
 RS, MOTOR = '/real_amr/saved_map/route_status', '/amr_motor_state'
 
 
@@ -158,27 +158,26 @@ def test_9_rotating_phase_rotate_once_per_drive():
     assert kinds(e).count('rotate') == 1 and e.voice_log[[k for k in kinds(e)].index('rotate')]['text'] == 'The robot is turning in place, please keep clear.'
 
 
-def test_11_obstacle_repeat_15s_three_times_then_control_only():
-    """조그: 앞이 막힌 채 계속 서 있음 → 0·15·30초에 정지 안내, 그 뒤로는 관제에만. 새 시도(키 다시 누름) 뒤 다시 막히면 횟수 새로."""
-    ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_max=3', 'voice.retry_repeat_s=5.0']
+def test_11_obstacle_repeat_until_released():
+    """조그: 앞이 막힌 채 계속 서 있음 → 정지가 풀릴 때까지 같은 글을 계속 반복(12/22, 12/21 15초·3번 규칙 대신).
+    키를 다시 눌러도 바퀴가 안 돌면 같은 정지 → 같은 글 그대로."""
+    ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_gap_s=2.0', 'voice.retry_repeat_s=5.0']
 
     def s(t, repress=None):
         d = J.forward_then_stop(t, lf=1.2, e_from=3.0, zero_at=4.0)
         if repress and repress <= t < repress + 2:
             d['/amr/acs_drive_command'] = 'idle' if t < repress + 0.5 else 'forward'
         return d
-    e = J.run(lambda t: s(t), 70, ov=ov)
-    ts = [round(v['t']) for v in e.voice_log if v['kind'] == 'obstacle_stop']
-    assert ts == [4, 19, 34], ts
-    assert any(d['why'] == 'repeat_limit' for d in e.dropped)
-    e = J.run(lambda t: s(t, repress=50), 70, ov=ov)
-    ts = [round(v['t']) for v in e.voice_log if v['kind'] == 'obstacle_stop']
-    assert ts[:3] == [4, 19, 34] and len(ts) == 4 and ts[3] >= 50, ts  # 새 시도 뒤 다시 막힘 → 다시 셈
+    for rp in (None, 50):
+        e = J.run(lambda t: s(t, repress=rp), 70, ov=ov)
+        v = [x for x in e.voice_log if x['kind'] == 'obstacle_stop']
+        assert len(v) >= 8 and v[-1]['t'] >= 60 and len({x['text'] for x in v}) == 1 and len({x['hold'] for x in v}) == 1, [x['t'] for x in v]
+        assert not [d for d in e.dropped if d['kind'] == 'obstacle_stop']
 
 
 def test_11_jog_idle_release_stops_repeat():
     """조그에서 키를 놓고 10초(idle_release_s) 지나면 대기로 바뀌어 반복 안내도 멈춤."""
-    ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_max=3']
+    ov = J.OV + ['voice.interval_s.3=15', 'voice.obstacle_repeat_gap_s=2.0']
 
     def s(t):
         d = J.forward_then_stop(t, lf=1.2, e_from=3.0, zero_at=4.0)
@@ -187,4 +186,4 @@ def test_11_jog_idle_release_stops_repeat():
         return d
     e = J.run(s, 60, ov=ov)
     ts = [round(v['t']) for v in e.voice_log if v['kind'] == 'obstacle_stop']
-    assert ts == [4] and e.f['drive'] == 'idle', ts  # 15초 되기 전(15초에) 이미 대기 → 반복 없음
+    assert ts and max(ts) < 16 and e.f['drive'] == 'idle' and e._hold is None, ts  # 대기로 풀리면 반복 멈춤

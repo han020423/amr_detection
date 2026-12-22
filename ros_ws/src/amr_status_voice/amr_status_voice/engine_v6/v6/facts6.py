@@ -283,6 +283,7 @@ class FactBuilder:
                 d = min(m, key=lambda d: d['dist_m'])
                 ob['what'] = NAMES.get(d['name'] or d['cls'], d['name'] or d['cls'])
                 ob['what_src'] = src
+                ob['what_id'] = d.get('id')  # 12/22: 정지 원인 물체 추적 번호(없으면 None) — 같은 원인이 아직 앞에 있는지 볼 때
                 return
 
     def _route(self, g, pose):

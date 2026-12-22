@@ -277,7 +277,8 @@ class LiveEngine(engine8.Engine):
         self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
         _ko.PUBLIC_SPLIT = bool(cfg.get('voice', {}).get('ko_split'))  # 12/18 주변 안내 끊어 말하기(로봇이 빼기)
         self.inp.motor_fallback = bool(cfg.get('drive', {}).get('motor_actual_fallback'))  # 12/21 ④
-        self._brake_said, self._ob_count = False, {}  # 12/21 ⑩ 경로 제동 장애물 안내를 이번 제동에 냈는지, ⑪ 같은 정지에서 정지 안내 횟수
+        self._hold, self._hold_n = None, 0  # 12/22 장애물 정지 안내 붙잡기(_hold_tick): 이번 정지에 처음 말한 문장·원인
+        self._tts = {'seen': False, 'on': False, 'on_t': -1e9, 'off_t': -1e9}  # 12/22 TTS 말하는 중(/amr/voice/speaking, 노드가 넣음)
         self._attempt_t = None  # 12/18 ②: 마지막 새 시도(조작 키를 새로 누름, ACS 출발 수락) 시각
         if self.map_profile:
             self.inp.kind_over = dict(MAP_KIND)
@@ -480,14 +481,9 @@ class LiveEngine(engine8.Engine):
             out.append('fault_stop')  # 12/21 주행 중 고장 정지 순간 한 번(우선 1)
         if self.map_profile and p is not None and f['drive'] == 'canceled' and p['drive'] != 'canceled':
             out.append('cancel')  # 12/21 ⑧ 취소로 멈춤(CANCELING·CANCELED에서 한 번)
-        if self.map_profile and p is not None:  # 12/21 ⑩ 경로 안전 제동: 근접 보호 침범이거나 1초 넘게 서 있을 때만 장애물 안내
-            brake = (f['reason'] == 'path_brake' and f['drive'] == 'stopped' and (f['stopped_s'] or 0) >= 1) or \
-                (bool(f.get('front_stop')) and f['drive'] in ('stopped', 'replanning', 'planning'))
-            if f['drive'] in ('moving', 'rotating'):
-                self._brake_said = False
-            elif brake and not self._brake_said and 'obstacle_stop' not in out:
-                self._brake_said = True
-                out.append('obstacle_stop')
+        out = [k for k in out if k != 'obstacle_stop']  # 12/22 장애물 정지 안내는 붙잡기 규칙으로만(종류 바뀜·30초 다시 안내 없앰)
+        if p is not None and self._hold_tick(f, now):
+            out.append('obstacle_stop')
         if self.map_profile and p is not None and rot(f) and not rot(p):
             # 12/18 E: 자율주행 제자리 회전 안내는 한 번 주행에 첫 회전 때만(ACS 출발 세션 → 최종 목적지 → 마지막 출발 시각)
             sess = f.get('acs_session') or (('map', f.get('map_session')) if f.get('map_session') is not None else None)                 or ((f['route'] or {}).get('sig')) or ('start', self._last_start_t)  # 12/21: map_은 route_status 주행(busy) 단위
@@ -514,28 +510,119 @@ class LiveEngine(engine8.Engine):
         return out
 
     def _speak(self, now, f):
-        """12/18 ② voice.retry_repeat_s: 새 시도(키를 새로 누름·ACS 출발 수락) 뒤 또 막혀 멈추면, 같은 정지 문장 30초 규칙 안이라도
-        이 초가 지났으면 다시 말함. 새 시도가 없으면(같은 정지가 이어짐) 예전 30초 규칙 그대로."""
-        rmax = int(self.cfg.get('voice', {}).get('obstacle_repeat_max', 0) or 0)
-        okey = (self.fb.stop_since, self._attempt_t)  # 같은 정지(정지 시작 시각)·같은 시도
-        if rmax and self.queue and self.queue[0]['kind'] == 'obstacle_stop' and not self.queue[0]['wait_llm'] \
-                and self._ob_count.get(okey, 0) >= rmax and now >= self.speaking_until:
-            self.queue.pop(0)  # 12/21 ⑪ 같은 정지에서 이미 rmax번 말함 → 관제에만
-            self.dropped.append({'t': round(now, 2), 'kind': 'obstacle_stop', 'why': 'repeat_limit'})
-            return None
+        """12/22: 장애물 정지 안내는 붙잡은 글을 정지가 풀릴 때까지 계속 반복(_hold_tick·_repeat_ready). 첫 문장은 같은 문장 간격 검사 없이 냄.
+        (12/18 ② voice.retry_repeat_s·12/21 ⑪ voice.obstacle_repeat_max는 이 반복이 대신해 쓰지 않음)"""
         n0 = len(self.voice_log)
         if self.map_profile and self.queue and self.queue[0]['kind'] == 'start' and not self.queue[0]['wait_llm']                 and f.get('map_session') is not None and self.last_text_t.get(self.queue[0]['text'], -1e9) < f['map_session']:
             self.last_text_t[self.queue[0]['text']] = -1e9  # 12/21: 새 주행의 출발 안내는 앞 주행 출발 10초 안이어도 냄(취소 뒤 바로 다시 출발)
-        rs = float(self.cfg.get('voice', {}).get('retry_repeat_s', 0) or 0)
-        if rs > 0 and self.queue and self._attempt_t is not None:
-            q = self.queue[0]
-            last = self.last_text_t.get(q['text']) if q['kind'] == 'obstacle_stop' and not q['wait_llm'] else None
-            if last is not None and self._attempt_t > last and now - last >= rs:
-                self.last_text_t[q['text']] = -1e9  # 이번만 같은 문장 간격 검사를 넘김(말하면 엔진이 now로 다시 적음)
+        if self._hold and self.queue and self.queue[0]['kind'] == 'obstacle_stop' and not self.queue[0]['wait_llm']:
+            self.last_text_t[self.queue[0]['text']] = -1e9  # 12/22 이번 정지(또는 원인 교체)의 첫 문장은 같은 문장 간격 검사 없이
         out = super()._speak(now, f)
-        if rmax and len(self.voice_log) > n0 and self.voice_log[-1]['kind'] == 'obstacle_stop':
-            self._ob_count[okey] = self._ob_count.get(okey, 0) + 1
+        h = self._hold
+        if h and len(self.voice_log) > n0 and self.voice_log[-1]['kind'] == 'obstacle_stop':
+            v = self.voice_log[-1]  # 붙잡음: 이 글을 정지가 풀릴 때까지 그대로 반복
+            v['hold'] = h['id']
+            h.update(idx=len(self.voice_log) - 1, last_t=now, n=1)
+            if h.get('renew') is not None:
+                h['cause'], h['renew'], h['gone_t'] = h['renew'], None, None
+        elif h and h['idx'] is not None and not self.queue and h.get('renew') is None and self._ob_now(f) and self._repeat_ready(now):
+            src = self.voice_log[h['idx']]
+            rec = dict(src, t=round(now, 2), clock=f['clock'], wait_s=0.0, repeat=h['n'], repeat_of=h['idx'])
+            rec.pop('cut_at', None)
+            self.voice_log.append(rec)  # LLM·번역·새 소리 없이 같은 글(노드는 repeat_of의 한국어를 그대로 씀)
+            self.speaking, self.speaking_until = rec, now + len(rec['text']) * self.vcfg['speech_char_s']
+            self.last_text_t[rec['text']] = now
+            h['last_t'], h['n'] = now, h['n'] + 1
         return out
+
+    # ---- 12/22 장애물 정지 안내 붙잡기(사용자: 원인이 사라질 때까지 같은 문장 계속 반복) ----
+    HOLD_DRIVES = ('stopped', 'replanning', 'planning', 'failed', 'unknown')  # 이 상태 밖으로 나가면 정지가 풀린 것
+
+    def _ob_now(self, f):
+        """장애물 이유로 서 있음: 엔진 정지 이유(앞·뒤 장애물·안전 정지) 또는 12/21 ⑩ 경로 안전 제동(1초 넘게·근접 보호 침범)."""
+        if f['drive'] == 'stopped' and f['reason'] in engine4.OB_REASONS:
+            return True
+        return self.map_profile and ((f['reason'] == 'path_brake' and f['drive'] == 'stopped' and (f['stopped_s'] or 0) >= 1)
+                                     or (bool(f.get('front_stop')) and f['drive'] in ('stopped', 'replanning', 'planning')))
+
+    @staticmethod
+    def _cause_of(f):
+        ob = f.get('obstacle') or {}
+        return {'what': ob.get('what'), 'id': ob.get('what_id'), 'dir': ob.get('dir')}
+
+    def _cause_present(self, c, now):
+        """처음 원인이 아직 앞쪽 감지 목록에 있는지. 추적 번호가 있으면 번호로, 없으면 같은 이름으로. 감지 결과가 없으면 있다고 봄."""
+        dets = self.inp.get('detections', now)
+        if dets is None:
+            return True
+        import facts6 as F6
+        rng = float(self.vcfg.get('obstacle_cause_range_m', 2.0))
+        front = [d for d in dets if d.get('dist_m') is not None and d['dist_m'] <= rng and abs(d.get('x_m') or 0) <= self.cfg['obstacle']['ai_lateral_m']]
+        if c['id']:
+            return any(d.get('id') == c['id'] for d in front)
+        return any(F6.NAMES.get(d['name'] or d['cls'], d['name'] or d['cls']) == c['what'] for d in front)
+
+    def _hold_tick(self, f, now):
+        """True면 장애물 정지 안내를 새로 만든다(이번 정지 첫 문장, 또는 처음 원인이 사라져 새 원인 문장).
+        - 정지가 풀리면(HOLD_DRIVES 밖이 voice.obstacle_release_s 넘게) 붙잡은 문장을 지움. 정지 중 원인(what)이 바뀌어도 새 문장 없음.
+        - 처음 원인이 이름 있는 물체면 앞쪽 감지 목록에서 voice.obstacle_cause_gone_s(기본 3초) 연속 없어지고 그래도 장애물로 서 있으면
+          그때 원인으로 새 문장 한 번(같은 이름이면 추적 번호만 바꾸고 문장 유지). 이름 없는 장애물이면 구분할 수 없어 풀릴 때까지 유지."""
+        h = self._hold
+        sp = self.speaking
+        if sp and sp.get('repeat') is not None and now < self.speaking_until and f['drive'] in ('moving', 'rotating', 'recovering'):
+            sp['cut_at'], self.speaking_until = round(now, 2), now  # 다시 움직이면 말하던 정지 반복은 끊음(뒤 출발 안내가 밀리지 않게)
+        if h and f['drive'] not in self.HOLD_DRIVES:  # voice.obstacle_release_s(기본 2초 = 실제 움직임 약 1초 + 바퀴 0 확인 1초) 넘게 이어져야 풀림(조그로 잠깐 밀어 본 것은 같은 정지)
+            h['out_t'] = now if h.get('out_t') is None else h['out_t']
+            if now - h['out_t'] >= float(self.vcfg.get('obstacle_release_s', 2.0)):
+                self._hold = h = None
+        elif h:
+            h['out_t'] = None
+        if not self._ob_now(f):
+            return False
+        if h is None:
+            self._hold_n += 1
+            self._hold = {'id': self._hold_n, 'idx': None, 'cause': self._cause_of(f), 'gone_t': None, 'renew': None, 'n': 0, 'last_t': None}
+            return True
+        busy = any(q['kind'] == 'obstacle_stop' or q['prio'] < engine4.PRIO['obstacle_stop'] for q in self.queue)
+        if h['idx'] is None or h['renew'] is not None:  # 첫 문장(또는 새 원인 문장)이 아직 안 나감(급한 안내에 밀림·버림) → 다시 요청
+            return not busy and now >= self.speaking_until
+        c = h['cause']
+        if c['what'] is None:
+            return False
+        if self._cause_present(c, now):
+            h['gone_t'] = None
+            return False
+        h['gone_t'] = now if h['gone_t'] is None else h['gone_t']
+        if now - h['gone_t'] < float(self.vcfg.get('obstacle_cause_gone_s', 3.0)):
+            return False
+        new = self._cause_of(f)
+        if new['what'] == c['what']:
+            h['cause'], h['gone_t'] = new, None  # 같은 종류(추적 번호만 바뀜) → 문장 유지
+            return False
+        h['renew'] = new
+        return not busy
+
+    def _repeat_ready(self, now):
+        """말이 끝난 뒤 voice.obstacle_repeat_gap_s(기본 2초) 쉬었는지. TTS 말하는 중 신호가 있으면 그것으로, 없으면 글 길이 어림으로."""
+        h, t = self._hold, self._tts
+        gap = float(self.vcfg.get('obstacle_repeat_gap_s', 2.0))
+        if t['seen']:
+            if t['on']:
+                return False
+            if t['on_t'] >= h['last_t'] - 0.05:  # 지난 안내를 TTS가 말했고 끝남
+                return now - t['off_t'] >= gap
+            return now >= self.speaking_until + gap + 3.0  # TTS가 안 켜짐(버림 등): 어림 + 3초
+        return now >= self.speaking_until + gap
+
+    def tts_speaking(self, on, now):
+        """노드: TTS 노드의 말하는 중(Bool) 받음."""
+        t = self._tts
+        t['seen'] = True
+        if on and not t['on']:
+            t['on_t'] = now
+        if not on and t['on']:
+            t['off_t'] = now
+        t['on'] = bool(on)
 
     def _set_status(self, now, text, mode, key, why=None, rec=None, snap=None):
         """12/16 status.same_state_hold_s: 같은 상태에서 틀 문장 숫자만 바뀐 것(거리 흔들림·정지 초)은 간격 안이면 넘김."""

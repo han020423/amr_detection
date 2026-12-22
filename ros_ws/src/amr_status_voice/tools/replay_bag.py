@@ -160,6 +160,10 @@ def main():
 
     voice = []
     for v in eng.voice_log:
+        if v.get('repeat_of') is not None:  # 12/22 장애물 정지 반복: 처음 문장의 한국어 그대로(노드와 같음, 번역 다시 안 함)
+            src = voice[v['repeat_of']]
+            voice.append(dict(v, clock=clock(v['t']), text_ko=src['text_ko'], mode_ko=src['mode_ko']))
+            continue
         k_, m_ = ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
         voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if core._ko.PUBLIC_SPLIT else k_, mode_ko=m_))
     status = []

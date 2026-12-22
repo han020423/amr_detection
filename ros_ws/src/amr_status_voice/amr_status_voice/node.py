@@ -21,7 +21,7 @@ import rclpy
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import Float64, Float64MultiArray, String
+from std_msgs.msg import Bool, Float64, Float64MultiArray, String
 
 from . import convert, core, llm_backends
 
@@ -82,6 +82,7 @@ class StatusVoiceNode(Node):
         P('ko.enable', True)  # 12/14: 한국어 틀 문장 출력(새 토픽 + JSON text_ko·mode_ko). 끄려면 false
         P('ko.translate_model', '')  # 12/14 ft3: LLM 영어 문장 번역 모델 폴더(CTranslate2). 비우면 한국어는 늘 틀 문장
         P('ko.threads', 2)  # 번역 CPU 스레드
+        P('voice.tts_speaking_topic', '/amr/voice/speaking')  # 12/22: TTS 말하는 중(Bool) — 장애물 정지 안내 반복을 말이 끝난 뒤 쉬고 냄(비우면 글 길이 어림)
         P('out.status', '/amr/status/text')
         P('out.summary', '/amr/status/summary')
         P('dump_path', '')  # 끝날 때 엔진 기록을 runs.jsonl 한 줄로(비교 시험)
@@ -121,6 +122,7 @@ class StatusVoiceNode(Node):
         qos_ov = pairs(lst('qos.overrides'))
         base = (g('qos.reliability'), g('qos.durability'), int(g('qos.depth')))
         self.n_recv, self.n_skipped, self.buf = 0, 0, []
+        self.hold_ko = {}  # 12/22 붙잡은 장애물 정지 안내 voice_log 번호 → 한국어
         self.subs, self.missing_types = [], []
         for tp, (key, typ, fm, _) in convert.table(core.TOPICS, types).items():
             if tp in disable:
@@ -137,6 +139,10 @@ class StatusVoiceNode(Node):
                 depth = int(parts[2]) if len(parts) > 2 else depth
             qos = QoSProfile(depth=depth, reliability=REL[rel], durability=DUR[dur])
             self.subs.append(self.create_subscription(cls, real, self._cb(tp, fm), qos))
+        if g('voice.tts_speaking_topic'):
+            self.subs.append(self.create_subscription(
+                Bool, g('voice.tts_speaking_topic'), lambda m: self.eng.tts_speaking(bool(m.data), self._now()),
+                QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)))
         if self.missing_types:
             self.get_logger().warn('메시지 패키지가 없어 건너뛴 토픽(엔진은 "없음"으로 처리): ' + ', '.join(self.missing_types))
         self.get_logger().info(f'구독 {len(self.subs)}개, QoS 기본 {base[0]}/{base[1]}/{base[2]}')
@@ -287,10 +293,15 @@ class StatusVoiceNode(Node):
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
                       self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
         self.sent['status'] = len(e.status_log)
-        for v in e.voice_log[self.sent['voice']:]:
-            ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-            if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
-                ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
+        for i, v in enumerate(e.voice_log[self.sent['voice']:], self.sent['voice']):
+            if v.get('repeat_of') in self.hold_ko:  # 12/22 장애물 정지 반복: 처음 말한 한국어 그대로(번역 다시 안 함, TTS도 같은 글)
+                ko = self.hold_ko[v['repeat_of']]
+            else:
+                ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
+                if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
+                    ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
+                if v.get('hold') is not None:
+                    self.hold_ko = {i: ko}
             self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']}, ko)
             self.pub_plain.publish(String(data=v['text']))
             if self.pub_plain_ko is not None and ko:

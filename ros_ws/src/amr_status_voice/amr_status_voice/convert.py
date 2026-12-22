@@ -146,8 +146,11 @@ def f_detections(m):
             cls = d.results[1].hypothesis.class_id if len(d.results) > 1 else 'registered'
         else:
             name, cls = None, cid
-        out.append({'cls': cls, 'name': name, 'dist_m': _num(round(z, 3)) if ok else None,
-                    'x_m': _num(round(float(pos.x), 3)) if ok else None, 'score': _num(round(float(r0.hypothesis.score), 3))})
+        e = {'cls': cls, 'name': name, 'dist_m': _num(round(z, 3)) if ok else None,
+             'x_m': _num(round(float(pos.x), 3)) if ok else None, 'score': _num(round(float(r0.hypothesis.score), 3))}
+        if d.id[:1] in ('t', 'o'):  # 12/22: 추적 번호(t<YOLO 추적>·o<장애물 추적>)만 남김, f<자리>는 프레임마다 바뀜
+            e['id'] = d.id
+        out.append(e)
     return out
 
 
@@ -285,7 +288,7 @@ def t_detections(cls, v):
     from vision_msgs.msg import Detection2D, ObjectHypothesisWithPose
     m = cls()
     for k, d in enumerate(v):
-        det = Detection2D(id=f'd{k}')
+        det = Detection2D(id=d.get('id') or f'd{k}')
         reg = d['name'] is not None
         r0 = ObjectHypothesisWithPose()
         r0.hypothesis.class_id = f"registered:{d['name']}" if reg else d['cls']
