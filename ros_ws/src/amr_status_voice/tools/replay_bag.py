@@ -165,13 +165,15 @@ def main():
             voice.append(dict(v, clock=clock(v['t']), text_ko=src['text_ko'], mode_ko=src['mode_ko']))
             continue
         k_, m_ = ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-        voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if core._ko.PUBLIC_SPLIT else k_, mode_ko=m_))
+        split = core._ko.PUBLIC_SPLIT and v['kind'] not in core.NO_SPLIT_KINDS
+        voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if split else k_, mode_ko=m_))
     status = []
     for s in eng.status_log:
         k_, m_ = ko(s['text'], s['mode'], s.get('tmpl_ko'))
         status.append(dict(s, clock=clock(s['t']), text_ko=k_, mode_ko=m_))
     res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth, 'llm': a.llm or None,
            'voice': voice, 'dropped': eng.dropped, 'status': status, 'voice_cancels': getattr(eng, 'voice_cancels', []),
+           'motor_llm': getattr(eng, 'motor_llm_log', []),
            'summaries': [dict(m, clock=clock(m['t'])) for m in eng.summaries],
            'llm_log': eng.llm_log,
            'events': [dict(t=round(e['t'], 2), clock=clock(e['t']), kind=e['kind'], detail=e['detail']) for e in eng.fb.events],

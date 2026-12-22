@@ -10,6 +10,7 @@
      오프라인 v6은 LLM 시간을 재서 '그만큼 뒤에 끝난 것으로' 처리하고, 여기서는 실제로 끝난 뒤 처리한다. 그 밖의 흐름은 같다.
   3) sync_llm=True(시험용): 오프라인과 똑같이 LLM을 기다리고 '걸린 시간 뒤에 끝난 것으로' 처리한다(재생 비교 시험).
 """
+import collections
 import copy
 import math
 import os
@@ -55,6 +56,7 @@ def _control_v5(f, lang='en'):
 engine4.T.control = _control_v5
 # 12/14 한국어 틀 고침(주변 장애물 정지 "치워 주세요" → "길을 비워 주세요", 표에 없는 이름 → 물건). 영어 틀은 그대로.
 from . import ko as _ko  # noqa: E402
+from . import motor_watch as MW  # noqa: E402
 _ko.install(engine4, SM)
 # 12/16 map_ 프로필(엔진 설정 map_profile): 관제 틀 문장 뒤에 표 토픽으로 안 사실을 한두 문장 덧붙임(설정이 없으면 그대로)
 engine4.PRIO.setdefault('rotate', 4)  # 제자리 회전 안내(/mapex/rotation_path_guard)
@@ -75,6 +77,10 @@ ABORT_CTRL = ('The drive was aborted and the robot stopped. Restart the drive pr
 
 
 def _control_map(f, lang='en'):
+    if f.get('motor_fault_info'):  # 12/22 바퀴 프로그램이 고장을 알림 → 종류·어느 쪽(확정 문장)
+        return MW.fault_sentence(f['motor_fault_info'], lang, _ko.FAULT_KO)
+    if f.get('motor_issue'):  # 12/22 명령과 다르게 도는 바퀴(이상이 풀릴 때까지)
+        return MW.issue_sentence(f['motor_issue'], lang)
     if f.get('map_profile') and f.get('fault'):
         return FAULT_CTRL[f['fault']['cause']][lang == 'ko']
     if f.get('map_profile') and f.get('drive_aborted') and f['drive'] == 'failed':
@@ -104,6 +110,28 @@ engine4.T.control = _control_map
 # "Drive state: drive canceled"는 자연스러운 꼴로. 설정이 없으면 그대로(render8 그대로).
 engine4.PRIO.setdefault('cancel', 3)  # 12/21 ⑧ 자율주행 취소로 멈춤
 engine4.PRIO.setdefault('fault_stop', 1)  # 12/21 주행 중 고장 정지(급한 안내)
+engine4.PRIO.setdefault('motor_abnormal', 1)  # 12/22 모터 이상 동작(틀 문장, LLM 안 씀)
+NO_SPLIT_KINDS = ('motor_abnormal',)  # 이미 두 마디 문장(끊어 말하기를 다시 걸면 "로봇이 "가 빠짐)
+_public_prev = engine4.T.public
+
+
+def _public_motor(kind, f, lang='en'):
+    if kind == 'motor_abnormal':
+        return MW.PUBLIC_ABNORMAL[lang == 'ko']
+    return _public_prev(kind, f, lang)
+
+
+engine4.T.public = _public_motor
+_state_key = engine4.state_key
+
+
+def _state_key_motor(f):
+    """12/22: 모터 고장 종류·이상 동작이 바뀌면 상태가 바뀐 것(앞 LLM 관제 문장이 그대로 남지 않게). 맨 뒤에 붙임(MAJOR_IDX 그대로)."""
+    fi, mi = f.get('motor_fault_info'), f.get('motor_issue')
+    return _state_key(f) + ((('fault', fi['cls'], fi['side'], fi['code']) if fi else ('issue', mi['kind'], mi['side']) if mi else None),)
+
+
+engine4.state_key = _state_key_motor
 # 12/21 고장 bag 6: LLM 문장에 사실 글 이름표 꼴("Route: …", "Faults: …")이 있으면 검사 탈락(틀 문장으로)
 FACT_LABEL = re.compile(r'(?:^|[.!?]\s+)(Route|Drive state|Stop reason|Battery|Faults?|Location|Localization|Lift|People nearby|Obstacle|'
                         r'Recovery|Sensors|Path failure|Replans in last 10 min|Time|Event \d+ s ago)\s*:', re.I)
@@ -277,6 +305,20 @@ class LiveEngine(engine8.Engine):
         self.map_profile, self._rot_session, self._last_start_t = bool(cfg.get('map_profile')), None, None
         _ko.PUBLIC_SPLIT = bool(cfg.get('voice', {}).get('ko_split'))  # 12/18 주변 안내 끊어 말하기(로봇이 빼기)
         self.inp.motor_fallback = bool(cfg.get('drive', {}).get('motor_actual_fallback'))  # 12/21 ④
+        # 12/22 모터 고장·이상 동작(motor_watch): 사실에 motor_fault_info(고장 종류·쪽)·motor_issue(두 바퀴·한쪽 안 돎, 명령 없이 돎)
+        self.mw, self._mw_said, self._mllm, self.motor_llm_log = MW.MotorWatch(cfg), set(), None, []
+        self._fhist = collections.deque()  # LLM 2단계 앞뒤 기록(최근 30초 사실)
+        _bm = self.fb.build
+
+        def build_m(inp, now):
+            f = _bm(inp, now)
+            f['motor_fault_info'] = MW.fault_info(inp.get('motor', now))
+            f['motor_issue'] = self.mw.update(f, inp.val.get('motor'), inp.at.get('motor'), now)
+            self._fhist.append((now, f))
+            while self._fhist and now - self._fhist[0][0] > 30:
+                self._fhist.popleft()
+            return f
+        self.fb.build = build_m
         self._hold, self._hold_n = None, 0  # 12/22 장애물 정지 안내 붙잡기(_hold_tick): 이번 정지에 처음 말한 문장·원인
         self.voice_cancels = []  # 12/22 움직이면 말하던 장애물 정지 문장 끊기 요청(노드가 /amr/voice/cancel로 냄 → TTS가 끊음)
         self._tts = {'seen': False, 'on': False, 'on_t': -1e9, 'off_t': -1e9}  # 12/22 TTS 말하는 중(/amr/voice/speaking, 노드가 넣음)
@@ -348,6 +390,8 @@ class LiveEngine(engine8.Engine):
             return True
         if self.map_profile and self.f is not None and (self.f.get('fault') or self.f.get('drive_aborted')):
             return False  # 12/21: 고장 정지·주행 실패 관제는 확정 문장(LLM으로 바꿔 쓰지 않음)
+        if self.f is not None and (self.f.get('motor_fault_info') or self.f.get('motor_issue')):
+            return False  # 12/22: 모터 고장·이상은 확정 문장, LLM은 _motor_llm으로 따로(사실 지킴 검사)
         if self.min_interval_s > 0 and not self._major(key) and now - self._last_req[0] < self.min_interval_s:
             if not getattr(self, '_gated_once', False):
                 self.gated_n += 1  # 막힌 요청 수(같은 기다림을 한 번만 셈)
@@ -447,7 +491,7 @@ class LiveEngine(engine8.Engine):
         vc = self.cfg.get('voice', {})
         if q['kind'] == 'cancel':
             return f['drive'] in ('canceled', 'idle', 'stopped')
-        if q['kind'] == 'fault_stop':
+        if q['kind'] in ('fault_stop', 'motor_abnormal'):
             return True
         if q['kind'] == 'obstacle_stop' and self.map_profile and f['reason'] in ('path_brake', None) \
                 and f['drive'] in ('stopped', 'replanning', 'planning'):
@@ -478,6 +522,10 @@ class LiveEngine(engine8.Engine):
         if any(e['kind'] == 'start' and e['t'] == now for e in f['events']):
             self._last_start_t = now
         rot = lambda x: bool(x.get('rot_guard')) or (self.map_profile and x['drive'] == 'rotating')  # noqa: E731  12/21 ⑨ 주행 단계 ROTATING도
+        mi = f.get('motor_issue')
+        if p is not None and mi and mi['announce'] and mi['id'] not in self._mw_said:
+            self._mw_said.add(mi['id'])
+            out.append('motor_abnormal')  # 12/22 이상 동작 잡힌 순간 한 번(우선 1, 같은 종류는 reannounce_s 안에 다시 안 함)
         if self.map_profile and p is not None and f.get('fault') and not p.get('fault'):
             out.append('fault_stop')  # 12/21 주행 중 고장 정지 순간 한 번(우선 1)
         if self.map_profile and p is not None and f['drive'] == 'canceled' and p['drive'] != 'canceled':
@@ -789,7 +837,75 @@ class LiveEngine(engine8.Engine):
             self._apply_voices(now)
         out = super().tick(now)
         self._cancel_stale_control()
+        self._motor_llm(now)
         return out
+
+    # ---- 12/22 모터 고장·이상: 관제 문장 2단계(0초 확정 문장 → 몇 초 뒤 LLM이 앞뒤 기록과 묶어 다시 씀, 사실 지킴 검사) ----
+    def _motor_event(self, f):
+        if f.get('motor_fault_info'):
+            i = f['motor_fault_info']
+            return ('fault', i['cls'], i['side'], i['code'], i['text']), {'type': 'fault', 'info': i}
+        if f.get('motor_issue'):
+            i = f['motor_issue']
+            return ('issue', i['id']), {'type': 'issue', 'issue': i}
+        return None, None
+
+    def _motor_llm(self, now):
+        f = self.f
+        key, ev = self._motor_event(f) if f is not None else (None, None)
+        st = self._mllm
+        if key is None:
+            self._mllm = None
+            return
+        if st is None or st['key'] != key:
+            st = self._mllm = {'key': key, 't': now, 'asked': False, 'res': None, 'done': False, 'ok_text': None,
+                               'ctx': MW.context(self._fhist, f, self.fb.events, now)}
+        c = self.mw.c
+        if st['ok_text'] and self.status is not None and self.status['text'] != st['ok_text'] and self.status['mode'] in TEMPLATE_MODES:
+            self._set_status(now, st['ok_text'], 'llm', engine4.state_key(f), why='motor_llm')  # 상태 열쇠가 바뀌어 틀로 돌아가도 같은 모터 사건이면 다시
+            self.status['motor_key'] = key
+        if not c['llm_rewrite'] or self.model is None:
+            return
+        if not st['asked'] and now - st['t'] >= c['llm_delay_s']:
+            st['asked'], st['ask_t'] = True, now
+            fixed = T.control(f, 'en')
+            facts = MW.llm_facts(f, ev, st['ctx'], c['llm_guess'])
+            sys_, user = MW.llm_prompt(facts, fixed, c['llm_guess'])
+            st.update(fixed=fixed, facts=facts, ev=ev)
+
+            def run():
+                t0 = time.perf_counter()
+                try:
+                    raw, _ = self.model.chat(sys_, user, 160)
+                except Exception as e:  # 틀(확정) 문장 그대로
+                    raw = None
+                    st['err'] = repr(e)
+                st['res'] = (raw, round((time.perf_counter() - t0) * 1e3))
+            if self.sync_llm:
+                run()
+                st['ready_t'] = now + st['res'][1] / 1000.0  # 재생: 걸린 시간만큼 뒤에 반영
+            else:
+                self.worker.submit(run)
+        if st['res'] is not None and not st['done'] and now >= st.get('ready_t', now):
+            st['done'] = True
+            raw, ms = st['res']
+            text = MW.clean(raw)
+            ok, why = MW.check_llm(text, st['ev'], st['facts'], c['llm_guess'])
+            if now - st['t'] > c['llm_timeout_s']:
+                ok, why = False, why + ['late']
+            rec = {'kind': 'motor', 't_start': round(st['ask_t'], 2), 't_done': round(now, 2), 'clock': f['clock'], 'llm_ms': ms,
+                   'facts': st['facts'], 'fixed': st['fixed'], 'raw': raw, 'control': text if ok else st['fixed'], 'ok': ok, 'why': why,
+                   'since_event_s': round(now - st['t'], 2), 'guess': c['llm_guess']}
+            self.motor_llm_log.append(rec)
+            if ok:
+                st['ok_text'] = text
+                self._set_status(now, text, 'llm', engine4.state_key(f), why='motor_llm')
+                self.status['motor_key'] = key
+
+    def _fresh(self, st, f):
+        if st.get('motor_key') is not None and self._mllm is not None and st['motor_key'] == self._mllm['key']:
+            return True  # 모터 사건 LLM 문장(검사 통과, 그 사건 사실 글 기준) — 사건이 이어지는 동안 유지
+        return super()._fresh(st, f)
 
     def _cancel_stale_control(self):
         """12/09(구조 변경 A, backend ros_action): 관제만 만드는 요청이 도는 중에 상태가 바뀌면 그 요청을 취소한다

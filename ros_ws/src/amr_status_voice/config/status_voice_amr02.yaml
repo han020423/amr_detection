@@ -50,6 +50,22 @@ amr_status_voice:
       - "voice.obstacle_repeat_gap_s=2.0"
       - "voice.obstacle_cause_gone_s=3.0"
       - "voice.obstacle_release_s=1.0"   # 바퀴가 이 초 넘게 돌아야 정지가 풀린 것(짧게 밀어 본 것은 같은 정지 → 같은 글 처음부터 다시), 움직이면 말하던 장애물 문장 바로 끊음
+      # 12/22 모터 고장·이상 동작(/amr_motor_state applied·actual만): 두 바퀴 목표 ≥cmd_rpm인데 실제 <still_rpm가 stall_s → 바퀴 안 돎,
+      #   한쪽만 그렇고 다른 쪽 실제 ≥follow_rpm → 한쪽만 안 돎, 목표 0인데 실제 ≥spin_rpm가 spin_s → 명령 없이 돎(주변 안내 우선 1 한 번, 관제 확정 문장)
+      #   clear_s 풀려 있어야 지움, 같은 종류는 reannounce_s 안에 다시 안내 안 함. AMR-02는 encoder_enabled 키가 없어 actual이 한 번이라도 바뀐 뒤부터 판단
+      - "motor_check.cmd_rpm=100"
+      - "motor_check.still_rpm=10"
+      - "motor_check.follow_rpm=50"
+      - "motor_check.stall_s=1.0"
+      - "motor_check.spin_rpm=50"
+      - "motor_check.spin_s=2.0"
+      - "motor_check.clear_s=1.0"
+      - "motor_check.reannounce_s=60"
+      # 관제 2단계: llm_delay_s 뒤 LLM이 앞뒤 기록과 묶어 다시 씀(사실 지킴 검사, llm_timeout_s 넘으면 버림), llm_guess=false면 추정 원인 없이 묶기만
+      - "motor_check.llm_rewrite=true"
+      - "motor_check.llm_guess=false"   # 12/22 시험: 추정 켜면 21개 중 틀린 추정·사실을 추정으로 5건 → 끔(묶기만)
+      - "motor_check.llm_delay_s=2.0"
+      - "motor_check.llm_timeout_s=15"
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

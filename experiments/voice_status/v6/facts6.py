@@ -444,7 +444,9 @@ class FactBuilder:
         m_warn = 0
         if motor:
             if motor.get('fault') or motor.get('status') == 'fault':
-                m_fault = motor.get('fault') or 'fault'
+                fv = motor.get('fault')  # 12/22: 바퀴 프로그램 fault는 참/거짓 → 고장 글(fault_reason·first_error·last_error), 없으면 'fault'("True"가 글에 안 나오게)
+                m_fault = fv if isinstance(fv, str) else next((motor[k].strip() for k in ('fault_reason', 'first_error', 'last_error')
+                                                                if isinstance(motor.get(k), str) and motor[k].strip()), 'fault')
             elif motor.get('timeout_latched'):
                 m_fault = 'communication timeout'
                 idle = self.phase_raw in ('ARRIVED', 'EDITING', 'CANCELING', 'CANCELED', 'IDLE')  # 12/21: 주행이 끝난 단계에서만

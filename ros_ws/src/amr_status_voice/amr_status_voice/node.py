@@ -300,7 +300,7 @@ class StatusVoiceNode(Node):
                 ko = self.hold_ko[v['repeat_of']]
             else:
                 ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-                if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
+                if ko and core._ko.PUBLIC_SPLIT and v['kind'] not in core.NO_SPLIT_KINDS:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
                     ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
                 if v.get('hold') is not None:
                     self.hold_ko = {i: ko}
