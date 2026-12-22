@@ -256,3 +256,23 @@ def test_node_and_replay_use_fixed_korean():
     assert src.count("'template' if s.get('ko_fixed') else s['mode']") == 2
     src = open(os.path.join(HERE, '..', 'tools', 'replay_bag.py'), encoding='utf-8').read()
     assert "'template' if s.get('ko_fixed') else s['mode']" in src
+
+
+def test_ko_check_motor_rules():
+    """12/22 ft4: 모터 문장 번역 검사 — 반대 뜻(명령 있음↔없음)·돌지 않음 빠짐·쪽 바뀜(right→올바른)은 걸리고, 바른 번역과 "경유지 N개 남음"은 통과."""
+    from amr_status_voice.ko_check import check
+    assert check('Wheels are not turning although drive command is active.', '주행 명령이 아직 켜지지 않았습니다.')
+    assert check('The wheels are turning without a drive command. Press the emergency stop.', '주행 명령이 있는데 바퀴가 돌고 있습니다. 비상정지를 누르세요.')
+    assert check('Only the right wheel is not turning. Check the right motor connection.', '올바른 바퀴만 돌지 않습니다. 올바른 모터 연결을 확인하세요.')
+    assert check('The robot was driving with 2 waypoints left. Only the right wheel is not turning. Check the right motor connection.',
+                 '로봇이 경유지 2개를 남기고 주행 중이었습니다. 오른쪽 바퀴만 돌지 않습니다. 오른쪽 모터 연결을 확인하세요.') == []
+    assert check('The wheels are not turning although there is a drive command. Check the motor power and the motor driver.',
+                 '주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.') == []
+    assert check('The left motor driver reported error code 0x8611. Look up the code in the motor driver manual.',
+                 '왼쪽 모터 구동기가 오류 코드 0x8611을 알렸습니다. 모터 구동기 설명서에서 코드를 확인하세요.') == []
+    assert check('The robot is driving to the final goal.', '로봇이 최종 목적지로 주행 중입니다.') == []  # 모터 문장이 아니면 그대로
+    # 확정 사실이 번역에서 빠짐(ft4 평가에서 나온 꼴): 응답 끊김, 바퀴가 돎
+    assert check('The robot was driving, 5 seconds after starting. The left motor stopped responding. Check the left motor cable and power.',
+                 '로봇이 주행 중 출발 5초 뒤였습니다. 왼쪽 모터 통신선과 전원을 확인하세요.')
+    assert check('The wheels are turning without a drive command while the robot was driving. Press the emergency stop.',
+                 '로봇이 주행 명령이 없는데 주행 중입니다. 비상정지를 누르세요.')

@@ -1,0 +1,25 @@
+{"text": "Both wheels are not turning although there is a drive command.", "ref": "주행 명령이 있는데 두 바퀴가 돌지 않습니다.", "kind": "contrast"}
+{"text": "The left wheel is turning without a drive command.", "ref": "주행 명령이 없는데 왼쪽 바퀴가 돌고 있습니다.", "kind": "contrast"}
+{"text": "The right wheel is not turning although there is a drive command.", "ref": "주행 명령이 있는데 오른쪽 바퀴가 돌지 않습니다.", "kind": "contrast"}
+{"text": "Although there is a drive command, the wheels are not turning.", "ref": "주행 명령이 있는데 바퀴가 돌지 않습니다.", "kind": "contrast"}
+{"text": "Without a drive command, the wheels started turning.", "ref": "주행 명령이 없는데 바퀴가 돌기 시작했습니다.", "kind": "contrast"}
+{"text": "The wheels are not turning even though there is a drive command. The battery is at 18%.", "ref": "주행 명령이 있는데 바퀴가 돌지 않습니다. 배터리는 18%입니다.", "kind": "contrast"}
+{"text": "The wheels kept turning without a drive command after the robot arrived.", "ref": "로봇이 도착한 뒤 주행 명령이 없는데 바퀴가 계속 돌았습니다.", "kind": "contrast"}
+{"text": "There is a drive command, but both wheels are not turning.", "ref": "주행 명령이 있지만 두 바퀴가 돌지 않습니다.", "kind": "contrast"}
+{"text": "There is no drive command, but the wheels are turning.", "ref": "주행 명령이 없는데 바퀴가 돌고 있습니다.", "kind": "contrast"}
+{"text": "Wheels are not turning although drive command is active.", "ref": "주행 명령이 켜져 있는데 바퀴가 돌지 않습니다.", "kind": "contrast"}
+{"text": "Check the right motor connection.", "ref": "오른쪽 모터 연결을 확인하세요.", "kind": "contrast"}
+{"text": "The robot was driving and only the right wheel is not turning. It was 12 seconds after starting.", "ref": "로봇이 주행 중이었고 오른쪽 바퀴만 돌지 않습니다. 출발 12초 뒤였습니다.", "kind": "contrast"}
+{"text": "Motor communication data backed up.", "ref": "모터 통신 데이터가 밀렸습니다.", "kind": "contrast"}
+{"text": "The left motor driver sent an emergency message EMCY.", "ref": "왼쪽 모터 구동기가 비상 신호(EMCY)를 보냈습니다.", "kind": "contrast"}
+{"text": "The robot was idle when the wheels started turning without a drive command. Press the emergency stop.", "ref": "로봇이 대기 중일 때 주행 명령이 없는데 바퀴가 돌기 시작했습니다. 비상정지를 누르세요.", "kind": "contrast"}
+{"text": "The robot was driving when it stopped, 20 seconds after starting, with a right motor ack warning previously.", "ref": "로봇이 주행 중 출발 20초 뒤 멈췄고, 앞서 오른쪽 모터 응답 경고가 있었습니다.", "kind": "time"}
+{"text": "The robot stopped while driving, 9 seconds after starting, following an obstacle stop 3 seconds earlier.", "ref": "로봇이 주행 중 출발 9초 뒤 멈췄고, 그 3초 전에 장애물 때문에 멈춘 일이 있었습니다.", "kind": "time"}
+{"text": "The robot stopped 14 seconds after starting. Before this there was a left motor encoder warning.", "ref": "로봇이 출발 14초 뒤 멈췄습니다. 앞서 왼쪽 모터 엔코더 경고가 있었습니다.", "kind": "time"}
+{"text": "The left motor stopped responding 30 seconds after the robot started driving, after a turn in place 5 seconds earlier.", "ref": "로봇이 주행을 시작한 지 30초 뒤 왼쪽 모터 응답이 끊겼고, 그 5초 전에 제자리 회전을 했습니다.", "kind": "time"}
+{"text": "The robot was driving and replanned 4 seconds ago, then only the right wheel stopped turning 11 seconds after starting.", "ref": "로봇이 주행 중 4초 전에 재계획했고, 출발 11초 뒤 오른쪽 바퀴만 돌지 않게 되었습니다.", "kind": "time"}
+{"text": "The robot was driving when it stopped, 52 seconds after starting. Motor communication data backed up and the robot stopped.", "ref": "로봇이 주행 중 출발 52초 뒤 멈췄습니다. 모터 통신 데이터가 밀려 로봇이 멈췄습니다.", "kind": "time"}
+{"text": "The right motor driver reported a fault 7 seconds after starting, with a right motor ack warning earlier.", "ref": "출발 7초 뒤 오른쪽 모터 구동기가 고장을 알렸고, 그전에 오른쪽 모터 응답 경고가 있었습니다.", "kind": "time"}
+{"text": "The wheels started turning without a drive command 3 seconds after the robot arrived.", "ref": "로봇이 도착하고 3초 뒤 주행 명령이 없는데 바퀴가 돌기 시작했습니다.", "kind": "time"}
+{"text": "The robot stopped while driving, 18 seconds after starting, following a replan 6 seconds earlier. The wheel program reported a motor fault.", "ref": "로봇이 주행 중 출발 18초 뒤 멈췄고, 그 6초 전에 재계획했습니다. 바퀴 프로그램이 모터 오류를 알렸습니다.", "kind": "time"}
+{"text": "The robot was idle and had just completed a replan when the wheels started turning without a drive command.", "ref": "로봇이 대기 중이었고 방금 재계획을 마쳤을 때 주행 명령이 없는데 바퀴가 돌기 시작했습니다.", "kind": "time"}

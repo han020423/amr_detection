@@ -290,6 +290,10 @@ DRIVE_EN = {'moving': 'driving', 'rotating': 'turning in place', 'stopped': 'sto
             'recovering': 'backing up', 'arrived': 'arrived'}
 
 
+EVENT_EN = {'start': 'drive started', 'rotate': 'turned in place', 'arrive': 'arrived', 'obstacle_stop': 'stopped for an obstacle',
+            'replan': 'replanned the path', 'acs_ok': 'ACS request accepted', 'new_goal': 'new destination received'}  # 사건 이름 그대로("obstacle_stop") 말하지 않게
+
+
 def _round(x):
     return int(round(abs(float(x))))
 
@@ -344,7 +348,7 @@ def llm_facts(f, ev, ctx, guess=True):
     lines.append(b + '.')
     if ctx.get('prev_event'):
         k, det, ago = ctx['prev_event']
-        lines.append(f'Previous event {ago} s ago: {k}' + (f' ({det})' if det else '') + '.')
+        lines.append(f'Previous event {ago} s ago: {EVENT_EN.get(k, k.replace("_", " "))}' + (f' ({det})' if det else '') + '.')
     if ctx.get('battery') is not None:
         lines.append(f"Battery: {ctx['battery']}%.")
     s = f'{side} ' if side else ''

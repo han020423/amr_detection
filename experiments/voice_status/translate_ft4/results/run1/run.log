@@ -1,0 +1,117 @@
+train 1442 (ft3 1320 + motor 122), dev 100
+train 788 s
+step_50 {'chrf': 78.61, 'check_ok': 95}
+step_100 {'chrf': 82.86, 'check_ok': 99}
+step_150 {'chrf': 84.38, 'check_ok': 99}
+step_200 {'chrf': 85.62, 'check_ok': 97}
+step_250 {'chrf': 86.25, 'check_ok': 97}
+step_300 {'chrf': 87.04, 'check_ok': 97}
+{
+ "train": 1442,
+ "train_ft3": 1320,
+ "train_motor": 122,
+ "dev": 100,
+ "steps": 300,
+ "lr": 5e-05,
+ "dev_scores": {
+  "step_50": {
+   "chrf": 78.61,
+   "check_ok": 95
+  },
+  "step_100": {
+   "chrf": 82.86,
+   "check_ok": 99
+  },
+  "step_150": {
+   "chrf": 84.38,
+   "check_ok": 99
+  },
+  "step_200": {
+   "chrf": 85.62,
+   "check_ok": 97
+  },
+  "step_250": {
+   "chrf": 86.25,
+   "check_ok": 97
+  },
+  "step_300": {
+   "chrf": 87.04,
+   "check_ok": 97
+  }
+ },
+ "best": "step_150",
+ "eval": {
+  "heldout": {
+   "ft3": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 60.7,
+     "p95": 91.7,
+     "max": 142.2
+    },
+    "num_fail": 1,
+    "term_fail": 0,
+    "english_left": 0
+   },
+   "ft4": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 62.4,
+     "p95": 94.7,
+     "max": 149.2
+    },
+    "num_fail": 1,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  },
+  "fresh": {
+   "ft3": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 76.4,
+     "p95": 107.7,
+     "max": 110.0
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   },
+   "ft4": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 78.7,
+     "p95": 111.3,
+     "max": 115.4
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  },
+  "motor": {
+   "ft3": {
+    "check_fail": 26,
+    "ms": {
+     "mean": 77.2,
+     "p95": 94.3,
+     "max": 109.2
+    },
+    "num_fail": 0,
+    "term_fail": 24,
+    "english_left": 6
+   },
+   "ft4": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 78.6,
+     "p95": 98.9,
+     "max": 115.6
+    },
+    "num_fail": 0,
+    "term_fail": 1,
+    "english_left": 0
+   }
+  }
+ }
+}
