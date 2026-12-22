@@ -862,8 +862,7 @@ class LiveEngine(engine8.Engine):
                                'ctx': MW.context(self._fhist, f, self.fb.events, now)}
         c = self.mw.c
         if st['ok_text'] and self.status is not None and self.status['text'] != st['ok_text'] and self.status['mode'] in TEMPLATE_MODES:
-            self._set_status(now, st['ok_text'], 'llm', engine4.state_key(f), why='motor_llm')  # 상태 열쇠가 바뀌어 틀로 돌아가도 같은 모터 사건이면 다시
-            self.status['motor_key'] = key
+            self._set_motor_status(now, st['ok_text'], f, key)  # 상태 열쇠가 바뀌어 틀로 돌아가도 같은 모터 사건이면 다시
         if not c['llm_rewrite'] or self.model is None:
             return
         if not st['asked'] and now - st['t'] >= c['llm_delay_s']:
@@ -899,8 +898,16 @@ class LiveEngine(engine8.Engine):
             self.motor_llm_log.append(rec)
             if ok:
                 st['ok_text'] = text
-                self._set_status(now, text, 'llm', engine4.state_key(f), why='motor_llm')
-                self.status['motor_key'] = key
+                self._set_motor_status(now, text, f, key)
+
+    def _set_motor_status(self, now, text, f, key):
+        """모터 사건 LLM 관제 문장. motor_check.llm_ko_translate가 거짓(기본)이면 한국어는 번역하지 않고 확정 한국어 문장(tmpl_ko)을 냄
+        (12/22 시험: ft3 번역이 모터 문장 17개 중 약 4개에서 뜻을 틀림, 반대 뜻 1)."""
+        n = len(self.status_log)
+        self._set_status(now, text, 'llm', engine4.state_key(f), why='motor_llm')
+        self.status['motor_key'] = key
+        if len(self.status_log) > n:
+            self.status_log[-1]['ko_fixed'] = not self.mw.c['llm_ko_translate']
 
     def _fresh(self, st, f):
         if st.get('motor_key') is not None and self._mllm is not None and st['motor_key'] == self._mllm['key']:

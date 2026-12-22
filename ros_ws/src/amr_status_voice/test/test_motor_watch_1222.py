@@ -237,3 +237,22 @@ def test_spin_keeps_emergency_stop():
     assert not MW.check_llm('The wheels are turning without a drive command while the robot was driving. Check the motor driver.', ev, facts, False)[0]
     assert MW.check_llm('The wheels are turning without a drive command while the robot was driving. Press the emergency stop and check the motor driver.',
                         ev, facts, False)[0]
+
+
+def test_llm_ko_fixed_by_default_translate_when_set():
+    """모터 사건 LLM 관제 문장: 기본은 한국어 확정 문장(ko_fixed), llm_ko_translate=true면 예전처럼 번역 대상(ko_fixed 거짓)."""
+    txt = 'The robot was driving and only the left wheel is not turning. Check the left motor connection.'
+    e = run(lambda t: ok_drive(t) if t < 3 else motor([-300, 300], [0, 290]), 12, model=Fake(txt))
+    s = e.status_log[-1]
+    assert s['text'] == txt and s['mode'] == 'llm' and s['ko_fixed'] is True
+    assert s['tmpl_ko'] == '왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.'
+    e = run(lambda t: ok_drive(t) if t < 3 else motor([-300, 300], [0, 290]), 12, model=Fake(txt), ov=['motor_check.llm_ko_translate=true'])
+    assert e.status_log[-1]['text'] == txt and e.status_log[-1]['ko_fixed'] is False
+
+
+def test_node_and_replay_use_fixed_korean():
+    """노드·재생 도구는 ko_fixed면 번역하지 않고 tmpl_ko(확정 한국어)를 쓴다(코드 확인)."""
+    src = open(os.path.join(HERE, '..', 'amr_status_voice', 'node.py'), encoding='utf-8').read()
+    assert src.count("'template' if s.get('ko_fixed') else s['mode']") == 2
+    src = open(os.path.join(HERE, '..', 'tools', 'replay_bag.py'), encoding='utf-8').read()
+    assert "'template' if s.get('ko_fixed') else s['mode']" in src

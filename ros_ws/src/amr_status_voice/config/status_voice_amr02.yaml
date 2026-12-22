@@ -66,6 +66,7 @@ amr_status_voice:
       - "motor_check.llm_guess=false"   # 12/22 시험: 추정 켜면 21개 중 틀린 추정·사실을 추정으로 5건 → 끔(묶기만)
       - "motor_check.llm_delay_s=2.0"
       - "motor_check.llm_timeout_s=15"
+      - "motor_check.llm_ko_translate=false"   # 12/22: 모터 사건 LLM 관제 문장의 한국어는 번역하지 않고 확정 문장(true면 번역 + 번역 검사)
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

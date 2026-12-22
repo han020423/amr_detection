@@ -15,7 +15,7 @@ import re
 
 DEF = {'enable': True, 'cmd_rpm': 100.0, 'still_rpm': 10.0, 'follow_rpm': 50.0, 'stall_s': 1.0, 'spin_rpm': 50.0, 'spin_s': 2.0,
        'clear_s': 1.0, 'stale_s': 1.0, 'reannounce_s': 60.0,
-       'llm_rewrite': True, 'llm_guess': False, 'llm_delay_s': 2.0, 'llm_timeout_s': 15.0}
+       'llm_rewrite': True, 'llm_guess': False, 'llm_ko_translate': False, 'llm_delay_s': 2.0, 'llm_timeout_s': 15.0}
 SIDE_KO = {'left': '왼쪽', 'right': '오른쪽'}
 NODE_SIDE = {'1': 'left', '2': 'right'}  # 주행 바퀴 프로그램 CAN Node 1 = 왼쪽, 2 = 오른쪽
 STOP_REASONS = ('estop', 'motor_fault', 'obstacle_front', 'obstacle_rear', 'safety_stop', 'path_brake')

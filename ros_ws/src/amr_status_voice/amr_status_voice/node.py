@@ -288,12 +288,12 @@ class StatusVoiceNode(Node):
         if ai and ai['ai_delay']['state'] != getattr(self, 'ai_last', 'ok') and e.status_log and self.sent['status'] == len(e.status_log):
             s = e.status_log[-1]  # AI 처리 지연이 생기거나 풀리면 문장이 그대로여도 상태를 다시 낸다
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         if ai:
             self.ai_last = ai['ai_delay']['state']
         for s in e.status_log[self.sent['status']:]:
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         self.sent['status'] = len(e.status_log)
         for i, v in enumerate(e.voice_log[self.sent['voice']:], self.sent['voice']):
             if v.get('repeat_of') in self.hold_ko:  # 12/22 장애물 정지 반복: 처음 말한 한국어 그대로(번역 다시 안 함, TTS도 같은 글)

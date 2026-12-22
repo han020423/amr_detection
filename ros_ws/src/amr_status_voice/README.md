@@ -63,7 +63,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 - 12/22 모터 고장·이상 동작(`motor_watch.py`, 결과 `experiments/voice_status/RESULT_20261222_motor_fault.md`) — 받는 것은 지금의 `/amr_motor_state`(applied·actual [왼, 오])뿐
   - 고장(`fault` 참): 고장 글(`fault_reason`·`first_error`·`last_error`·`motor_error_codes`)을 종류·어느 쪽(Node 1 왼, 2 오)으로 옮긴 관제 확정 문장, 주변은 예전 "모터 오류" 안내. 글이 없으면 "원인은 받지 못했습니다"("True"가 글에 안 나옴).
   - 이상 동작: 두 바퀴 다 안 돎(목표 ≥100rpm·실제 <10rpm 1초), 한쪽만 안 돎(다른 쪽 실제 ≥50rpm), 명령 없이 돎(목표 0·실제 ≥50rpm 2초) → 주변 `motor_abnormal`(우선 1, 틀 문장 "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요.", 한 번), 관제 원인별 확정 문장(풀릴 때까지). 장애물·비상정지·명령 끊김 고장 정지·감시 시간 초과·엔코더 꺼짐·신호 끊김 때는 판단 안 함. 값은 `motor_check.*`(AMR-02 yaml 주석).
-  - 관제 2단계: `motor_check.llm_delay_s`(2초) 뒤 LLM이 앞뒤 기록(하던 일·출발 뒤 초·직전 일·경고·배터리)과 묶어 다시 씀. 확정 사실(종류·쪽·코드)이 빠지거나 사실에 없는 숫자·부품 이름, "It appears that" 꼴이 아닌 추정, 늦음이면 확정 문장 그대로(`motor_check.llm_guess` 기본 끔: 12/22 시험에서 추정이 틀리거나 사실을 추정으로 바꾼 것이 많아 상황 묶기만).
+  - 관제 2단계: `motor_check.llm_delay_s`(2초) 뒤 LLM이 앞뒤 기록(하던 일·출발 뒤 초·직전 일·경고·배터리)과 묶어 다시 씀. 확정 사실(종류·쪽·코드)이 빠지거나 사실에 없는 숫자·부품 이름, "It appears that" 꼴이 아닌 추정, 늦음이면 확정 문장 그대로(`motor_check.llm_guess` 기본 끔: 12/22 시험에서 추정이 틀리거나 사실을 추정으로 바꾼 것이 많아 상황 묶기만). 이 LLM 문장의 한국어는 기본으로 번역하지 않고 확정 한국어 문장(`motor_check.llm_ko_translate: false`, true면 ft3 번역 + 번역 검사).
 - 12/22 장애물 정지 안내 반복(사용자 결정 "원인이 사라질 때까지 반복", 실험 기록 `experiments/voice_status/RESULT_20261222_obstacle_hold.md`)
   - 처음 말한 글(한국어 최종 포함)을 붙잡아 말이 끝나고 `voice.obstacle_repeat_gap_s`(2초) 뒤 다시 낸다. 반복은 LLM·번역을 부르지 않는다(TTS도 같은 글).
   - 말이 끝난 때는 TTS 노드 `/amr/voice/speaking`(노드 `voice.tts_speaking_topic`)으로 본다. 없으면 글 길이 어림.

@@ -169,7 +169,7 @@ def main():
         voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if split else k_, mode_ko=m_))
     status = []
     for s in eng.status_log:
-        k_, m_ = ko(s['text'], s['mode'], s.get('tmpl_ko'))
+        k_, m_ = ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko'))  # 12/22 모터 사건: 한국어 확정 문장
         status.append(dict(s, clock=clock(s['t']), text_ko=k_, mode_ko=m_))
     res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth, 'llm': a.llm or None,
            'voice': voice, 'dropped': eng.dropped, 'status': status, 'voice_cancels': getattr(eng, 'voice_cancels', []),
