@@ -82,6 +82,7 @@ class StatusVoiceNode(Node):
         P('ko.enable', True)  # 12/14: 한국어 틀 문장 출력(새 토픽 + JSON text_ko·mode_ko). 끄려면 false
         P('ko.translate_model', '')  # 12/14 ft3: LLM 영어 문장 번역 모델 폴더(CTranslate2). 비우면 한국어는 늘 틀 문장
         P('ko.threads', 2)  # 번역 CPU 스레드
+        P('out.voice_cancel', '/amr/voice/cancel')  # 12/22: 로봇이 움직이면 말하던 장애물 정지 문장 끊기 요청(JSON {"kinds", "stamp", "hold"}), TTS 노드가 받음
         P('voice.tts_speaking_topic', '/amr/voice/speaking')  # 12/22: TTS 말하는 중(Bool) — 장애물 정지 안내 반복을 말이 끝난 뒤 쉬고 냄(비우면 글 길이 어림)
         P('out.status', '/amr/status/text')
         P('out.summary', '/amr/status/summary')
@@ -151,6 +152,7 @@ class StatusVoiceNode(Node):
         out_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
         self.pub_voice = self.create_publisher(String, g('out.voice'), out_qos)
         self.pub_plain = self.create_publisher(String, g('out.voice_plain'), out_qos)
+        self.pub_cancel = self.create_publisher(String, g('out.voice_cancel'), out_qos)
         self.ko = bool(g('ko.enable'))
         self.pub_plain_ko = self.create_publisher(String, g('out.voice_plain_ko'), out_qos) if self.ko else None
         self.tr = None
@@ -163,7 +165,7 @@ class StatusVoiceNode(Node):
                 self.get_logger().error(f'번역 모델을 못 불러왔습니다. 한국어는 틀 문장만 냅니다: {e!r}')
         self.pub_status = self.create_publisher(String, g('out.status'), out_qos)
         self.pub_summary = self.create_publisher(String, g('out.summary'), out_qos)
-        self.sent = {'status': 0, 'voice': 0, 'summary': 0}
+        self.sent = {'status': 0, 'voice': 0, 'summary': 0, 'cancel': 0}
 
         self.mode = g('tick_mode')
         self.last_wall, self.gap_max = None, 0.0  # 판단(tick) 사이 최대 간격(LLM이 막지 않는지)
@@ -307,6 +309,9 @@ class StatusVoiceNode(Node):
             if self.pub_plain_ko is not None and ko:
                 self.pub_plain_ko.publish(String(data=ko[0]))
         self.sent['voice'] = len(e.voice_log)
+        for c in e.voice_cancels[self.sent.get('cancel', 0):]:
+            self.pub_cancel.publish(String(data=json.dumps({'kinds': c['kinds'], 'hold': c['hold'], 't': c['t'], 'stamp': self._stamp()})))
+        self.sent['cancel'] = len(e.voice_cancels)
         for m in e.summaries[self.sent['summary']:]:
             en = m.get('out') or m['tmpl_en']
             self._out(self.pub_summary, en, m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']},

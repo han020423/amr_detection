@@ -278,6 +278,7 @@ class LiveEngine(engine8.Engine):
         _ko.PUBLIC_SPLIT = bool(cfg.get('voice', {}).get('ko_split'))  # 12/18 주변 안내 끊어 말하기(로봇이 빼기)
         self.inp.motor_fallback = bool(cfg.get('drive', {}).get('motor_actual_fallback'))  # 12/21 ④
         self._hold, self._hold_n = None, 0  # 12/22 장애물 정지 안내 붙잡기(_hold_tick): 이번 정지에 처음 말한 문장·원인
+        self.voice_cancels = []  # 12/22 움직이면 말하던 장애물 정지 문장 끊기 요청(노드가 /amr/voice/cancel로 냄 → TTS가 끊음)
         self._tts = {'seen': False, 'on': False, 'on_t': -1e9, 'off_t': -1e9}  # 12/22 TTS 말하는 중(/amr/voice/speaking, 노드가 넣음)
         self._attempt_t = None  # 12/18 ②: 마지막 새 시도(조작 키를 새로 누름, ACS 출발 수락) 시각
         if self.map_profile:
@@ -528,6 +529,8 @@ class LiveEngine(engine8.Engine):
         elif h and h['idx'] is not None and not self.queue and h.get('renew') is None and self._ob_now(f) and self._repeat_ready(now):
             src = self.voice_log[h['idx']]
             rec = dict(src, t=round(now, 2), clock=f['clock'], wait_s=0.0, repeat=h['n'], repeat_of=h['idx'])
+            if h.get('cut'):
+                rec['after_cut'], h['cut'] = True, False  # 잠깐 움직여 끊긴 뒤 다시 섬 → 같은 글을 처음부터 다시
             rec.pop('cut_at', None)
             self.voice_log.append(rec)  # LLM·번역·새 소리 없이 같은 글(노드는 repeat_of의 한국어를 그대로 씀)
             self.speaking, self.speaking_until = rec, now + len(rec['text']) * self.vcfg['speech_char_s']
@@ -564,21 +567,29 @@ class LiveEngine(engine8.Engine):
 
     def _hold_tick(self, f, now):
         """True면 장애물 정지 안내를 새로 만든다(이번 정지 첫 문장, 또는 처음 원인이 사라져 새 원인 문장).
-        - 정지가 풀리면(HOLD_DRIVES 밖이 voice.obstacle_release_s 넘게) 붙잡은 문장을 지움. 정지 중 원인(what)이 바뀌어도 새 문장 없음.
+        - 정지가 풀리면(바퀴가 실제로 voice.obstacle_release_s 넘게 돎, 또는 대기 등이 그만큼) 붙잡은 문장을 지움. 정지 중 원인(what)이 바뀌어도 새 문장 없음.
         - 처음 원인이 이름 있는 물체면 앞쪽 감지 목록에서 voice.obstacle_cause_gone_s(기본 3초) 연속 없어지고 그래도 장애물로 서 있으면
           그때 원인으로 새 문장 한 번(같은 이름이면 추적 번호만 바꾸고 문장 유지). 이름 없는 장애물이면 구분할 수 없어 풀릴 때까지 유지."""
         h = self._hold
-        sp = self.speaking
-        if sp and sp.get('repeat') is not None and now < self.speaking_until and f['drive'] in ('moving', 'rotating', 'recovering'):
-            sp['cut_at'], self.speaking_until = round(now, 2), now  # 다시 움직이면 말하던 정지 반복은 끊음(뒤 출발 안내가 밀리지 않게)
-        if h and f['drive'] not in self.HOLD_DRIVES:  # voice.obstacle_release_s(기본 2초 = 실제 움직임 약 1초 + 바퀴 0 확인 1초) 넘게 이어져야 풀림(조그로 잠깐 밀어 본 것은 같은 정지)
-            h['out_t'] = now if h.get('out_t') is None else h['out_t']
-            if now - h['out_t'] >= float(self.vcfg.get('obstacle_release_s', 2.0)):
-                self._hold = h = None
+        moving = f['drive'] in ('moving', 'rotating', 'recovering')
+        if h and moving and not h.get('cancel_sent'):
+            self._cut_hold(h, f, now)  # 움직임을 본 순간 말하던(또는 TTS 줄에 있는) 장애물 정지 문장을 끊음
+        if h and f['drive'] not in self.HOLD_DRIVES:
+            # voice.obstacle_release_s(기본 1초): 바퀴가 실제로 도는 동안(바퀴 0 확인 1초는 빼고) 또는 대기·도착 등이 이 초 넘게 이어져야 풀림.
+            # 그보다 짧게 움직였다 다시 서면 같은 정지(같은 글을 처음부터 다시 말하고 반복을 이어 감)
+            active = not moving or self.fb.zero_since is None
+            if active:
+                h['out_t'] = now if h.get('out_t') is None else h['out_t']
+                if now - h['out_t'] >= float(self.vcfg.get('obstacle_release_s', 1.0)):
+                    self._hold = h = None
+            else:
+                h['out_t'] = None
         elif h:
             h['out_t'] = None
         if not self._ob_now(f):
             return False
+        if h is not None:
+            h['cancel_sent'] = False
         if h is None:
             self._hold_n += 1
             self._hold = {'id': self._hold_n, 'idx': None, 'cause': self._cause_of(f), 'gone_t': None, 'renew': None, 'n': 0, 'last_t': None}
@@ -602,10 +613,25 @@ class LiveEngine(engine8.Engine):
         h['renew'] = new
         return not busy
 
+    def _cut_hold(self, h, f, now):
+        """12/22 움직이기 시작: 엔진의 말하는 중을 끝내고, 노드가 낼 끊기 요청을 남김(TTS는 이 시각 전에 받은 장애물 정지 문장만 끊음)."""
+        h['cancel_sent'] = True
+        sp = self.speaking
+        talking = sp is not None and sp.get('hold') == h['id'] and (now < self.speaking_until or self._tts['on'])
+        if talking:
+            sp['cut_at'] = round(now, 2)
+            if now < self.speaking_until:
+                self.speaking_until = now
+        h['cut'] = h.get('cut') or talking
+        self.voice_cancels.append({'t': round(now, 2), 'clock': f['clock'], 'kinds': ['obstacle_stop'], 'hold': h['id'], 'talking': talking})
+
     def _repeat_ready(self, now):
-        """말이 끝난 뒤 voice.obstacle_repeat_gap_s(기본 2초) 쉬었는지. TTS 말하는 중 신호가 있으면 그것으로, 없으면 글 길이 어림으로."""
+        """말이 끝난 뒤 voice.obstacle_repeat_gap_s(기본 2초) 쉬었는지. TTS 말하는 중 신호가 있으면 그것으로, 없으면 글 길이 어림으로.
+        잠깐 움직여 말하던 것이 끊겼으면 다시 섰을 때 바로(쉬지 않고) 처음부터."""
         h, t = self._hold, self._tts
         gap = float(self.vcfg.get('obstacle_repeat_gap_s', 2.0))
+        if h.get('cut'):
+            return not t['on'] and now >= self.speaking_until
         if t['seen']:
             if t['on']:
                 return False

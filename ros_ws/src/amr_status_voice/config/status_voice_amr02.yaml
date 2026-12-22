@@ -49,7 +49,7 @@ amr_status_voice:
       # 12/22 장애물 정지 안내는 정지가 풀릴 때까지 같은 글을 계속 반복(말이 끝난 뒤 쉬는 초), 처음 원인 물체가 앞에서 이 초 연속 없어지면 그때 원인으로 새 문장
       - "voice.obstacle_repeat_gap_s=2.0"
       - "voice.obstacle_cause_gone_s=3.0"
-      - "voice.obstacle_release_s=2.0"   # 이 초 넘게 움직임 상태여야(바퀴 0 확인 1초 포함) 정지가 풀린 것(조그로 잠깐 밀어 본 것은 같은 정지 → 같은 글 반복)
+      - "voice.obstacle_release_s=1.0"   # 바퀴가 이 초 넘게 돌아야 정지가 풀린 것(짧게 밀어 본 것은 같은 정지 → 같은 글 처음부터 다시), 움직이면 말하던 장애물 문장 바로 끊음
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

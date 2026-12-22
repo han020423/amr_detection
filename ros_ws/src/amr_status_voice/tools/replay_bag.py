@@ -171,7 +171,7 @@ def main():
         k_, m_ = ko(s['text'], s['mode'], s.get('tmpl_ko'))
         status.append(dict(s, clock=clock(s['t']), text_ko=k_, mode_ko=m_))
     res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth, 'llm': a.llm or None,
-           'voice': voice, 'dropped': eng.dropped, 'status': status,
+           'voice': voice, 'dropped': eng.dropped, 'status': status, 'voice_cancels': getattr(eng, 'voice_cancels', []),
            'summaries': [dict(m, clock=clock(m['t'])) for m in eng.summaries],
            'llm_log': eng.llm_log,
            'events': [dict(t=round(e['t'], 2), clock=clock(e['t']), kind=e['kind'], detail=e['detail']) for e in eng.fb.events],

@@ -64,7 +64,8 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
   - 처음 말한 글(한국어 최종 포함)을 붙잡아 말이 끝나고 `voice.obstacle_repeat_gap_s`(2초) 뒤 다시 낸다. 반복은 LLM·번역을 부르지 않는다(TTS도 같은 글).
   - 말이 끝난 때는 TTS 노드 `/amr/voice/speaking`(노드 `voice.tts_speaking_topic`)으로 본다. 없으면 글 길이 어림.
   - 정지 중 다른 물체가 와도 글은 그대로. 처음 원인 물체(`/amr/vision/detections` 추적 번호 `t`·`o`, 없으면 같은 이름)가 앞에서 `voice.obstacle_cause_gone_s`(3초) 연속 없어지면 그때 원인으로 새 문장 한 번.
-  - `voice.obstacle_release_s`(2초) 넘게 움직이면 정지가 풀린 것(다음 정지는 새 문장). 우선 1·2 안내는 먼저 나오고 장애물 정지로 돌아오면 반복 재개.
+  - 바퀴가 `voice.obstacle_release_s`(1초) 넘게 돌면 정지가 풀린 것(다음 정지는 새 문장). 그보다 짧게 움직였다 다시 서면 같은 정지로 같은 글을 처음부터 다시 말한다.
+  - 움직이기 시작한 순간 말하던 장애물 정지 문장을 끊는다: `/amr/voice/cancel`(노드 `out.voice_cancel`, JSON `{"kinds": ["obstacle_stop"], "stamp", "hold"}`)을 내고, TTS 노드(`cancel_topic`)가 그 stamp 전에 받은 장애물 정지 문장을 줄에서 빼고 재생 중이면 끊는다. 다른 안내 끊기 규칙(우선 1)은 그대로. 우선 1·2 안내는 먼저 나오고 장애물 정지로 돌아오면 반복 재개.
 
 ## 받는 토픽
 

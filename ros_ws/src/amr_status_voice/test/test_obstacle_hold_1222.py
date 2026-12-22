@@ -106,3 +106,37 @@ def test_f_short_nudge_same_stop():
     e = J.run(scen(go=[(15, 15.3)]), 35, ov=[])
     v = obs(e)
     assert len({x['hold'] for x in v}) == 1 and [x.get('repeat') for x in v].count(None) == 1 and len(v) >= 4, [(x['t'], x.get('repeat')) for x in v]
+
+
+# ---- 12/22 후속(사용자 "2초는 좀 길지 않나 / 움직이면 끊기는게 맞는거같음"): 풀림 1초, 움직이면 바로 끊기 ----
+def test_g_moving_cuts_obstacle_sentence_at_once():
+    e = J.run(scen(go=[(6, 12)]), 20, ov=[])
+    v = obs(e)
+    assert v[0]['t'] == 4.0 and v[0]['cut_at'] == 6.0, v[0]  # 말하던 첫 문장(4.0~8.9 어림)을 움직인 순간 끊음
+    c = e.voice_cancels
+    assert c[0]['t'] == 6.0 and c[0]['kinds'] == ['obstacle_stop'] and c[0]['talking'] and len(c) == 1, c
+    assert not [x for x in v if 6 <= x['t'] < 12]  # 움직이는 동안 새로 시작 안 함
+    assert len({x['hold'] for x in v}) == 2 and [x for x in v if x['hold'] == 2][0].get('repeat') is None  # 1초 넘게 움직임 → 다음 정지는 새 문장
+
+
+def test_h_short_move_resays_same_sentence_from_start():
+    e = J.run(scen(go=[(6, 6.5)]), 25, ov=[])  # 0.5초 움직였다 다시 섬
+    v = obs(e)
+    assert len({x['hold'] for x in v}) == 1 and len({x['text'] for x in v}) == 1, [(x['t'], x['hold']) for x in v]
+    again = [x for x in v if x.get('after_cut')]
+    assert len(again) == 1 and 6.5 < again[0]['t'] <= 8.0 and again[0]['repeat'] == 1, [(x['t'], x.get('repeat'), x.get('after_cut')) for x in v]
+    nxt = [x for x in v if x['t'] > again[0]['t']]
+    assert nxt and abs(nxt[0]['t'] - again[0]['t'] - (len(v[0]['text']) * e.vcfg['speech_char_s'] + 2.0)) <= 0.2  # 그 뒤 반복은 원래 간격
+
+
+def test_i_move_over_1s_releases():
+    e = J.run(scen(go=[(15, 16.2)]), 30, ov=[])  # 1.2초 움직임
+    hs = [x['hold'] for x in obs(e)]
+    assert sorted(set(hs)) == [1, 2], hs
+
+
+def test_j_estop_cut_rule_unchanged():
+    """비상정지는 전처럼 우선 1로 말하던 장애물 문장을 끊음(끊기 요청 토픽은 움직일 때만)."""
+    e = J.run(scen(estop=(5, 8)), 12, ov=[])
+    v = obs(e)
+    assert v[0]['cut_at'] == 5.0 and e.voice_cancels == [], (v[0], e.voice_cancels)
