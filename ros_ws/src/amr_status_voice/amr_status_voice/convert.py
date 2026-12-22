@@ -67,6 +67,10 @@ def f_float(m):
     return float(m.data)
 
 
+def f_int(m):
+    return int(m.data)
+
+
 def f_array(m):
     return [float(x) for x in m.data]
 
@@ -142,8 +146,11 @@ def f_detections(m):
             cls = d.results[1].hypothesis.class_id if len(d.results) > 1 else 'registered'
         else:
             name, cls = None, cid
-        out.append({'cls': cls, 'name': name, 'dist_m': _num(round(z, 3)) if ok else None,
-                    'x_m': _num(round(float(pos.x), 3)) if ok else None, 'score': _num(round(float(r0.hypothesis.score), 3))})
+        e = {'cls': cls, 'name': name, 'dist_m': _num(round(z, 3)) if ok else None,
+             'x_m': _num(round(float(pos.x), 3)) if ok else None, 'score': _num(round(float(r0.hypothesis.score), 3))}
+        if d.id[:1] in ('t', 'o'):  # 12/22: 추적 번호(t<YOLO 추적>·o<장애물 추적>)만 남김, f<자리>는 프레임마다 바뀜
+            e['id'] = d.id
+        out.append(e)
     return out
 
 
@@ -189,6 +196,10 @@ def t_bool(cls, v):
 
 def t_float(cls, v):
     return cls(data=float(v))
+
+
+def t_int(cls, v):
+    return cls(data=int(v))
 
 
 def t_array(cls, v):
@@ -277,7 +288,7 @@ def t_detections(cls, v):
     from vision_msgs.msg import Detection2D, ObjectHypothesisWithPose
     m = cls()
     for k, d in enumerate(v):
-        det = Detection2D(id=f'd{k}')
+        det = Detection2D(id=d.get('id') or f'd{k}')
         reg = d['name'] is not None
         r0 = ObjectHypothesisWithPose()
         r0.hypothesis.class_id = f"registered:{d['name']}" if reg else d['cls']
@@ -346,6 +357,12 @@ BY_KEY = {
     'transition': (TR, f_transition, t_transition),
     'wheel_cmd_left': (F, f_float, t_float), 'wheel_cmd_right': (F, f_float, t_float),
     'imu_rpy': (A, f_array, t_array),
+    'drive_cmd': (S, f_str, t_str),  # 12/16 AMR-02 /amr/acs_drive_command
+    # 12/16 map_ 표 토픽
+    'front_stop': (B, f_bool, t_bool), 'selected_route': (J, f_json, t_json), 'acs_req': (J, f_json, t_json), 'acs_res': (J, f_json, t_json),
+    'stop_target': ('geometry_msgs/msg/PoseStamped', f_pose, t_pose), 'rot_guard': (J, f_json, t_json),
+    'lift_state_raw': (S, f_str, t_str), 'lift_moving': (B, f_bool, t_bool), 'lift_ready': (B, f_bool, t_bool),
+    'lift_cmd': ('std_msgs/msg/UInt8', f_int, t_int),
     'battery': ('sensor_msgs/msg/BatteryState', f_battery, t_battery),
     'lift': (S, f_str, t_str),
     'detections': ('vision_msgs/msg/Detection2DArray', f_detections, t_detections),

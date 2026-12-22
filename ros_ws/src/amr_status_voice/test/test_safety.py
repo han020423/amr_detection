@@ -58,7 +58,7 @@ def test_node_publishes_only_outputs():
         t = n.args[1]
         topics.append(ast.unparse(t))
     assert sorted(topics) == sorted(["g('out.voice')", "g('out.voice_plain')", "g('out.voice_plain_ko')", "g('out.status')",
-                                     "g('out.summary')", "'/amr/status_voice/test/done'"]), topics  # 12/14 한국어 글만 토픽 더함
+                                     "g('out.summary')", "'/amr/status_voice/test/done'", "g('out.voice_cancel')"]), topics  # 12/14 한국어 글만 토픽, 12/22 장애물 문장 끊기 요청
     src = open(os.path.join(PKG, 'node.py'), encoding='utf-8').read()
     i = src.index("'/amr/status_voice/test/done'")
     assert "if self.mode == 'lockstep'" in src[src.rfind('\n        if ', 0, i) - 200:i]  # 시험 토픽은 lockstep일 때만

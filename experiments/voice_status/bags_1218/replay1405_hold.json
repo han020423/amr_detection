@@ -1,0 +1,1904 @@
+{
+ "bag": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/experiments/voice_status/bags_1218/bag1218_1405_small",
+ "config": "/mnt/c/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/ros_ws/src/amr_status_voice/config/status_voice_amr02.yaml",
+ "overrides": {
+  "obstacle.near_m": 1.5,
+  "obstacle.motion_gate": true,
+  "obstacle.motion_recent_s": 3.0,
+  "obstacle.pivot_m": 1.0,
+  "obstacle.depth_with_lidar": true,
+  "obstacle.dist_hold_m": 0.3,
+  "anomaly.depth_invalid": false,
+  "voice.reverse_backup": true,
+  "status.same_state_hold_s": 5.0,
+  "safety.emergency_is_obstacle": true,
+  "safety.stop_signal_first": true,
+  "safety.idle_release_s": 10.0,
+  "map_profile": true,
+  "voice.pivot_rotate": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.start_after_turn": true,
+  "voice.skip_if_stop_signal": true,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_gap_s": 2.0,
+  "voice.obstacle_cause_gone_s": 3.0,
+  "voice.obstacle_release_s": 2.0
+ },
+ "fed": 28888,
+ "t0": 1797570353.991164,
+ "synth": null,
+ "llm": null,
+ "voice": [
+  {
+   "t": 0.1,
+   "clock": "14:05:54.09",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 1,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 6.5,
+   "clock": "14:06:00.49",
+   "text": "The robot is moving backward, please stand clear.",
+   "text_tmpl": "The robot is moving backward, please stand clear.",
+   "text_ko_tmpl": "뒤로 갑니다. 비켜 서 주세요.",
+   "priority": 2,
+   "kind": "backup",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "뒤로 갑니다. 비켜 서 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 11.9,
+   "clock": "14:06:05.89",
+   "text": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 2,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 19.1,
+   "clock": "14:06:13.09",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 39.4,
+   "clock": "14:06:33.39",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 3,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 44.3,
+   "clock": "14:06:38.29",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 3.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 47.8,
+   "clock": "14:06:41.79",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.2,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 55.1,
+   "clock": "14:06:49.09",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 4,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 61.9,
+   "clock": "14:06:55.89",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 67.4,
+   "clock": "14:07:01.39",
+   "text": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 5,
+   "cut_at": 67.7,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 69.7,
+   "clock": "14:07:03.69",
+   "text": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 5,
+   "repeat": 1,
+   "repeat_of": 9,
+   "cut_at": 73.9,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 75.9,
+   "clock": "14:07:09.89",
+   "text": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 5,
+   "repeat": 2,
+   "repeat_of": 9,
+   "cut_at": 77.7,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 77.7,
+   "clock": "14:07:11.69",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 102.5,
+   "clock": "14:07:36.49",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 112.5,
+   "clock": "14:07:46.49",
+   "text": "The robot is starting to move, please watch out.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "출발합니다. 주의해 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 134.9,
+   "clock": "14:08:08.89",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 6,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 139.8,
+   "clock": "14:08:13.79",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 1.4,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 145.6,
+   "clock": "14:08:19.59",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 7,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 152.5,
+   "clock": "14:08:26.49",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 7,
+   "repeat": 1,
+   "repeat_of": 17,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 159.4,
+   "clock": "14:08:33.39",
+   "text": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "hold": 7,
+   "repeat": 2,
+   "repeat_of": 17,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "template"
+  }
+ ],
+ "dropped": [
+  {
+   "t": 10.0,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 16.7,
+   "kind": "rotate",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 22.5,
+   "kind": "start",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 60.0,
+   "kind": "rotate",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 60.8,
+   "kind": "start",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 65.4,
+   "kind": "rotate",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 67.7,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 73.9,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 100.8,
+   "kind": "start",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 118.8,
+   "kind": "start",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 138.4,
+   "kind": "start",
+   "why": "replaced_by:rotate"
+  },
+  {
+   "t": 150.5,
+   "kind": "start",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 150.6,
+   "kind": "start",
+   "why": "no_longer_valid"
+  }
+ ],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "14:05:53.99",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "14:05:54.09",
+   "text": "The robot has just stopped because of an obstacle 1.3 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 1.1,
+   "clock": "14:05:55.09",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.3 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 5.0,
+   "text_ko": "로봇이 앞 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 6.1,
+   "clock": "14:06:00.09",
+   "text": "The robot has been stopped for 6 s because of an obstacle 1.3 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.3m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 앞 1.3m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 6.2,
+   "clock": "14:06:00.19",
+   "text": "The robot has been stopped for 6 s because of an obstacle 1.6 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.6m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 뒤 1.6m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 6.5,
+   "clock": "14:06:00.49",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.6,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 9.1,
+   "clock": "14:06:03.09",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 9.5,
+   "clock": "14:06:03.49",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.4,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 11.9,
+   "clock": "14:06:05.89",
+   "text": "The robot has just stopped because of an obstacle 1.5 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.5m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.5m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 12.9,
+   "clock": "14:06:06.89",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.5 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.5m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 1.7,
+   "text_ko": "로봇이 뒤 1.5m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 14.6,
+   "clock": "14:06:08.59",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 4.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 19.3,
+   "clock": "14:06:13.29",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 19.4,
+   "clock": "14:06:13.39",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 20.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 39.4,
+   "clock": "14:06:33.39",
+   "text": "The robot has just stopped because of an obstacle 1.1 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.1m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.1m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 40.4,
+   "clock": "14:06:34.39",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.1 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.1m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 앞 1.1m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 41.3,
+   "clock": "14:06:35.29",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 47.1,
+   "clock": "14:06:41.09",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 47.6,
+   "clock": "14:06:41.59",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 7.5,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 55.1,
+   "clock": "14:06:49.09",
+   "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 56.1,
+   "clock": "14:06:50.09",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 56.4,
+   "clock": "14:06:50.39",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.6,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 62.0,
+   "clock": "14:06:55.99",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 62.3,
+   "clock": "14:06:56.29",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.1,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 67.4,
+   "clock": "14:07:01.39",
+   "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 67.7,
+   "clock": "14:07:01.69",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 68.7,
+   "clock": "14:07:02.69",
+   "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 69.7,
+   "clock": "14:07:03.69",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.3 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 4.2,
+   "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 73.9,
+   "clock": "14:07:07.89",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 74.9,
+   "clock": "14:07:08.89",
+   "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 75.9,
+   "clock": "14:07:09.89",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.3 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 77.7,
+   "clock": "14:07:11.69",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 22.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 100.5,
+   "clock": "14:07:34.49",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 100.8,
+   "clock": "14:07:34.79",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 104.7,
+   "clock": "14:07:38.69",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 7.8,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 112.5,
+   "clock": "14:07:46.49",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 115.8,
+   "clock": "14:07:49.79",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 118.8,
+   "clock": "14:07:52.79",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 16.1,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 134.9,
+   "clock": "14:08:08.89",
+   "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 135.9,
+   "clock": "14:08:09.89",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 136.0,
+   "clock": "14:08:09.99",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 136.9,
+   "clock": "14:08:10.89",
+   "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 137.9,
+   "clock": "14:08:11.89",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 138.4,
+   "clock": "14:08:12.39",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 6.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 145.3,
+   "clock": "14:08:19.29",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 145.6,
+   "clock": "14:08:19.59",
+   "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 145.9,
+   "clock": "14:08:19.89",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 146.9,
+   "clock": "14:08:20.89",
+   "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 147.9,
+   "clock": "14:08:21.89",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 1.8,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 149.7,
+   "clock": "14:08:23.69",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 150.7,
+   "clock": "14:08:24.69",
+   "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 151.7,
+   "clock": "14:08:25.69",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 5.0,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 156.7,
+   "clock": "14:08:30.69",
+   "text": "The robot has been stopped for 6 s because of an obstacle 1.2 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.2m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "shown_s": 2.9,
+   "text_ko": "로봇이 앞 1.2m의 장애물 때문에 6초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 159.6,
+   "clock": "14:08:33.59",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [],
+ "events": [
+  {
+   "t": 0.1,
+   "clock": "14:05:54.09",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 6.5,
+   "clock": "14:06:00.49",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 9.5,
+   "clock": "14:06:03.49",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 11.9,
+   "clock": "14:06:05.89",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 14.6,
+   "clock": "14:06:08.59",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 19.4,
+   "clock": "14:06:13.39",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 39.4,
+   "clock": "14:06:33.39",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 41.3,
+   "clock": "14:06:35.29",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 47.6,
+   "clock": "14:06:41.59",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 55.1,
+   "clock": "14:06:49.09",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 56.4,
+   "clock": "14:06:50.39",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 62.3,
+   "clock": "14:06:56.29",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 67.4,
+   "clock": "14:07:01.39",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 67.7,
+   "clock": "14:07:01.69",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 68.7,
+   "clock": "14:07:02.69",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 73.9,
+   "clock": "14:07:07.89",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 74.9,
+   "clock": "14:07:08.89",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 77.7,
+   "clock": "14:07:11.69",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 100.8,
+   "clock": "14:07:34.79",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 112.5,
+   "clock": "14:07:46.49",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 118.8,
+   "clock": "14:07:52.79",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 134.9,
+   "clock": "14:08:08.89",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 136.0,
+   "clock": "14:08:09.99",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 136.9,
+   "clock": "14:08:10.89",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 138.4,
+   "clock": "14:08:12.39",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 145.6,
+   "clock": "14:08:19.59",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 145.9,
+   "clock": "14:08:19.89",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 146.9,
+   "clock": "14:08:20.89",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 149.7,
+   "clock": "14:08:23.69",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 150.7,
+   "clock": "14:08:24.69",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  }
+ ],
+ "live": {
+  "voice": [
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 6.47,
+    "clock": "14:06:00.46"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is behind, please step aside.",
+    "text_ko": "뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 11.97,
+    "clock": "14:06:05.96"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 39.47,
+    "clock": "14:06:33.46"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 47.67,
+    "clock": "14:06:41.66"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 55.17,
+    "clock": "14:06:49.16"
+   },
+   {
+    "kind": "rotate",
+    "mode": "template",
+    "text": "The robot is turning in place, please keep clear.",
+    "text_ko": "로봇이 제자리에서 도니 떨어져 주세요.",
+    "t": 62.27,
+    "clock": "14:06:56.26"
+   },
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 67.37,
+    "clock": "14:07:01.36"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is behind, please step aside.",
+    "text_ko": "뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 75.07,
+    "clock": "14:07:09.06"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 80.07,
+    "clock": "14:07:14.06"
+   },
+   {
+    "kind": "rotate",
+    "mode": "template",
+    "text": "The robot is turning in place, please keep clear.",
+    "text_ko": "로봇이 제자리에서 도니 떨어져 주세요.",
+    "t": 102.47,
+    "clock": "14:07:36.46"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 112.57,
+    "clock": "14:07:46.56"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 134.97,
+    "clock": "14:08:08.96"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 145.97,
+    "clock": "14:08:19.96"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 146.97,
+    "clock": "14:08:20.96"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 152.17,
+    "clock": "14:08:26.16"
+   }
+  ],
+  "status": [
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 6.47,
+    "clock": "14:06:00.46"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 6.97,
+    "clock": "14:06:00.96"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 9.17,
+    "clock": "14:06:03.16"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 9.47,
+    "clock": "14:06:03.46"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.5 m behind and no route. The battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 뒤 1.5m에 장애물이 있습니다. 배터리 잔량은 알 수 없습니다.",
+    "t": 11.0,
+    "clock": "14:06:04.99"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 11.37,
+    "clock": "14:06:05.36"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.5 m behind.",
+    "text_ko": "로봇이 뒤 1.5m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 11.87,
+    "clock": "14:06:05.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.5 m behind. There is no route.",
+    "text_ko": "뒤 1.5m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 12.71,
+    "clock": "14:06:06.70"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 14.57,
+    "clock": "14:06:08.56"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown. The robot started again 3 s ago after being stopped by an obstacle.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 장애물 때문에 멈춘 뒤 3초 전 다시 출발했습니다.",
+    "t": 15.63,
+    "clock": "14:06:09.62"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 36.87,
+    "clock": "14:06:30.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.2 m ahead and no route. The robot started again after an obstacle behind, which was cleared after 3 s.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 앞 1.2m에 장애물이 있습니다. 뒤의 장애물 뒤 다시 출발했고 3초 뒤 풀렸습니다.",
+    "t": 38.12,
+    "clock": "14:06:32.11"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 38.12,
+    "clock": "14:06:32.11"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.1 m ahead.",
+    "text_ko": "로봇이 앞 1.1m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 39.37,
+    "clock": "14:06:33.36"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.1 m ahead. There is no route.",
+    "text_ko": "앞 1.1m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 40.18,
+    "clock": "14:06:34.17"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 41.28,
+    "clock": "14:06:35.27"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 2 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 41.98,
+    "clock": "14:06:35.97"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 47.08,
+    "clock": "14:06:41.07"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 47.58,
+    "clock": "14:06:41.57"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 2 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 48.17,
+    "clock": "14:06:42.16"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 52.47,
+    "clock": "14:06:46.46"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.4 m ahead. The robot is driving again after stopping for 2 s because of an obstacle ahead.",
+    "text_ko": "로봇이 주행 중이며 앞 1.4m에 장애물이 있습니다. 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 53.66,
+    "clock": "14:06:47.65"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 53.66,
+    "clock": "14:06:47.65"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+    "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 55.08,
+    "clock": "14:06:49.07"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.2 m ahead. There is no route.",
+    "text_ko": "앞 1.2m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 55.77,
+    "clock": "14:06:49.76"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 56.37,
+    "clock": "14:06:50.36"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 1 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 1초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 57.08,
+    "clock": "14:06:51.07"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 61.98,
+    "clock": "14:06:55.97"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 62.27,
+    "clock": "14:06:56.26"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 1 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 1초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 63.07,
+    "clock": "14:06:57.06"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+    "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 67.47,
+    "clock": "14:07:01.46"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 67.67,
+    "clock": "14:07:01.66"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+    "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 68.67,
+    "clock": "14:07:02.66"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.3 m behind. There is no route.",
+    "text_ko": "뒤 1.3m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 69.82,
+    "clock": "14:07:03.81"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 73.87,
+    "clock": "14:07:07.86"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.3 m behind.",
+    "text_ko": "로봇이 뒤 1.3m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 74.87,
+    "clock": "14:07:08.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.3 m behind. There is no route.",
+    "text_ko": "뒤 1.3m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 75.67,
+    "clock": "14:07:09.66"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 77.67,
+    "clock": "14:07:11.66"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping because of an obstacle behind.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중입니다.",
+    "t": 78.26,
+    "clock": "14:07:12.25"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 100.57,
+    "clock": "14:07:34.56"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 100.77,
+    "clock": "14:07:34.76"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown. The robot started again 26 s ago after being stopped by an obstacle.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다. 26초 전 장애물 때문에 멈춘 뒤 다시 출발했습니다.",
+    "t": 102.15,
+    "clock": "14:07:36.14"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 104.77,
+    "clock": "14:07:38.76"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 105.27,
+    "clock": "14:07:39.26"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 112.47,
+    "clock": "14:07:46.46"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 112.98,
+    "clock": "14:07:46.97"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 115.87,
+    "clock": "14:07:49.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 116.37,
+    "clock": "14:07:50.36"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 118.77,
+    "clock": "14:07:52.76"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 119.27,
+    "clock": "14:07:53.26"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 132.57,
+    "clock": "14:08:06.56"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.5 m ahead and no route. The battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 앞 1.5m에 장애물이 있습니다. 배터리 잔량은 알 수 없습니다.",
+    "t": 133.27,
+    "clock": "14:08:07.26"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 133.27,
+    "clock": "14:08:07.26"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 134.87,
+    "clock": "14:08:08.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.4 m ahead. There is no route.",
+    "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 135.58,
+    "clock": "14:08:09.57"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 135.98,
+    "clock": "14:08:09.97"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 136.87,
+    "clock": "14:08:10.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.4 m ahead. There is no route.",
+    "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 137.57,
+    "clock": "14:08:11.56"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 138.37,
+    "clock": "14:08:12.36"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 1 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 1초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 138.98,
+    "clock": "14:08:12.97"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 145.37,
+    "clock": "14:08:19.36"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+    "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 145.67,
+    "clock": "14:08:19.66"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 145.87,
+    "clock": "14:08:19.86"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+    "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 146.87,
+    "clock": "14:08:20.86"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.2 m ahead. There is no route.",
+    "text_ko": "앞 1.2m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 147.47,
+    "clock": "14:08:21.46"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 149.67,
+    "clock": "14:08:23.66"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.2 m ahead.",
+    "text_ko": "로봇이 앞 1.2m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 150.67,
+    "clock": "14:08:24.66"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.2 m ahead. There is no route.",
+    "text_ko": "앞 1.2m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 151.27,
+    "clock": "14:08:25.26"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 159.67,
+    "clock": "14:08:33.66"
+   }
+  ]
+ }
+}

@@ -83,6 +83,18 @@ TOPICS = {
     '/wheel_rpm_left': ('wheel_cmd_left', S, '첫 목록, 지령값. 실제 RPM이 없을 때만 씀'),
     '/wheel_rpm_right': ('wheel_cmd_right', S, '첫 목록, 지령값. 실제 RPM이 없을 때만 씀'),
     '/amr/imu/rpy': ('imu_rpy', S, '[roll, pitch, yaw] deg'),
+    # 12/16 map_ 표(acs_map_slam_interfaces.xlsx) 토픽 — 사실 정리는 설정 map_profile일 때만 씀
+    '/frontier/front_stop_active': ('front_stop', L, 'Bool transient-local, 진행 방향 보호영역 침범 판정이 바뀔 때(전진 앞/후진 뒤)'),
+    '/real_amr/saved_map/selected_route': ('selected_route', L, 'JSON {nodes:[[graph index,x,y]], passed} 경로 선택·통과 index 바뀔 때(ACS node_id 아님)'),
+    '/real_amr/saved_map/acs_destination/request': ('acs_req', E, 'JSON {op: stage_destination|start_driving|cancel_driving, requestId, actionId} 1회'),
+    '/real_amr/saved_map/acs_destination/result': ('acs_res', E, 'JSON {requestId, actionId, accepted, errorType, errorDescription} 1회'),
+    '/frontier/path_stop_target': ('stop_target', L, 'PoseStamped 안전 정지 경로 끝 목표(정할 때)'),
+    '/mapex/rotation_path_guard': ('rot_guard', S, 'JSON {rotating, source, ...} Shim이 제어 출력마다'),
+    '/lift/state': ('lift_state_raw', L, 'String TOP|BOTTOM|IDLE|DISCONNECTED (lift status 수신·연결 해제 때)'),
+    '/lift/moving': ('lift_moving', L, 'Bool (연결 해제에도 false → false만으로 정지 판단 안 함)'),
+    '/lift/ready_for_motion': ('lift_ready', L, 'Bool 주행 준비 상태'),
+    '/lift/command': ('lift_cmd', L, 'UInt8 1=상승 2=하강 0=정지(ACS lift_actions 0=하강과 다름)'),
+    '/amr/acs_drive_command': ('drive_cmd', S, '12/16 AMR-02 ACS 조작 명령 String forward|reverse|left|right|forward_left|forward_right|reverse_left|reverse_right|idle'),
     # 가칭(지난번과 같음)
     '/amr/battery': ('battery', S, '가칭(이름 미정) {percent, charging}'),
     '/amr/lift_state': ('lift', S, '가칭(이름 미정) 1호기 down|up|raising|lowering|error'),
@@ -101,6 +113,9 @@ class Inputs:
         self.stale_s, self.lift_present = stale_s, lift_present
         self.val, self.at, self.events = {}, {}, {}
         self.real_encoder_seen = set()
+        self.flags = {}  # 12/21 고장 bag 1: 짧게(0.1초) 켜지는 신호를 받은 시각(rpm_loss·stale_zero) — 판단 시각 사이에 꺼져도 남김
+        self.motor_fallback = False  # 12/21 ④: 엔코더 토픽이 없으면 /amr_motor_state actual로 바퀴 실제 RPM을 대신(설정 drive.motor_actual_fallback)
+        self.kind_over = {}  # 12/16 map_ 프로필: 칸 → 종류(stream/latched) 바꾸기(표의 발행 조건 기준)
 
     def update(self, topic, msg, now):
         key, kind, _ = TOPICS[topic]
@@ -111,7 +126,19 @@ class Inputs:
             self.events.setdefault(key, []).append((now, v))
         else:
             self.val[key], self.at[key] = v, now
-        if key in ('wheel_cmd_left', 'wheel_cmd_right') and 'encoder' not in self.real_encoder_seen:
+        if (key == 'motor' and isinstance(v, dict) and (v.get('timeout_latched') or v.get('status') == 'WATCHDOG_TIMEOUT')) \
+                or (key == 'rpm_timeout' and v is True):
+            self.flags['rpm_loss'] = now
+        if key == 'safety_router' and isinstance(v, dict) and v.get('mode') == 'stale_zero':
+            self.flags['stale_zero'] = now
+        if key == 'motor' and self.motor_fallback and 'encoder' not in self.real_encoder_seen and isinstance(v, dict):
+            a = v.get('actual')
+            if isinstance(a, (list, tuple)) and len(a) == 2 and all(isinstance(x, (int, float)) for x in a):
+                # actual은 구동기 raw 부호(왼쪽이 반대): encoder_wheel_delta(전진 기준) = [-actual[0], actual[1]], 단위는 같은 모터축 RPM
+                self.val['encoder'], self.at['encoder'] = [now, -float(a[0]), float(a[1])], now
+                self.real_encoder_seen.add('motor_actual')
+        if key in ('wheel_cmd_left', 'wheel_cmd_right') and 'encoder' not in self.real_encoder_seen \
+                and 'motor_actual' not in self.real_encoder_seen:
             l, r = self.val.get('wheel_cmd_left'), self.val.get('wheel_cmd_right')
             if l is not None and r is not None:
                 self.val['encoder'], self.at['encoder'] = [now, l, r], now  # 실제 RPM이 없으면 지령값으로 대신
@@ -121,7 +148,7 @@ class Inputs:
     def get(self, key, now):
         if key not in self.at:
             return None
-        if KIND[key] == L:
+        if self.kind_over.get(key, KIND[key]) == L:
             return self.val[key]
         return self.val[key] if now - self.at[key] <= SLOW_STALE_S.get(key, self.stale_s) else None
 

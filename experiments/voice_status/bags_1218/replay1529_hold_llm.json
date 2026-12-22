@@ -1,0 +1,4103 @@
+{
+ "bag": "C:/Users/RND-001/AppData/Local/Temp/claude/C--Users-RND-001-prj-amr-detection--claude-worktrees-voice-status-20261130-37edbd/5c3a0ff6-7618-4f65-a30a-a7b953761e5f/scratchpad/hold/j1529_inputs.jsonl",
+ "config": "C:/Users/RND-001/prj/amr_detection/.claude/worktrees/voice-status-20261130-37edbd/ros_ws/src/amr_status_voice/config/status_voice_amr02.yaml",
+ "overrides": {
+  "obstacle.near_m": 1.5,
+  "obstacle.motion_gate": true,
+  "obstacle.motion_recent_s": 3.0,
+  "obstacle.pivot_m": 1.0,
+  "obstacle.depth_with_lidar": true,
+  "obstacle.dist_hold_m": 0.3,
+  "anomaly.depth_invalid": false,
+  "voice.reverse_backup": true,
+  "status.same_state_hold_s": 5.0,
+  "safety.emergency_is_obstacle": true,
+  "safety.stop_signal_first": true,
+  "safety.idle_release_s": 10.0,
+  "map_profile": true,
+  "voice.pivot_rotate": true,
+  "voice.speak_only_if_moving": true,
+  "voice.retry_repeat_s": 5.0,
+  "voice.start_after_turn": true,
+  "voice.skip_if_stop_signal": true,
+  "voice.ko_split": true,
+  "drive.motor_actual_fallback": true,
+  "voice.interval_s.3": 15,
+  "voice.obstacle_repeat_gap_s": 2.0,
+  "voice.obstacle_cause_gone_s": 3.0,
+  "voice.obstacle_release_s": 2.0
+ },
+ "fed": 38558,
+ "t0": 1797402585.6729205,
+ "synth": null,
+ "llm": "hf_inproc:C:/Users/RND-001/llm_models/Qwen3-4B-Instruct-2507",
+ "voice": [
+  {
+   "t": 28.1,
+   "clock": "15:30:13.77",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 1.2,
+   "llm_idx": 3,
+   "hold": 1,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 35.4,
+   "clock": "15:30:21.07",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 3,
+   "hold": 1,
+   "repeat": 1,
+   "repeat_of": 0,
+   "cut_at": 38.1,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 40.0,
+   "clock": "15:30:25.67",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.9,
+   "llm_idx": 4,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 50.1,
+   "clock": "15:30:35.77",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.2,
+   "llm_idx": 6,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 55.6,
+   "clock": "15:30:41.27",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 62.1,
+   "clock": "15:30:47.77",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 0.5,
+   "llm_idx": 10,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 82.4,
+   "clock": "15:31:08.07",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 0.4,
+   "llm_idx": 13,
+   "cut_at": 85.6,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 89.6,
+   "clock": "15:31:15.27",
+   "text": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 1.6,
+   "llm_idx": 17,
+   "hold": 2,
+   "cut_at": 92.3,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 92.3,
+   "clock": "15:31:17.97",
+   "text": "The robot is moving backward, please stand clear.",
+   "text_tmpl": "The robot is moving backward, please stand clear.",
+   "text_ko_tmpl": "뒤로 갑니다. 비켜 서 주세요.",
+   "priority": 2,
+   "kind": "backup",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "뒤로 갑니다. 비켜 서 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 105.0,
+   "clock": "15:31:30.67",
+   "text": "The robot is starting to move, please stay clear of its path.",
+   "text_tmpl": "The robot is starting to move, please watch out.",
+   "text_ko_tmpl": "출발합니다. 주의해 주세요.",
+   "priority": 4,
+   "kind": "start",
+   "mode": "llm",
+   "wait_s": 1.5,
+   "llm_idx": 19,
+   "text_ko": "출발합니다. 길에서 비켜 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 134.3,
+   "clock": "15:31:59.97",
+   "text": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "text_ko_tmpl": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.8,
+   "llm_idx": 23,
+   "hold": 3,
+   "cut_at": 135.6,
+   "text_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 135.6,
+   "clock": "15:32:01.27",
+   "text": "The robot is moving backward, please stand clear.",
+   "text_tmpl": "The robot is moving backward, please stand clear.",
+   "text_ko_tmpl": "뒤로 갑니다. 비켜 서 주세요.",
+   "priority": 2,
+   "kind": "backup",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "뒤로 갑니다. 비켜 서 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 142.2,
+   "clock": "15:32:07.87",
+   "text": "The robot is turning in place, please keep clear.",
+   "text_tmpl": "The robot is turning in place, please keep clear.",
+   "text_ko_tmpl": "제자리에서 돕니다. 떨어져 주세요.",
+   "priority": 4,
+   "kind": "rotate",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "제자리에서 돕니다. 떨어져 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 146.5,
+   "clock": "15:32:12.17",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.8,
+   "llm_idx": 28,
+   "hold": 4,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 153.8,
+   "clock": "15:32:19.47",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 28,
+   "hold": 4,
+   "repeat": 1,
+   "repeat_of": 13,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 165.0,
+   "clock": "15:32:30.67",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 1.3,
+   "llm_idx": 31,
+   "hold": 5,
+   "cut_at": 165.5,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 167.5,
+   "clock": "15:32:33.17",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 31,
+   "hold": 5,
+   "repeat": 1,
+   "repeat_of": 15,
+   "cut_at": 169.8,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 171.8,
+   "clock": "15:32:37.47",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 31,
+   "hold": 5,
+   "repeat": 2,
+   "repeat_of": 15,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 179.1,
+   "clock": "15:32:44.77",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 31,
+   "hold": 5,
+   "repeat": 3,
+   "repeat_of": 15,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 192.9,
+   "clock": "15:32:58.57",
+   "text": "The robot is moving backward, please stand clear.",
+   "text_tmpl": "The robot is moving backward, please stand clear.",
+   "text_ko_tmpl": "뒤로 갑니다. 비켜 서 주세요.",
+   "priority": 2,
+   "kind": "backup",
+   "mode": "template",
+   "wait_s": 0.0,
+   "llm_idx": null,
+   "text_ko": "뒤로 갑니다. 비켜 서 주세요.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 196.4,
+   "clock": "15:33:02.07",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 2.5,
+   "llm_idx": 38,
+   "hold": 6,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 203.7,
+   "clock": "15:33:09.37",
+   "text": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "text_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "text_ko_tmpl": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "priority": 3,
+   "kind": "obstacle_stop",
+   "mode": "llm",
+   "wait_s": 0.0,
+   "llm_idx": 38,
+   "hold": 6,
+   "repeat": 1,
+   "repeat_of": 20,
+   "cut_at": 205.5,
+   "text_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "mode_ko": "translate"
+  }
+ ],
+ "dropped": [
+  {
+   "t": 26.2,
+   "kind": "obstacle_stop",
+   "why": "replaced_by:backup"
+  },
+  {
+   "t": 26.2,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 66.4,
+   "kind": "start",
+   "why": "same_text_in_interval"
+  },
+  {
+   "t": 87.1,
+   "kind": "obstacle_stop",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 88.0,
+   "kind": "start",
+   "why": "replaced_by:obstacle_stop"
+  },
+  {
+   "t": 163.5,
+   "kind": "obstacle_stop",
+   "why": "replaced_by:backup"
+  },
+  {
+   "t": 163.5,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 165.5,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 169.8,
+   "kind": "backup",
+   "why": "no_longer_valid"
+  },
+  {
+   "t": 206.8,
+   "kind": "start",
+   "why": "no_longer_valid"
+  }
+ ],
+ "status": [
+  {
+   "t": 0.0,
+   "clock": "15:29:45.67",
+   "text": "The drive state is unknown because wheel and route data are missing.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "shown_s": 0.1,
+   "text_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.1,
+   "clock": "15:29:45.77",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 0.9,
+   "clock": "15:29:46.57",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 1,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 25.0,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 25.9,
+   "clock": "15:30:11.57",
+   "text": "The robot has just stopped because of an obstacle 0.8 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 26.2,
+   "clock": "15:30:11.87",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 26.9,
+   "clock": "15:30:12.57",
+   "text": "The robot has just stopped because of an obstacle 0.8 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 27.3,
+   "clock": "15:30:12.97",
+   "text": "The robot has stopped because an obstacle is 0.8 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 2,
+   "tmpl_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 10.8,
+   "text_ko": "뒤 0.8m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 38.1,
+   "clock": "15:30:23.77",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 40.0,
+   "clock": "15:30:25.67",
+   "text": "The robot is driving after stopping 11 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 4,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 2.3,
+   "text_ko": "로봇이 11초 전 뒤의 장애물 때문에 멈췄다가 11초 뒤 풀린 뒤 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 42.3,
+   "clock": "15:30:27.97",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 42.7,
+   "clock": "15:30:28.37",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 5,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 6.2,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 48.9,
+   "clock": "15:30:34.57",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.2,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 50.1,
+   "clock": "15:30:35.77",
+   "text": "The robot is driving after stopping 22 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 6,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.2,
+   "text_ko": "로봇이 22초 전 뒤의 장애물 때문에 멈췄다가 11초 뒤 풀린 뒤 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 55.3,
+   "clock": "15:30:40.97",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 55.6,
+   "clock": "15:30:41.27",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.5,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 57.1,
+   "clock": "15:30:42.77",
+   "text": "The robot is driving after stopping 29 s ago due to an obstacle behind that was cleared after 11 s.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 8,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.0,
+   "text_ko": "로봇이 29초 전 뒤의 장애물 때문에 멈췄다가 11초 뒤 풀린 뒤 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 57.1,
+   "clock": "15:30:42.77",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": "stale_numbers",
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 4.2,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 61.3,
+   "clock": "15:30:46.97",
+   "text": "The robot is driving.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 9,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 61.7,
+   "clock": "15:30:47.37",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.1,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 61.8,
+   "clock": "15:30:47.47",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 62.1,
+   "clock": "15:30:47.77",
+   "text": "The robot is driving.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 10,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 19.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 81.1,
+   "clock": "15:31:06.77",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 81.5,
+   "clock": "15:31:07.17",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 12,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 82.0,
+   "clock": "15:31:07.67",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 82.4,
+   "clock": "15:31:08.07",
+   "text": "The robot is driving.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 13,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 83.4,
+   "clock": "15:31:09.07",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 84.2,
+   "clock": "15:31:09.87",
+   "text": "The robot is driving with an obstacle 1.5 m ahead.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 14,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.0,
+   "text_ko": "로봇이 주행 중이며 앞 1.5m에 장애물이 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 84.2,
+   "clock": "15:31:09.87",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": "stale_numbers",
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 85.6,
+   "clock": "15:31:11.27",
+   "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 86.6,
+   "clock": "15:31:12.27",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 87.1,
+   "clock": "15:31:12.77",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 88.0,
+   "clock": "15:31:13.67",
+   "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 89.0,
+   "clock": "15:31:14.67",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.6,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 89.6,
+   "clock": "15:31:15.27",
+   "text": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 17,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 2.7,
+   "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 92.3,
+   "clock": "15:31:17.97",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.4,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 93.7,
+   "clock": "15:31:19.37",
+   "text": "The robot is driving after a 2 s stop for an obstacle 7 s ago and a 4 s stop for an obstacle 4 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 18,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 11.3,
+   "text_ko": "로봇이 7초 전 장애물 때문에 2초 멈춘 뒤 주행 중이며 4초 전 장애물 때문에 4초 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 105.0,
+   "clock": "15:31:30.67",
+   "text": "The robot is driving after a 2 s stop for an obstacle 18 s ago and a 4 s stop for an obstacle 16 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 19,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 10.7,
+   "text_ko": "로봇이 18초 전 장애물 때문에 2초 멈춘 뒤 주행 중이며 16초 전 장애물 때문에 4초 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 115.7,
+   "clock": "15:31:41.37",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": "stale_numbers",
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 116.8,
+   "clock": "15:31:42.47",
+   "text": "The robot is driving again after a 4 s stop for an obstacle ahead, which began 28 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 20,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.3,
+   "text_ko": "로봇이 28초 전 앞의 장애물 때문에 4초 멈춘 뒤 다시 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 118.1,
+   "clock": "15:31:43.77",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": "stale_numbers",
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 3.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 121.1,
+   "clock": "15:31:46.77",
+   "text": "The robot is driving.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 21,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 10.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 131.4,
+   "clock": "15:31:57.07",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 132.2,
+   "clock": "15:31:57.87",
+   "text": "The robot is driving with an obstacle 1.5 m ahead.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 22,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.0,
+   "text_ko": "로봇이 주행 중이며 앞 1.5m에 장애물이 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 132.2,
+   "clock": "15:31:57.87",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": "stale_numbers",
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.3,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 133.5,
+   "clock": "15:31:59.17",
+   "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 134.3,
+   "clock": "15:31:59.97",
+   "text": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 23,
+   "tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.3,
+   "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 135.6,
+   "clock": "15:32:01.27",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 136.4,
+   "clock": "15:32:02.07",
+   "text": "The robot is driving again after a 2 s stop for an obstacle ahead.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 24,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 5.1,
+   "text_ko": "로봇이 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 141.5,
+   "clock": "15:32:07.17",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 141.9,
+   "clock": "15:32:07.57",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 25,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 142.2,
+   "clock": "15:32:07.87",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 143.3,
+   "clock": "15:32:08.97",
+   "text": "The robot is driving again after a 2 s stop for an obstacle ahead, which began 9 s ago.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 26,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 9초 전 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 144.2,
+   "clock": "15:32:09.87",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.5,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 145.7,
+   "clock": "15:32:11.37",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 146.5,
+   "clock": "15:32:12.17",
+   "text": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 28,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 7.7,
+   "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 154.2,
+   "clock": "15:32:19.87",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 154.7,
+   "clock": "15:32:20.37",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 29,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 8.5,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 163.2,
+   "clock": "15:32:28.87",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.3,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 163.5,
+   "clock": "15:32:29.17",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.2,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 163.7,
+   "clock": "15:32:29.37",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 164.1,
+   "clock": "15:32:29.77",
+   "text": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 30,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.4,
+   "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 165.5,
+   "clock": "15:32:31.17",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 166.2,
+   "clock": "15:32:31.87",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 167.2,
+   "clock": "15:32:32.87",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 1.1,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 168.3,
+   "clock": "15:32:33.97",
+   "text": "The robot has been stopped for 1 s because an obstacle is 1.0 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 33,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 2초째 멈춰 있습니다.",
+   "shown_s": 1.5,
+   "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 1초째 멈춰 있습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 169.8,
+   "clock": "15:32:35.47",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 170.7,
+   "clock": "15:32:36.37",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 171.7,
+   "clock": "15:32:37.37",
+   "text": "The robot has been stopped for 1 s because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 0.7,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 172.4,
+   "clock": "15:32:38.07",
+   "text": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 35,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 9.3,
+   "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 181.7,
+   "clock": "15:32:47.37",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 182.1,
+   "clock": "15:32:47.77",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 36,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 10.8,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 192.9,
+   "clock": "15:32:58.57",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 193.9,
+   "clock": "15:32:59.57",
+   "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "shown_s": 1.0,
+   "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 194.9,
+   "clock": "15:33:00.57",
+   "text": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 38,
+   "tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "shown_s": 9.7,
+   "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 204.6,
+   "clock": "15:33:10.27",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.4,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 205.0,
+   "clock": "15:33:10.67",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 39,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.5,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  },
+  {
+   "t": 205.5,
+   "clock": "15:33:11.17",
+   "text": "The robot is driving.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 주행 중입니다.",
+   "shown_s": 0.8,
+   "text_ko": "로봇이 주행 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 206.3,
+   "clock": "15:33:11.97",
+   "text": "The robot is idle.",
+   "mode": "template",
+   "why": null,
+   "llm_idx": null,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "shown_s": 0.9,
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "template"
+  },
+  {
+   "t": 207.2,
+   "clock": "15:33:12.87",
+   "text": "The robot is idle.",
+   "mode": "llm",
+   "why": null,
+   "llm_idx": 41,
+   "tmpl_ko": "로봇이 대기 중입니다.",
+   "text_ko": "로봇이 대기 중입니다.",
+   "mode_ko": "translate"
+  }
+ ],
+ "summaries": [],
+ "llm_log": [
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: unknown\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The drive state is unknown because wheel and route data are missing.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "바퀴와 주행 단계 정보가 없어 주행 상태를 모릅니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 481,
+     "tin": 905,
+     "tout": 9
+    }
+   ],
+   "raw": "{\"control\": \"The robot's drive state is unknown.\"}",
+   "outs": {
+    "control": "The robot's drive state is unknown."
+   },
+   "llm_ms": 481,
+   "tokens_in": 905,
+   "tokens_out": 9,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot's drive state is unknown.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot's drive state is unknown.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.0,
+   "clock": "14:00:00",
+   "t_done": 0.5,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 362,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 362,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 0.5,
+   "clock": "14:00:00",
+   "t_done": 0.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 0.8 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 0.8 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 622,
+     "tin": 367,
+     "tout": 16
+    },
+    {
+     "call": "control",
+     "ms": 750,
+     "tin": 999,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 0.8 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 0.8 m behind."
+   },
+   "llm_ms": 1372,
+   "tokens_in": 1366,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 0.8 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 0.8 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 25.9,
+   "clock": "14:00:25",
+   "t_done": 27.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 0.8 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 1 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 0.8 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 787,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 0.8 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 0.8 m behind."
+   },
+   "llm_ms": 787,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 0.8 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 0.8 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 27.3,
+   "clock": "14:00:27",
+   "t_done": 28.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 12 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 11 s ago: stopped: obstacle behind, cleared after 11 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 647,
+     "tin": 344,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 1201,
+     "tin": 1059,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving after stopping 11 s ago due to an obstacle behind, which was cleared after 11 s.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving after stopping 11 s ago due to an obstacle behind, which was cleared after 11 s."
+   },
+   "llm_ms": 1848,
+   "tokens_in": 1403,
+   "tokens_out": 42,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving after stopping 11 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after stopping 11 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 38.1,
+   "clock": "14:00:38",
+   "t_done": 40.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 16 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 15 s ago: stopped: obstacle behind, cleared after 11 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 379,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 379,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 42.3,
+   "clock": "14:00:42",
+   "t_done": 42.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 23 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 22 s ago: stopped: obstacle behind, cleared after 11 s, robot started again\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 1196,
+     "tin": 1059,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving after stopping 22 s ago due to an obstacle behind, which was cleared after 11 s.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving after stopping 22 s ago due to an obstacle behind, which was cleared after 11 s."
+   },
+   "llm_ms": 1196,
+   "tokens_in": 1059,
+   "tokens_out": 27,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving after stopping 22 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after stopping 22 s ago due to an obstacle behind, which was cleared after 11 s.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 48.9,
+   "clock": "14:00:48",
+   "t_done": 50.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 29 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 28 s ago: stopped: obstacle behind, cleared after 11 s, robot started again\nEvent 6 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 416,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 416,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 55.3,
+   "clock": "14:00:55",
+   "t_done": 55.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 30 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 29 s ago: stopped: obstacle behind, cleared after 11 s, robot started again\nEvent 7 s ago: started moving\nEvent 0 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1220,
+     "tin": 1059,
+     "tout": 26
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving after stopping 29 s ago due to an obstacle behind that was cleared after 11 s.\"}",
+   "outs": {
+    "control": "The robot is driving after stopping 29 s ago due to an obstacle behind that was cleared after 11 s."
+   },
+   "llm_ms": 1220,
+   "tokens_in": 1059,
+   "tokens_out": 26,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving after stopping 29 s ago due to an obstacle behind that was cleared after 11 s.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after stopping 29 s ago due to an obstacle behind that was cleared after 11 s.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 55.8,
+   "clock": "14:00:55",
+   "t_done": 57.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 23 s ago: started moving\nEvent 12 s ago: started moving\nEvent 5 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 407,
+     "tin": 986,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving.\"}",
+   "outs": {
+    "control": "The robot is driving."
+   },
+   "llm_ms": 407,
+   "tokens_in": 986,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 60.8,
+   "clock": "14:01:00",
+   "t_done": 61.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 24 s ago: started moving\nEvent 13 s ago: started moving\nEvent 6 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 414,
+     "tin": 986,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving."
+   },
+   "llm_ms": 414,
+   "tokens_in": 986,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 61.6,
+   "clock": "14:01:01",
+   "t_done": 62.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 24 s ago: started moving\nEvent 13 s ago: started moving\nEvent 6 s ago: started moving\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 395,
+     "tin": 986,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving."
+   },
+   "llm_ms": 395,
+   "tokens_in": 986,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 62.1,
+   "clock": "14:01:02",
+   "t_done": 62.5,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 25 s ago: started moving\nEvent 19 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 356,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 356,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 81.1,
+   "clock": "14:01:21",
+   "t_done": 81.5,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 26 s ago: started moving\nEvent 20 s ago: started moving\nEvent 0 s ago: started moving\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 399,
+     "tin": 986,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving."
+   },
+   "llm_ms": 399,
+   "tokens_in": 986,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 82.0,
+   "clock": "14:01:22",
+   "t_done": 82.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: ahead 1.5 m (lidar), type unknown (no AI result)\nFaults: none\nEvent 28 s ago: started moving\nEvent 22 s ago: started moving\nEvent 1 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 758,
+     "tin": 995,
+     "tout": 15
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with an obstacle 1.5 m ahead.\"}",
+   "outs": {
+    "control": "The robot is driving with an obstacle 1.5 m ahead."
+   },
+   "llm_ms": 758,
+   "tokens_in": 995,
+   "tokens_out": 15,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with an obstacle 1.5 m ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.5 m ahead.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 83.4,
+   "clock": "14:01:23",
+   "t_done": 84.2,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 1.4 m (lidar), type unknown (no AI result)\nFaults: none\nEvent 30 s ago: started moving\nEvent 24 s ago: started moving\nEvent 4 s ago: started moving\nEvent 0 s ago: stopped: obstacle ahead, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "public_tmpl_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 651,
+     "tin": 365,
+     "tout": 17
+    },
+    {
+     "call": "control",
+     "ms": 783,
+     "tin": 999,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because of an obstacle in front, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.4 m ahead.\"}",
+   "outs": {
+    "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.4 m ahead."
+   },
+   "llm_ms": 1434,
+   "tokens_in": 1364,
+   "tokens_out": 33,
+   "parsed": true,
+   "public_llm": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 85.6,
+   "clock": "14:01:25",
+   "t_done": 87.1,
+   "used": "voice_only"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: ahead 1.4 m (lidar), type unknown (no AI result)\nFaults: none\nEvent 25 s ago: started moving\nEvent 5 s ago: started moving\nEvent 2 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 567,
+     "tin": 356,
+     "tout": 15
+    },
+    {
+     "call": "control",
+     "ms": 1130,
+     "tin": 1045,
+     "tout": 26
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving with an obstacle 1.4 m ahead, after a 2 s stop for an obstacle ahead.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving with an obstacle 1.4 m ahead, after a 2 s stop for an obstacle ahead."
+   },
+   "llm_ms": 1697,
+   "tokens_in": 1401,
+   "tokens_out": 41,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving with an obstacle 1.4 m ahead, after a 2 s stop for an obstacle ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.4 m ahead, after a 2 s stop for an obstacle ahead.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 87.1,
+   "clock": "14:01:27",
+   "t_done": 88.8,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 1.4 m (lidar), type unknown (no AI result)\nFaults: none\nEvent 27 s ago: started moving\nEvent 7 s ago: started moving\nEvent 3 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 1 s ago: stopped: obstacle ahead, not cleared yet (1 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "public_tmpl_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 740,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because of an obstacle in front, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.4 m ahead.\"}",
+   "outs": {
+    "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.4 m ahead."
+   },
+   "llm_ms": 740,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 88.8,
+   "clock": "14:01:28",
+   "t_done": 89.6,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 10 s ago: started moving\nEvent 7 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 4 s ago: stopped: obstacle ahead, cleared after 4 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1395,
+     "tin": 1059,
+     "tout": 32
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving after a 2 s stop for an obstacle 7 s ago and a 4 s stop for an obstacle 4 s ago.\"}",
+   "outs": {
+    "control": "The robot is driving after a 2 s stop for an obstacle 7 s ago and a 4 s stop for an obstacle 4 s ago."
+   },
+   "llm_ms": 1395,
+   "tokens_in": 1059,
+   "tokens_out": 32,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving after a 2 s stop for an obstacle 7 s ago and a 4 s stop for an obstacle 4 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after a 2 s stop for an obstacle 7 s ago and a 4 s stop for an obstacle 4 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 92.3,
+   "clock": "14:01:32",
+   "t_done": 93.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 22 s ago: started moving\nEvent 18 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 16 s ago: stopped: obstacle ahead, cleared after 4 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 1437,
+     "tin": 1061,
+     "tout": 34
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving after a 2 s stop for an obstacle 18 s ago and a 4 s stop for an obstacle 16 s ago.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving after a 2 s stop for an obstacle 18 s ago and a 4 s stop for an obstacle 16 s ago."
+   },
+   "llm_ms": 1437,
+   "tokens_in": 1061,
+   "tokens_out": 34,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving after a 2 s stop for an obstacle 18 s ago and a 4 s stop for an obstacle 16 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after a 2 s stop for an obstacle 18 s ago and a 4 s stop for an obstacle 16 s ago.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 103.5,
+   "clock": "14:01:43",
+   "t_done": 105.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 29 s ago: started moving\nEvent 28 s ago: stopped: obstacle ahead, cleared after 4 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1076,
+     "tin": 1037,
+     "tout": 25
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving again after a 4 s stop for an obstacle ahead, which began 28 s ago.\"}",
+   "outs": {
+    "control": "The robot is driving again after a 4 s stop for an obstacle ahead, which began 28 s ago."
+   },
+   "llm_ms": 1076,
+   "tokens_in": 1037,
+   "tokens_out": 25,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving again after a 4 s stop for an obstacle ahead, which began 28 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving again after a 4 s stop for an obstacle ahead, which began 28 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 115.7,
+   "clock": "14:01:55",
+   "t_done": 116.8,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 28 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 382,
+     "tin": 986,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving.\"}",
+   "outs": {
+    "control": "The robot is driving."
+   },
+   "llm_ms": 382,
+   "tokens_in": 986,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 120.7,
+   "clock": "14:02:00",
+   "t_done": 121.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: ahead 1.5 m (lidar), type unknown (no AI result)\nFaults: none\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 729,
+     "tin": 995,
+     "tout": 15
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with an obstacle 1.5 m ahead.\"}",
+   "outs": {
+    "control": "The robot is driving with an obstacle 1.5 m ahead."
+   },
+   "llm_ms": 729,
+   "tokens_in": 995,
+   "tokens_out": 15,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with an obstacle 1.5 m ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.5 m ahead.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 131.4,
+   "clock": "14:02:11",
+   "t_done": 132.2,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle ahead\nObstacle: ahead 1.4 m (lidar), type unknown (no AI result)\nFaults: none\nEvent 0 s ago: stopped: obstacle ahead, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle in front, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+   "public_tmpl_ko": "앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 759,
+     "tin": 999,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because of an obstacle in front, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.4 m ahead.\"}",
+   "outs": {
+    "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.4 m ahead."
+   },
+   "llm_ms": 759,
+   "tokens_in": 999,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.4 m ahead.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because of an obstacle in front, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 133.5,
+   "clock": "14:02:13",
+   "t_done": 134.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 2 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 795,
+     "tin": 1036,
+     "tout": 17
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving again after a 2 s stop for an obstacle ahead.\"}",
+   "outs": {
+    "control": "The robot is driving again after a 2 s stop for an obstacle ahead."
+   },
+   "llm_ms": 795,
+   "tokens_in": 1036,
+   "tokens_out": 17,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving again after a 2 s stop for an obstacle ahead.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving again after a 2 s stop for an obstacle ahead.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 135.6,
+   "clock": "14:02:15",
+   "t_done": 136.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 8 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 366,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 366,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 141.5,
+   "clock": "14:02:21",
+   "t_done": 141.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 9 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 0 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1094,
+     "tin": 1036,
+     "tout": 24
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving again after a 2 s stop for an obstacle ahead, which began 9 s ago.\"}",
+   "outs": {
+    "control": "The robot is driving again after a 2 s stop for an obstacle ahead, which began 9 s ago."
+   },
+   "llm_ms": 1094,
+   "tokens_in": 1036,
+   "tokens_out": 24,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving again after a 2 s stop for an obstacle ahead, which began 9 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving again after a 2 s stop for an obstacle ahead, which began 9 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 142.2,
+   "clock": "14:02:22",
+   "t_done": 143.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 11 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 2 s ago: started moving\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1409,
+     "tin": 1046,
+     "tout": 33
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with an obstacle 1.0 m behind, after a 2 s stop for an obstacle ahead that began 11 s ago.\"}",
+   "outs": {
+    "control": "The robot is driving with an obstacle 1.0 m behind, after a 2 s stop for an obstacle ahead that began 11 s ago."
+   },
+   "llm_ms": 1409,
+   "tokens_in": 1046,
+   "tokens_out": 33,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with an obstacle 1.0 m behind, after a 2 s stop for an obstacle ahead that began 11 s ago.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.0 m behind, after a 2 s stop for an obstacle ahead that began 11 s ago.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 144.2,
+   "clock": "14:02:24",
+   "t_done": 145.7,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 12 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 4 s ago: started moving\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 743,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 743,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 145.7,
+   "clock": "14:02:25",
+   "t_done": 146.5,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 21 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 12 s ago: started moving\nEvent 8 s ago: stopped: obstacle behind, not cleared yet (8 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 440,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 440,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 154.2,
+   "clock": "14:02:34",
+   "t_done": 154.7,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 30 s ago: stopped: obstacle ahead, cleared after 2 s, robot started again\nEvent 21 s ago: started moving\nEvent 18 s ago: stopped: obstacle behind, not cleared yet (18 s so far)\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 805,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 805,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 163.2,
+   "clock": "14:02:43",
+   "t_done": 164.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 28 s ago: started moving\nEvent 22 s ago: started moving\nEvent 18 s ago: stopped: obstacle behind, cleared after 18 s, robot started again\nEvent 1 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 805,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 805,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 164.1,
+   "clock": "14:02:44",
+   "t_done": 165.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 30 s ago: started moving\nEvent 23 s ago: started moving\nEvent 20 s ago: stopped: obstacle behind, cleared after 18 s, robot started again\nEvent 2 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 2 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1674,
+     "tin": 1087,
+     "tout": 37
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with an obstacle 1.0 m behind. It stopped 2 s ago due to an obstacle behind, cleared after 2 s, and started again.\"}",
+   "outs": {
+    "control": "The robot is driving with an obstacle 1.0 m behind. It stopped 2 s ago due to an obstacle behind, cleared after 2 s, and started again."
+   },
+   "llm_ms": 1674,
+   "tokens_in": 1087,
+   "tokens_out": 37,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with an obstacle 1.0 m behind. It stopped 2 s ago due to an obstacle behind, cleared after 2 s, and started again.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.0 m behind. It stopped 2 s ago due to an obstacle behind, cleared after 2 s, and started again.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 165.5,
+   "clock": "14:02:45",
+   "t_done": 167.2,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped for 1 s\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 25 s ago: started moving\nEvent 22 s ago: stopped: obstacle behind, cleared after 18 s, robot started again\nEvent 4 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 4 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nEvent 1 s ago: stopped: obstacle behind, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has been stopped for 1 s because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 1초째 멈춰 있습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1040,
+     "tin": 1013,
+     "tout": 21
+    }
+   ],
+   "raw": "{\"control\": \"The robot has been stopped for 1 s because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "control": "The robot has been stopped for 1 s because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 1040,
+   "tokens_in": 1013,
+   "tokens_out": 21,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has been stopped for 1 s because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has been stopped for 1 s because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 167.2,
+   "clock": "14:02:47",
+   "t_done": 168.3,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 28 s ago: started moving\nEvent 24 s ago: stopped: obstacle behind, cleared after 18 s, robot started again\nEvent 7 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 6 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nEvent 4 s ago: stopped: obstacle behind, cleared after 4 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1705,
+     "tin": 1108,
+     "tout": 40
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving with an obstacle 1.0 m behind. It stopped multiple times in the past 24 s due to an obstacle behind, cleared each time, and started again.\"}",
+   "outs": {
+    "control": "The robot is driving with an obstacle 1.0 m behind. It stopped multiple times in the past 24 s due to an obstacle behind, cleared each time, and started again."
+   },
+   "llm_ms": 1705,
+   "tokens_in": 1108,
+   "tokens_out": 40,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving with an obstacle 1.0 m behind. It stopped multiple times in the past 24 s due to an obstacle behind, cleared each time, and started again.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving with an obstacle 1.0 m behind. It stopped multiple times in the past 24 s due to an obstacle behind, cleared each time, and started again.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 169.8,
+   "clock": "14:02:49",
+   "t_done": 171.6,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 29 s ago: started moving\nEvent 26 s ago: stopped: obstacle behind, cleared after 18 s, robot started again\nEvent 8 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 8 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nEvent 5 s ago: stopped: obstacle behind, cleared after 4 s, robot started again\nEvent 1 s ago: stopped: obstacle behind, not cleared yet (1 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 755,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"control\": \"The robot has stopped because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "control": "The robot has stopped because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 755,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 171.6,
+   "clock": "14:02:51",
+   "t_done": 172.4,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 18 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 18 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nEvent 16 s ago: stopped: obstacle behind, cleared after 4 s, robot started again\nEvent 11 s ago: stopped: obstacle behind, not cleared yet (11 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 374,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 374,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 181.7,
+   "clock": "14:03:01",
+   "t_done": 182.1,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 30 s ago: stopped: obstacle behind, cleared after 0 s, robot started again\nEvent 29 s ago: stopped: obstacle behind, cleared after 2 s, robot started again\nEvent 27 s ago: stopped: obstacle behind, cleared after 4 s, robot started again\nEvent 22 s ago: stopped: obstacle behind, cleared after 22 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 1104,
+     "tin": 1103,
+     "tout": 22
+    }
+   ],
+   "raw": "{\"control\": \"The robot is driving after stopping multiple times for obstacles behind, each cleared and resumed after a few seconds.\"}",
+   "outs": {
+    "control": "The robot is driving after stopping multiple times for obstacles behind, each cleared and resumed after a few seconds."
+   },
+   "llm_ms": 1104,
+   "tokens_in": 1103,
+   "tokens_out": 22,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is driving after stopping multiple times for obstacles behind, each cleared and resumed after a few seconds.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after stopping multiple times for obstacles behind, each cleared and resumed after a few seconds.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 192.9,
+   "clock": "14:03:12",
+   "t_done": 194.1,
+   "used": "discarded_state_changed"
+  },
+  {
+   "kind": "status",
+   "purpose": "obstacle_stop",
+   "notice": null,
+   "facts": "Drive state: stopped\nStop reason: obstacle behind\nObstacle: behind 1.0 m (lidar), type unknown (no camera at the rear)\nFaults: none\nEvent 29 s ago: started moving\nEvent 28 s ago: stopped: obstacle behind, cleared after 4 s, robot started again\nEvent 23 s ago: stopped: obstacle behind, cleared after 22 s, robot started again\nEvent 0 s ago: stopped: obstacle behind, not cleared yet (0 s so far)\nAnnouncement for people nearby: stopped by a person or obstacle",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot has stopped for an obstacle behind, please clear the path.",
+   "control_tmpl": "The robot has just stopped because of an obstacle 1.0 m behind.",
+   "public_tmpl_ko": "뒤에 장애물이 있어 멈췄습니다. 길을 비워 주세요.",
+   "control_tmpl_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 760,
+     "tin": 1008,
+     "tout": 16
+    }
+   ],
+   "raw": "{\"public\": \"The robot has stopped because an obstacle is behind, please clear the path.\", \"control\": \"The robot has stopped because an obstacle is 1.0 m behind.\"}",
+   "outs": {
+    "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+    "control": "The robot has stopped because an obstacle is 1.0 m behind."
+   },
+   "llm_ms": 760,
+   "tokens_in": 1008,
+   "tokens_out": 16,
+   "parsed": true,
+   "public_llm": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "control_llm": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot has stopped because an obstacle is 1.0 m behind.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot has stopped because an obstacle is behind, please clear the path.",
+   "public_mode": "llm",
+   "t_start": 194.1,
+   "clock": "14:03:14",
+   "t_done": 194.9,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 12 s ago: started moving\nEvent 11 s ago: stopped: obstacle behind, not cleared yet (11 s so far)\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 375,
+     "tin": 883,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 375,
+   "tokens_in": 883,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 204.6,
+   "clock": "14:03:24",
+   "t_done": 205.0,
+   "used": "yes"
+  },
+  {
+   "kind": "status",
+   "purpose": "start",
+   "notice": null,
+   "facts": "Drive state: driving\nFaults: none\nEvent 13 s ago: started moving\nEvent 12 s ago: stopped: obstacle behind, cleared after 12 s, robot started again\nAnnouncement for people nearby: robot starts moving",
+   "version": "v23_bprime",
+   "public_tmpl": "The robot is starting to move, please watch out.",
+   "control_tmpl": "The robot is driving.",
+   "public_tmpl_ko": "출발합니다. 주의해 주세요.",
+   "control_tmpl_ko": "로봇이 주행 중입니다.",
+   "calls": [
+    {
+     "call": "public",
+     "ms": 0,
+     "reused": true
+    },
+    {
+     "call": "control",
+     "ms": 1219,
+     "tin": 1036,
+     "tout": 27
+    }
+   ],
+   "raw": "{\"public\": \"The robot is starting to move, please stay clear of its path.\", \"control\": \"The robot is driving after stopping 12 s ago due to an obstacle behind, which was cleared and the robot resumed movement.\"}",
+   "outs": {
+    "public": "The robot is starting to move, please stay clear of its path.",
+    "control": "The robot is driving after stopping 12 s ago due to an obstacle behind, which was cleared and the robot resumed movement."
+   },
+   "llm_ms": 1219,
+   "tokens_in": 1036,
+   "tokens_out": 27,
+   "parsed": true,
+   "public_llm": "The robot is starting to move, please stay clear of its path.",
+   "control_llm": "The robot is driving after stopping 12 s ago due to an obstacle behind, which was cleared and the robot resumed movement.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is driving after stopping 12 s ago due to an obstacle behind, which was cleared and the robot resumed movement.",
+   "control_mode": "llm",
+   "check_public": {
+    "ok": true,
+    "why": []
+   },
+   "public": "The robot is starting to move, please stay clear of its path.",
+   "public_mode": "llm",
+   "t_start": 205.5,
+   "clock": "14:03:25",
+   "t_done": 206.8,
+   "used": "voice_only"
+  },
+  {
+   "kind": "status",
+   "purpose": null,
+   "notice": null,
+   "facts": "Drive state: idle\nFaults: none\nEvent 14 s ago: started moving\nEvent 13 s ago: stopped: obstacle behind, cleared after 12 s, robot started again\nAnnouncement for people nearby: none (control screen update only)",
+   "version": "v23_bprime",
+   "public_tmpl": null,
+   "control_tmpl": "The robot is idle.",
+   "public_tmpl_ko": null,
+   "control_tmpl_ko": "로봇이 대기 중입니다.",
+   "calls": [
+    {
+     "call": "control",
+     "ms": 384,
+     "tin": 946,
+     "tout": 6
+    }
+   ],
+   "raw": "{\"control\": \"The robot is idle.\"}",
+   "outs": {
+    "control": "The robot is idle."
+   },
+   "llm_ms": 384,
+   "tokens_in": 946,
+   "tokens_out": 6,
+   "parsed": true,
+   "public_llm": null,
+   "control_llm": "The robot is idle.",
+   "check_control": {
+    "ok": true,
+    "why": []
+   },
+   "control": "The robot is idle.",
+   "control_mode": "llm",
+   "public": null,
+   "public_mode": null,
+   "t_start": 206.8,
+   "clock": "14:03:26",
+   "t_done": 207.2,
+   "used": "yes"
+  }
+ ],
+ "events": [
+  {
+   "t": 25.9,
+   "clock": "15:30:11.57",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 26.2,
+   "clock": "15:30:11.87",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 26.9,
+   "clock": "15:30:12.57",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 38.1,
+   "clock": "15:30:23.77",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 48.9,
+   "clock": "15:30:34.57",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 55.6,
+   "clock": "15:30:41.27",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 61.8,
+   "clock": "15:30:47.47",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 82.0,
+   "clock": "15:31:07.67",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 85.6,
+   "clock": "15:31:11.27",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 87.1,
+   "clock": "15:31:12.77",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 88.0,
+   "clock": "15:31:13.67",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 92.3,
+   "clock": "15:31:17.97",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 133.5,
+   "clock": "15:31:59.17",
+   "kind": "stop",
+   "detail": "obstacle ahead"
+  },
+  {
+   "t": 135.6,
+   "clock": "15:32:01.27",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 142.2,
+   "clock": "15:32:07.87",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 145.7,
+   "clock": "15:32:11.37",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 163.2,
+   "clock": "15:32:28.87",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 163.5,
+   "clock": "15:32:29.17",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 163.7,
+   "clock": "15:32:29.37",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 165.5,
+   "clock": "15:32:31.17",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 166.2,
+   "clock": "15:32:31.87",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 169.8,
+   "clock": "15:32:35.47",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 170.7,
+   "clock": "15:32:36.37",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 192.9,
+   "clock": "15:32:58.57",
+   "kind": "start",
+   "detail": "started moving"
+  },
+  {
+   "t": 193.9,
+   "clock": "15:32:59.57",
+   "kind": "stop",
+   "detail": "obstacle behind"
+  },
+  {
+   "t": 205.5,
+   "clock": "15:33:11.17",
+   "kind": "start",
+   "detail": "started moving"
+  }
+ ],
+ "live": {
+  "voice": [
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 26.22,
+    "clock": "15:30:11.89"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is behind, please step aside.",
+    "text_ko": "뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 29.82,
+    "clock": "15:30:15.49"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 38.67,
+    "clock": "15:30:24.34"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 49.01,
+    "clock": "15:30:34.68"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 82.11,
+    "clock": "15:31:07.78"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 86.24,
+    "clock": "15:31:11.91"
+   },
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 92.31,
+    "clock": "15:31:17.98"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is in front, please step aside.",
+    "text_ko": "앞에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 133.61,
+    "clock": "15:31:59.28"
+   },
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 135.61,
+    "clock": "15:32:01.28"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 142.31,
+    "clock": "15:32:07.98"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is behind, please step aside.",
+    "text_ko": "뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 145.81,
+    "clock": "15:32:11.48"
+   },
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 163.51,
+    "clock": "15:32:29.18"
+   },
+   {
+    "kind": "backup",
+    "mode": "template",
+    "text": "The robot is moving backward, please stand clear.",
+    "text_ko": "로봇이 뒤로 움직이니 비켜 서 주세요.",
+    "t": 192.92,
+    "clock": "15:32:58.59"
+   },
+   {
+    "kind": "obstacle_stop",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is behind, please step aside.",
+    "text_ko": "뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.",
+    "t": 196.41,
+    "clock": "15:33:02.08"
+   },
+   {
+    "kind": "start",
+    "mode": "llm",
+    "text": "The robot is starting to move, please stay clear of its path.",
+    "text_ko": "로봇이 출발하니 길에서 비켜 주세요.",
+    "t": 205.61,
+    "clock": "15:33:11.28"
+   }
+  ],
+  "status": [
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 0.8 m behind.",
+    "text_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 25.91,
+    "clock": "15:30:11.58"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 26.22,
+    "clock": "15:30:11.89"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 0.8 m behind.",
+    "text_ko": "로봇이 뒤 0.8m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 26.91,
+    "clock": "15:30:12.58"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 0.8 m behind. There is no route.",
+    "text_ko": "뒤 0.8m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 27.22,
+    "clock": "15:30:12.89"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has been stopped for 3 s because an obstacle is 0.8 m behind. There is no route.",
+    "text_ko": "뒤 0.8m에 장애물이 있어 로봇이 3초째 멈춰 있습니다. 경로는 없습니다.",
+    "t": 31.83,
+    "clock": "15:30:17.50"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 38.11,
+    "clock": "15:30:23.78"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중입니다.",
+    "t": 39.17,
+    "clock": "15:30:24.84"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 42.42,
+    "clock": "15:30:28.09"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 43.18,
+    "clock": "15:30:28.85"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 48.91,
+    "clock": "15:30:34.58"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중입니다.",
+    "t": 49.41,
+    "clock": "15:30:35.08"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 55.41,
+    "clock": "15:30:41.08"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 55.61,
+    "clock": "15:30:41.28"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중입니다.",
+    "t": 56.31,
+    "clock": "15:30:41.98"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 81.11,
+    "clock": "15:31:06.78"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 81.61,
+    "clock": "15:31:07.28"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 82.02,
+    "clock": "15:31:07.69"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 82.62,
+    "clock": "15:31:08.29"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 83.41,
+    "clock": "15:31:09.08"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.5 m ahead and no route. The battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 앞 1.5m에 장애물이 있습니다. 배터리 잔량은 알 수 없습니다.",
+    "t": 84.25,
+    "clock": "15:31:09.92"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 84.25,
+    "clock": "15:31:09.92"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 85.61,
+    "clock": "15:31:11.28"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has been stopped for 1 s because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 1초째 멈춰 있습니다.",
+    "t": 86.61,
+    "clock": "15:31:12.28"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.4 m ahead. There is no route.",
+    "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 86.83,
+    "clock": "15:31:12.50"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 87.11,
+    "clock": "15:31:12.78"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 88.01,
+    "clock": "15:31:13.68"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.4 m ahead. There is no route.",
+    "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 89.01,
+    "clock": "15:31:14.68"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 92.31,
+    "clock": "15:31:17.98"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 4 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 4초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 93.1,
+    "clock": "15:31:18.77"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 131.41,
+    "clock": "15:31:57.08"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.5 m ahead and no route. The battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 앞 1.5m에 장애물이 있습니다. 배터리 잔량은 알 수 없습니다.",
+    "t": 132.11,
+    "clock": "15:31:57.78"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 132.11,
+    "clock": "15:31:57.78"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.4 m ahead.",
+    "text_ko": "로봇이 앞 1.4m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 133.51,
+    "clock": "15:31:59.18"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.4 m ahead. There is no route.",
+    "text_ko": "앞 1.4m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없습니다.",
+    "t": 134.21,
+    "clock": "15:31:59.88"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 135.61,
+    "clock": "15:32:01.28"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 2 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 136.4,
+    "clock": "15:32:02.07"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 141.61,
+    "clock": "15:32:07.28"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 142.11,
+    "clock": "15:32:07.78"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 142.21,
+    "clock": "15:32:07.88"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping for 2 s because of an obstacle ahead.",
+    "text_ko": "로봇이 앞의 장애물 때문에 2초 멈춘 뒤 다시 주행 중입니다.",
+    "t": 142.81,
+    "clock": "15:32:08.48"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 144.21,
+    "clock": "15:32:09.88"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving with an obstacle 1.0 m behind and no route. The robot started again after a 2 s stop for an obstacle ahead, which began 11 s ago.",
+    "text_ko": "로봇이 경로 없이 주행 중이며 뒤 1.0m에 장애물이 있습니다. 11초 전 앞의 장애물 때문에 2초 멈춘 뒤 다시 출발했습니다.",
+    "t": 145.62,
+    "clock": "15:32:11.29"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+    "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 145.71,
+    "clock": "15:32:11.38"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.0 m behind. There is no route, and the battery level is unknown.",
+    "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없고 배터리 잔량은 알 수 없습니다.",
+    "t": 146.85,
+    "clock": "15:32:12.52"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 154.21,
+    "clock": "15:32:19.88"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 154.71,
+    "clock": "15:32:20.38"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 163.51,
+    "clock": "15:32:29.18"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 163.71,
+    "clock": "15:32:29.38"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 164.61,
+    "clock": "15:32:30.28"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 165.51,
+    "clock": "15:32:31.18"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 166.21,
+    "clock": "15:32:31.88"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 166.71,
+    "clock": "15:32:32.38"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 169.82,
+    "clock": "15:32:35.49"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind, which was cleared after 18 s.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중이며 18초 뒤 풀렸습니다.",
+    "t": 170.63,
+    "clock": "15:32:36.30"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+    "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 170.71,
+    "clock": "15:32:36.38"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.0 m behind. There is no route, and the battery level is unknown.",
+    "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없고 배터리 잔량은 알 수 없습니다.",
+    "t": 171.62,
+    "clock": "15:32:37.29"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 181.81,
+    "clock": "15:32:47.48"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 182.31,
+    "clock": "15:32:47.98"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 192.92,
+    "clock": "15:32:58.59"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind, which was cleared after 22 s.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중이며 22초 뒤 풀렸습니다.",
+    "t": 193.81,
+    "clock": "15:32:59.48"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot has just stopped because of an obstacle 1.0 m behind.",
+    "text_ko": "로봇이 뒤 1.0m의 장애물 때문에 방금 멈췄습니다.",
+    "t": 193.91,
+    "clock": "15:32:59.58"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot has stopped because an obstacle is 1.0 m behind. There is no route, and the battery level is unknown.",
+    "text_ko": "뒤 1.0m에 장애물이 있어 로봇이 멈췄습니다. 경로는 없고 배터리 잔량은 알 수 없습니다.",
+    "t": 194.71,
+    "clock": "15:33:00.38"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 204.71,
+    "clock": "15:33:10.38"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 205.21,
+    "clock": "15:33:10.88"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is driving.",
+    "text_ko": "로봇이 주행 중입니다.",
+    "t": 205.51,
+    "clock": "15:33:11.18"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is driving again after stopping due to an obstacle behind, which was cleared after 12 s.",
+    "text_ko": "로봇이 뒤의 장애물 때문에 멈춘 뒤 다시 주행 중이며 12초 뒤 풀렸습니다.",
+    "t": 206.36,
+    "clock": "15:33:12.03"
+   },
+   {
+    "kind": "status",
+    "mode": "template",
+    "text": "The robot is idle.",
+    "text_ko": "로봇이 대기 중입니다.",
+    "t": 206.41,
+    "clock": "15:33:12.08"
+   },
+   {
+    "kind": "status",
+    "mode": "llm",
+    "text": "The robot is idle with no route, and the battery level is unknown.",
+    "text_ko": "로봇이 경로 없이 대기 중이며 배터리 잔량은 알 수 없습니다.",
+    "t": 206.91,
+    "clock": "15:33:12.58"
+   }
+  ]
+ }
+}

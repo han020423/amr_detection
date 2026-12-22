@@ -1,0 +1,43 @@
+{
+  "state": "closed",
+  "started_time_ns": 1797826915716984518,
+  "updated_time_ns": 1797826949089321146,
+  "source": {
+    "title": "ACS_주행상태_제공범위_20261217.xlsm",
+    "url": "https://drive.google.com/file/d/1X_2sV-7luBHyU8HYCJCwqvjit_nFx8Zo/view?usp=drivesdk",
+    "modified_time": "2026-12-17T02:46:04.825Z",
+    "md5": "527ff93ae0adf956c4955ede2449edef"
+  },
+  "received_counts": {
+    "/amr_motor_state": 295,
+    "/frontier/path_stop_active": 1,
+    "/real_amr/saved_map/velocity_status": 437,
+    "/real_amr/operator_config/hold": 218,
+    "/mapex/safety_router/status": 1,
+    "/mapex/collision_monitor_state": 427,
+    "/real_amr/saved_map/geometry_hold": 426,
+    "/real_amr/saved_map/route_status": 286,
+    "/real_amr/operator_config/status": 22,
+    "/frontier/front_stop_active": 1,
+    "/rpm_topic_timeout": 16
+  },
+  "never_received_topics": [
+    "/frontier/nbv_status",
+    "/frontier/completion_gate_status",
+    "/real_amr/saved_map/acs_destination/request"
+  ],
+  "unavailable_types": {},
+  "mqtt": {
+    "connected": false,
+    "received": 0,
+    "dropped": 0,
+    "status": "reconnecting",
+    "topic": "vda5050/v3/HANA_AI/HA-AMR-001/state"
+  },
+  "mqtt_bag_channel": {
+    "topic_template": "vda5050/v3/{manufacturer}/{serial_number}/state",
+    "bag_topic": "/recording/mqtt/acs_state",
+    "type": "std_msgs/msg/String",
+    "description": "ACS state 수신 원문을 담는 bag 내부 채널; ROS에 발행하지 않음"
+  }
+}

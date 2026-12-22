@@ -1,0 +1,20 @@
+[INFO] [launch]: All log files can be found below /home/amr/.ros/log/2026-12-15-09-26-53-565787-DESKTOP-URIN46C-4151
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [status_voice_node-1]: process started with pid [4196]
+[status_voice_node-1] [WARN] [1797294416.013070213] [rcl.logging_rosout]: Publisher already registered for node name: 'amr_status_voice'. If this is due to multiple nodes with the same name then all logs for the logger named 'amr_status_voice' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[status_voice_node-1] [INFO] [1797294416.804888480] [amr_status_voice]: LLM: ros_action (있음), 판 v23_bprime, 전→동안 검사 True, VLM 줄 False, 바뀔 때만 오는 토픽: latched 60.0s, 고침 사람 True 간격 5.0s AI로그 True 주변먼저 True 미리 False 다시출발 True 정지신호즉시 True
+[status_voice_node-1] [WARN] [1797294422.292559492] [amr_status_voice]: 메시지 패키지가 없어 건너뛴 토픽(엔진은 "없음"으로 처리): /mapex/collision_monitor_state (nav2_msgs/msg/CollisionMonitorState), /follow_path/_action/feedback (nav2_msgs/action/FollowPath_FeedbackMessage), /real_amr/saved_map/navigate_to_pose/_action/feedback (nav2_msgs/action/NavigateToPose_FeedbackMessage), /real_amr/saved_map/navigate_through_poses/_action/feedback (nav2_msgs/action/NavigateThroughPoses_FeedbackMessage), /backup/_action/feedback (nav2_msgs/action/BackUp_FeedbackMessage), /spin/_action/feedback (nav2_msgs/action/Spin_FeedbackMessage), /wait/_action/feedback (nav2_msgs/action/Wait_FeedbackMessage)
+[status_voice_node-1] [INFO] [1797294422.293506749] [amr_status_voice]: 구독 57개, QoS 기본 best_effort/volatile/10
+[status_voice_node-1] [INFO] [1797294423.743942378] [amr_status_voice]: 한국어 번역 모델: /home/amr/amr_status_voice/models/quickmt_en_ko_voice_ft3_20261214 (스레드 2)
+[status_voice_node-1] [WARN] [1797294553.898536175] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294556.526944180] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294568.331424160] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294586.073507215] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294587.813977156] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294605.618487457] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294624.549461213] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294868.316984957] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797294896.245673845] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797295122.334768688] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797295132.331214551] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')
+[status_voice_node-1] [WARN] [1797295134.694423217] [amr_status_voice]: LLM 실패, 틀 문장으로: RuntimeError('LLM 요청 취소됨(상태가 바뀜)')

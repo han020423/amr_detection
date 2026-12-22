@@ -32,6 +32,13 @@ def angle(a, b):
 # 가상 운행에 없는 토픽의 예시 값(실제 메시지 모양 확인용)
 EXTRA = {
     'rosout': {'name': 'controller_server', 'msg': 'Failed to make progress'},
+    'drive_cmd': 'reverse_left',  # 12/16 AMR-02 /amr/acs_drive_command
+    # 12/16 map_ 표 예시 값
+    'front_stop': True, 'selected_route': {'pathStampNs': 1797390000000000000, 'nodes': [[0, 0.0, 0.0], [3, 2.0, 1.0]], 'from': None, 'passed': 0},
+    'acs_req': {'op': 'start_driving', 'actionId': 'drive-01', 'destinationActionId': 'dest-01', 'requestId': 'r-01'},
+    'acs_res': {'requestId': 'r-01', 'actionId': 'drive-01', 'accepted': False, 'errorType': 'DRIVE_BUSY', 'errorDescription': '...'},
+    'stop_target': {'x': 1.4, 'y': 0, 'yaw': 0}, 'rot_guard': {'rotating': True, 'source': 'ROTATION_SHIM', 'frameId': 'map'},
+    'lift_state_raw': 'TOP', 'lift_moving': False, 'lift_ready': True, 'lift_cmd': 1,
     'transition': {'goal_state': 'inactive'},
     'decel_req': None, 'replan_req': None,
     'odom': [0.42, -0.1],

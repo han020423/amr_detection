@@ -1,0 +1,1038 @@
+{
+ "config": "/home/amr/amr_status_voice/status_voice_amr.yaml",
+ "mode": "live",
+ "expected_topics": 64,
+ "disabled_topics": [
+  "/vlm_live/situation"
+ ],
+ "dds_env": {
+  "ROS_DOMAIN_ID": "61",
+  "RMW_IMPLEMENTATION": "rmw_fastrtps_cpp",
+  "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST",
+  "ROS_STATIC_PEERS": "192.168.0.26",
+  "ROS_LOCALHOST_ONLY": null,
+  "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/amr/vlm_git/.cache/ros2_link/fastdds_ethernet.xml",
+  "FASTDDS_DEFAULT_PROFILES_FILE": "/home/amr/vlm_git/.cache/ros2_link/fastdds_ethernet.xml",
+  "ROS_DISTRO": "jazzy"
+ },
+ "dds_notes": [],
+ "window_s": 10.0,
+ "output_topic_publishers_before_node": {
+  "/amr/voice/text": 0,
+  "/amr/voice/text_plain": 0,
+  "/amr/status/text": 0,
+  "/amr/status/summary": 0
+ },
+ "topics": [
+  {
+   "topic": "/frontier_sketch/candidate_plan",
+   "real": "/frontier_sketch/candidate_plan",
+   "type": "nav_msgs/msg/Path",
+   "key": "candidate_plan",
+   "in_graph": true,
+   "graph_types": [
+    "nav_msgs/msg/Path"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/plan",
+   "real": "/plan",
+   "type": "nav_msgs/msg/Path",
+   "key": "plan",
+   "in_graph": true,
+   "graph_types": [
+    "nav_msgs/msg/Path"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/real_amr/saved_map/route_markers",
+   "real": "/real_amr/saved_map/route_markers",
+   "type": "visualization_msgs/msg/MarkerArray",
+   "key": "markers",
+   "in_graph": true,
+   "graph_types": [
+    "visualization_msgs/msg/MarkerArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/real_amr/localization/pose",
+   "real": "/real_amr/localization/pose",
+   "type": "geometry_msgs/msg/PoseStamped",
+   "key": "pose",
+   "in_graph": true,
+   "graph_types": [
+    "geometry_msgs/msg/PoseStamped"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 119,
+   "hz": 11.8,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/route_status",
+   "real": "/real_amr/saved_map/route_status",
+   "type": "std_msgs/msg/String",
+   "key": "route_status",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 117,
+   "hz": 11.7,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/velocity_status",
+   "real": "/real_amr/saved_map/velocity_status",
+   "type": "std_msgs/msg/String",
+   "key": "velocity_status",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 117,
+   "hz": 11.7,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/geometry_hold",
+   "real": "/real_amr/saved_map/geometry_hold",
+   "type": "std_msgs/msg/Bool",
+   "key": "geometry_hold",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 117,
+   "hz": 11.7,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/perception_awake",
+   "real": "/real_amr/saved_map/perception_awake",
+   "type": "std_msgs/msg/Bool",
+   "key": "perception_awake",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 116,
+   "hz": 11.6,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr_motor_state",
+   "real": "/amr_motor_state",
+   "type": "std_msgs/msg/String",
+   "key": "motor",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 116,
+   "hz": 11.6,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/rpm_topic_timeout",
+   "real": "/rpm_topic_timeout",
+   "type": "std_msgs/msg/Bool",
+   "key": "rpm_timeout",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 116,
+   "hz": 11.6,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/sensor_calibration/encoder_wheel_delta",
+   "real": "/sensor_calibration/encoder_wheel_delta",
+   "type": "std_msgs/msg/Float64MultiArray",
+   "key": "encoder",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64MultiArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 115,
+   "hz": 11.5,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/lidar_icp/odom",
+   "real": "/lidar_icp/odom",
+   "type": "nav_msgs/msg/Odometry",
+   "key": "odom",
+   "in_graph": true,
+   "graph_types": [
+    "nav_msgs/msg/Odometry"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 115,
+   "hz": 11.5,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/localization/status",
+   "real": "/real_amr/localization/status",
+   "type": "std_msgs/msg/String",
+   "key": "loc_status",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 115,
+   "hz": 11.5,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/localization/matcher_status",
+   "real": "/real_amr/localization/matcher_status",
+   "type": "std_msgs/msg/String",
+   "key": "matcher",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 114,
+   "hz": 11.4,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/lidar_icp/status",
+   "real": "/lidar_icp/status",
+   "type": "std_msgs/msg/String",
+   "key": "icp",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 114,
+   "hz": 11.4,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/localization_status",
+   "real": "/real_amr/saved_map/localization_status",
+   "type": "std_msgs/msg/String",
+   "key": "loc_init",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 114,
+   "hz": 11.4,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/mapex/collision_monitor_state",
+   "real": "/mapex/collision_monitor_state",
+   "type": "nav2_msgs/msg/CollisionMonitorState",
+   "key": "collision",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/mapex/safety_router/status",
+   "real": "/mapex/safety_router/status",
+   "type": "std_msgs/msg/String",
+   "key": "safety_router",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 113,
+   "hz": 11.3,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/frontier/path_stop_active",
+   "real": "/frontier/path_stop_active",
+   "type": "std_msgs/msg/Bool",
+   "key": "path_stop",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 113,
+   "hz": 11.3,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/frontier/path_stop_decelerate",
+   "real": "/frontier/path_stop_decelerate",
+   "type": "std_msgs/msg/Header",
+   "key": "decel_req",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Header"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/frontier/replan_now",
+   "real": "/frontier/replan_now",
+   "type": "std_msgs/msg/Empty",
+   "key": "replan_req",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Empty"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/frontier/reverse_recovery_active",
+   "real": "/frontier/reverse_recovery_active",
+   "type": "std_msgs/msg/Bool",
+   "key": "reverse_active",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 112,
+   "hz": 11.2,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/frontier/path_validation_diagnostic",
+   "real": "/frontier/path_validation_diagnostic",
+   "type": "std_msgs/msg/String",
+   "key": "path_diag",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 112,
+   "hz": 11.2,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/frontier/plan_policy",
+   "real": "/frontier/plan_policy",
+   "type": "std_msgs/msg/String",
+   "key": "plan_policy",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 111,
+   "hz": 11.1,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/safety/deceleration_stopped",
+   "real": "/amr/safety/deceleration_stopped",
+   "type": "std_msgs/msg/Bool",
+   "key": "decel_stopped",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 111,
+   "hz": 11.1,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/safety/emergency_stopped",
+   "real": "/amr/safety/emergency_stopped",
+   "type": "std_msgs/msg/Bool",
+   "key": "estop_stopped",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 111,
+   "hz": 11.1,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/lidar_front_distance",
+   "real": "/amr/lidar_front_distance",
+   "type": "std_msgs/msg/Float64",
+   "key": "lidar_front_m",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 110,
+   "hz": 11.0,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/lidar_rear_distance",
+   "real": "/amr/lidar_rear_distance",
+   "type": "std_msgs/msg/Float64",
+   "key": "lidar_rear_m",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 110,
+   "hz": 11.0,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/lidar_obstacle",
+   "real": "/amr/lidar_obstacle",
+   "type": "std_msgs/msg/Bool",
+   "key": "lidar_obstacle",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 110,
+   "hz": 11.0,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/depth_front_distance",
+   "real": "/amr/depth_front_distance",
+   "type": "std_msgs/msg/Float64",
+   "key": "depth_front_m",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 109,
+   "hz": 10.9,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/depth_obstacle",
+   "real": "/amr/depth_obstacle",
+   "type": "std_msgs/msg/Bool",
+   "key": "depth_obstacle",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 109,
+   "hz": 10.9,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/depth_valid",
+   "real": "/amr/depth_valid",
+   "type": "std_msgs/msg/Bool",
+   "key": "depth_valid",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Bool"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 109,
+   "hz": 10.9,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/real_amr/saved_map/stations/state",
+   "real": "/real_amr/saved_map/stations/state",
+   "type": "std_msgs/msg/String",
+   "key": "stations",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 108,
+   "hz": 10.8,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/follow_path/_action/status",
+   "real": "/follow_path/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "follow_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/follow_path/_action/feedback",
+   "real": "/follow_path/_action/feedback",
+   "type": "nav2_msgs/action/FollowPath_FeedbackMessage",
+   "key": "follow_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/real_amr/saved_map/navigate_to_pose/_action/feedback",
+   "real": "/real_amr/saved_map/navigate_to_pose/_action/feedback",
+   "type": "nav2_msgs/action/NavigateToPose_FeedbackMessage",
+   "key": "nav_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/real_amr/saved_map/navigate_to_pose/_action/status",
+   "real": "/real_amr/saved_map/navigate_to_pose/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "nav_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/real_amr/saved_map/navigate_through_poses/_action/feedback",
+   "real": "/real_amr/saved_map/navigate_through_poses/_action/feedback",
+   "type": "nav2_msgs/action/NavigateThroughPoses_FeedbackMessage",
+   "key": "nav_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/real_amr/saved_map/navigate_through_poses/_action/status",
+   "real": "/real_amr/saved_map/navigate_through_poses/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "nav_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/compute_path_to_pose/_action/status",
+   "real": "/compute_path_to_pose/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "compute_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/compute_path_through_poses/_action/status",
+   "real": "/compute_path_through_poses/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "compute_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/backup/_action/status",
+   "real": "/backup/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "backup_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/backup/_action/feedback",
+   "real": "/backup/_action/feedback",
+   "type": "nav2_msgs/action/BackUp_FeedbackMessage",
+   "key": "backup_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/spin/_action/status",
+   "real": "/spin/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "spin_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/spin/_action/feedback",
+   "real": "/spin/_action/feedback",
+   "type": "nav2_msgs/action/Spin_FeedbackMessage",
+   "key": "spin_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/wait/_action/status",
+   "real": "/wait/_action/status",
+   "type": "action_msgs/msg/GoalStatusArray",
+   "key": "wait_status",
+   "in_graph": true,
+   "graph_types": [
+    "action_msgs/msg/GoalStatusArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/wait/_action/feedback",
+   "real": "/wait/_action/feedback",
+   "type": "nav2_msgs/action/Wait_FeedbackMessage",
+   "key": "wait_fb",
+   "in_graph": false,
+   "graph_types": null,
+   "publishers": 0,
+   "type_ok": true,
+   "msg_pkg": false,
+   "received": null,
+   "hz": null,
+   "verdict": "타입없음"
+  },
+  {
+   "topic": "/diagnostics",
+   "real": "/diagnostics",
+   "type": "diagnostic_msgs/msg/DiagnosticArray",
+   "key": "diagnostics",
+   "in_graph": true,
+   "graph_types": [
+    "diagnostic_msgs/msg/DiagnosticArray"
+   ],
+   "publishers": 4,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 37,
+   "hz": 3.7,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/rosout",
+   "real": "/rosout",
+   "type": "rcl_interfaces/msg/Log",
+   "key": "rosout",
+   "in_graph": true,
+   "graph_types": [
+    "rcl_interfaces/msg/Log"
+   ],
+   "publishers": 12,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/controller_server/transition_event",
+   "real": "/controller_server/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/planner_server/transition_event",
+   "real": "/planner_server/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/behavior_server/transition_event",
+   "real": "/behavior_server/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/bt_navigator/transition_event",
+   "real": "/bt_navigator/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/collision_monitor/transition_event",
+   "real": "/collision_monitor/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/map_server/transition_event",
+   "real": "/map_server/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/localization_map_server/transition_event",
+   "real": "/localization_map_server/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/global_costmap/global_costmap/transition_event",
+   "real": "/global_costmap/global_costmap/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/local_costmap/local_costmap/transition_event",
+   "real": "/local_costmap/local_costmap/transition_event",
+   "type": "lifecycle_msgs/msg/TransitionEvent",
+   "key": "transition",
+   "in_graph": true,
+   "graph_types": [
+    "lifecycle_msgs/msg/TransitionEvent"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/wheel_rpm_left",
+   "real": "/wheel_rpm_left",
+   "type": "std_msgs/msg/Float64",
+   "key": "wheel_cmd_left",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/wheel_rpm_right",
+   "real": "/wheel_rpm_right",
+   "type": "std_msgs/msg/Float64",
+   "key": "wheel_cmd_right",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 0,
+   "hz": null,
+   "verdict": "있음·0건"
+  },
+  {
+   "topic": "/amr/imu/rpy",
+   "real": "/amr/imu/rpy",
+   "type": "std_msgs/msg/Float64MultiArray",
+   "key": "imu_rpy",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/Float64MultiArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 101,
+   "hz": 10.1,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/battery",
+   "real": "/amr/battery",
+   "type": "sensor_msgs/msg/BatteryState",
+   "key": "battery",
+   "in_graph": true,
+   "graph_types": [
+    "sensor_msgs/msg/BatteryState"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 101,
+   "hz": 10.1,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/lift_state",
+   "real": "/amr/lift_state",
+   "type": "std_msgs/msg/String",
+   "key": "lift",
+   "in_graph": true,
+   "graph_types": [
+    "std_msgs/msg/String"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 100,
+   "hz": 10.0,
+   "verdict": "받음"
+  },
+  {
+   "topic": "/amr/vision/detections",
+   "real": "/amr/vision/detections",
+   "type": "vision_msgs/msg/Detection2DArray",
+   "key": "detections",
+   "in_graph": true,
+   "graph_types": [
+    "vision_msgs/msg/Detection2DArray"
+   ],
+   "publishers": 1,
+   "type_ok": true,
+   "msg_pkg": true,
+   "received": 99,
+   "hz": 9.9,
+   "verdict": "받음"
+  }
+ ]
+}

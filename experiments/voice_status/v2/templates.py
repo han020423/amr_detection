@@ -56,11 +56,15 @@ def _reason(f, lang):
         return {'estop': '비상정지', 'motor_fault': f"모터 오류({f['motor_fault']})", 'loc_lost': f"위치 잃음({f['loc']})",
                 'safety_stop': f"안전 구역 정지({f['safety_zone'] or '구역 이름 없음'})", 'path_brake': '경로 제동',
                 'obstacle_front': _ob(f, lang), 'obstacle_rear': _ob(f, lang), 'hold': '주행 보류',
-                'stale_cmd': '오래된 속도 명령', 'unknown': '원인 모름'}[r]
+                'stale_cmd': '오래된 속도 명령', 'cmd_invalid': '주행 명령 이상(명령이 잘못되었거나 끊김)',
+                'fault_rpm': '바퀴 속도 명령 끊김', 'fault_velocity': '속도 명령 끊김', 'fault_exit': '주행 프로그램 종료', 'fault_pending': '주행 문제',
+                'unknown': '원인 모름'}[r]
     return {'estop': 'an emergency stop', 'motor_fault': f"a motor fault ({f['motor_fault']})", 'loc_lost': f"lost localization ({f['loc']})",
             'safety_stop': f"a safety zone stop ({f['safety_zone'] or 'zone name unknown'})", 'path_brake': 'the path brake',
             'obstacle_front': _ob(f, lang), 'obstacle_rear': _ob(f, lang), 'hold': 'a drive hold',
-            'stale_cmd': 'a stale velocity command', 'unknown': None}[r]
+            'stale_cmd': 'a stale velocity command', 'cmd_invalid': 'an invalid or expired drive command',
+            'fault_rpm': 'lost wheel speed commands', 'fault_velocity': 'lost velocity commands', 'fault_exit': 'the drive program shutting down',
+            'fault_pending': 'a drive problem', 'unknown': None}[r]
 
 
 def control(f, lang='en'):
@@ -82,7 +86,7 @@ def _state(f, lang):
         return '로봇이 경로를 계산 중입니다.' if ko else 'The robot is planning a path.'
     if d == 'replanning':
         n = f['replans_10min']
-        return (f'로봇이 경로를 다시 계산 중입니다(10분 안에 {n}번째).' if ko else f'The robot is replanning its path (replan {n} in the last 10 minutes).')
+        return (f'로봇이 경로를 재계획하고 있습니다(10분 안에 {n}번째 재계획).' if ko else f'The robot is replanning its path (replan {n} in the last 10 minutes).')
     if d == 'stopped':
         s = f['stopped_s'] or 0
         why = _reason(f, lang)
@@ -132,9 +136,10 @@ NOTE_EN = {'path_fail': 'the path failed', 'loc_lost': 'localization was lost', 
 
 SIG_EN = {'pose': 'position', 'route_status': 'drive phase', 'motor': 'motor state', 'encoder': 'wheel encoder',
           'loc_status': 'localization status', 'battery': 'battery', 'lidar_front_m': 'front lidar', 'estop_stopped': 'safety stop',
-          'lift': 'lift state'}
+          'lift': 'lift state', 'depth_valid': 'depth camera'}
 SIG_KO = {'pose': '위치', 'route_status': '주행 단계', 'motor': '모터 상태', 'encoder': '바퀴 엔코더', 'loc_status': '위치 상태',
-          'battery': '배터리', 'lidar_front_m': '앞 라이다', 'estop_stopped': '안전 정지', 'lift': '리프트 상태'}
+          'battery': '배터리', 'lidar_front_m': '앞 라이다', 'estop_stopped': '안전 정지', 'lift': '리프트 상태',
+          'depth_valid': '깊이 카메라'}
 
 
 def _second(f, lang):
@@ -143,7 +148,7 @@ def _second(f, lang):
     if f['motor_fault'] and f['reason'] != 'motor_fault':
         items.append(f"모터 오류({f['motor_fault']})" if ko else f"there is a motor fault ({f['motor_fault']})")
     if f['motor_warn'] >= 3:
-        items.append(f"모터 경고 {f['motor_warn']}번 누적" if ko else f"{f['motor_warn']} motor warnings have built up")
+        items.append(f"모터 경고 {f['motor_warn']}건 누적" if ko else f"{f['motor_warn']} motor warnings have built up")
     if f['loc_lost'] and f['reason'] != 'loc_lost':
         items.append(f"위치 잃음({f['loc']})" if ko else f"localization is lost ({f['loc']})")
     for a in f['anomalies']:
@@ -171,6 +176,8 @@ def _second(f, lang):
     for e in reversed(f['recent']):
         if (e['kind'] == 'node_down' and down) or (e['kind'] == 'loc_lost' and f['loc_lost']):
             continue
+        if e['kind'] == 'canceled' and f['drive'] == 'canceled':
+            continue  # 12/21 ⑦: 상태 문장이 이미 취소를 말함
         if e['kind'] not in ('request_rejected',) and e['kind'] in NOTE_KO:
             items.append(NOTE_KO[e['kind']] if ko else NOTE_EN[e['kind']])
             break
@@ -195,7 +202,8 @@ def public(kind, f, lang='en'):
     if kind == 'estop':
         return '비상정지 중이니 로봇에서 떨어져 주세요.' if ko else 'The robot is in emergency stop, please keep away from it.'
     if kind == 'motor_fault':
-        return '로봇 고장으로 멈췄으니 가까이 오지 마세요.' if ko else 'The robot has stopped with a motor fault, please keep away.'
+        # 12/15: 고장 신호만으로는 멈췄는지 모름(CAN 고장 중에도 계속 움직인 일이 있음) → "멈췄다"고 말하지 않음
+        return '모터 오류가 생겼으니 로봇에서 떨어져 주세요.' if ko else 'The robot has a motor fault, please keep away from it.'
     if kind == 'backup':
         return '로봇이 뒤로 움직이니 비켜 서 주세요.' if ko else 'The robot is moving backward, please stand clear.'
     if kind == 'obstacle_stop':
@@ -207,9 +215,15 @@ def public(kind, f, lang='en'):
             return (f"앞에 {josa(WHAT_KO.get(ob['what'], ob['what']), '이', '가')} 있어 멈췄으니 치워 주세요." if ko else
                     f"The robot has stopped for {'a ' if ob['what'] != 'another AMR' else ''}{ob['what']} in front, please clear the path.")
         if f['reason'] == 'safety_stop':
-            return '로봇 가까이에 누가 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
+            return '로봇 가까이에 사람이 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
         return (f"{'뒤' if rear else '앞'}에 장애물이 있어 멈췄으니 길을 비워 주세요." if ko else
                 f"The robot has stopped for an obstacle {'behind' if rear else 'in front'}, please clear the path.")
+    if kind == 'fault_stop':  # 12/21 주행 중 고장 정지(RPM·속도 입력 끊김, 주행 프로그램 종료), 끊어 말하기면 "문제가 생겨 멈췄습니다. 가까이 오지 마세요."
+        return '로봇이 문제가 생겨 멈췄으니 가까이 오지 마세요.' if ko else 'The robot stopped because of a problem, please keep away.'
+    if kind == 'cancel':  # 12/21 ⑧ 자율주행 취소로 멈춤(끊어 말하기면 "주행을 멈춥니다.")
+        return '로봇이 주행을 멈춥니다.' if ko else 'The robot is stopping its drive.'
+    if kind == 'rotate':  # 12/16 map_ /mapex/rotation_path_guard rotating
+        return '로봇이 제자리에서 도니 떨어져 주세요.' if ko else 'The robot is turning in place, please keep clear.'
     if kind == 'start':
         return '로봇이 출발하니 주의해 주세요.' if ko else 'The robot is starting to move, please watch out.'
     if kind == 'arrive':
