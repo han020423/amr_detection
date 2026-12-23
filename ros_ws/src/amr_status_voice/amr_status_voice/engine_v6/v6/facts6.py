@@ -110,6 +110,7 @@ class FactBuilder:
         self.last_t = -1.0
         self.warn_total = 0
         self.down_nodes = set()
+        self.warn_seen = {}  # 12/23 경고류 깜빡임 거르기: (종류, 글) → [처음 본 시각, 마지막 본 시각, 이상]
         self.flag_stop = False
         self.moved_sig = None
         self.flag_false_since = None
@@ -582,6 +583,7 @@ class FactBuilder:
                 self.down_nodes.discard(tr['node'])
         for n in sorted(self.down_nodes):
             an.append({'kind': 'node_down', 'what': f'{n} node down'})
+        an = self._warn_hold(an, now)
         st = g('stations') or {}
         diag = g('path_diag')
         f = {
@@ -745,6 +747,37 @@ class FactBuilder:
         for a in f['anomalies']:
             if (a['kind'], a['what']) not in old and a['kind'] in ('diag', 'tilt', 'rpm_timeout', 'sensor_lost', 'depth_invalid'):
                 self._add(f, 'error', a['what'])
+
+    WARN_HOLD_KINDS = ('diag', 'sensor_lost', 'depth_invalid', 'rpm_timeout', 'motor_warn', 'tilt', 'node_down')
+
+    def _warn_hold(self, an, now):
+        """12/23 경고류(진단 경고·신호 끊김 등)가 1초마다 켜졌다 꺼지면 관제 상태가 계속 바뀌어 LLM 요청이 다 취소됨(IPC 12/22 뒤 라이다 창 오염 경고).
+        켜짐: 같은 경고가 anomaly.warn_off_s보다 짧은 틈으로 이어지는 동안을 한 번으로 보고, 그 시작부터 anomaly.warn_on_s 넘으면 '있음'.
+        꺼짐: anomaly.warn_off_s 넘게 안 보여야 '없음'(깜빡이는 동안은 있음으로 남음). 모터 고장·위치 잃음과 정지 이유·주변 안내는 거르지 않음.
+        둘 다 0이면 예전처럼 바로."""
+        a_cfg = self.cfg.get('anomaly', {})
+        on_s, off_s = float(a_cfg.get('warn_on_s', 3.0)), float(a_cfg.get('warn_off_s', 5.0))
+        if on_s <= 0 and off_s <= 0:
+            return an
+        out, seen = [], self.warn_seen
+        now_keys = set()
+        for a in an:
+            if a['kind'] not in self.WARN_HOLD_KINDS:
+                out.append(a)
+                continue
+            k = (a['kind'], a['what'])
+            now_keys.add(k)
+            s = seen.get(k)
+            if s is None or now - s[1] >= off_s:
+                seen[k] = [now, now, a]
+            else:
+                s[1], s[2] = now, a
+        for k, s in list(seen.items()):
+            if k not in now_keys and now - s[1] >= off_s:
+                del seen[k]  # 끄기 시간 넘게 안 보임 → 없음
+            elif s[1] - s[0] >= on_s:
+                out.append(s[2])  # 처음 본 때부터 마지막 본 때까지 켜짐 시간 넘게 이어짐(깜빡임 포함) → 있음
+        return out
 
     def _repeat(self, f):
         if f['drive'] != 'stopped':

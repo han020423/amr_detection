@@ -87,10 +87,12 @@ def main():
     ap.add_argument('--dump-out', default='')
     ap.add_argument('--llm', default='')
     ap.add_argument('--translate', default='')
+    ap.add_argument('--set', action='append', default=[], help='엔진 설정 덮어쓰기 key=JSON값(예: anomaly.warn_on_s=0), 여러 번')
     a = ap.parse_args()
 
     p = flat(yaml.safe_load(open(a.config, encoding='utf-8'))['amr_status_voice']['ros__parameters'])
     ov = {k.strip(): json.loads(v) for k, v in pairs(p.get('engine_overrides')).items()}
+    ov.update({k.strip(): json.loads(v) for k, v in (x.split('=', 1) for x in a.set)})
     cfg = core.load_config(p.get('engine_config') or None, ov)
     core.set_change_only(p.get('change_only.mode', 'latched'), p.get('change_only.max_age_s', 60.0),
                          p.get('change_only.keys', ['route_status', 'velocity_status']))

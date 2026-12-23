@@ -53,6 +53,9 @@ amr_status_voice:
       # 12/22 모터 고장·이상 동작(/amr_motor_state applied·actual만): 두 바퀴 목표 ≥cmd_rpm인데 실제 <still_rpm가 stall_s → 바퀴 안 돎,
       #   한쪽만 그렇고 다른 쪽 실제 ≥follow_rpm → 한쪽만 안 돎, 목표 0인데 실제 ≥spin_rpm가 spin_s → 명령 없이 돎(주변 안내 우선 1 한 번, 관제 확정 문장)
       #   clear_s 풀려 있어야 지움, 같은 종류는 reannounce_s 안에 다시 안내 안 함. AMR-02는 encoder_enabled 키가 없어 actual이 한 번이라도 바뀐 뒤부터 판단
+      # 12/23 경고류(진단 경고·신호 끊김 등)가 깜빡여도 관제 상태가 매번 바뀌지 않게: 켜져 이 초 넘게 이어져야 있음, 이 초 넘게 꺼져야 없음(비상정지·모터 고장·장애물 정지·주변 안내는 바로)
+      - "anomaly.warn_on_s=3.0"
+      - "anomaly.warn_off_s=5.0"
       - "motor_check.cmd_rpm=100"
       - "motor_check.still_rpm=10"
       - "motor_check.follow_rpm=50"
