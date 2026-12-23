@@ -144,22 +144,18 @@ def stops(e):
     return [round(v['t'], 1) for v in e.voice_log if v['kind'] == 'obstacle_stop']
 
 
-def test_r2_new_key_blocked_again_repeats():
-    e = J.run(jog_retry(12.0), 16, ov=R2)
-    assert len(stops(e)) == 2, (stops(e), e.dropped)  # 첫 정지 + 새 키 뒤 다시 막힘(30초 안이지만 다시 말함)
-    old = J.run(jog_retry(12.0), 16, ov=JOG)  # ② 없음: 30초 규칙에 걸림
-    assert len(stops(old)) == 1 and any(d['why'] == 'same_text_in_interval' for d in old.dropped)
+def holds(e):
+    return [(round(v['t'], 1), v['hold'], v.get('repeat')) for v in e.voice_log if v['kind'] == 'obstacle_stop']
 
 
-def test_r2_no_new_key_keeps_30s_rule():
-    e = J.run(jog_retry(12.0, twitch_key=False), 16, ov=R2)  # 키를 계속 누른 채 바퀴만 잠깐 → 새 시도 아님
-    assert len(stops(e)) == 1 and any(d['kind'] == 'obstacle_stop' and d['why'] == 'same_text_in_interval' for d in e.dropped)
-
-
-def test_r2_new_key_within_5s_not_repeated():
-    e = J.run(jog_retry(5.0), 10, ov=R2)  # 첫 정지 안내 뒤 5초 안에 다시 막힘
-    first = stops(e)
-    assert len(first) == 1 and any(d['kind'] == 'obstacle_stop' and d['why'] == 'same_text_in_interval' for d in e.dropped), (first, e.dropped)
+def test_r2_short_retry_same_stop_keeps_repeating():
+    """12/22(사용자 "원인이 사라질때까지 반복 출력"): 새 키든 키를 누른 채든 바퀴가 잠깐(0.4초) 돌았다가 또 막히면 같은 정지 →
+    같은 글을 계속 반복(버림 없음). 12/18 ② 30초 규칙·5초 재시도는 이 반복이 대신함. 오래 움직인 뒤 다시 서면 새 문장(test_obstacle_hold_1222 (라))."""
+    for sc in (jog_retry(12.0), jog_retry(12.0, twitch_key=False), jog_retry(5.0)):
+        e = J.run(sc, 22, ov=R2)
+        h = holds(e)
+        assert len({x[1] for x in h}) == 1 and [x[2] for x in h].count(None) == 1 and len(h) >= 2, h  # 5초 것은 키를 떼 16.5초에 대기로 풀림
+        assert not [d for d in e.dropped if d['kind'] == 'obstacle_stop'], e.dropped
 
 
 # ---- 12/18 오후 수정 3건(bag_1218_1405) ----

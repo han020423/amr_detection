@@ -21,7 +21,7 @@ import rclpy
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import Float64, Float64MultiArray, String
+from std_msgs.msg import Bool, Float64, Float64MultiArray, String
 
 from . import convert, core, llm_backends
 
@@ -82,6 +82,8 @@ class StatusVoiceNode(Node):
         P('ko.enable', True)  # 12/14: 한국어 틀 문장 출력(새 토픽 + JSON text_ko·mode_ko). 끄려면 false
         P('ko.translate_model', '')  # 12/14 ft3: LLM 영어 문장 번역 모델 폴더(CTranslate2). 비우면 한국어는 늘 틀 문장
         P('ko.threads', 2)  # 번역 CPU 스레드
+        P('out.voice_cancel', '/amr/voice/cancel')  # 12/22: 로봇이 움직이면 말하던 장애물 정지 문장 끊기 요청(JSON {"kinds", "stamp", "hold"}), TTS 노드가 받음
+        P('voice.tts_speaking_topic', '/amr/voice/speaking')  # 12/22: TTS 말하는 중(Bool) — 장애물 정지 안내 반복을 말이 끝난 뒤 쉬고 냄(비우면 글 길이 어림)
         P('out.status', '/amr/status/text')
         P('out.summary', '/amr/status/summary')
         P('dump_path', '')  # 끝날 때 엔진 기록을 runs.jsonl 한 줄로(비교 시험)
@@ -121,6 +123,7 @@ class StatusVoiceNode(Node):
         qos_ov = pairs(lst('qos.overrides'))
         base = (g('qos.reliability'), g('qos.durability'), int(g('qos.depth')))
         self.n_recv, self.n_skipped, self.buf = 0, 0, []
+        self.hold_ko = {}  # 12/22 붙잡은 장애물 정지 안내 voice_log 번호 → 한국어
         self.subs, self.missing_types = [], []
         for tp, (key, typ, fm, _) in convert.table(core.TOPICS, types).items():
             if tp in disable:
@@ -137,6 +140,10 @@ class StatusVoiceNode(Node):
                 depth = int(parts[2]) if len(parts) > 2 else depth
             qos = QoSProfile(depth=depth, reliability=REL[rel], durability=DUR[dur])
             self.subs.append(self.create_subscription(cls, real, self._cb(tp, fm), qos))
+        if g('voice.tts_speaking_topic'):
+            self.subs.append(self.create_subscription(
+                Bool, g('voice.tts_speaking_topic'), lambda m: self.eng.tts_speaking(bool(m.data), self._now()),
+                QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)))
         if self.missing_types:
             self.get_logger().warn('메시지 패키지가 없어 건너뛴 토픽(엔진은 "없음"으로 처리): ' + ', '.join(self.missing_types))
         self.get_logger().info(f'구독 {len(self.subs)}개, QoS 기본 {base[0]}/{base[1]}/{base[2]}')
@@ -145,6 +152,7 @@ class StatusVoiceNode(Node):
         out_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
         self.pub_voice = self.create_publisher(String, g('out.voice'), out_qos)
         self.pub_plain = self.create_publisher(String, g('out.voice_plain'), out_qos)
+        self.pub_cancel = self.create_publisher(String, g('out.voice_cancel'), out_qos)
         self.ko = bool(g('ko.enable'))
         self.pub_plain_ko = self.create_publisher(String, g('out.voice_plain_ko'), out_qos) if self.ko else None
         self.tr = None
@@ -157,7 +165,7 @@ class StatusVoiceNode(Node):
                 self.get_logger().error(f'번역 모델을 못 불러왔습니다. 한국어는 틀 문장만 냅니다: {e!r}')
         self.pub_status = self.create_publisher(String, g('out.status'), out_qos)
         self.pub_summary = self.create_publisher(String, g('out.summary'), out_qos)
-        self.sent = {'status': 0, 'voice': 0, 'summary': 0}
+        self.sent = {'status': 0, 'voice': 0, 'summary': 0, 'cancel': 0}
 
         self.mode = g('tick_mode')
         self.last_wall, self.gap_max = None, 0.0  # 판단(tick) 사이 최대 간격(LLM이 막지 않는지)
@@ -280,22 +288,30 @@ class StatusVoiceNode(Node):
         if ai and ai['ai_delay']['state'] != getattr(self, 'ai_last', 'ok') and e.status_log and self.sent['status'] == len(e.status_log):
             s = e.status_log[-1]  # AI 처리 지연이 생기거나 풀리면 문장이 그대로여도 상태를 다시 낸다
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         if ai:
             self.ai_last = ai['ai_delay']['state']
         for s in e.status_log[self.sent['status']:]:
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         self.sent['status'] = len(e.status_log)
-        for v in e.voice_log[self.sent['voice']:]:
-            ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-            if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
-                ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
+        for i, v in enumerate(e.voice_log[self.sent['voice']:], self.sent['voice']):
+            if v.get('repeat_of') in self.hold_ko:  # 12/22 장애물 정지 반복: 처음 말한 한국어 그대로(번역 다시 안 함, TTS도 같은 글)
+                ko = self.hold_ko[v['repeat_of']]
+            else:
+                ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
+                if ko and core._ko.PUBLIC_SPLIT and v['kind'] not in core.NO_SPLIT_KINDS:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
+                    ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
+                if v.get('hold') is not None:
+                    self.hold_ko = {i: ko}
             self._out(self.pub_voice, v['text'], v['kind'], v['priority'], v['mode'], None, {'t': v['t']}, ko)
             self.pub_plain.publish(String(data=v['text']))
             if self.pub_plain_ko is not None and ko:
                 self.pub_plain_ko.publish(String(data=ko[0]))
         self.sent['voice'] = len(e.voice_log)
+        for c in e.voice_cancels[self.sent.get('cancel', 0):]:
+            self.pub_cancel.publish(String(data=json.dumps({'kinds': c['kinds'], 'hold': c['hold'], 't': c['t'], 'stamp': self._stamp()})))
+        self.sent['cancel'] = len(e.voice_cancels)
         for m in e.summaries[self.sent['summary']:]:
             en = m.get('out') or m['tmpl_en']
             self._out(self.pub_summary, en, m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']},

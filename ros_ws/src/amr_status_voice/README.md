@@ -48,7 +48,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 
 | 내는 토픽 | 내용 |
 |---|---|
-| `/amr/voice/text` | 주변 안내(출발·도착·리프트·사람/장애물 정지·비상정지·모터 오류·후진). 말할 순간에 한 번 |
+| `/amr/voice/text` | 주변 안내(출발·도착·리프트·사람/장애물 정지·비상정지·모터 오류·후진). 말할 순간에 한 번. 장애물 정지만 12/22부터 정지가 풀릴 때까지 같은 글을 계속 반복(JSON `repeat`·`repeat_of`, 아래) |
 | `/amr/voice/text_plain` | 위와 같은 문장, 글만(제어 3.3.7 음성용) |
 | `/amr/voice/text_plain_ko` | 위 안내의 한국어 문장, 글만(12/14, 한국어 TTS용, `ko.enable`) |
 | `/amr/status/text` | 관제 실시간 상태 문장(상태가 바뀌면 틀 문장 먼저, LLM 문장이 오면 바꿈) |
@@ -60,6 +60,17 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
   - 상태: `status`
   - 요약: `leg_done`, `progress`, `leg_end`(도착 확인 안 됨)
 - `priority`는 주변 안내만 쓴다. 1 비상정지·모터 오류, 2 후진, 3 사람/장애물 정지, 4 출발·도착·리프트 순이다.
+- 12/22 모터 고장·이상 동작(`motor_watch.py`, 결과 `experiments/voice_status/RESULT_20261222_motor_fault.md`) — 받는 것은 지금의 `/amr_motor_state`(applied·actual [왼, 오])뿐
+  - 고장(`fault` 참): 고장 글(`fault_reason`·`first_error`·`last_error`·`motor_error_codes`)을 종류·어느 쪽(Node 1 왼, 2 오)으로 옮긴 관제 확정 문장, 주변도 같은 문장(12/23). 글이 없으면 "원인은 받지 못했습니다"("True"가 글에 안 나옴).
+  - 이상 동작: 두 바퀴 다 안 돎(목표 ≥100rpm·실제 <10rpm 1초), 한쪽만 안 돎(다른 쪽 실제 ≥50rpm), 명령 없이 돎(목표 0·실제 ≥50rpm 2초) → 주변 `motor_abnormal`(우선 1, 관제와 같은 원인 문장, 한 번), 관제 원인별 확정 문장(풀릴 때까지). 장애물·비상정지·명령 끊김 고장 정지·감시 시간 초과·엔코더 꺼짐·신호 끊김 때는 판단 안 함. 값은 `motor_check.*`(AMR-02 yaml 주석).
+  - 12/23 고장 주변 안내는 원인만(사용자 "② 원인만", 결과 `experiments/voice_status/RESULT_20261223_fault_voice_cause.md`): 모터 고장 `motor_fault`·이상 동작 `motor_abnormal`·주행 중 고장 정지 `fault_stop`은 "떨어져 주세요·가까이 오지 마세요" 대신 관제 확정 원인 문장(영어·한국어 그대로, 끊어 말하기 안 함). `fault_stop`은 원인이 정해지는 고장 0.5초 뒤에 한 번(임시 문장 "로봇이 문제가 생겨 멈췄습니다."는 주변에 안 냄). 우선 1·한 번 규칙은 그대로.
+  - 관제 2단계: `motor_check.llm_delay_s`(2초) 뒤 LLM이 앞뒤 기록(하던 일·출발 뒤 초·직전 일·경고·배터리)과 묶어 다시 씀. 확정 사실(종류·쪽·코드)이 빠지거나 사실에 없는 숫자·부품 이름, "It appears that" 꼴이 아닌 추정, 늦음이면 확정 문장 그대로(`motor_check.llm_guess` 기본 끔: 12/22 시험에서 추정이 틀리거나 사실을 추정으로 바꾼 것이 많아 상황 묶기만). 이 LLM 문장의 한국어는 기본으로 번역하지 않고 확정 한국어 문장(`motor_check.llm_ko_translate: false`, true면 ft3 번역 + 번역 검사). 번역 모델 ft4(`models/quickmt_en_ko_voice_ft4_20261222`, 모터 사건 문장 더 배움)와 번역 검사의 모터 문장 검사(명령 있음/없음·돌지 않음·쪽·확정 사실 빠짐)는 `experiments/voice_status/RESULT_20261222_motor_ko.md`. ft4로 바꾸는 것은 `ko.translate_model` 경로만(지금은 ft3 그대로).
+- 12/22 장애물 정지 안내 반복(사용자 결정 "원인이 사라질 때까지 반복", 실험 기록 `experiments/voice_status/RESULT_20261222_obstacle_hold.md`)
+  - 처음 말한 글(한국어 최종 포함)을 붙잡아 말이 끝나고 `voice.obstacle_repeat_gap_s`(2초) 뒤 다시 낸다. 반복은 LLM·번역을 부르지 않는다(TTS도 같은 글).
+  - 말이 끝난 때는 TTS 노드 `/amr/voice/speaking`(노드 `voice.tts_speaking_topic`)으로 본다. 없으면 글 길이 어림.
+  - 정지 중 다른 물체가 와도 글은 그대로. 처음 원인 물체(`/amr/vision/detections` 추적 번호 `t`·`o`, 없으면 같은 이름)가 앞에서 `voice.obstacle_cause_gone_s`(3초) 연속 없어지면 그때 원인으로 새 문장 한 번.
+  - 바퀴가 `voice.obstacle_release_s`(1초) 넘게 돌면 정지가 풀린 것(다음 정지는 새 문장). 그보다 짧게 움직였다 다시 서면 같은 정지로 같은 글을 처음부터 다시 말한다.
+  - 움직이기 시작한 순간 말하던 장애물 정지 문장을 끊는다: `/amr/voice/cancel`(노드 `out.voice_cancel`, JSON `{"kinds": ["obstacle_stop"], "stamp", "hold"}`)을 내고, TTS 노드(`cancel_topic`)가 그 stamp 전에 받은 장애물 정지 문장을 줄에서 빼고 재생 중이면 끊는다. 다른 안내 끊기 규칙(우선 1)은 그대로. 우선 1·2 안내는 먼저 나오고 장애물 정지로 돌아오면 반복 재개.
 
 ## 받는 토픽
 

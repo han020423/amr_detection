@@ -1,0 +1,1000 @@
+[
+ {
+  "case": "한쪽(왼) 주행 중",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the left wheel is not turning. Check the left motor connection.",
+  "fixed_ko": "왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the left wheel is not turning (command left 300 rpm, actual left 0 rpm); the right wheel follows its command (actual right 291 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor connection, left motor cable, left motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the left wheel stopped responding to commands. It appears that the left motor connection may be disconnected. Check the left motor connection.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1602,
+  "since_event_s": 3.7,
+  "shown": "Only the left wheel is not turning. Check the left motor connection.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 왼쪽 바퀴만 명령에 응답하지 않았습니다. 왼쪽 모터 연결이 끊길 수 있는 것으로 보입니다. 왼쪽 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "한쪽(오) 회전 뒤",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the right wheel is not turning. Check the right motor connection.",
+  "fixed_ko": "오른쪽 바퀴만 돌지 않습니다. 오른쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the right wheel is not turning (command right 300 rpm, actual right 2 rpm); the left wheel follows its command (actual left 288 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor connection, right motor cable, right motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the right wheel stopped responding to commands. It appears that the right motor connection is faulty. Check the right motor connection.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1609,
+  "since_event_s": 3.7,
+  "shown": "Only the right wheel is not turning. Check the right motor connection.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 오른쪽 바퀴만 명령에 응답하지 않았습니다. 올바른 모터 연결에 고장이 있는 것으로 보입니다. 올바른 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 출발 직후",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 0 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 1 s after the drive started.\nPrevious event 1 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The robot was driving and stopped 1 second after starting, with both wheels not turning despite a drive command. It appears that the motor power is not reaching the wheels. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1933,
+  "since_event_s": 4.0,
+  "shown": "The robot was driving and stopped 1 second after starting, with both wheels not turning despite a drive command. It appears that the motor power is not reaching the wheels. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 1초 뒤 멈췄으며 주행 명령에도 불구하고 두 바퀴가 움직이지 않았습니다. 모터 힘이 바퀴에 닿지 않는 것으로 보입니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 배터리 18%",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 1 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 18%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The robot was driving and suddenly both wheels stopped turning 7 seconds after starting, despite receiving a drive command. It appears that the motor power or motor driver is not functioning correctly. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1903,
+  "since_event_s": 4.0,
+  "shown": "The robot was driving and suddenly both wheels stopped turning 7 seconds after starting, despite receiving a drive command. It appears that the motor power or motor driver is not functioning correctly. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 주행 명령을 받았지만 출발 뒤 7초 뒤 두 바퀴가 멈췄습니다. 모터 파워와 모터 드라이버가 제대로 작동하지 않는 것으로 보입니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "명령 없이 돎 도착 뒤",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are turning without a drive command. Press the emergency stop and check the motor driver.",
+  "fixed_ko": "명령이 없는데 바퀴가 돌고 있습니다. 비상정지를 누르고 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheels are turning without a drive command (command 0 rpm; actual left 150 rpm, right 160 rpm).\nBefore the problem: the robot was arrived.\nPrevious event 2 s ago: arrive (arrived (route status or action succeeded)).\nBattery: 70%.\nThings the operator can check: emergency stop, motor driver, wheel program.",
+  "llm": "The wheels started turning without a drive command after the robot arrived. It appears that the wheel program may have issued an unintended command. Press the emergency stop and check the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1412,
+  "since_event_s": 3.5,
+  "shown": "The wheels started turning without a drive command after the robot arrived. It appears that the wheel program may have issued an unintended command. Press the emergency stop and check the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 도착 뒤 주행 명령 없이 바퀴가 움직이기 시작했습니다. 바퀴 프로그램에서 의도하지 않은 명령을 내린 것으로 보입니다. 비상정지를 누르고 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "명령 없이 돎 주행 중",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are turning without a drive command. Press the emergency stop and check the motor driver.",
+  "fixed_ko": "명령이 없는데 바퀴가 돌고 있습니다. 비상정지를 누르고 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheels are turning without a drive command (command 0 rpm; actual left 220 rpm, right 210 rpm).\nBefore the problem: the robot was driving, 8 s after the drive started.\nPrevious event 8 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: emergency stop, motor driver, wheel program.",
+  "llm": "The wheels started turning at 8 seconds after the robot began moving, despite no drive command. It appears that the wheel program may have sent an unintended signal. Check the motor driver.",
+  "ok": false,
+  "why": [
+   "emergency stop missing"
+  ],
+  "llm_ms": 1458,
+  "since_event_s": 3.5,
+  "shown": "The wheels are turning without a drive command. Press the emergency stop and check the motor driver.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 명령 없이 움직이기 시작한 뒤 8초 뒤 바퀴가 움직이기 시작했습니다. 바퀴 프로그램이 의도하지 않은 신호를 보낸 것으로 보입니다. 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "한쪽(왼) 경유지 1",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the left wheel is not turning. Check the left motor connection.",
+  "fixed_ko": "왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the left wheel is not turning (command left 300 rpm, actual left 3 rpm); the right wheel follows its command (actual right 280 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 45%.\nThings the operator can check: left motor connection, left motor cable, left motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the left wheel stopped responding to commands. It appears that the left motor connection may be loose. Check the left motor connection.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1412,
+  "since_event_s": 3.5,
+  "shown": "Only the left wheel is not turning. Check the left motor connection.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 왼쪽 바퀴만 명령에 응답하지 않았습니다. 왼쪽 모터 연결이 풀려 있는 것으로 보입니다. 왼쪽 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 회전 뒤",
+  "guess": true,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 0 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The robot was driving and stopped 7 seconds after starting with both wheels not turning despite a drive command. It appears that the motor power is not reaching the wheels. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1635,
+  "since_event_s": 3.7,
+  "shown": "The robot was driving and stopped 7 seconds after starting with both wheels not turning despite a drive command. It appears that the motor power is not reaching the wheels. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 주행 명령에도 불구하고 두 바퀴가 움직이지 않고 출발해 7초 뒤 멈췄습니다. 모터 힘이 바퀴에 닿지 않는 것으로 보입니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node1 Heartbeat",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor stopped responding and the robot stopped. Check the left motor cable and power.",
+  "fixed_ko": "왼쪽 모터 응답이 끊겨 멈췄습니다. 왼쪽 모터 통신선과 전원을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor stopped responding (Node 1 Heartbeat stale).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor cable, left motor power, left motor driver.",
+  "llm": "The left motor stopped responding while the robot was driving, 6 seconds after starting. It appears that the left motor cable or power may be disconnected. Check the left motor cable and power.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1473,
+  "since_event_s": 3.5,
+  "shown": "The left motor stopped responding while the robot was driving, 6 seconds after starting. It appears that the left motor cable or power may be disconnected. Check the left motor cable and power.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중 왼쪽 모터가 응답을 멈췄습니다. 왼쪽 모터 케이블이나 전원이 끊기는 것으로 보입니다. 왼쪽 모터 케이블과 전원을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node2 TPDO1 + 경고",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor stopped responding and the robot stopped. Check the right motor cable and power. Before this there was a right motor ack warning.",
+  "fixed_ko": "오른쪽 모터 응답이 끊겨 멈췄습니다. 오른쪽 모터 통신선과 전원을 확인하세요. 앞서 오른쪽 모터 응답 경고가 있었습니다.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor stopped responding (Node 2 TPDO1 stale).\nEarlier motor warning: right motor ack warning (Node 2 ack timeout), count 3.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor cable, right motor power, right motor driver.",
+  "llm": "The right motor stopped responding while the robot was driving, 6 seconds after starting. It appears that the right motor cable or power may have been affected. Check the right motor cable and power.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1597,
+  "since_event_s": 3.6,
+  "shown": "The right motor stopped responding while the robot was driving, 6 seconds after starting. It appears that the right motor cable or power may have been affected. Check the right motor cable and power.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중 오른쪽 모터가 응답을 멈췄습니다. 오른쪽 모터 케이블이나 전원이 영향을 받았을 것으로 보입니다. 오른쪽 모터 케이블과 전원을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node2 EMCY",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver sent an emergency message (EMCY) and the robot stopped. Check the right motor driver.",
+  "fixed_ko": "오른쪽 모터 구동기가 비상 신호(EMCY)를 보내 멈췄습니다. 오른쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver sent an emergency message EMCY (Node 2 EMCY 0x2310).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver, right motor.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the right motor driver triggered an emergency message. Check the right motor driver.",
+  "ok": false,
+  "why": [
+   "fact as guess"
+  ],
+  "llm_ms": 1256,
+  "since_event_s": 3.3,
+  "shown": "The right motor driver sent an emergency message (EMCY) and the robot stopped. Check the right motor driver.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중이며 멈췄습니다. 오른쪽 모터 드라이버가 비상 메시지를 켰던 것으로 보입니다. 오른쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node1 vendor",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor driver reported a fault and the robot stopped. Check the left motor driver.",
+  "fixed_ko": "왼쪽 모터 구동기가 고장을 알려 멈췄습니다. 왼쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor driver reported a fault (Node 1 TPDO1 vendor fault).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor driver, left motor.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the left motor driver reported a fault. Check the left motor driver.",
+  "ok": false,
+  "why": [
+   "fact as guess"
+  ],
+  "llm_ms": 1174,
+  "since_event_s": 3.2,
+  "shown": "The left motor driver reported a fault and the robot stopped. Check the left motor driver.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 왼쪽 모터 드라이버가 고장이 보고된 것으로 보입니다. 왼쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 NMT",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The motor driver is not in the operational state and the robot stopped. Check the motor driver power and communication.",
+  "fixed_ko": "모터 구동기가 동작 상태가 아니어서 멈췄습니다. 모터 구동기 전원과 통신을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the motor driver is not operational (drive not NMT Operational).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor driver power, motor driver communication.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the motor driver power or communication is disrupted. Check the motor driver power and communication.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1278,
+  "since_event_s": 3.3,
+  "shown": "The motor driver is not in the operational state and the robot stopped. Check the motor driver power and communication.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 모터 드라이버의 힘이나 통신이 중단된 것으로 보입니다. 모터 드라이버의 힘과 통신을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 STOP 확인",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The stop could not be confirmed in time and the robot stopped. Check the wheels and the motor driver.",
+  "fixed_ko": "정지 확인이 제때 끝나지 않아 멈췄습니다. 바퀴와 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the stop could not be confirmed in time (STOP verification timeout).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: wheels, motor driver.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the stop could not be confirmed in time due to a wheel or motor driver issue. Check the wheels and the motor driver.",
+  "ok": false,
+  "why": [
+   "fact as guess"
+  ],
+  "llm_ms": 1573,
+  "since_event_s": 3.6,
+  "shown": "The stop could not be confirmed in time and the robot stopped. Check the wheels and the motor driver.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중이며 멈췄습니다. 바퀴와 모터 드라이버 문제 때문에 제때 멈췄을 수 없는 것으로 보입니다. 바퀴와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 RPDO zero",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheel speed could not be confirmed after the stop command and the robot stopped. Check the encoder and the motor driver.",
+  "fixed_ko": "정지 명령 뒤 바퀴 속도 확인이 끝나지 않아 멈췄습니다. 엔코더와 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the wheel speed could not be confirmed after a stop command (RPDO zero stop: actual RPM verification timeout).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: encoder, motor driver.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the encoder did not report wheel speed after the stop command. Check the encoder and the motor driver.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1382,
+  "since_event_s": 3.4,
+  "shown": "The wheel speed could not be confirmed after the stop command and the robot stopped. Check the encoder and the motor driver.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중이며 멈췄습니다. 정지 명령 뒤 엔코더가 바퀴 속도를 보고하지 않은 것으로 보입니다. 엔코더와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 serial backlog",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Motor communication data backed up and the robot stopped. Check the motor communication cable and the wheel program.",
+  "fixed_ko": "모터 통신 데이터가 밀려 멈췄습니다. 모터 통신선과 바퀴 프로그램을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: motor communication data backed up (serial RX backlog).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor communication cable, wheel program.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the motor communication cable may have caused the data backlog. Check the motor communication cable and the wheel program.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1444,
+  "since_event_s": 3.5,
+  "shown": "The robot was driving and stopped 6 seconds after starting. It appears that the motor communication cable may have caused the data backlog. Check the motor communication cable and the wheel program.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 모터 통신 케이블이 데이터 뒤 통로를 일으킨 것으로 보입니다. 모터 통신 케이블과 바퀴 프로그램을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 외부 CAN",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "An unexpected motor command came from elsewhere and the robot stopped. Check whether another program is sending motor commands.",
+  "fixed_ko": "다른 곳에서 모터 명령이 들어와 멈췄습니다. 모터에 명령을 보내는 다른 프로그램이 있는지 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: an unexpected motor command came from elsewhere (unexpected external CAN command or command echo).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: other programs that send motor commands.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that another program sent an unexpected motor command. Check whether another program is sending motor commands.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1277,
+  "since_event_s": 3.3,
+  "shown": "The robot was driving and stopped 6 seconds after starting. It appears that another program sent an unexpected motor command. Check whether another program is sending motor commands.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 다른 프로그램이 예상치 못한 모터 명령을 보낸 것으로 보입니다. 다른 프로그램이 모터 명령을 보내는지 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node2 코드",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver reported an error (code 0x7500) and the robot stopped. Look up the code in the motor driver manual.",
+  "fixed_ko": "오른쪽 모터 구동기 오류(코드 0x7500)로 멈췄습니다. 모터 구동기 설명서에서 코드를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver reported error code 0x7500.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver manual for the code, right motor driver.",
+  "llm": "The right motor driver reported an error code 0x7500 while the robot was driving, 6 seconds after starting. It appears that the error occurred in the right motor driver during normal operation. Look up the code in the motor driver manual.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1946,
+  "since_event_s": 4.0,
+  "shown": "The right motor driver reported an error code 0x7500 while the robot was driving, 6 seconds after starting. It appears that the error occurred in the right motor driver during normal operation. Look up the code in the motor driver manual.",
+  "shown_mode": "llm",
+  "llm_ko": null,
+  "llm_ko_why": [
+   "영어 x"
+  ]
+ },
+ {
+  "case": "고장 Node1 Enable",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor failed while being enabled and the robot stopped. Check the left motor driver.",
+  "fixed_ko": "왼쪽 모터를 켜는 중 고장이 나 멈췄습니다. 왼쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor failed while being enabled (Node 1 fault during Enable).\nBefore the problem: the robot was driving, 0 s after the drive started.\nPrevious event 0 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor driver, left motor power.",
+  "llm": "The left motor failed while being enabled as the robot was driving immediately after starting. It appears that the left motor driver may be at fault. Check the left motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1283,
+  "since_event_s": 3.3,
+  "shown": "The left motor failed while being enabled as the robot was driving immediately after starting. It appears that the left motor driver may be at fault. Check the left motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 출발 뒤 즉시 주행 중이라 왼쪽 모터가 실패했습니다. 왼쪽 모터 드라이버가 고장이 있는 것으로 보입니다. 왼쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 글 없음 + 엔코더 경고",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The robot stopped because of a motor fault. The cause was not received. Before this there was a left motor encoder warning.",
+  "fixed_ko": "모터 오류가 생겨 멈췄습니다. 원인은 받지 못했습니다. 앞서 왼쪽 모터 엔코더 경고가 있었습니다.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: motor fault, cause not received.\nEarlier motor warning: left motor encoder warning (Node 1 encoder stale), count 2.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor driver, wheel program.",
+  "llm": "The robot stopped while driving 6 seconds after starting. It appears that the left motor encoder warning may have led to the motor fault. Check the motor driver.",
+  "ok": false,
+  "why": [
+   "fact as guess"
+  ],
+  "llm_ms": 1199,
+  "since_event_s": 3.2,
+  "shown": "The robot stopped because of a motor fault. The cause was not received. Before this there was a left motor encoder warning.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중 멈췄습니다. 왼쪽 모터 엔코더 경고가 모터 오류로 이어질 수 있는 것으로 보입니다. 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 코드 목록",
+  "guess": true,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver reported an error (code 0x2310) and the robot stopped. Look up the code in the motor driver manual.",
+  "fixed_ko": "오른쪽 모터 구동기 오류(코드 0x2310)로 멈췄습니다. 모터 구동기 설명서에서 코드를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver reported error code 0x2310.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver manual for the code, right motor driver.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. It appears that the right motor driver detected a fault with error code 0x2310. Look up the code in the right motor driver manual.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1682,
+  "since_event_s": 3.7,
+  "shown": "The robot was driving and stopped 6 seconds after starting. It appears that the right motor driver detected a fault with error code 0x2310. Look up the code in the right motor driver manual.",
+  "shown_mode": "llm",
+  "llm_ko": null,
+  "llm_ko_why": [
+   "영어 x"
+  ]
+ },
+ {
+  "case": "한쪽(왼) 주행 중",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the left wheel is not turning. Check the left motor connection.",
+  "fixed_ko": "왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the left wheel is not turning (command left 300 rpm, actual left 0 rpm); the right wheel follows its command (actual right 291 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor connection, left motor cable, left motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the left wheel stopped turning while the right wheel worked normally. Check the left motor connection.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1135,
+  "since_event_s": 3.2,
+  "shown": "The robot was driving and, 7 seconds after starting, only the left wheel stopped turning while the right wheel worked normally. Check the left motor connection.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 오른쪽 바퀴가 정상적으로 움직이는 동안 왼쪽 바퀴만 멈췄습니다. 왼쪽 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "한쪽(오) 회전 뒤",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the right wheel is not turning. Check the right motor connection.",
+  "fixed_ko": "오른쪽 바퀴만 돌지 않습니다. 오른쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the right wheel is not turning (command right 300 rpm, actual right 2 rpm); the left wheel follows its command (actual left 288 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor connection, right motor cable, right motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the right wheel is not turning. Check the right motor connection.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1025,
+  "since_event_s": 3.1,
+  "shown": "The robot was driving and, 7 seconds after starting, only the right wheel is not turning. Check the right motor connection.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 오른쪽 바퀴만 회전하지 않습니다. 오른쪽 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 출발 직후",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 0 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 1 s after the drive started.\nPrevious event 1 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The wheels are not turning although there is a drive command. The robot was driving and started moving 1 second ago. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1232,
+  "since_event_s": 3.3,
+  "shown": "The wheels are not turning although there is a drive command. The robot was driving and started moving 1 second ago. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "주행 명령이 있어도 바퀴가 회전하지 않습니다. 로봇이 주행 중이며 1초 전 움직이기 시작했습니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 배터리 18%",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 1 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 18%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The robot was driving and suddenly both wheels stopped turning despite a drive command 7 seconds after starting. Wheels are not turning although drive command is active. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1453,
+  "since_event_s": 3.5,
+  "shown": "The robot was driving and suddenly both wheels stopped turning despite a drive command 7 seconds after starting. Wheels are not turning although drive command is active. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤 주행 명령에도 불구하고 두 바퀴가 모두 회전을 멈췄습니다. 주행 명령이 아직 켜지지 않았습니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "명령 없이 돎 도착 뒤",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are turning without a drive command. Press the emergency stop and check the motor driver.",
+  "fixed_ko": "명령이 없는데 바퀴가 돌고 있습니다. 비상정지를 누르고 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheels are turning without a drive command (command 0 rpm; actual left 150 rpm, right 160 rpm).\nBefore the problem: the robot was arrived.\nPrevious event 2 s ago: arrive (arrived (route status or action succeeded)).\nBattery: 70%.\nThings the operator can check: emergency stop, motor driver, wheel program.",
+  "llm": "The wheels are turning without a drive command while the robot was arriving. Press the emergency stop and check the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 953,
+  "since_event_s": 3.0,
+  "shown": "The wheels are turning without a drive command while the robot was arriving. Press the emergency stop and check the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 도착하는 동안 주행 명령 없이 바퀴가 돌고 있습니다. 비상정지를 누르고 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "명령 없이 돎 주행 중",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are turning without a drive command. Press the emergency stop and check the motor driver.",
+  "fixed_ko": "명령이 없는데 바퀴가 돌고 있습니다. 비상정지를 누르고 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheels are turning without a drive command (command 0 rpm; actual left 220 rpm, right 210 rpm).\nBefore the problem: the robot was driving, 8 s after the drive started.\nPrevious event 8 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: emergency stop, motor driver, wheel program.",
+  "llm": "The wheels are turning without a drive command while the robot was driving, 8 seconds after starting. Press the emergency stop and check the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1096,
+  "since_event_s": 3.1,
+  "shown": "The wheels are turning without a drive command while the robot was driving, 8 seconds after starting. Press the emergency stop and check the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 8초 뒤 주행 명령 없이 바퀴가 돌고 있습니다. 비상정지를 누르고 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "한쪽(왼) 경유지 1",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Only the left wheel is not turning. Check the left motor connection.",
+  "fixed_ko": "왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.",
+  "facts": "Confirmed problem: only the left wheel is not turning (command left 300 rpm, actual left 3 rpm); the right wheel follows its command (actual right 280 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 45%.\nThings the operator can check: left motor connection, left motor cable, left motor driver.",
+  "llm": "The robot was driving and, 7 seconds after starting, only the left wheel is not turning. Check the left motor connection.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 958,
+  "since_event_s": 3.0,
+  "shown": "The robot was driving and, 7 seconds after starting, only the left wheel is not turning. Check the left motor connection.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 7초 뒤, 왼쪽 바퀴만 회전하지 않습니다. 왼쪽 모터 연결을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "두 바퀴 회전 뒤",
+  "guess": false,
+  "voice": [
+   [
+    "motor_abnormal",
+    "The robot is not moving normally, please keep away from it.",
+    "로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheels are not turning although there is a drive command. Check the motor power and the motor driver.",
+  "fixed_ko": "주행 명령이 있는데 바퀴가 돌지 않습니다. 모터 전원과 구동기를 확인하세요.",
+  "facts": "Confirmed problem: both wheels are not turning although there is a drive command (command left 300 rpm, right 300 rpm; actual left 0 rpm, right 0 rpm).\nBefore the problem: the robot was driving, 7 s after the drive started.\nPrevious event 7 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor power, motor driver, motor cables, emergency stop state.",
+  "llm": "The wheels are not turning although there is a drive command. The robot was driving and the issue occurred 7 seconds after starting. Check the motor power and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1427,
+  "since_event_s": 3.5,
+  "shown": "The wheels are not turning although there is a drive command. The robot was driving and the issue occurred 7 seconds after starting. Check the motor power and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "주행 명령이 있어 바퀴가 회전하지 않습니다. 로봇이 주행 중이며 출발 7초 뒤 문제가 있었습니다. 모터 파워와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node1 Heartbeat",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor stopped responding and the robot stopped. Check the left motor cable and power.",
+  "fixed_ko": "왼쪽 모터 응답이 끊겨 멈췄습니다. 왼쪽 모터 통신선과 전원을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor stopped responding (Node 1 Heartbeat stale).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor cable, left motor power, left motor driver.",
+  "llm": "The left motor stopped responding while the robot was driving, 6 seconds after starting. Check the left motor cable and power.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1016,
+  "since_event_s": 3.1,
+  "shown": "The left motor stopped responding while the robot was driving, 6 seconds after starting. Check the left motor cable and power.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 출발 6초 뒤 주행 중 왼쪽 모터가 응답을 멈췄습니다. 왼쪽 모터 케이블과 전원을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node2 TPDO1 + 경고",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor stopped responding and the robot stopped. Check the right motor cable and power. Before this there was a right motor ack warning.",
+  "fixed_ko": "오른쪽 모터 응답이 끊겨 멈췄습니다. 오른쪽 모터 통신선과 전원을 확인하세요. 앞서 오른쪽 모터 응답 경고가 있었습니다.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor stopped responding (Node 2 TPDO1 stale).\nEarlier motor warning: right motor ack warning (Node 2 ack timeout), count 3.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor cable, right motor power, right motor driver.",
+  "llm": "The right motor stopped responding while the robot was driving, 6 seconds after starting. The robot had a right motor ack warning before this. Check the right motor cable and power.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1332,
+  "since_event_s": 3.4,
+  "shown": "The right motor stopped responding while the robot was driving, 6 seconds after starting. The robot had a right motor ack warning before this. Check the right motor cable and power.",
+  "shown_mode": "llm",
+  "llm_ko": null,
+  "llm_ko_why": [
+   "영어 ack"
+  ]
+ },
+ {
+  "case": "고장 Node2 EMCY",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver sent an emergency message (EMCY) and the robot stopped. Check the right motor driver.",
+  "fixed_ko": "오른쪽 모터 구동기가 비상 신호(EMCY)를 보내 멈췄습니다. 오른쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver sent an emergency message EMCY (Node 2 EMCY 0x2310).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver, right motor.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. The right motor driver sent an emergency message EMCY. Check the right motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1106,
+  "since_event_s": 3.2,
+  "shown": "The robot was driving and stopped 6 seconds after starting. The right motor driver sent an emergency message EMCY. Check the right motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 오른쪽 모터 드라이버가 비상 메시지를 보냈습니다. 오른쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node1 vendor",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor driver reported a fault and the robot stopped. Check the left motor driver.",
+  "fixed_ko": "왼쪽 모터 구동기가 고장을 알려 멈췄습니다. 왼쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor driver reported a fault (Node 1 TPDO1 vendor fault).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor driver, left motor.",
+  "llm": "The robot was driving and the left motor driver reported a fault 6 seconds after starting. The robot stopped. Check the left motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1056,
+  "since_event_s": 3.1,
+  "shown": "The robot was driving and the left motor driver reported a fault 6 seconds after starting. The robot stopped. Check the left motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 왼쪽 모터 드라이버가 출발 6초 뒤 고장이 보고되었습니다. 멈췄습니다. 왼쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 NMT",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The motor driver is not in the operational state and the robot stopped. Check the motor driver power and communication.",
+  "fixed_ko": "모터 구동기가 동작 상태가 아니어서 멈췄습니다. 모터 구동기 전원과 통신을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the motor driver is not operational (drive not NMT Operational).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor driver power, motor driver communication.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. The wheel program reported a motor fault: the motor driver is not operational. Check the motor driver power and communication.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1300,
+  "since_event_s": 3.3,
+  "shown": "The robot was driving and stopped 6 seconds after starting. The wheel program reported a motor fault: the motor driver is not operational. Check the motor driver power and communication.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 바퀴 프로그램에 모터 오류가 보고되었습니다. 모터 드라이버가 동작하지 않습니다. 모터 드라이버의 힘과 통신을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 STOP 확인",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The stop could not be confirmed in time and the robot stopped. Check the wheels and the motor driver.",
+  "fixed_ko": "정지 확인이 제때 끝나지 않아 멈췄습니다. 바퀴와 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the stop could not be confirmed in time (STOP verification timeout).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: wheels, motor driver.",
+  "llm": "The robot was driving and, 6 seconds after starting, reported a stop verification timeout. The stop could not be confirmed in time. Check the wheels and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1332,
+  "since_event_s": 3.4,
+  "shown": "The robot was driving and, 6 seconds after starting, reported a stop verification timeout. The stop could not be confirmed in time. Check the wheels and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 정지 확인 응답이 없는 것으로 보고되었습니다. 제때 정지는 확인되지 않았습니다. 바퀴와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 RPDO zero",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The wheel speed could not be confirmed after the stop command and the robot stopped. Check the encoder and the motor driver.",
+  "fixed_ko": "정지 명령 뒤 바퀴 속도 확인이 끝나지 않아 멈췄습니다. 엔코더와 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the wheel speed could not be confirmed after a stop command (RPDO zero stop: actual RPM verification timeout).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: encoder, motor driver.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. The wheel speed could not be confirmed after the stop command. Check the encoder and the motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1231,
+  "since_event_s": 3.3,
+  "shown": "The robot was driving and stopped 6 seconds after starting. The wheel speed could not be confirmed after the stop command. Check the encoder and the motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 정지 명령 뒤 바퀴 속도는 확인되지 않았습니다. 엔코더와 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 serial backlog",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "Motor communication data backed up and the robot stopped. Check the motor communication cable and the wheel program.",
+  "fixed_ko": "모터 통신 데이터가 밀려 멈췄습니다. 모터 통신선과 바퀴 프로그램을 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: motor communication data backed up (serial RX backlog).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor communication cable, wheel program.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. Motor communication data backed up and the robot stopped. Check the motor communication cable and the wheel program.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1223,
+  "since_event_s": 3.3,
+  "shown": "The robot was driving and stopped 6 seconds after starting. Motor communication data backed up and the robot stopped. Check the motor communication cable and the wheel program.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 모터 통신 정보가 뒤로 풀려 로봇이 멈췄습니다. 모터 통신 케이블과 바퀴 프로그램을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 외부 CAN",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "An unexpected motor command came from elsewhere and the robot stopped. Check whether another program is sending motor commands.",
+  "fixed_ko": "다른 곳에서 모터 명령이 들어와 멈췄습니다. 모터에 명령을 보내는 다른 프로그램이 있는지 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: an unexpected motor command came from elsewhere (unexpected external CAN command or command echo).\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: other programs that send motor commands.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. An unexpected motor command came from elsewhere and the robot stopped. Check whether another program is sending motor commands.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1277,
+  "since_event_s": 3.3,
+  "shown": "The robot was driving and stopped 6 seconds after starting. An unexpected motor command came from elsewhere and the robot stopped. Check whether another program is sending motor commands.",
+  "shown_mode": "llm",
+  "llm_ko": "로봇이 주행 중이며 출발 6초 뒤 멈췄습니다. 예상치 못한 모터 명령이 다른 곳에서 왔고 로봇이 멈췄습니다. 다른 프로그램이 모터 명령을 보내는지 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 Node2 코드",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver reported an error (code 0x7500) and the robot stopped. Look up the code in the motor driver manual.",
+  "fixed_ko": "오른쪽 모터 구동기 오류(코드 0x7500)로 멈췄습니다. 모터 구동기 설명서에서 코드를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver reported error code 0x7500.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver manual for the code, right motor driver.",
+  "llm": "The right motor driver reported an error code 0x7500 while the robot was driving, 6 seconds after starting. The robot stopped. Look up the code in the motor driver manual.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1553,
+  "since_event_s": 3.6,
+  "shown": "The right motor driver reported an error code 0x7500 while the robot was driving, 6 seconds after starting. The robot stopped. Look up the code in the motor driver manual.",
+  "shown_mode": "llm",
+  "llm_ko": null,
+  "llm_ko_why": [
+   "영어 x"
+  ]
+ },
+ {
+  "case": "고장 Node1 Enable",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The left motor failed while being enabled and the robot stopped. Check the left motor driver.",
+  "fixed_ko": "왼쪽 모터를 켜는 중 고장이 나 멈췄습니다. 왼쪽 모터 구동기를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the left motor failed while being enabled (Node 1 fault during Enable).\nBefore the problem: the robot was driving, 0 s after the drive started.\nPrevious event 0 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: left motor driver, left motor power.",
+  "llm": "The left motor failed while being enabled and the robot stopped. It was driving at the start of movement. Check the left motor driver.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1021,
+  "since_event_s": 3.1,
+  "shown": "The left motor failed while being enabled and the robot stopped. It was driving at the start of movement. Check the left motor driver.",
+  "shown_mode": "llm",
+  "llm_ko": "왼쪽 모터가 켜져 실패해 로봇이 멈췄습니다. 움직이기 시작했을 때 주행 중입니다. 왼쪽 모터 드라이버를 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 글 없음 + 엔코더 경고",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The robot stopped because of a motor fault. The cause was not received. Before this there was a left motor encoder warning.",
+  "fixed_ko": "모터 오류가 생겨 멈췄습니다. 원인은 받지 못했습니다. 앞서 왼쪽 모터 엔코더 경고가 있었습니다.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: motor fault, cause not received.\nEarlier motor warning: left motor encoder warning (Node 1 encoder stale), count 2.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: motor driver, wheel program.",
+  "llm": "The robot stopped while driving, 6 seconds after starting. A left motor encoder warning was reported earlier. Check the motor driver and wheel program.",
+  "ok": false,
+  "why": [
+   "problem missing"
+  ],
+  "llm_ms": 1109,
+  "since_event_s": 3.2,
+  "shown": "The robot stopped because of a motor fault. The cause was not received. Before this there was a left motor encoder warning.",
+  "shown_mode": "template",
+  "llm_ko": "로봇이 주행 중 멈췄으며 출발 6초 뒤였습니다. 앞서 왼쪽 모터 엔코더 경고가 기록되었습니다. 모터 드라이버와 바퀴 프로그램을 확인하십시오.",
+  "llm_ko_why": []
+ },
+ {
+  "case": "고장 코드 목록",
+  "guess": false,
+  "voice": [
+   [
+    "motor_fault",
+    "The robot has a motor fault, please keep away from it.",
+    "모터 오류가 생겼으니 로봇에서 떨어져 주세요."
+   ]
+  ],
+  "fixed": "The right motor driver reported an error (code 0x2310) and the robot stopped. Look up the code in the motor driver manual.",
+  "fixed_ko": "오른쪽 모터 구동기 오류(코드 0x2310)로 멈췄습니다. 모터 구동기 설명서에서 코드를 확인하세요.",
+  "facts": "Confirmed problem: the wheel program reported a motor fault: the right motor driver reported error code 0x2310.\nBefore the problem: the robot was driving, 6 s after the drive started.\nPrevious event 6 s ago: start (started moving).\nBattery: 70%.\nThings the operator can check: right motor driver manual for the code, right motor driver.",
+  "llm": "The robot was driving and stopped 6 seconds after starting. The right motor driver reported error code 0x2310. Look up the code in the motor driver manual.",
+  "ok": true,
+  "why": [],
+  "llm_ms": 1379,
+  "since_event_s": 3.4,
+  "shown": "The robot was driving and stopped 6 seconds after starting. The right motor driver reported error code 0x2310. Look up the code in the motor driver manual.",
+  "shown_mode": "llm",
+  "llm_ko": null,
+  "llm_ko_why": [
+   "영어 x"
+  ]
+ }
+]

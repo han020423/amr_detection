@@ -6,6 +6,8 @@
 - 재생: pw-play(PipeWire 경유), 음량은 건드리지 않음. 시험은 play_mode:=file(소리 대신 wav 저장 + 소리 길이만큼 기다림).
 - 우선순위: priority ≤ interrupt_priority(기본 1)가 오면 말하던 것을 끊고 바로. 밀린 지 max_age_s(기본 5초) 넘은 안내는 버림
   (나이는 상태 안내 노드가 붙인 stamp 기준, 없으면 받은 때부터). 같은 우선순위면 먼저 온 것부터, 숫자가 작을수록 먼저.
+- 끊기(12/22): cancel_topic(/amr/voice/cancel, JSON {"kinds": [...], "stamp"})을 받으면 그 stamp 전에 받은 그 종류 안내를
+  줄에서 빼고, 말하는(또는 합성 중인) 것이 그 종류면 바로 끊는다(로봇이 움직이면 장애물 정지 문장). 다른 종류 끊기 규칙은 그대로.
 - 기록: log_path에 안내마다 한 줄(JSON): 받음→소리 시작 ms, 캐시 여부, 합성 ms, 소리 길이, 버림·끊김.
 """
 import collections
@@ -45,6 +47,7 @@ class VoiceTTS(Node):
         P('log_path', '')
         P('input_topic', '/amr/voice/text')
         P('speaking_topic', '/amr/voice/speaking')
+        P('cancel_topic', '/amr/voice/cancel')
         g = lambda n: self.get_parameter(n).value  # noqa: E731
         self.max_age, self.intr, self.precision = float(g('max_age_s')), int(g('interrupt_priority')), g('precision')
         self.play_mode, self.player, self.out_dir = g('play_mode'), list(g('player')), g('output_dir')
@@ -64,11 +67,14 @@ class VoiceTTS(Node):
         self.interrupt = threading.Event()
         self.proc = None
         self.speaking = None
+        self.playing = None  # 12/22 지금 합성·재생 중인 안내(끊기 요청 비교용)
         self.stats = collections.Counter()
         self.pub = self.create_publisher(Bool, g('speaking_topic'),
                                          QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self._speaking(False)
         self.create_subscription(String, g('input_topic'), self._on_text, QoSProfile(depth=20, reliability=ReliabilityPolicy.RELIABLE))
+        if g('cancel_topic'):
+            self.create_subscription(String, g('cancel_topic'), self._on_cancel, QoSProfile(depth=20, reliability=ReliabilityPolicy.RELIABLE))
         self.running = True
         threading.Thread(target=self._worker, daemon=True).start()
         pw = g('prewarm_file')
@@ -151,6 +157,31 @@ class VoiceTTS(Node):
             n += 1
         self.get_logger().info(f'틀 문장 {n}개 미리 만듦({time.time() - t:.0f}초)')
 
+    def _on_cancel(self, msg):
+        try:
+            d = json.loads(msg.data)
+        except ValueError:
+            return
+        kinds = set(d.get('kinds') or [])
+        if kinds:
+            self._cancel(kinds, int(d.get('stamp') or self.get_clock().now().nanoseconds))
+
+    def _cancel(self, kinds, stamp):
+        """12/22 stamp 전에 받은 kinds 안내를 줄에서 빼고, 합성·재생 중인 것이 그 종류면 끊는다. 뺀 수(줄, 지금 것)를 돌려준다."""
+        with self.cv:
+            drop = [q for q in self.queue if q['kind'] in kinds and q['stamp'] <= stamp]
+            for q in drop:
+                self.queue.remove(q)
+                self._log(seq=q['seq'], text=q['text'], prio=q['prio'], kind=q['kind'], mode_ko=q['mode_ko'], result='cancelled_queued')
+            cur = self.playing
+            now_cut = cur is not None and cur['kind'] in kinds and cur['stamp'] <= stamp and not cur.get('cancelled')
+            if now_cut:
+                cur['cancelled'] = True
+                self.interrupt.set()
+                self._kill()
+            self.cv.notify_all()
+        return len(drop), int(now_cut)
+
     # ---- 재생 ----
     def _speaking(self, v):
         if v != self.speaking:
@@ -194,12 +225,21 @@ class VoiceTTS(Node):
                 self.queue.sort(key=lambda x: (x['prio'], x['seq']))
                 item = self.queue.pop(0)
                 self.interrupt.clear()
+                self.playing = item
             age = (self.get_clock().now().nanoseconds - item['stamp']) / 1e9
             base = dict(seq=item['seq'], text=item['text'], prio=item['prio'], kind=item['kind'], mode_ko=item['mode_ko'])
             if age > self.max_age:
+                self.playing = None
                 self._log(**base, result='dropped_old', age_s=round(age, 2))
                 continue
             path, dur, cached, synth_ms = self._get(item['text'])
+            with self.cv:
+                if item.get('cancelled'):  # 12/22 합성하는 동안 끊기 요청이 옴
+                    self.playing = None
+                    self._log(**base, result='cancelled', cached=cached, synth_ms=round(synth_ms))
+                    if not self.queue:
+                        self._speaking(False)
+                    continue
             with self.cv:  # 합성하는 동안 더 급한 것이 왔으면 그것부터(이 안내는 다시 줄에)
                 urgent = any(q['prio'] < item['prio'] and q['prio'] <= self.intr for q in self.queue)
                 if urgent:
@@ -208,7 +248,8 @@ class VoiceTTS(Node):
             start = time.monotonic()
             self._speaking(True)
             ok = self._play(path, dur, item['seq'])
-            self._log(**base, result='played' if ok else 'interrupted', cached=cached, synth_ms=round(synth_ms),
+            self.playing = None
+            self._log(**base, result='played' if ok else 'cancelled' if item.get('cancelled') else 'interrupted', cached=cached, synth_ms=round(synth_ms),
                       wait_ms=round((start - item['recv']) * 1000), audio_s=round(dur, 2),
                       played_s=round(time.monotonic() - start, 2))
             with self.cv:
