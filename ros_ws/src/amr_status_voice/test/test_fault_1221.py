@@ -41,8 +41,10 @@ def test_rpm_loss_short_signal_caught():
     e = run_offgrid(s, 10)
     assert kinds(e).count('fault_stop') == 1 and 'motor_fault' not in kinds(e)
     v = [x for x in e.voice_log if x['kind'] == 'fault_stop'][0]
-    assert v['priority'] == 1 and v['text'] == 'The robot stopped because of a problem, please keep away.'
-    assert core._ko.public_ko(v['text_ko_tmpl']) == '문제가 생겨 멈췄습니다. 가까이 오지 마세요.'
+    # 12/23 "② 원인만": 원인이 정해진 뒤(0.5초) 관제 확정 원인 문장 그대로, 임시 문장("문제가 생겨 멈췄습니다")은 주변에 안 냄
+    assert v['priority'] == 1 and v['text'] == core.FAULT_CTRL['rpm'][0]
+    assert v['text_ko_tmpl'] == '바퀴 속도 명령이 끊겨 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.'
+    assert 'fault_stop' in core.NO_SPLIT_KINDS
     assert e.f['reason'] == 'fault_rpm'
     assert core._control_map(e.f, 'ko') == '바퀴 속도 명령이 끊겨 로봇이 멈췄습니다. 주행 프로그램을 다시 실행하세요.'
 

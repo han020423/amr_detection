@@ -62,8 +62,9 @@ def test_one_side_left_not_turning():
     assert mi and mi['kind'] == 'one_side' and mi['side'] == 'left' and 3.9 <= mi['t'] <= 4.1, mi
     assert kinds(e).count('motor_abnormal') == 1
     v = [x for x in e.voice_log if x['kind'] == 'motor_abnormal'][0]
-    assert v['priority'] == 1 and v['text'] == 'The robot is not moving normally, please keep away from it.'
-    assert v['text_ko_tmpl'] == '로봇이 정상으로 움직이지 않습니다. 로봇에서 떨어져 주세요.'
+    # 12/23 "② 원인만": 주변도 관제 확정 원인 문장 그대로
+    assert v['priority'] == 1 and v['text'] == 'Only the left wheel is not turning. Check the left motor connection.'
+    assert v['text_ko_tmpl'] == '왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.'
     assert core.T.control(e.f, 'ko') == '왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.'
     assert e.status_log[-1]['tmpl_ko'] == '왼쪽 바퀴만 돌지 않습니다. 왼쪽 모터 연결을 확인하세요.'
     no_true(e)

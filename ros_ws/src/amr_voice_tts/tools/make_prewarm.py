@@ -1,6 +1,8 @@
 """미리 만들 한국어 틀 문장 목록(config/prewarm_ko.txt)을 상태 안내 노드의 한국어 틀(ko.py + 엔진 templates)에서 뽑는다(12/15).
 틀 문장이 바뀌면 다시 돌린다.  python3 tools/make_prewarm.py <amr_status_voice 패키지 폴더> <출력 txt> [--no-split]
-주변 안내 틀: 비상정지·모터 오류·후진·출발·제자리 회전(12/16 map_)·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
+주변 안내 틀: 비상정지·후진·출발·제자리 회전(12/16 map_)·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
+12/23 고장 주변 안내(관제 확정 원인 문장): 모터 고장 원인 모름(AMR-02는 고장 글 없음)·이상 동작 3가지(한쪽은 왼·오)·주행 고장 정지 3가지.
+코드 번호·받은 고장 글이 들어가는 문장은 넣지 않음.
 """
 import os
 import sys
@@ -14,12 +16,20 @@ ko.PUBLIC_SPLIT = '--no-split' not in sys.argv  # 12/18: AMR-01·02 설정 voice
 
 T = core.engine4.T
 out = set()
-for kind, kv in [('estop', dict(reason='estop', drive='stopped')), ('motor_fault', dict(motor_fault='overcurrent', drive='stopped')),
-                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('rotate', dict(drive='rotating')), ('cancel', dict(drive='canceled')), ('fault_stop', dict(drive='stopped')), ('motor_abnormal', dict(drive='moving')), ('arrive', dict(drive='arrived')),
+for kind, kv in [('estop', dict(reason='estop', drive='stopped')), ('motor_fault', dict(motor_fault='fault', drive='stopped')),
+                 ('backup', dict(recovery={'kind': 'backup', 'dist_m': None})), ('start', dict(drive='moving')), ('rotate', dict(drive='rotating')), ('cancel', dict(drive='canceled')), ('arrive', dict(drive='arrived')),
                  ('lift', dict(lift='raising', drive='lift')), ('lift', dict(lift='lowering', drive='lift')), ('lift', dict(lift='unknown'))]:
     f = ko_cases.base()
     f.update(kv)
     out.add(T.public(kind, f, 'ko'))
+for kind, side in [('no_turn', None), ('one_side', 'left'), ('one_side', 'right'), ('spin', None)]:  # 12/23 모터 이상 동작
+    f = ko_cases.base()
+    f.update(drive='moving', motor_issue={'kind': kind, 'side': side})
+    out.add(T.public('motor_abnormal', f, 'ko'))
+for cause in ('rpm', 'velocity', 'exit'):  # 12/23 주행 중 고장 정지(원인 정해진 뒤)
+    f = ko_cases.base()
+    f.update(drive='stopped', fault={'t': 0.0, 'cause': cause})
+    out.add(T.public('fault_stop', f, 'ko'))
 for what in [None, 'person'] + list(ko.WHAT_KO):
     for d in ('front', 'rear'):
         f = ko_cases.base()

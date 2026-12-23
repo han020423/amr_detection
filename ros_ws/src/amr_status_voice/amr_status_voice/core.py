@@ -111,13 +111,29 @@ engine4.T.control = _control_map
 engine4.PRIO.setdefault('cancel', 3)  # 12/21 ⑧ 자율주행 취소로 멈춤
 engine4.PRIO.setdefault('fault_stop', 1)  # 12/21 주행 중 고장 정지(급한 안내)
 engine4.PRIO.setdefault('motor_abnormal', 1)  # 12/22 모터 이상 동작(틀 문장, LLM 안 씀)
-NO_SPLIT_KINDS = ('motor_abnormal',)  # 이미 두 마디 문장(끊어 말하기를 다시 걸면 "로봇이 "가 빠짐)
+# 12/23 고장 주변 안내는 관제 확정 원인 문장 그대로(사용자 "② 원인만"): 끊어 말하기를 다시 걸지 않음
+NO_SPLIT_KINDS = ('motor_abnormal', 'motor_fault', 'fault_stop')
 _public_prev = engine4.T.public
 
 
+def _motor_fault_of(f):
+    """모터 고장 원인(motor_watch 고장 글). motor_fault_info가 없으면(감시 시간 초과 'communication timeout' 등) 엔진 고장 이름으로."""
+    if f.get('motor_fault_info'):
+        return f['motor_fault_info']
+    mf = f.get('motor_fault')
+    has = isinstance(mf, str) and mf.strip() and mf.strip().lower() not in ('true', 'fault')
+    return {'cls': 'other' if has else 'none', 'side': None, 'code': None, 'text': mf.strip() if has else None, 'warnings': []}
+
+
 def _public_motor(kind, f, lang='en'):
+    """12/23 사용자 "② 원인만": 고장일 때 주변 안내 = 관제 확정 원인 문장(영어·한국어 그대로, 경고 문장 없음)."""
+    ko = lang == 'ko'
     if kind == 'motor_abnormal':
-        return MW.PUBLIC_ABNORMAL[lang == 'ko']
+        return MW.issue_sentence(f['motor_issue'], lang) if f.get('motor_issue') else MW.PUBLIC_ABNORMAL[ko]
+    if kind == 'motor_fault':
+        return MW.fault_sentence(_motor_fault_of(f), lang, _ko.FAULT_KO)
+    if kind == 'fault_stop':
+        return FAULT_CTRL[(f.get('fault') or {}).get('cause')][ko]
     return _public_prev(kind, f, lang)
 
 
@@ -526,8 +542,10 @@ class LiveEngine(engine8.Engine):
         if p is not None and mi and mi['announce'] and mi['id'] not in self._mw_said:
             self._mw_said.add(mi['id'])
             out.append('motor_abnormal')  # 12/22 이상 동작 잡힌 순간 한 번(우선 1, 같은 종류는 reannounce_s 안에 다시 안 함)
-        if self.map_profile and p is not None and f.get('fault') and not p.get('fault'):
-            out.append('fault_stop')  # 12/21 주행 중 고장 정지 순간 한 번(우선 1)
+        cause = lambda x: (x.get('fault') or {}).get('cause')  # noqa: E731
+        if self.map_profile and p is not None and cause(f) and not cause(p):
+            # 12/21 주행 중 고장 정지 한 번(우선 1). 12/23: 원인이 정해진 순간(고장 0.5초 뒤)에 원인 문장으로 — 임시 문장은 주변에 내지 않음
+            out.append('fault_stop')
         if self.map_profile and p is not None and f['drive'] == 'canceled' and p['drive'] != 'canceled':
             out.append('cancel')  # 12/21 ⑧ 취소로 멈춤(CANCELING·CANCELED에서 한 번)
         out = [k for k in out if k != 'obstacle_stop']  # 12/22 장애물 정지 안내는 붙잡기 규칙으로만(종류 바뀜·30초 다시 안내 없앰)
