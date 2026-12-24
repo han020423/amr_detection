@@ -312,6 +312,9 @@ class StatusVoiceNode(Node):
         for c in e.voice_cancels[self.sent.get('cancel', 0):]:
             self.pub_cancel.publish(String(data=json.dumps({'kinds': c['kinds'], 'hold': c['hold'], 't': c['t'], 'stamp': self._stamp()})))
         self.sent['cancel'] = len(e.voice_cancels)
+        for w in getattr(e, 'warn_log', [])[self.sent.get('warn', 0):]:  # 12/24 경고·오류 목록: 진단 원문은 노드 기록(로그)에만, LLM·토픽에는 표의 말만
+            self.get_logger().info(f"경고·오류 {w['event']} {w['item']}({w['stage']}) 원문: {w['raw']}")
+        self.sent['warn'] = len(getattr(e, 'warn_log', []))
         for m in e.summaries[self.sent['summary']:]:
             en = m.get('out') or m['tmpl_en']
             self._out(self.pub_summary, en, m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']},
@@ -326,7 +329,7 @@ class StatusVoiceNode(Node):
         if e.status_log:
             e.status_log[-1].setdefault('shown_s', 0)
         r = {'id': self.get_parameter('dump_id').value, 'stage': self.get_parameter('dump_stage').value,
-             'status': e.status_log, 'voice': e.voice_log, 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
+             'status': e.status_log, 'voice': e.voice_log, 'warn': getattr(e, 'warn_log', []), 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
              'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
              'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3),
              'prebuilt_log': e.prebuilt_log, 'prebuilt': e.prebuilt, 'prebuilt_used': e.prebuilt_used, 'ai_errors_n': e.ai_errors_n,

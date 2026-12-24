@@ -91,7 +91,7 @@ class Legs:
         from collections import Counter
         c = Counter(re.sub(r'.*\((.*)\).*', r'\1', s['detail']) if '(' in s['detail'] else s['detail'] for s in g['stops'])
         if lang == 'ko':
-            KO = {'person': '사람', 'kiosk': '키오스크', 'cart': '카트', 'obstacle ahead': '장애물', 'black chair': '검은 의자', 'another AMR': '다른 AMR', 'forklift': '지게차'}
+            KO = {'person': '사람', 'kiosk': '키오스크', 'cart': '카트', 'obstacle ahead': '장애물', 'black chair': '검은 의자', 'AMR': 'AMR', 'forklift': '지게차'}
             st = (f"정지 {len(g['stops'])}번(" + ', '.join(f'{KO.get(k, k)} {v}번' for k, v in c.items()) + ')') if g['stops'] else '정지 없음'
             bt = f", 배터리 {g['bat0']}%→{b['pct']}%" if b and g['bat0'] is not None else ''
             head = '구간 완료' if kind == 'leg_done' else '구간 진행 중'

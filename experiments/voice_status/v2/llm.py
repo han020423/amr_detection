@@ -16,7 +16,8 @@ class HFText:
         for u, a in shots:
             msgs += [{'role': 'user', 'content': u}, {'role': 'assistant', 'content': a}]
         msgs.append({'role': 'user', 'content': user})
-        ids = self.tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt').to('cuda')
+        # 12/24: Qwen3(1.7B 등 생각 모드 있는 모델)는 생각 모드를 끔(12/23 판단 모드 시험과 같음). 2507 Instruct는 템플릿에 없어 그대로
+        ids = self.tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors='pt', enable_thinking=False).to('cuda')
         with self.torch.inference_mode():
             out = self.model.generate(ids, max_new_tokens=max_tokens, do_sample=False, temperature=None, top_p=None, top_k=None)
         gen = out[0, ids.shape[1]:]

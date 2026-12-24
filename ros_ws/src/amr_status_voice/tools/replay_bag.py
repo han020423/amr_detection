@@ -175,7 +175,7 @@ def main():
         status.append(dict(s, clock=clock(s['t']), text_ko=k_, mode_ko=m_))
     res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth, 'llm': a.llm or None,
            'voice': voice, 'dropped': eng.dropped, 'status': status, 'voice_cancels': getattr(eng, 'voice_cancels', []),
-           'motor_llm': getattr(eng, 'motor_llm_log', []),
+           'motor_llm': getattr(eng, 'motor_llm_log', []), 'warn_log': getattr(eng, 'warn_log', []),  # 12/24 진단 원문은 여기에만
            'summaries': [dict(m, clock=clock(m['t'])) for m in eng.summaries],
            'llm_log': eng.llm_log,
            'events': [dict(t=round(e['t'], 2), clock=clock(e['t']), kind=e['kind'], detail=e['detail']) for e in eng.fb.events],

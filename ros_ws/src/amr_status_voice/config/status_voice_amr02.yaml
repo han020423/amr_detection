@@ -56,6 +56,13 @@ amr_status_voice:
       # 12/23 경고류(진단 경고·신호 끊김 등)가 깜빡여도 관제 상태가 매번 바뀌지 않게: 켜져 이 초 넘게 이어져야 있음, 이 초 넘게 꺼져야 없음(비상정지·모터 고장·장애물 정지·주변 안내는 바로)
       - "anomaly.warn_on_s=3.0"
       - "anomaly.warn_off_s=5.0"
+      # 12/24 경고·오류 목록(사용자와 확정, config/warn_list_amr02.yaml): 장치 진단·카메라 끊김을 표 항목으로. LLM에는 표의 말만(진단 원문은 기록 파일 warn_log에만).
+      #   경고는 위 warn_on_s(3초), 오류는 error_on_s(1초) 넘게 이어지면 켜짐, warn_off_s(5초) 넘게 안 보이면 풀림. 켜짐·풀림 때 관제 문장 한 번(notice_hold_s 동안 유지),
+      #   켜진 채면 remind_s마다 관제 다시 알림, 다른 관제 문장 "참고:"에는 안 붙임. 오류는 주변 문장 한 번(우선 2, 비상정지·모터 고장이 끊을 수 있음). 같은 쪽 장애물 정지면 관제 정지 문장 뒤에 붙이는 말
+      - "warn_list.file=\"warn_list_amr02.yaml\""
+      - "warn_list.error_on_s=1.0"
+      - "warn_list.remind_s=600"
+      - "warn_list.notice_hold_s=5.0"
       - "motor_check.cmd_rpm=100"
       - "motor_check.still_rpm=10"
       - "motor_check.follow_rpm=50"

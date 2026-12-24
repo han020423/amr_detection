@@ -7,6 +7,7 @@ from collections import OrderedDict
 import os
 import time
 
+from .ko import fix_ko
 from .ko_check import check
 
 
@@ -30,7 +31,7 @@ class Translator:
             self.cache.move_to_end(en)
             return self.cache[en] + (0.0,)
         t0 = time.perf_counter()
-        ko = self.translate(en)
+        ko = fix_ko(self.translate(en))  # 12/24 "다른 AMR" → "AMR"
         p = check(en, ko)
         ms = (time.perf_counter() - t0) * 1000
         self.n += 1

@@ -3,7 +3,7 @@
 control(f, lang): 관제 2문장 이내. public(kind, f, lang): 주변 1문장.
 """
 
-WHAT_KO = {'person': '사람', 'kiosk': '키오스크', 'black chair': '검은 의자', 'another AMR': '다른 AMR', 'forklift': '지게차',
+WHAT_KO = {'person': '사람', 'kiosk': '키오스크', 'black chair': '검은 의자', 'AMR': 'AMR', 'forklift': '지게차',
            'cart': '카트', 'pallet jack': '핸드 파렛트'}
 LEVEL_EN = {'정상': 'normal', '부족': 'low', '위험': 'critical'}
 
@@ -47,7 +47,7 @@ def _ob(f, lang):
     d = f" {ob['dist_m']}m" if ob['dist_m'] is not None else ''
     if lang == 'ko':
         return f"{side}{d}의 {WHAT_KO.get(what, '장애물') if what else '장애물'}"
-    return f"{'a ' + what if what and what != 'another AMR' else (what or 'an obstacle')}{(' ' + str(ob['dist_m']) + ' m') if ob['dist_m'] is not None else ''} {side}"
+    return f"{('an ' if what == 'AMR' else 'a ') + what if what else 'an obstacle'}{(' ' + str(ob['dist_m']) + ' m') if ob['dist_m'] is not None else ''} {side}"
 
 
 def _reason(f, lang):
@@ -213,7 +213,7 @@ def public(kind, f, lang='en'):
                     f"The robot has stopped for a person {'behind' if rear else 'in front'}, please step aside.")
         if ob and ob['what']:
             return (f"앞에 {josa(WHAT_KO.get(ob['what'], ob['what']), '이', '가')} 있어 멈췄으니 치워 주세요." if ko else
-                    f"The robot has stopped for {'a ' if ob['what'] != 'another AMR' else ''}{ob['what']} in front, please clear the path.")
+                    f"The robot has stopped for {'an' if ob['what'] == 'AMR' else 'a'} {ob['what']} in front, please clear the path.")
         if f['reason'] == 'safety_stop':
             return '로봇 가까이에 사람이 있어 멈췄으니 떨어져 주세요.' if ko else 'The robot has stopped because someone is too close, please step back.'
         return (f"{'뒤' if rear else '앞'}에 장애물이 있어 멈췄으니 길을 비워 주세요." if ko else

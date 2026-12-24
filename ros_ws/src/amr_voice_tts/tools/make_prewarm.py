@@ -3,6 +3,7 @@
 주변 안내 틀: 비상정지·후진·출발·제자리 회전(12/16 map_)·도착·리프트(올림·내림·이상)·정지(사람·이름표·종류 모름 × 앞·뒤·안전 구역).
 12/23 고장 주변 안내(관제 확정 원인 문장): 모터 고장 원인 모름(AMR-02는 고장 글 없음)·이상 동작 3가지(한쪽은 왼·오)·주행 고장 정지 3가지.
 코드 번호·받은 고장 글이 들어가는 문장은 넣지 않음.
+12/24 경고·오류 목록(config/warn_list_amr02.yaml)의 주변 오류 문장(장치 이름이 들어가는 줄은 뺌).
 """
 import os
 import sys
@@ -41,6 +42,9 @@ out.add(T.public('obstacle_stop', f, 'ko'))
 # 12/18: 틀이 아닌 LLM(ft3 번역) 문장 중 AMR-02 조그 녹화(bag_1218_1405)에서 매번 나온 것 — 처음 한 번 합성 지연(1.4~2초)을 없앰
 LLM_COMMON = ['로봇이 출발하니 길에서 비켜 주세요.', '앞에 장애물이 있어 멈췄습니다. 비켜 주세요.', '뒤에 장애물이 있어 멈췄습니다. 비켜 주세요.']
 out.update(ko.public_ko(s) if ko.PUBLIC_SPLIT else s for s in LLM_COMMON)
+# 12/24 경고·오류 목록(AMR-02)의 주변 오류 문장(표에 적은 한국어 그대로, 끊어 말하기 안 함)
+from amr_status_voice import warn_list  # noqa: E402
+out.update(warn_list.WarnList.load(warn_list.find_file('warn_list_amr02.yaml')).public_texts('ko'))
 lines = sorted(out)
 open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(
     '# 시작할 때 미리 만들어 둘 한국어 틀 문장(tools/make_prewarm.py가 만듦, 한 줄 한 문장)\n' + '\n'.join(lines) + '\n')

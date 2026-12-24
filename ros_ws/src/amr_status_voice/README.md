@@ -56,7 +56,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
 
 - 형식은 `std_msgs/String`이다(글만 토픽은 빼고). data는 JSON `{"text", "lang": "en", "kind", "priority", "mode": "llm"|"template", "stamp"(ns), "t"}`이고, 틀 문장으로 바뀐 이유가 있으면 `why`가 붙는다. 12/14부터 `ko.enable: true`(기본)면 `text_ko`(한국어 문장)·`mode_ko`(`"template"` | `"translate"`)도 붙는다(한국어 틀: `amr_status_voice/ko.py` + 엔진 `templates.py`의 `ko`, 시험 `test/test_korean.py`). `ko.translate_model`에 번역 모델(ft3) 폴더를 넣으면 LLM 문장은 번역(`translate.py`, 스레드 2) 후 검사(`ko_check.py`, 낱말 표 `ko_glossary.json`)를 통과할 때만 번역을 쓴다(시험 `test/test_translate.py`, 학습·평가 `experiments/voice_status/translate_ft3`).
 - `kind`
-  - 주변 안내: `estop`, `motor_fault`, `backup`, `obstacle_stop`, `start`, `arrive`, `lift`
+  - 주변 안내: `estop`, `motor_fault`, `backup`, `obstacle_stop`, `start`, `arrive`, `lift` (12/24 `device_error` 장치 오류, 우선 2)
   - 상태: `status`
   - 요약: `leg_done`, `progress`, `leg_end`(도착 확인 안 됨)
 - `priority`는 주변 안내만 쓴다. 1 비상정지·모터 오류, 2 후진, 3 사람/장애물 정지, 4 출발·도착·리프트 순이다.
@@ -65,6 +65,14 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
   - 이상 동작: 두 바퀴 다 안 돎(목표 ≥100rpm·실제 <10rpm 1초), 한쪽만 안 돎(다른 쪽 실제 ≥50rpm), 명령 없이 돎(목표 0·실제 ≥50rpm 2초) → 주변 `motor_abnormal`(우선 1, 관제와 같은 원인 문장, 한 번), 관제 원인별 확정 문장(풀릴 때까지). 장애물·비상정지·명령 끊김 고장 정지·감시 시간 초과·엔코더 꺼짐·신호 끊김 때는 판단 안 함. 값은 `motor_check.*`(AMR-02 yaml 주석).
   - 12/23 고장 주변 안내는 원인만(사용자 "② 원인만", 결과 `experiments/voice_status/RESULT_20261223_fault_voice_cause.md`): 모터 고장 `motor_fault`·이상 동작 `motor_abnormal`·주행 중 고장 정지 `fault_stop`은 "떨어져 주세요·가까이 오지 마세요" 대신 관제 확정 원인 문장(영어·한국어 그대로, 끊어 말하기 안 함). `fault_stop`은 원인이 정해지는 고장 0.5초 뒤에 한 번(임시 문장 "로봇이 문제가 생겨 멈췄습니다."는 주변에 안 냄). 우선 1·한 번 규칙은 그대로.
   - 관제 2단계: `motor_check.llm_delay_s`(2초) 뒤 LLM이 앞뒤 기록(하던 일·출발 뒤 초·직전 일·경고·배터리)과 묶어 다시 씀. 확정 사실(종류·쪽·코드)이 빠지거나 사실에 없는 숫자·부품 이름, "It appears that" 꼴이 아닌 추정, 늦음이면 확정 문장 그대로(`motor_check.llm_guess` 기본 끔: 12/22 시험에서 추정이 틀리거나 사실을 추정으로 바꾼 것이 많아 상황 묶기만). 이 LLM 문장의 한국어는 기본으로 번역하지 않고 확정 한국어 문장(`motor_check.llm_ko_translate: false`, true면 ft3 번역 + 번역 검사). 번역 모델 ft4(`models/quickmt_en_ko_voice_ft4_20261222`, 모터 사건 문장 더 배움)와 번역 검사의 모터 문장 검사(명령 있음/없음·돌지 않음·쪽·확정 사실 빠짐)는 `experiments/voice_status/RESULT_20261222_motor_ko.md`. ft4로 바꾸는 것은 `ko.translate_model` 경로만(지금은 ft3 그대로).
+- 12/24 경고·오류 목록(AMR-02, `config/warn_list_amr02.yaml`, 설정 `warn_list.*`, 결과 `experiments/voice_status/RESULT_20261224_warn_list.md`)
+  - 장치 진단(`/diagnostics` level ≥ 1)·카메라 끊김을 표 항목으로: 앞·뒤 라이다 경고·오류(State)·스캔 끊김(topic status), 카메라 끊김, 장치별 기본 줄, 표에 없는 장치(장치 이름만).
+  - LLM에는 표의 "LLM에 넘길 말"만(문장꼴, 예 "The rear lidar reports a warning."). 진단 원문은 기록(`warn_log`, 노드 로그)에만.
+  - 경고는 3초(`anomaly.warn_on_s`), 오류는 1초(`warn_list.error_on_s`) 넘게 이어지면 켜짐, 5초(`anomaly.warn_off_s`) 넘게 없으면 풀림. 켜짐·풀림 때 관제 문장 한 번(`warn_list.notice_hold_s` 동안 유지),
+    켜진 채면 `warn_list.remind_s`(600초)마다 다시 알림, 다른 관제 문장 "참고:"에는 안 붙임. 같은 쪽 장애물 정지면 관제 정지 문장 뒤에 붙이는 말.
+  - 오류는 주변 문장 한 번(`device_error`, 우선 2: 멈춰 있으면 "뒤 라이다 오류로 멈췄습니다.", 움직이면 "뒤 라이다에 오류가 생겼습니다.").
+  - 장치마다 따로 오는 `/diagnostics` 배열은 이름별로 합침(`anomaly.diag_keep_s` 3초, 0이면 예전처럼 마지막 메시지만).
+- 12/24 물체 이름 "다른 AMR" → "AMR"(영어 LLM 이름 "an AMR", 한국어 틀·요약, 번역 결과도 마지막에 고침 `ko.fix_ko`).
 - 12/22 장애물 정지 안내 반복(사용자 결정 "원인이 사라질 때까지 반복", 실험 기록 `experiments/voice_status/RESULT_20261222_obstacle_hold.md`)
   - 처음 말한 글(한국어 최종 포함)을 붙잡아 말이 끝나고 `voice.obstacle_repeat_gap_s`(2초) 뒤 다시 낸다. 반복은 LLM·번역을 부르지 않는다(TTS도 같은 글).
   - 말이 끝난 때는 TTS 노드 `/amr/voice/speaking`(노드 `voice.tts_speaking_topic`)으로 본다. 없으면 글 길이 어림.

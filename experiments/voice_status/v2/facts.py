@@ -9,7 +9,7 @@ import math
 
 PHASE = {'idle': 'idle', 'planning': 'planning', 'rotating': 'rotating', 'driving': 'moving', 'stopped': 'stopped',
          'replanning': 'replanning', 'arrived': 'arrived', 'canceled': 'canceled', 'failed': 'failed'}
-NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'another AMR', 'AMR': 'another AMR', 'forklift': 'forklift',
+NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'AMR', 'AMR': 'AMR', 'forklift': 'forklift',
          'cart': 'cart', 'palletjack': 'pallet jack', 'person': 'person'}
 NODE_DOWN = {'inactive', 'unconfigured', 'finalized', 'errorprocessing'}
 GOAL_EXEC, GOAL_OK, GOAL_CANCEL, GOAL_ABORT = 2, 4, 5, 6
