@@ -8,7 +8,7 @@
 # 상태 안내 ws(~/ai_status_voice_ws): 묶음 패키지를 ws/src에 복사(예전 src·build·install·log는 백업 폴더로 옮김).
 # 객체탐지(10/30 결정 "실행 폴더는 깃으로 통일"): ws/src가 가리키는 ~/Desktop/amr/amr_detection에서
 #   묶음 커밋을 git fetch(origin, 안 되면 묶음 안 amr_detection.bundle) → git checkout -B <묶음 브랜치> <묶음 커밋>
-#   → ws에서 colcon build --symlink-install. ws/src 링크 구조는 그대로(패키지별 링크면 amr_camera_bridge 링크만 더함).
+#   → ws에서 colcon build --symlink-install. ws/src 링크 구조는 그대로(패키지별 링크면 없는 패키지 링크만 더함: amr_camera_bridge·amr_ai_bringup).
 #   예전 브랜치·커밋은 백업 폴더 META에 적고, ws의 build·install·log는 백업 폴더로 옮긴다.
 # 건드리지 않는 것: 제어(~/amr_remote_client, ~/hana-amr-project 등)·제어 프로세스, VLM(~/Desktop/amr/vlm 등), 젯슨,
 #   ~/ai_status_voice(번역·TTS 모델), ~/.bashrc, 시스템 패키지. 저장소에 커밋 안 된 변경이 있으면 멈춤.
@@ -28,7 +28,7 @@ GIT_SOURCE="${AI_GIT_SOURCE:-auto}"
 GIT_BUNDLE="$BUNDLE/amr_detection.bundle"
 PY=/usr/bin/python3
 VOICE_PKGS=(amr_llm_msgs amr_status_voice amr_voice_tts)
-VISION_PKGS=(amr_vision_msgs amr_vision amr_camera_bridge)
+VISION_PKGS=(amr_vision_msgs amr_vision amr_camera_bridge amr_ai_bringup)
 MODEL_DIR_REL=ros_ws/src/amr_vision/models
 VLM_CANDIDATES=("$HOME/Desktop/amr/vlm" "$HOME/hana-vlm-integration/2_vlm_IPC" "$HOME/vlm_git" "$HOME/vlm")
 # 제어 프로세스(절대 건드리지 않음) / AI 프로세스(설치 전에 사용자가 끔)
@@ -398,9 +398,11 @@ PYEOF
   local exe="$VISION_WS/install/amr_camera_bridge/lib/amr_camera_bridge/camera_bridge"
   [[ -x "$exe" ]] && ok "다리 노드 실행 파일 $(tl "$exe")" || ng "다리 노드 실행 파일 없음"
   [[ -f "$VISION_WS/install/amr_camera_bridge/share/amr_camera_bridge/launch/camera_bridge.launch.py" ]] && ok "camera_bridge.launch.py" || ng "camera_bridge.launch.py 없음"
+  local bshare="$VISION_WS/install/amr_ai_bringup/share/amr_ai_bringup"
+  [[ -f "$bshare/launch/amr02_ai.launch.py" && -f "$bshare/scripts/ai_env.bash" && -f "$bshare/scripts/ai_console.py" ]]     && ok "AI 묶음 실행 amr02_ai.launch.py·ai_env.bash" || ng "AI 묶음 실행(amr_ai_bringup) 파일 없음"
   local vp; vp="$(vision_python)"
   out="$( ros_env; set +u; source "$VISION_WS/install/setup.bash"; set -u
-    "$vp" -c 'import amr_vision.display, amr_vision.robot_config, amr_vision.node, amr_camera_bridge.node, amr_vision_msgs.msg; print("OK")' 2>&1 | tail -1
+    "$vp" -c 'import amr_vision.display, amr_vision.robot_config, amr_vision.node, amr_camera_bridge.node, amr_vision_msgs.msg, amr_ai_bringup.plan; print("OK")' 2>&1 | tail -1
     ros2 pkg executables amr_camera_bridge 2>&1 | tr '\n' ' ' )"
   [[ "$out" == OK* ]] && ok "객체탐지·다리 노드 import ($vp), $(echo "$out" | sed -n '1!p' | head -1)" || ng "객체탐지 import: $out"
   out="$( ros_env; set +u; source "$VOICE_WS/install/setup.bash"; set -u
@@ -432,7 +434,10 @@ do_install() {
   local bk="$BACKUP_ROOT/$(date +%Y%m%d_%H%M%S)"
   mkdir -p "$bk" || die "백업 폴더를 만들 수 없습니다: $bk"
   cp "$BUNDLE/BUNDLE_INFO.txt" "$bk/INSTALLED_BUNDLE.txt"
-  local added=""; [[ $lay == pkglinks && ! -e "$VISION_WS/src/amr_camera_bridge" && ! -L "$VISION_WS/src/amr_camera_bridge" ]] && added=amr_camera_bridge
+  local added="" p
+  if [[ $lay == pkglinks ]]; then
+    for p in "${VISION_PKGS[@]}"; do [[ -e "$VISION_WS/src/$p" || -L "$VISION_WS/src/$p" ]] || added+="${added:+ }$p"; done
+  fi
   write_meta "$bk/voice" "$VOICE_WS"
   write_meta "$bk/vision" "$VISION_WS" "layout=$lay" "repo=$DET_REPO" "repo_branch=$old_branch" "repo_commit=$old_commit" "added_links=$added"
   info "백업: $(tl "$bk") — 객체탐지 예전 저장소 ${old_branch:-(브랜치 아님)} ${old_commit:0:7}, 두 ws의 build·install·log와 상태 안내 src를 옮김(지우지 않음)"
@@ -443,7 +448,7 @@ do_install() {
   info "저장소: $br ${c:0:7}로 바꿈, 모델: $lfsr"
   # 4) ws 정리: build·install·log 옮김, 패키지별 링크면 다리 노드 링크 추가
   move_out "$VISION_WS" "$bk/vision" build install log .ai_bundle_info
-  [[ -n "$added" ]] && ln -s "$(readlink -f "$DET_REPO/ros_ws/src")/amr_camera_bridge" "$VISION_WS/src/amr_camera_bridge"
+  for p in $added; do ln -s "$(readlink -f "$DET_REPO/ros_ws/src")/$p" "$VISION_WS/src/$p"; done
   move_out "$VOICE_WS" "$bk/voice" src build install log
   mkdir -p "$VOICE_WS/src"
   local p; for p in "${VOICE_PKGS[@]}"; do cp -a "$BUNDLE/ros_ws/src/$p" "$VOICE_WS/src/" || die "복사 실패: $p. 되돌리려면: bash $0 rollback $bk"; done

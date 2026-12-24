@@ -14,6 +14,8 @@
 | claude/camera-bridge-20261218-fbd1a1 | 0a60e28 | 새 패키지 amr_camera_bridge(다리 노드, 제어 8091 실제 구현에 맞춤) |
 | claude/vision-display-ko-20261221-63a80d | 9d30126 | amr_vision 화면 한글 이름 표시(display_style 기본 names_ko) |
 
+12-24 추가(브랜치 `claude/ai-bringup-20261224`, 521fa79에서): 새 패키지 **amr_ai_bringup** — AI 쪽 명령 7개를 `ros2 launch amr_ai_bringup amr02_ai.launch.py` 하나로(객체탐지 ws에 같이 빌드). 사용법은 `로봇_테스트_순서.md` 2절, 패키지 `README.md`.
+
 - 충돌 없음. 세 브랜치가 바꾼 파일이 서로 하나도 겹치지 않는다(`git diff --name-only` 교집합 0). main이 상태 안내 브랜치 뒤에 고친 INSTALL_AMR.md·CONTROL_HANDOFF.md는 상태 안내 브랜치가 건드리지 않아 main 것이 그대로 들어갔다.
 - 시험(WSL Ubuntu 24.04 + ROS Jazzy, 6개 패키지 colcon 빌드 뒤):
 
@@ -61,10 +63,10 @@ bash amr_ai_ipc_<날짜>_<커밋>/deploy/ipc_amr02/ipc_ai_install.sh rollback   
 | 모드 | 내용 |
 |---|---|
 | check | 상태 안내 ws(src·설치 커밋 표식·빌드 방식·패키지 버전·묶음과 다른 파일 수) / 객체탐지 ws(src가 저장소를 가리키는지: src 링크 또는 패키지별 링크) / `~/Desktop/amr/amr_detection` 브랜치·커밋·커밋 안 된 변경, origin 주소·연결(`git ls-remote`)·묶음 브랜치 유무, git-lfs·`lfs.fetchexclude`, 모델 .bin 크기(포인터인지) / VLM 설치본별 기능(정지 신호로 시작·ipc.launch·통신 설정 생성 방식·가짜 ACS 도구 등, `~/.bashrc`가 쓰는 설치본) / 한글 글꼴 / Pillow / 컨베이어형 설정 / 번역·TTS 자료 / 실행 중 프로세스(제어·AI 구분) |
-| install | ① 묶음 sha256 확인 ② AI 프로세스가 돌면 목록만 보여 주고 멈춤(제어는 건드리지 않음) ③ 객체탐지 ws/src가 저장소를 가리키는지 확인 ④ 저장소에 커밋 안 된 변경(추적 파일, ros_ws 안 새 파일)이 있으면 목록 보여 주고 멈춤 ⑤ 묶음 커밋 fetch(origin → 안 되면 묶음 git bundle. 작업 파일은 안 바뀜) ⑥ 백업 폴더 `~/ai_deploy_backup/<날짜_시각>/`에 예전 브랜치·커밋 기록 ⑦ `git checkout -B <묶음 브랜치> <묶음 커밋>`(LFS 내려받기는 미룸) → 객체탐지 모델이 포인터면 `git lfs pull`, 안 되면 묶음의 실제 파일(sha256 확인) ⑧ 두 ws의 build·install·log와 상태 안내 src를 백업 폴더로 옮김(지우지 않음), 패키지별 링크 구조면 `amr_camera_bridge` 링크만 추가 ⑨ 상태 안내 묶음 패키지 복사 ⑩ `nice -n 19 colcon build --packages-select …`(객체탐지는 `--symlink-install`) ⑪ 설치 뒤 확인 |
+| install | ① 묶음 sha256 확인 ② AI 프로세스가 돌면 목록만 보여 주고 멈춤(제어는 건드리지 않음) ③ 객체탐지 ws/src가 저장소를 가리키는지 확인 ④ 저장소에 커밋 안 된 변경(추적 파일, ros_ws 안 새 파일)이 있으면 목록 보여 주고 멈춤 ⑤ 묶음 커밋 fetch(origin → 안 되면 묶음 git bundle. 작업 파일은 안 바뀜) ⑥ 백업 폴더 `~/ai_deploy_backup/<날짜_시각>/`에 예전 브랜치·커밋 기록 ⑦ `git checkout -B <묶음 브랜치> <묶음 커밋>`(LFS 내려받기는 미룸) → 객체탐지 모델이 포인터면 `git lfs pull`, 안 되면 묶음의 실제 파일(sha256 확인) ⑧ 두 ws의 build·install·log와 상태 안내 src를 백업 폴더로 옮김(지우지 않음), 패키지별 링크 구조면 없는 패키지 링크만 추가(`amr_camera_bridge`·`amr_ai_bringup`) ⑨ 상태 안내 묶음 패키지 복사 ⑩ `nice -n 19 colcon build --packages-select …`(객체탐지는 `--symlink-install`) ⑪ 설치 뒤 확인 |
 | rollback | AI 프로세스·저장소 변경 확인 → 저장소를 예전 브랜치·커밋으로 checkout → 지금 build·install·log(상태 안내는 src도)를 백업 폴더 `replaced_<시각>/`로, 예전 것을 제자리로, 더한 링크 치움 → 예전 패키지만 다시 빌드. 새 브랜치는 저장소에 남겨 둠. 같은 백업으로 두 번은 안 됨 |
 
-설치 뒤 확인 항목: 상태 안내 설정 `voice.ko_split`·`voice.start_after_turn`·`voice.skip_if_stop_signal`·`map_profile`=true, `lift_present`=false / 저장소가 묶음 브랜치·커밋, 추적 파일 변경 없음, 모델 실제 파일 / 객체탐지 `display_style`=names_ko(두 설정 파일), launch의 display_style 인자, symlink 설치 / 다리 노드 실행 파일·launch / import(객체탐지·다리·상태 안내·음성) / 한글 글꼴 / Pillow / 자동 설정 선택이 vision_conveyor.yaml.
+설치 뒤 확인 항목: 상태 안내 설정 `voice.ko_split`·`voice.start_after_turn`·`voice.skip_if_stop_signal`·`map_profile`=true, `lift_present`=false / 저장소가 묶음 브랜치·커밋, 추적 파일 변경 없음, 모델 실제 파일 / 객체탐지 `display_style`=names_ko(두 설정 파일), launch의 display_style 인자, symlink 설치 / 다리 노드 실행 파일·launch / AI 묶음 실행 launch·ai_env.bash / import(객체탐지·다리·상태 안내·음성) / 한글 글꼴 / Pillow / 자동 설정 선택이 vision_conveyor.yaml.
 
 지키는 것:
 - sudo 안 씀. 글꼴·Pillow가 없으면 `sudo apt install fonts-nanum` / `python3-pil` 명령만 보여 줌

@@ -9,7 +9,7 @@
 # - 모델(LFS)은 실제 파일로 들어가야 한다. git-lfs가 있는 셸(Windows Git Bash)에서 실행한다.
 # - 묶음 안 BUNDLE_INFO.txt에 커밋 번호, MANIFEST.sha256에 파일별 sha256을 적는다.
 # 넣는 것: ros_ws/src의 상태 안내 3개(amr_llm_msgs·amr_status_voice·amr_voice_tts),
-#          객체탐지 3개(amr_vision_msgs·amr_vision·amr_camera_bridge), deploy/ipc_amr02(설치 스크립트·문서).
+#          객체탐지 4개(amr_vision_msgs·amr_vision·amr_camera_bridge·amr_ai_bringup), deploy/ipc_amr02(설치 스크립트·문서).
 set -euo pipefail
 repo="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 cd "$repo"
@@ -23,7 +23,7 @@ branch="${3:-$(git branch --show-current)}"
 short="${commit:0:7}"
 name="amr_ai_ipc_$(date +%Y%m%d)_${short}"
 paths=(ros_ws/src/amr_llm_msgs ros_ws/src/amr_status_voice ros_ws/src/amr_voice_tts
-       ros_ws/src/amr_vision_msgs ros_ws/src/amr_vision ros_ws/src/amr_camera_bridge deploy/ipc_amr02)
+       ros_ws/src/amr_vision_msgs ros_ws/src/amr_vision ros_ws/src/amr_camera_bridge ros_ws/src/amr_ai_bringup deploy/ipc_amr02)
 for p in "${paths[@]}"; do
   git cat-file -e "${commit}:${p}" 2>/dev/null || { echo "커밋 ${short}에 ${p}가 없습니다." >&2; exit 1; }
 done
@@ -49,7 +49,7 @@ fi
   echo "branch=${branch}"
   echo "made_at=$(date '+%Y-%m-%d %H:%M:%S %z')"
   echo "voice_pkgs=amr_llm_msgs amr_status_voice amr_voice_tts"
-  echo "vision_pkgs=amr_vision_msgs amr_vision amr_camera_bridge"
+  echo "vision_pkgs=amr_vision_msgs amr_vision amr_camera_bridge amr_ai_bringup"
 } > BUNDLE_INFO.txt
 git -C "$repo" bundle create "$PWD/amr_detection.bundle" "refs/heads/${branch}" 2>/dev/null   || { echo "git bundle 만들기 실패" >&2; exit 1; }
 find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256
