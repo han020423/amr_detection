@@ -79,11 +79,13 @@ def test_table_rules():
     w = table()
     ids = {r['id'] for r in w.rows}
     assert {'lidar_front_warn', 'lidar_rear_warn', 'lidar_front_error', 'lidar_rear_error', 'lidar_front_scan', 'lidar_rear_scan',
-            'camera_lost', 'lidar_front_other_warn', 'lidar_rear_other_error', 'device_warn', 'device_error'} <= ids
+            'lidar_front_scan_rate', 'lidar_rear_scan_rate', 'camera_lost', 'lidar_front_other_warn', 'lidar_rear_other_error',
+            'jetson_thermal_warn', 'jetson_thermal_error', 'jetson_llm_warn', 'jetson_llm_error', 'jetson_objects_warn', 'jetson_objects_error',
+            'device_warn', 'device_error'} <= ids
     for r in w.rows:
         for s in WL.WarnList.texts(r):
             assert not [b for b in ('오염', '창 닦', '먼지', 'contamina', 'dirt', 'dust', 'clean') if b in s.lower()], s
-        assert bool(r.get('public')) == (r['stage'] == 'error' and r['match'].get('device') != '*'), r['id']
+        assert bool(r.get('public')) == (r['stage'] == 'error' and r.get('side') is not None), r['id']  # 주변은 라이다·카메라 오류만
         for p in list(r['control'].values()) + list((r.get('public') or {}).values()):
             assert re.search('[가-힣]', p['ko']) and not re.search('[가-힣]', p['en']), p
         if r.get('public'):  # 주변 문장: 한 문장, "가까이 오지 마세요" 없음
@@ -104,11 +106,11 @@ def test_match_real_names():
     w = table()
     m = lambda name, level: w.item({'kind': 'diag', 'what': 'x', 'src': {'name': name, 'level': level, 'message': RAW}})  # noqa: E731
     assert m('sick_lidar_rear: State', 1)['id'] == 'lidar_rear_warn' and m('sick_lidar_front: State', 2)['id'] == 'lidar_front_error'
-    assert m('sick_lidar_front: /scan_front topic status', 1)['id'] == 'lidar_front_scan'
-    assert m('sick_lidar_rear: /scan_rear topic status', 2)['id'] == 'lidar_rear_scan'
+    assert m('sick_lidar_front: /scan_front topic status', 1)['id'] == 'lidar_front_scan_rate'  # 경고 = 주기 늦음·빠름
+    assert m('sick_lidar_rear: /scan_rear topic status', 2)['id'] == 'lidar_rear_scan'  # 오류 = 끊김
     assert m('sick_lidar_rear: Temperature', 1)['id'] == 'lidar_rear_other_warn'
-    j = m('jetson_thermal', 1)
-    assert j['id'] == 'device_warn:jetson_thermal' and j['what'] == 'jetson_thermal reports a warning' and not j['row'].get('public')
+    j = m('jetson_situation', 1)
+    assert j['id'] == 'device_warn:jetson_situation' and j['what'] == 'jetson_situation reports a warning' and not j['row'].get('public')
     assert w.item({'kind': 'sensor_lost', 'what': 'depth_valid'})['id'] == 'camera_lost'
     assert w.item({'kind': 'sensor_lost', 'what': 'pose'}) is None  # 표에 없는 신호 끊김은 예전 그대로
 
@@ -119,16 +121,19 @@ def test_raw_never_in_llm_input_or_sentences():
 
     def steps(t):
         d = J.forward_then_stop(t - 6, lf=0.45) if 6 <= t < 16 else J.base(t)
-        d[DIAG] = diag(1 if int(t) % 2 == 0 else 0) + diag(2 if t >= 20 else 0, name='sick_lidar_front: State', msg='Laser fault ZQ7') \
-            + diag(1, name='jetson_thermal', msg='tj 91C ZQ7')
+        d[DIAG] = diag(1 if int(t) % 2 == 0 else 0) + diag(1, name='sick_lidar_front: State', msg='Laser fault ZQ7') \
+            + diag(1, name='jetson_thermal', msg='tj 96C ZQ7')
         return d
     e = run(steps, 40, model=llm)
     assert llm.seen and e.llm_log
     for s in llm.seen + all_texts(e):
         assert 'ZQ7' not in s and 'Contamination' not in s and 'sick_lidar' not in s and 'Laser fault' not in s, s
     prompts = '\n'.join(llm.seen)
-    assert 'The rear lidar reports a warning.' in prompts and 'jetson_thermal reports a warning.' in prompts  # 표의 LLM 말, 이름표 꼴 아님
-    assert 'Fault: the rear lidar' not in prompts
+    assert 'The front lidar reports a warning.' in prompts and 'Fault: the front lidar' not in prompts  # 앞 정지 때만, 표의 말 문장꼴
+    assert 'rear lidar' not in prompts and 'Jetson' not in prompts  # 알림 뒤에는 LLM 입력에서 뺌(같은 쪽 정지가 아님)
+    stop = [x for x in e.llm_log if 'Stop reason: obstacle ahead' in (x.get('facts') or '')]
+    other = [x for x in e.llm_log if 'Stop reason: obstacle ahead' not in (x.get('facts') or '')]
+    assert stop and all('front lidar reports' in x['facts'] for x in stop) and other and not [x for x in other if 'lidar reports' in x['facts']]
     assert any('ZQ7' in (w['raw'] or '') for w in e.warn_log)  # 원문은 기록에만
 
 
@@ -211,8 +216,10 @@ def test_same_side_stop_tail():
     assert '참고' not in core.engine4.T.control(f, 'ko')
     f = _f_stop('front', [('sick_lidar_rear: State', 1)])  # 다른 쪽이면 안 붙임
     assert '라이다' not in core.engine4.T.control(f, 'ko')
-    f = _f_stop('front', [('sick_lidar_front: State', 2), ('sick_lidar_front: /scan_front topic status', 1)])
+    f = _f_stop('front', [('sick_lidar_front: State', 2), ('sick_lidar_front: /scan_front topic status', 2)])
     assert core.engine4.T.control(f, 'ko').endswith('앞 라이다 오류가 켜져 있습니다. 앞 라이다 스캔이 끊겨 있습니다.')
+    f = _f_stop('front', [('sick_lidar_front: /scan_front topic status', 1)])
+    assert core.engine4.T.control(f, 'ko').endswith('앞 라이다 스캔이 불안정합니다.')
 
 
 # ---- 급한 안내는 그대로 ----
@@ -284,3 +291,57 @@ def test_think_text_rejected():
     assert not ok and 'think' in why
     ok, why = core.C23.check_public('</think> The robot is starting to move, please watch out.', f, 'Drive state: driving', 'start')
     assert not ok and 'think' in why
+
+
+# ---- 12/24 검토 뒤 고침(사용자 "ㅇㅇ 추천대로 진행해") ----
+def test_scan_rate_warning_control_only():
+    """스캔 진단 warning = 주기가 늦거나 빠름(끊김 아님): 경고 단계, 관제 "불안정" 문장만, 주변 없음."""
+    e = run(lambda t: dict(J.base(t), **{DIAG: diag(1 if t < 12 else 0, name='sick_lidar_rear: /scan_rear topic status', msg='rate low')}), 20)
+    on, off = notes(e, 'on'), notes(e, 'off')
+    assert [s['tmpl_ko'] for s in on] == ['뒤 라이다 스캔이 불안정합니다. 확인해 주세요.']
+    assert on[0]['text'] == 'The rear lidar scan rate is unstable. Please check it.' and 2.9 <= on[0]['t'] <= 3.1  # 경고라 3초
+    assert [s['tmpl_ko'] for s in off] == ['뒤 라이다 스캔이 안정됐습니다.'] and off[0]['text'] == 'The rear lidar scan rate is back to normal.'
+    assert not [v for v in e.voice_log if v['kind'] == 'device_error']
+    e = run(lambda t: dict(J.base(t), **{DIAG: diag(2, name='sick_lidar_rear: /scan_rear topic status', msg='no data')}), 8)
+    assert [v['text_ko_tmpl'] for v in e.voice_log if v['kind'] == 'device_error'] == ['뒤 라이다 스캔이 끊겨 멈췄습니다.']  # 오류 = 끊김
+
+
+def test_hidden_from_llm_after_notice_shown_at_same_side_stop():
+    def steps(t, side):
+        d = J.forward_then_stop(t - 6, lf=0.45) if 6 <= t < 16 else J.base(t)
+        d[DIAG] = diag(1, name=f'sick_lidar_{side}: State')
+        return d
+    for side, want in (('front', True), ('rear', False)):
+        llm = Rec()
+        e = run(lambda t: steps(t, side), 25, model=llm)
+        assert len(notes(e, 'on')) == 1
+        warn_facts = [x for x in e.llm_log if 'lidar reports' in (x.get('facts') or '')]
+        assert all('Stop reason: obstacle ahead' in x['facts'] for x in warn_facts)  # 넣는 것은 같은 쪽(앞) 장애물 정지 때만
+        assert bool(warn_facts) == want, side
+    f = _f_stop('rear', [('sick_lidar_rear: State', 1)])
+    f['anomalies'][0]['llm_hide'] = True
+    assert core.engine4.state_key(f) == core.engine4.state_key(dict(f, anomalies=[]))  # 뺀 항목은 상태가 바뀐 것으로 안 봄
+
+
+def test_remind_keeps_fixed_sentence_not_llm():
+    e = run(lambda t: dict(J.base(t), **{DIAG: diag(1)}), 50, ov=['warn_list.remind_s=20'], model=Rec())
+    rm = notes(e, 'remind')
+    assert len(rm) == 2 and all(s['mode'] == 'template' and s['ko_fixed'] for s in rm)
+    assert not [x for x in e.llm_log if 'lidar reports' in (x.get('facts') or '')]
+
+
+def test_jetson_rows_korean_names():
+    w = table()
+    m = lambda name, level: w.item({'kind': 'diag', 'what': 'x', 'src': {'name': name, 'level': level, 'message': 'tj 96.0C'}})  # noqa: E731
+    want = {('jetson_thermal', 1): ('젯슨 온도 경고가 떴습니다. 확인해 주세요.', '젯슨 온도 경고가 풀렸습니다.'),
+            ('jetson_thermal', 2): ('젯슨 온도 오류가 생겼습니다.', '젯슨 온도 오류가 풀렸습니다.'),
+            ('jetson_llm', 1): ('젯슨 LLM 경고가 떴습니다. 확인해 주세요.', '젯슨 LLM 경고가 풀렸습니다.'),
+            ('jetson_llm', 2): ('젯슨 LLM 오류가 생겼습니다.', '젯슨 LLM 오류가 풀렸습니다.'),
+            ('jetson_objects', 1): ('젯슨 물체 인식 경고가 떴습니다. 확인해 주세요.', '젯슨 물체 인식 경고가 풀렸습니다.')}
+    for (n, lv), (on, off) in want.items():
+        a = m(n, lv)
+        assert (a['row']['control']['appear']['ko'], a['row']['control']['clear']['ko']) == (on, off), n
+        assert not a['row'].get('public') and a.get('side') is None and 'jetson_' not in a['what']
+    assert m('jetson_thermal', 1)['row']['control']['appear']['en'] == 'The Jetson temperature reports a warning. Please check it.'
+    e = run(lambda t: dict(J.base(t), **{DIAG: diag(2, name='jetson_llm', msg='RuntimeError ZQ7')}), 6)
+    assert [s['tmpl_ko'] for s in notes(e, 'on')] == ['젯슨 LLM 오류가 생겼습니다.'] and not [v for v in e.voice_log if v['kind'] == 'device_error']

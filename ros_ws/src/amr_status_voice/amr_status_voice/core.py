@@ -168,6 +168,24 @@ def _state_key_motor(f):
 
 
 engine4.state_key = _state_key_motor
+
+
+def _llm_view(f):
+    """12/24(사용자 "ㅇㅇ 추천대로 진행해"): 켜짐 알림을 낸 경고·오류 항목(llm_hide)은 LLM 입력(사실 글·요약)과 상태 열쇠에서 뺌.
+    같은 쪽 장애물 정지 때만 넣음(_warn_update가 매 판단 정함). 틀 문장 "참고:" 규칙과 같게 — 알림은 정해진 문장으로만."""
+    an = f.get('anomalies') or []
+    if not any(a.get('llm_hide') for a in an):
+        return f
+    return dict(f, anomalies=[a for a in an if not a.get('llm_hide')])
+
+
+def _state_key_warn(f):
+    return _state_key_motor(_llm_view(f))
+
+
+engine4.state_key = _state_key_warn
+_legs_facts = SM.Legs.facts
+SM.Legs.facts = lambda self, f, now, kind: _legs_facts(self, _llm_view(f), now, kind)  # 요약 LLM 입력도 같이
 # 12/21 고장 bag 6: LLM 문장에 사실 글 이름표 꼴("Route: …", "Faults: …")이 있으면 검사 탈락(틀 문장으로)
 FACT_LABEL = re.compile(r'(?:^|[.!?]\s+)(Route|Drive state|Stop reason|Battery|Faults?|Location|Localization|Lift|People nearby|Obstacle|'
                         r'Recovery|Sensors|Path failure|Replans in last 10 min|Time|Event \d+ s ago)\s*:', re.I)
@@ -222,6 +240,7 @@ MAP_DROP = {'People nearby: unknown (no AI result)', 'Battery: unknown', 'Locati
 
 
 def _render_map(f, purpose=None, notice=None, all_events=None):
+    f = _llm_view(f)  # 12/24 알림 뒤 경고·오류 항목은 LLM 사실 글에서 뺌(같은 쪽 장애물 정지 때만)
     if f.get('map_session') is not None and all_events:  # ⑥ 새 주행이면 앞 주행 사건을 LLM 사실 글에서도 뺌
         all_events = [e for e in all_events if e['t'] >= f['map_session']]
     s = _render8(f, purpose, notice, all_events)
@@ -798,6 +817,8 @@ class LiveEngine(engine8.Engine):
         """켜짐(새 항목)·풀림(없어진 항목)·다시 알림(warn_list.remind_s)을 찾아 관제 알림 문장을 세우고, 오류면 주변 문장 차례를 남김.
         진단 원문은 warn_log에만(기록 파일)."""
         cur = {a['id']: a for a in f['anomalies'] if a['kind'] == 'warn'}
+        for a in cur.values():  # 알림을 내므로 LLM 입력에서 뺌, 같은 쪽 장애물로 서 있을 때만 넣음(_llm_view)
+            a['llm_hide'] = not (a.get('side') and f['drive'] == 'stopped' and f['reason'] == 'obstacle_' + a['side'])
         notes = []
         for i, a in cur.items():
             st = self._won.get(i)
@@ -826,7 +847,7 @@ class LiveEngine(engine8.Engine):
         self._wnote = {'en': ' '.join(part(ev, a, 'en') for ev, a in notes), 'ko': ' '.join(part(ev, a, 'ko') for ev, a in notes),
                        'until': now + self.warn_hold_s, 'key': None, 'why': 'warn_' + '_'.join(sorted({ev for ev, _ in notes})),
                        'ids': [a['id'] for _, a in notes],
-                       'prev': st if st is not None and st['mode'] == 'llm' and all(ev == 'remind' for ev, _ in notes) else None}
+                       'prev': st if st is not None and st['mode'] == 'llm' else None}  # 항목은 상태 열쇠에 없어 알림 뒤 앞 LLM 문장으로 돌림
 
     def _show_note(self, now, key):
         n = self._wnote
@@ -837,7 +858,7 @@ class LiveEngine(engine8.Engine):
 
     def _set_status(self, now, text, mode, key, why=None, rec=None, snap=None):
         """12/24 경고·오류 알림 문장은 warn_list.notice_hold_s 동안 틀 문장으로 덮지 않음(상태가 바뀌거나 LLM 문장이 오면 바로 바뀜).
-        다시 알림(10분)이 LLM 문장을 잠깐 덮었으면 끝난 뒤 그 LLM 문장으로 돌림(상태가 같을 때)."""
+        알림이 LLM 문장을 잠깐 덮었으면 끝난 뒤 그 LLM 문장으로 돌림(상태가 같을 때, 항목은 상태 열쇠에 없음)."""
         n = self._wnote
         if n is not None:
             if n['key'] is None:

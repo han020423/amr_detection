@@ -5,11 +5,11 @@
 # 칸: item 항목 / stage 단계(warning 경고 | error 오류) / side 어느 쪽(front | rear, 같은 쪽 정지 때 붙이는 말에 씀)
 #     llm: LLM에 넘길 말(영어, 원인 없이) / control: 관제 문장 on 켜짐·off 풀림·stop 같은 쪽 정지 때 붙이는 말 / public: 주변 문장(오류만, stopped 멈춰 있을 때·moving 움직일 때)
 # 한국어는 여기 적은 그대로 씀(번역 모델 안 거침). 원인을 단정하지 않음("오염"·"창 닦기"·"먼지" 쓰지 않음). {device}는 진단 장치 이름.
-# 진단 원문(이름·글)은 LLM에 넘기지 않고 기록 파일(warn_log)에만 남김.
+# 진단 원문(이름·글)은 LLM에 넘기지 않고 기록 파일(warn_log)에만 남김. 켜짐 알림 뒤에는 LLM 입력에서도 뺌(같은 쪽 장애물 정지 때만 넣음).
 rows:
-  # ---- 라이다 스캔 끊김(/scan_front·/scan_rear topic status 진단이 warning 이상) ----
+  # ---- 라이다 스캔(/scan_front·/scan_rear topic status 진단): error는 스캔 끊김(오류), warning은 스캔 주기가 늦거나 빠름(경고) ----
   - id: lidar_front_scan
-    match: {device: sick_lidar_front, text: topic status}
+    match: {device: sick_lidar_front, level: error, text: topic status}
     item: 앞 라이다 스캔 끊김
     stage: error
     side: front
@@ -21,8 +21,18 @@ rows:
     public:
       stopped: {en: "The robot stopped because the front lidar scan was interrupted.", ko: "앞 라이다 스캔이 끊겨 멈췄습니다."}
       moving:  {en: "The front lidar scan is interrupted.", ko: "앞 라이다 스캔이 끊겼습니다."}
+  - id: lidar_front_scan_rate
+    match: {device: sick_lidar_front, level: warning, text: topic status}
+    item: 앞 라이다 스캔 불안정
+    stage: warning
+    side: front
+    llm: the front lidar scan rate is unstable
+    control:
+      appear: {en: "The front lidar scan rate is unstable. Please check it.", ko: "앞 라이다 스캔이 불안정합니다. 확인해 주세요."}
+      clear:  {en: "The front lidar scan rate is back to normal.", ko: "앞 라이다 스캔이 안정됐습니다."}
+      at_stop: {en: "The front lidar scan rate is unstable.", ko: "앞 라이다 스캔이 불안정합니다."}
   - id: lidar_rear_scan
-    match: {device: sick_lidar_rear, text: topic status}
+    match: {device: sick_lidar_rear, level: error, text: topic status}
     item: 뒤 라이다 스캔 끊김
     stage: error
     side: rear
@@ -34,6 +44,16 @@ rows:
     public:
       stopped: {en: "The robot stopped because the rear lidar scan was interrupted.", ko: "뒤 라이다 스캔이 끊겨 멈췄습니다."}
       moving:  {en: "The rear lidar scan is interrupted.", ko: "뒤 라이다 스캔이 끊겼습니다."}
+  - id: lidar_rear_scan_rate
+    match: {device: sick_lidar_rear, level: warning, text: topic status}
+    item: 뒤 라이다 스캔 불안정
+    stage: warning
+    side: rear
+    llm: the rear lidar scan rate is unstable
+    control:
+      appear: {en: "The rear lidar scan rate is unstable. Please check it.", ko: "뒤 라이다 스캔이 불안정합니다. 확인해 주세요."}
+      clear:  {en: "The rear lidar scan rate is back to normal.", ko: "뒤 라이다 스캔이 안정됐습니다."}
+      at_stop: {en: "The rear lidar scan rate is unstable.", ko: "뒤 라이다 스캔이 불안정합니다."}
   # ---- 라이다 경고·오류(sick_lidar_front·rear "State" 진단) ----
   - id: lidar_front_warn
     match: {device: sick_lidar_front, level: warning, text: State}
@@ -142,6 +162,56 @@ rows:
     public:
       stopped: {en: "The robot stopped because of a rear lidar error.", ko: "뒤 라이다 오류로 멈췄습니다."}
       moving:  {en: "The rear lidar has an error.", ko: "뒤 라이다에 오류가 생겼습니다."}
+  # ---- 젯슨 진단(vlm 저장소 scripts/jetson_*.py, 관제에만): thermal tj ≥95°C warning·≥99°C error(2초마다), llm 모델 읽는 중 warning·모델 오류 error(1초마다),
+  #      objects 처리·갤러리 오류가 한 번이라도 나면 warning(다시 켤 때까지 그대로, error 없음) ----
+  - id: jetson_thermal_warn
+    match: {device: jetson_thermal, level: warning}
+    item: 젯슨 온도 경고
+    stage: warning
+    llm: the Jetson temperature reports a warning
+    control:
+      appear: {en: "The Jetson temperature reports a warning. Please check it.", ko: "젯슨 온도 경고가 떴습니다. 확인해 주세요."}
+      clear:  {en: "The Jetson temperature warning has cleared.", ko: "젯슨 온도 경고가 풀렸습니다."}
+  - id: jetson_thermal_error
+    match: {device: jetson_thermal, level: error}
+    item: 젯슨 온도 오류
+    stage: error
+    llm: the Jetson temperature reports an error
+    control:
+      appear: {en: "The Jetson temperature has an error.", ko: "젯슨 온도 오류가 생겼습니다."}
+      clear:  {en: "The Jetson temperature error has cleared.", ko: "젯슨 온도 오류가 풀렸습니다."}
+  - id: jetson_llm_warn
+    match: {device: jetson_llm, level: warning}
+    item: 젯슨 LLM 경고
+    stage: warning
+    llm: the Jetson LLM reports a warning
+    control:
+      appear: {en: "The Jetson LLM reports a warning. Please check it.", ko: "젯슨 LLM 경고가 떴습니다. 확인해 주세요."}
+      clear:  {en: "The Jetson LLM warning has cleared.", ko: "젯슨 LLM 경고가 풀렸습니다."}
+  - id: jetson_llm_error
+    match: {device: jetson_llm, level: error}
+    item: 젯슨 LLM 오류
+    stage: error
+    llm: the Jetson LLM reports an error
+    control:
+      appear: {en: "The Jetson LLM has an error.", ko: "젯슨 LLM 오류가 생겼습니다."}
+      clear:  {en: "The Jetson LLM error has cleared.", ko: "젯슨 LLM 오류가 풀렸습니다."}
+  - id: jetson_objects_warn
+    match: {device: jetson_objects, level: warning}
+    item: 젯슨 물체 인식 경고
+    stage: warning
+    llm: the Jetson object recognition reports a warning
+    control:
+      appear: {en: "The Jetson object recognition reports a warning. Please check it.", ko: "젯슨 물체 인식 경고가 떴습니다. 확인해 주세요."}
+      clear:  {en: "The Jetson object recognition warning has cleared.", ko: "젯슨 물체 인식 경고가 풀렸습니다."}
+  - id: jetson_objects_error
+    match: {device: jetson_objects, level: error}
+    item: 젯슨 물체 인식 오류
+    stage: error
+    llm: the Jetson object recognition reports an error
+    control:
+      appear: {en: "The Jetson object recognition has an error.", ko: "젯슨 물체 인식 오류가 생겼습니다."}
+      clear:  {en: "The Jetson object recognition error has cleared.", ko: "젯슨 물체 인식 오류가 풀렸습니다."}
   # ---- 표에 없는 장치(장치 이름만 넘김, 주변 문장 없음) ----
   - id: device_warn
     match: {device: "*", level: warning}
