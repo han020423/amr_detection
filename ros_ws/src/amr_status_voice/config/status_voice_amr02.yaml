@@ -68,6 +68,9 @@ amr_status_voice:
       - "status.cause_hold_s=2.0"
       - "status.move_hold_s=1.0"
       - "drive.rpm_moving=3.5"
+      # 12/28 장애물 정지 안내(주변 처음·반복, 관제 정지 원인)는 최근 10초(위 safety.idle_release_s와 같게) 안에 주행 명령(조작 키·출발·ACS 수락·경로·바퀴 움직임)이 있었을 때만.
+      #   명령 없이 정지 신호만 켜져 있으면 관제 "대기 중", 주변 없음. 비상정지·모터 고장·이상 동작·장치 오류는 그대로
+      - "voice.need_cmd_s=10.0"
       - "motor_check.cmd_rpm=100"
       - "motor_check.still_rpm=10"
       - "motor_check.follow_rpm=50"

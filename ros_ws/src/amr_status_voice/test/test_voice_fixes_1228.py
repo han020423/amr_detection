@@ -161,8 +161,10 @@ def test_reverse_key_with_signal_on_is_rear():
     assert e.f['reason'] == 'obstacle_rear' and e.f['obstacle']['dir'] == 'rear'
     assert not [s for s in after if '앞' in s['tmpl_ko']], [s['tmpl_ko'] for s in after]
     vs = [v for v in e.voice_log if v['kind'] == 'obstacle_stop' and v['t'] >= 6]
-    assert vs and vs[-1]['text_ko_tmpl'].startswith('뒤에') and vs[-1]['t'] <= 14.0  # 방향이 바뀌고 3초(obstacle_cause_gone_s) 뒤 정해지고, 말하던 앞쪽 문장이 끝나면(글 길이 어림 4.9초) 뒤쪽 문장
-    assert len([v for v in vs if v['text_ko_tmpl'].startswith('앞에')]) <= 1
+    assert vs and all(v['text_ko_tmpl'].startswith('뒤에') for v in vs) and vs[0]['t'] <= 6.2  # ⑥ 누른 키 쪽으로 바뀌면 바로(말하던 앞쪽 문장은 끊음)
+    assert [c for c in e.voice_cancels if 5.9 <= c['t'] <= 6.2]
+    rear = [s for s in e.status_log if '뒤' in s['tmpl_ko']]
+    assert rear and rear[0]['t'] <= 6.2  # 관제도 2초 붙잡기 없이 바로
     assert not [v for v in e.voice_log if v['kind'] in ('start', 'backup', 'rotate') and v['t'] >= 6]  # 떨림은 움직임 아님
 
 
@@ -174,3 +176,45 @@ def test_reverse_key_far_rear_keeps_front():
         return d
     e = run(steps, 10, ov=HOLD)
     assert e.f['reason'] == 'obstacle_front'
+
+
+# ---- ⑤ 주행 명령 없이 서 있으면 장애물 정지 안내 없음 ----
+CMD = HOLD + ['voice.need_cmd_s=10.0']
+
+
+def _parked(t):
+    """12/24 12:14:08: AI를 켠 뒤 키를 한 번도 안 누름(조작 명령 토픽 없음), 바퀴 0, 정지 신호(뒤 0.6m)만 켜짐."""
+    d = J.base(t, lf=1.37, lr=0.6)
+    d.pop('/amr/acs_drive_command')
+    d.update({J.ES: False, J.DS: True})
+    return d
+
+
+def test_no_drive_command_no_obstacle_voice():
+    e = run(_parked, 30, ov=CMD)
+    assert not [v for v in e.voice_log if v['kind'] == 'obstacle_stop']
+    assert all('장애물' not in s['tmpl_ko'] for s in e.status_log) and e.status_log[-1]['tmpl_ko'] == '로봇이 대기 중입니다.'
+    e = run(_parked, 30, ov=HOLD)  # 끄면(예전) 안내가 나감
+    assert [v for v in e.voice_log if v['kind'] == 'obstacle_stop']
+
+
+def test_drive_command_then_obstacle_voice_and_stops_after_idle():
+    def steps(t):
+        d = J.forward_then_stop(t, lf=0.45)
+        if t >= 6:
+            d['/amr/acs_drive_command'] = 'idle'  # 막힌 뒤 키를 놓음
+        return d
+    e = run(steps, 30, ov=CMD)
+    vs = [v for v in e.voice_log if v['kind'] == 'obstacle_stop']
+    assert vs and vs[0]['t'] <= 4.1  # 명령이 있으면 그대로 바로
+    assert not [v for v in vs if v['t'] > 17.5]  # 키를 놓고(마지막 움직임 3.9초) 10초 넘으면 반복 멈춤
+    assert e.status_log[-1]['tmpl_ko'] == '로봇이 대기 중입니다.'
+
+
+def test_no_command_motor_spin_and_fault_still_announced():
+    """모터 이상 동작("명령이 없는데 바퀴가 돌고 있습니다")·모터 고장은 명령 조건과 상관없이 그대로(test_motor_watch_1222와 같은 입력)."""
+    import test_motor_watch_1222 as MT
+    e = MT.run(lambda t: MT.ok_drive(t) if t < 3 else MT.motor([0, 0], [-200, 210]), ov=['voice.need_cmd_s=10.0'])
+    assert MT.kinds(e).count('motor_abnormal') == 1
+    e = MT.run(lambda t: MT.ok_drive(t) if t < 3 else MT.motor([0, 0], [0, 0], fault=True, status='DISARMED'), ov=['voice.need_cmd_s=10.0'])
+    assert MT.kinds(e).count('motor_fault') == 1

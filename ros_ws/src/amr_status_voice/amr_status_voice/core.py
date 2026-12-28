@@ -90,6 +90,13 @@ def _warn_tail(s, f, lang):
     return ' '.join([s] + tails)
 
 
+def _key_side(f):
+    """12/28 ⑥: 누른 조작 키의 쪽(전진 계열 front, 후진 계열 rear, 그 밖 None)."""
+    import facts6 as F6
+    d = F6.CMD_DIR.get(f.get('drive_cmd'))
+    return 'front' if d == 'forward' else 'rear' if d == 'reverse' else None
+
+
 def _ctl_view(f):
     """12/28 ③: 관제(틀 문장·LLM 사실 글·상태 열쇠)에 쓰는 사실. 같은 정지 안에서 붙잡은 원인·짧은 움직임 떨림 거르기(LiveEngine._ctl_hold)가
     f['ctl']에 덮을 칸을 남기면 그것으로. 주변 안내·정지 판단은 원래 사실 그대로(급한 안내를 늦추지 않음)."""
@@ -465,7 +472,10 @@ class LiveEngine(engine8.Engine):
         # 새 원인이 cause_hold_s 넘게 이어질 때만 바꿈, 정지 중 짧게 움직임으로 보인 것(move_hold_s 안)은 정지로 둠. 관제에만(주변·정지 판단은 그대로)
         sc = cfg.get('status') or {}
         self.cause_hold_s, self.move_hold_s, self._ctl = float(sc.get('cause_hold_s', 0) or 0), float(sc.get('move_hold_s', 0) or 0), None
-        if self.cause_hold_s > 0 or self.move_hold_s > 0:
+        # 12/28 ⑤(사용자 "ㅇㅇ 고치고 후진 방향도 수정해봐"): 장애물 정지 안내(주변 처음·반복, 관제 정지 원인)는 최근 voice.need_cmd_s 안에
+        # 주행 명령(조작 키 idle 아님·출발 사건·ACS 수락·경로 진행·바퀴 실제 움직임)이 있었을 때만. 0이면 끔. 비상정지·모터·장치 오류는 그대로
+        self.need_cmd_s, self._cmd_t = float(self.vcfg.get('need_cmd_s', 0) or 0), -1e9
+        if self.cause_hold_s > 0 or self.move_hold_s > 0 or self.need_cmd_s > 0:
             _bc = self.fb.build
 
             def build_c(inp, now):
@@ -756,7 +766,10 @@ class LiveEngine(engine8.Engine):
     HOLD_DRIVES = ('stopped', 'replanning', 'planning', 'failed', 'unknown')  # 이 상태 밖으로 나가면 정지가 풀린 것
 
     def _ob_now(self, f):
-        """장애물 이유로 서 있음: 엔진 정지 이유(앞·뒤 장애물·안전 정지) 또는 12/21 ⑩ 경로 안전 제동(1초 넘게·근접 보호 침범)."""
+        """장애물 이유로 서 있음: 엔진 정지 이유(앞·뒤 장애물·안전 정지) 또는 12/21 ⑩ 경로 안전 제동(1초 넘게·근접 보호 침범).
+        12/28 ⑤: 최근 주행 명령이 없으면(세워 둔 로봇 옆 물건) 아님."""
+        if not self._cmd_ok(f['t']):
+            return False
         if f['drive'] == 'stopped' and f['reason'] in engine4.OB_REASONS:
             return True
         return self.map_profile and ((f['reason'] == 'path_brake' and f['drive'] == 'stopped' and (f['stopped_s'] or 0) >= 1)
@@ -815,6 +828,12 @@ class LiveEngine(engine8.Engine):
         new = self._cause_of(f)
         if new['dir'] and c['dir'] and new['dir'] != c['dir']:
             # 12/28 ④: 같은 정지 안에서 앞↔뒤가 바뀜(정지 신호가 켜진 채 반대쪽 키) → obstacle_cause_gone_s 넘게 이어지면 그쪽 문장으로
+            if new['dir'] == _key_side(f):  # 12/28 ⑥: 누른 키 쪽으로 바뀜 → 바로(말하던 반대쪽 문장은 끊음)
+                if self.speaking is not None and self.speaking.get('hold') == h['id']:
+                    self._cut_hold(h, f, now)
+                    h['cut'] = h['cancel_sent'] = False
+                h['renew'], h['dir_t'] = new, None
+                return not busy
             h['dir_t'] = now if h.get('dir_t') is None else h['dir_t']
             if now - h['dir_t'] >= float(self.vcfg.get('obstacle_cause_gone_s', 3.0)):
                 h['renew'], h['dir_t'] = new, None
@@ -877,7 +896,23 @@ class LiveEngine(engine8.Engine):
     URGENT_REASONS = ('estop', 'motor_fault', 'loc_lost', 'fault_rpm', 'fault_velocity', 'fault_exit', 'fault_pending')
     MOVING = ('moving', 'rotating', 'recovering')
 
+    def _cmd_ok(self, now):
+        return self.need_cmd_s <= 0 or now - self._cmd_t <= self.need_cmd_s
+
+    def _cmd_seen(self, f, now):
+        """12/28 ⑤ 주행 명령을 본 시각: 조작 키(idle 아님), 출발 사건·ACS 수락, 경로 진행 중, 바퀴 실제 움직임."""
+        if (f.get('drive_cmd') not in (None, 'idle') or f['drive'] in self.MOVING or f.get('route')
+                or any(e['t'] == now and e['kind'] in ('start', 'acs_ok') for e in f['events'])):
+            self._cmd_t = now
+
     def _ctl_hold(self, f, now):
+        self._cmd_seen(f, now)
+        if f['drive'] == 'stopped' and f['reason'] in engine4.OB_REASONS + ('path_brake',) and not self._cmd_ok(now):
+            self._ctl = None
+            f['ctl'] = {'drive': 'idle', 'reason': None, 'obstacle': None, 'stopped_s': None}  # 명령 없이 서 있음 → 관제 "대기 중"
+            return
+        if self.cause_hold_s <= 0 and self.move_hold_s <= 0:
+            return
         ob = f['obstacle'] or {}
         cause = (f['reason'], ob.get('dir'), ob.get('what'))
         S = self._ctl
@@ -891,7 +926,8 @@ class LiveEngine(engine8.Engine):
                 S['obstacle'], S['cand'] = f['obstacle'], None  # 같은 원인: 거리만 새 값
             elif S['cand'] != cause:
                 S['cand'], S['cand_t'] = cause, now
-            if S['cand'] is not None and now - S['cand_t'] >= self.cause_hold_s:
+            key_flip = S['cand'] is not None and ob.get('dir') and ob.get('dir') != (S['obstacle'] or {}).get('dir') and ob.get('dir') == _key_side(f)
+            if S['cand'] is not None and (key_flip or now - S['cand_t'] >= self.cause_hold_s):  # 12/28 ⑥ 누른 키 쪽으로 앞뒤가 바뀌면 바로
                 S.update(cause=cause, reason=f['reason'], obstacle=f['obstacle'], cand=None)  # 새 원인이 이어짐 → 바꿈
             f['ctl'] = {'reason': S['reason'], 'obstacle': S['obstacle'], 'stopped_s': int(now - S['stop_t'])}
             return
