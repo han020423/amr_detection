@@ -237,6 +237,12 @@ class FactBuilder:
         return {'dir': side, 'dist_m': None if dist is None else round(dist, 1), 'src': src, 'what': None, 'what_src': None,
                 'signal': {'D': 'deceleration stop', 'E': 'immediate stop'}[cause]}
 
+    def _side_near(self, g, side):
+        """12/28: 그쪽(앞 라이다·카메라 / 뒤 라이다) 거리가 obstacle.near_m 안인지."""
+        front, _, rear = self._front_rear(g)
+        d = front if side == 'front' else rear
+        return d is not None and d <= self.cfg['obstacle']['near_m']
+
     def _front_rear(self, g):
         """앞 거리(라이다, depth_with_lidar면 유효한 카메라 중 가까운 값)·뒤 거리."""
         lf, lr = g('lidar_front_m'), g('lidar_rear_m')
@@ -413,7 +419,13 @@ class FactBuilder:
             elif self.sig_released and self.cmd_on_since is not None and now - self.cmd_on_since >= 0.5 and (rpm or 0) <= c['drive']['rpm_moving']:
                 self.sig_released = False  # 12/18 A: 풀린 뒤 새로 누른 키로 0.5초 안에 못 움직임 = 다시 막힘(방향은 이번 키)
             self.prev_cause = cause
-            self.sig_dir = (self.sig_dir or CMD_DIR.get(dc) or self.move_dir) if cause and not self.sig_released else None
+            kd = CMD_DIR.get(dc)
+            if not cause or self.sig_released:
+                self.sig_dir = None
+            elif kd in ('forward', 'reverse') and kd != self.sig_dir and self._side_near(g, 'front' if kd == 'forward' else 'rear'):
+                self.sig_dir = kd  # 12/28: 신호가 켜진 채 누른 키 쪽이 가까우면 그 방향(12/24 후진 키인데 앞 장애물로 나오던 것). 키 쪽이 멀면(물러나기) 그대로
+            else:
+                self.sig_dir = self.sig_dir or kd or self.move_dir
             if sf.get('stop_signal_first') and cause is not None:
                 ob = self._obstacle_signal(g, cause) if cause and not self.sig_released else None
             else:

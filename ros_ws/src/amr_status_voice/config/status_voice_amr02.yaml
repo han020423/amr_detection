@@ -63,6 +63,11 @@ amr_status_voice:
       - "warn_list.error_on_s=1.0"
       - "warn_list.remind_s=600"
       - "warn_list.notice_hold_s=5.0"
+      # 12/28 12/24 테스트 고침: 관제 원인 붙잡기(같은 정지 안 원인이 바뀌면 2초 넘게 이어질 때만, 정지 중 1초 안 움직임 떨림은 정지로 — 관제만, 주변·정지 판단은 그대로),
+      #   바퀴 3.5rpm 아래는 움직임 아님(제어가 막아 rpm 2·-3 한순간 돈 것을 주행으로 보던 것, 주행은 보통 280~300rpm. 5rpm은 회전 안내가 1초 늦어 3.5)
+      - "status.cause_hold_s=2.0"
+      - "status.move_hold_s=1.0"
+      - "drive.rpm_moving=3.5"
       - "motor_check.cmd_rpm=100"
       - "motor_check.still_rpm=10"
       - "motor_check.follow_rpm=50"

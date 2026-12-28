@@ -95,8 +95,12 @@ def public_ko(text):
 
 
 def fix_ko(s):
-    """12/24 사용자 "AMR로 바꾸고": 한국어 마지막 단계에서 "다른 AMR" → "AMR"(번역 모델이 another AMR를 옮긴 것 등, 조사는 그대로 맞음)."""
-    return s.replace('다른 AMR', 'AMR') if isinstance(s, str) else s
+    """12/24 사용자 "AMR로 바꾸고": 한국어 마지막 단계에서 "다른 AMR" → "AMR"(번역 모델이 another AMR를 옮긴 것 등, 조사는 그대로 맞음).
+    12/28: "(등록된 물체)" 표시도 뺌."""
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r'\s*\(\s*등록(?:된|한) 물체\s*\)', '', s.replace('다른 AMR', 'AMR'))  # 12/28 ①: "AMR(등록된 물체)이" → "AMR이"
+    return re.sub(r'등록(?:된|한) 물체(?:인|로 확인된)\s+', '', s)
 
 
 def what_ko(what):
