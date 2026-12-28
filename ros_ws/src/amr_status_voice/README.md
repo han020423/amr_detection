@@ -74,7 +74,7 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
   - 장치마다 따로 오는 `/diagnostics` 배열은 이름별로 합침(`anomaly.diag_keep_s` 3초, 0이면 예전처럼 마지막 메시지만).
 - 12/28 12/24 테스트 고침(결과 `experiments/voice_status/RESULT_20261228_voice_fixes.md`): LLM 사실 글에 "(registered object)" 안 넣음·물체 이름 전체("a black chair"), 이름 빠진 LLM 문장은 틀 문장으로,
   관제 원인 붙잡기(`status.cause_hold_s` 2초·`status.move_hold_s` 1초, 관제만), 정지 신호가 켜진 채 누른 키 쪽이 가까우면 그 방향, AMR-02 `drive.rpm_moving` 3.5.
-- 12/24 물체 이름 "다른 AMR" → "AMR(영어 LLM 이름 "an AMR", 한국어 틀·요약, 번역 결과도 마지막에 고침 `ko.fix_ko`).
+- 12/24 물체 이름 "다른 AMR" → "AMR"(영어 LLM 이름 "an AMR", 한국어 틀·요약, 번역 결과도 마지막에 고침 `ko.fix_ko`).
 - 12/22 장애물 정지 안내 반복(사용자 결정 "원인이 사라질 때까지 반복", 실험 기록 `experiments/voice_status/RESULT_20261222_obstacle_hold.md`)
   - 처음 말한 글(한국어 최종 포함)을 붙잡아 말이 끝나고 `voice.obstacle_repeat_gap_s`(2초) 뒤 다시 낸다. 반복은 LLM·번역을 부르지 않는다(TTS도 같은 글).
   - 말이 끝난 때는 TTS 노드 `/amr/voice/speaking`(노드 `voice.tts_speaking_topic`)으로 본다. 없으면 글 길이 어림.
