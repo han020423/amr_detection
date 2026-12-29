@@ -9,6 +9,9 @@ WBF로 합치고 나머지4종은 기존 모델 결과를 쓴다. person_fusion:
 params_file:=<파일>을 주면 그 파일을 쓴다. 컴퓨터 이름과 무관하게 정하려면 AMR_ROBOT=lift 또는 conveyor.
 장면 기능은 vision.yaml에서 켜거나 아래 인자로 덮어쓴다(비우면 vision.yaml 값):
   detections_enable:=true  registry_enable:=true  registry_threshold:=0.xx  record_enable:=true
+화면 표시(창·확인용 영상 토픽): display_style:=names_ko(기본, 이름 있는 물체만 상자+한글 이름) 또는 detail(예전 상세 표시)
+카메라 토픽 앞머리(12/29): camera_prefix:=/ai/camera 이면 <앞머리>/color/image_raw·/color/camera_info·/depth/image_raw·
+/depth/camera_info를 받는다(다리 노드 source:=driving_topics 출력). 비우면 vision.yaml 값(/camera/...). VLM camera_prefix와 같은 뜻.
 """
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
@@ -28,7 +31,8 @@ from amr_vision.robot_config import LABELS, select
 # 비어 있지 않을 때만 vision.yaml을 덮어쓰는 장면 인자와 형식.
 SCENE_OVERRIDES = dict(detections_enable=bool, registry_enable=bool, record_enable=bool, obstacle_boxes_enable=bool, obstacle_points_enable=bool,
                        registry_threshold=float, registry_path=str, embedding_model_path=str,
-                       embedding_device=str, record_dir=str, registry_max_crops=int, registry_max_rate_hz=float)
+                       embedding_device=str, record_dir=str, registry_max_crops=int, registry_max_rate_hz=float,
+                       display_style=str, display_font_path=str)
 
 
 def shutdown_if_running(context):
@@ -61,6 +65,13 @@ def choose_params(context):
 def vision_node(context):
     params_file, lines = choose_params(context)
     overrides = {}
+    prefix = LaunchConfiguration("camera_prefix").perform(context).strip().rstrip("/")
+    if prefix:
+        if not prefix.startswith("/"):
+            raise ValueError(f"camera_prefix는 /로 시작: {prefix!r}")
+        overrides.update(color_topic=f"{prefix}/color/image_raw", depth_topic=f"{prefix}/depth/image_raw",
+                         color_info_topic=f"{prefix}/color/camera_info", depth_info_topic=f"{prefix}/depth/camera_info")
+        lines.append(f"카메라 토픽: {prefix}/color/image_raw 등")
     for name, kind in SCENE_OVERRIDES.items():
         text = LaunchConfiguration(name).perform(context).strip()
         if text:
@@ -100,6 +111,8 @@ def generate_launch_description():
         DeclareLaunchArgument("camera_rotation", default_value="180",
                               description="start_camera일 때 카메라 장착 방향: 180 = 뒤집어 닮(기본) / 0 = 바로 닮"),
         DeclareLaunchArgument("show_window", default_value="false"),
+        DeclareLaunchArgument("camera_prefix", default_value="",
+                              description="카메라 토픽 앞머리(예: /ai/camera). 비우면 vision.yaml 값(/camera/...)"),
         *[DeclareLaunchArgument(name, default_value="", description="비우면 vision.yaml 값")
           for name in SCENE_OVERRIDES],
         # IPC에서 이미 카메라 토픽을 발행하면 false 유지. true일 때만 공식 드라이버를

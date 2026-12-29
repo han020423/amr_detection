@@ -4,6 +4,8 @@ check(en, ko) → 문제 목록(비면 통과). 하나라도 걸리면 노드는
 - 낱말 규칙: ko_glossary.json terms(영어에 있으면 한국어에 꼭 있어야 함, 예: lift→리프트), forbid(나오면 안 되는 말, 예: 엘리베이터).
 - 영어 남음: 허용(AMR·VLM·RPM·YOLO·AI·m, 밑줄 있는 노드 이름) 밖의 영어 낱말이 있으면 안 된다.
 - 길이: 한국어 글자 수가 영어 글자 수의 0.25~1.2배.
+- 모터(12/22 ft4, 영어에 wheel·motor가 있을 때만): "is/are not turning" → "돌지 않"·"회전하지 않", "without a drive command" → "명령이 없"·"명령 없이",
+  "although/despite … drive command" → "명령"이 있고 "명령이 없"이 없을 것(반대 뜻 번역 잡기), left·right ↔ 왼쪽·오른쪽이 같을 것.
 """
 import json
 import os
@@ -54,7 +56,44 @@ def check(en, ko):
     e = english_left(ko)
     if e:
         p.append('영어 ' + ','.join(e))
+    p += motor(en, ko)
     r = len(ko) / max(1, len(en))
     if not .25 <= r <= 1.2:
         p.append('길이 %.2f' % r)
+    return p
+
+
+NOT_TURN_EN = re.compile(r"\b(is|are)\s+not\s+(turning|rotating)\b")
+NO_CMD_EN = re.compile(r"\bwithout\s+(a\s+|any\s+)?(drive\s+)?command|\bno drive command|\bthere is no (drive )?command")
+CMD_EN = re.compile(r"\b(although|even though|despite|though)\s+(there is\s+)?(a\s+|the\s+)?(drive\s+)?command|\bdrive command is active|\bthere is a drive command")
+NO_CMD_KO = re.compile(r"명령이? ?없|명령 없이|켜지지 않")
+MOTOR_FACTS = [(r"stopped responding|not responding|stopped answering", r"응답", '응답 끊김'), (r"\bemcy\b|emergency message", r"EMCY|비상", 'EMCY'),
+               (r"being enabled", r"켜", '켜는 중'), (r"wheels? (is |are )?(still |kept )?(turning|spinning|rotating)\b(?! (normally|while))|started (turning|spinning)",
+                                                    r"돌|회전", '바퀴 돎'), (r"backed up|backlog", r"밀", '통신 밀림'), (r"could not be confirmed", r"확인", '확인 안 됨')]
+SIDE_FALSE = re.compile(r"\bright (before|after|away|now|here|there)\b|\ball right\b")
+
+
+def motor(en, ko):
+    """12/22 모터 사건 문장 검사(반대 뜻·쪽 바뀜). 영어에 wheel·motor가 없으면 빈 목록."""
+    el = en.lower()
+    if not re.search(r"\b(wheels?|motors?)\b", el):
+        return []
+    p = []
+    if NOT_TURN_EN.search(el) and not re.search(r"돌지 않|회전하지 않", ko):
+        p.append('모터 돌지 않음 없음')
+    no_cmd, cmd = bool(NO_CMD_EN.search(el)), bool(CMD_EN.search(el))
+    if no_cmd and not NO_CMD_KO.search(ko):
+        p.append('모터 명령 없음 없음')
+    if cmd and not no_cmd and ('명령' not in ko or NO_CMD_KO.search(ko)):
+        p.append('모터 명령 있음 뒤바뀜')
+    for e_, k_, name in MOTOR_FACTS:  # 확정 사실(응답 끊김·EMCY·켜는 중 고장·통신 밀림·확인 안 됨)이 번역에서 빠지면 걸림
+        if re.search(e_, el) and not re.search(k_, ko):
+            p.append('모터 사실 %s 없음' % name)
+    el2 = SIDE_FALSE.sub(' ', el)
+    for e_, k_ in (('left', '왼쪽'), ('right', '오른쪽')):  # "2 waypoints left"(남음)는 쪽이 아님 → 바퀴·모터·쪽 앞이나 "on/to the"만 봄
+        side = re.search(r"\b" + e_ + r"\s+(wheel|motor|side)|\b(on|to) the " + e_ + r"\b", el2)
+        if side and k_ not in ko:
+            p.append('모터 쪽 %s 없음' % e_)
+        elif k_ in ko and not re.search(r"\b" + e_ + r"\b", el2):
+            p.append('모터 쪽 %s 더함' % e_)
     return p

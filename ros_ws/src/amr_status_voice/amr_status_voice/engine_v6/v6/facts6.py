@@ -64,7 +64,7 @@ import re
 
 PHASE = {'idle': 'idle', 'planning': 'planning', 'rotating': 'rotating', 'driving': 'moving', 'stopped': 'stopped',
          'replanning': 'replanning', 'arrived': 'arrived', 'canceled': 'canceled', 'failed': 'failed'}
-NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'another AMR', 'AMR': 'another AMR', 'forklift': 'forklift',
+NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'AMR', 'AMR': 'AMR', 'forklift': 'forklift',
          'cart': 'cart', 'palletjack': 'pallet jack', 'person': 'person'}
 NODE_DOWN = {'inactive', 'unconfigured', 'finalized', 'errorprocessing'}
 GOAL_EXEC, GOAL_OK, GOAL_CANCEL, GOAL_ABORT = 2, 4, 5, 6
@@ -110,6 +110,8 @@ class FactBuilder:
         self.last_t = -1.0
         self.warn_total = 0
         self.down_nodes = set()
+        self.warn_seen = {}  # 12/23 경고류 깜빡임 거르기: (종류, 글) → [처음 본 시각, 마지막 본 시각, 이상]
+        self.warn_map = None  # 12/24 경고·오류 목록(노드 warn_list): 이상 목록 → 표 항목(진단 원문은 'raw'에만, 'what'은 표의 LLM 말)
         self.flag_stop = False
         self.moved_sig = None
         self.flag_false_since = None
@@ -234,6 +236,12 @@ class FactBuilder:
             side, dist, src = 'rear', rear, 'lidar'
         return {'dir': side, 'dist_m': None if dist is None else round(dist, 1), 'src': src, 'what': None, 'what_src': None,
                 'signal': {'D': 'deceleration stop', 'E': 'immediate stop'}[cause]}
+
+    def _side_near(self, g, side):
+        """12/28: 그쪽(앞 라이다·카메라 / 뒤 라이다) 거리가 obstacle.near_m 안인지."""
+        front, _, rear = self._front_rear(g)
+        d = front if side == 'front' else rear
+        return d is not None and d <= self.cfg['obstacle']['near_m']
 
     def _front_rear(self, g):
         """앞 거리(라이다, depth_with_lidar면 유효한 카메라 중 가까운 값)·뒤 거리."""
@@ -411,7 +419,13 @@ class FactBuilder:
             elif self.sig_released and self.cmd_on_since is not None and now - self.cmd_on_since >= 0.5 and (rpm or 0) <= c['drive']['rpm_moving']:
                 self.sig_released = False  # 12/18 A: 풀린 뒤 새로 누른 키로 0.5초 안에 못 움직임 = 다시 막힘(방향은 이번 키)
             self.prev_cause = cause
-            self.sig_dir = (self.sig_dir or CMD_DIR.get(dc) or self.move_dir) if cause and not self.sig_released else None
+            kd = CMD_DIR.get(dc)
+            if not cause or self.sig_released:
+                self.sig_dir = None
+            elif kd in ('forward', 'reverse') and kd != self.sig_dir and self._side_near(g, 'front' if kd == 'forward' else 'rear'):
+                self.sig_dir = kd  # 12/28: 신호가 켜진 채 누른 키 쪽이 가까우면 그 방향(12/24 후진 키인데 앞 장애물로 나오던 것). 키 쪽이 멀면(물러나기) 그대로
+            else:
+                self.sig_dir = self.sig_dir or kd or self.move_dir
             if sf.get('stop_signal_first') and cause is not None:
                 ob = self._obstacle_signal(g, cause) if cause and not self.sig_released else None
             else:
@@ -444,7 +458,9 @@ class FactBuilder:
         m_warn = 0
         if motor:
             if motor.get('fault') or motor.get('status') == 'fault':
-                m_fault = motor.get('fault') or 'fault'
+                fv = motor.get('fault')  # 12/22: 바퀴 프로그램 fault는 참/거짓 → 고장 글(fault_reason·first_error·last_error), 없으면 'fault'("True"가 글에 안 나오게)
+                m_fault = fv if isinstance(fv, str) else next((motor[k].strip() for k in ('fault_reason', 'first_error', 'last_error')
+                                                                if isinstance(motor.get(k), str) and motor[k].strip()), 'fault')
             elif motor.get('timeout_latched'):
                 m_fault = 'communication timeout'
                 idle = self.phase_raw in ('ARRIVED', 'EDITING', 'CANCELING', 'CANCELED', 'IDLE')  # 12/21: 주행이 끝난 단계에서만
@@ -569,7 +585,7 @@ class FactBuilder:
             an.append({'kind': 'loc_lost', 'what': f'localization {loc}'})
         for d in g('diagnostics') or []:
             if d.get('level', 0) >= 1:
-                an.append({'kind': 'diag', 'what': f"{d['name']} {'error' if d['level'] >= 2 else 'warning'}: {d.get('message', '')}"})
+                an.append({'kind': 'diag', 'what': f"{d['name']} {'error' if d['level'] >= 2 else 'warning'}: {d.get('message', '')}", 'src': d})
         rpy = g('imu_rpy')
         if rpy is not None and max(abs(rpy[0]), abs(rpy[1])) >= c['tilt_deg']:
             an.append({'kind': 'tilt', 'what': f'tilt {round(max(abs(rpy[0]), abs(rpy[1])), 1)}°'})
@@ -580,6 +596,9 @@ class FactBuilder:
                 self.down_nodes.discard(tr['node'])
         for n in sorted(self.down_nodes):
             an.append({'kind': 'node_down', 'what': f'{n} node down'})
+        if self.warn_map:
+            an = self.warn_map(an)
+        an = self._warn_hold(an, now)
         st = g('stations') or {}
         diag = g('path_diag')
         f = {
@@ -743,6 +762,37 @@ class FactBuilder:
         for a in f['anomalies']:
             if (a['kind'], a['what']) not in old and a['kind'] in ('diag', 'tilt', 'rpm_timeout', 'sensor_lost', 'depth_invalid'):
                 self._add(f, 'error', a['what'])
+
+    WARN_HOLD_KINDS = ('diag', 'sensor_lost', 'depth_invalid', 'rpm_timeout', 'motor_warn', 'tilt', 'node_down', 'warn')
+
+    def _warn_hold(self, an, now):
+        """12/23 경고류(진단 경고·신호 끊김 등)가 1초마다 켜졌다 꺼지면 관제 상태가 계속 바뀌어 LLM 요청이 다 취소됨(IPC 12/22 뒤 라이다 창 오염 경고).
+        켜짐: 같은 경고가 anomaly.warn_off_s보다 짧은 틈으로 이어지는 동안을 한 번으로 보고, 그 시작부터 anomaly.warn_on_s 넘으면 '있음'.
+        꺼짐: anomaly.warn_off_s 넘게 안 보여야 '없음'(깜빡이는 동안은 있음으로 남음). 모터 고장·위치 잃음과 정지 이유·주변 안내는 거르지 않음.
+        둘 다 0이면 예전처럼 바로. 12/24 표 항목(kind warn)은 항목의 켜짐 초(a['on_s'], 오류 1초)를 씀."""
+        a_cfg = self.cfg.get('anomaly', {})
+        on_s, off_s = float(a_cfg.get('warn_on_s', 3.0)), float(a_cfg.get('warn_off_s', 5.0))
+        if on_s <= 0 and off_s <= 0:
+            return an
+        out, seen = [], self.warn_seen
+        now_keys = set()
+        for a in an:
+            if a['kind'] not in self.WARN_HOLD_KINDS:
+                out.append(a)
+                continue
+            k = (a['kind'], a['what'])
+            now_keys.add(k)
+            s = seen.get(k)
+            if s is None or now - s[1] >= off_s:
+                seen[k] = [now, now, a]
+            else:
+                s[1], s[2] = now, a
+        for k, s in list(seen.items()):
+            if k not in now_keys and now - s[1] >= off_s:
+                del seen[k]  # 끄기 시간 넘게 안 보임 → 없음
+            elif s[1] - s[0] >= s[2].get('on_s', on_s):
+                out.append(s[2])  # 처음 본 때부터 마지막 본 때까지 켜짐 시간 넘게 이어짐(깜빡임 포함) → 있음
+        return out
 
     def _repeat(self, f):
         if f['drive'] != 'stopped':

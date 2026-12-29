@@ -1,0 +1,138 @@
+{
+ "source": "mjpeg",
+ "url": "http://127.0.0.1:44747/stream.mjpg",
+ "seconds": 30.0,
+ "warmup": 1.0,
+ "qos": "default",
+ "executor": "split",
+ "topics": {
+  "color": {
+   "count": 219,
+   "hz": 7.53,
+   "gap_ms": {
+    "n": 218,
+    "mean": 132.8,
+    "p50": 100.0,
+    "p95": 102.15,
+    "max": 3549.02
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 219,
+    "mean": 3.71,
+    "p50": 3.57,
+    "p95": 5.09,
+    "max": 5.88
+   },
+   "encodings": [
+    "rgb8"
+   ],
+   "steps": [
+    1920
+   ],
+   "bytes": [
+    921600
+   ]
+  },
+  "depth": {
+   "count": 0
+  },
+  "color_info": {
+   "count": 0
+  },
+  "depth_info": {
+   "count": 0
+  }
+ },
+ "stamp_match": {
+  "color": 219,
+  "color_with_depth": 0.0,
+  "color_with_color_info": 0.0,
+  "color_with_depth_info": 0.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 0,
+  "passed": 0,
+  "errors": {}
+ },
+ "bridge": {
+  "status": {
+   "published": 230,
+   "stale_dropped": 0,
+   "errors": 0,
+   "connected": true,
+   "connects": 4,
+   "failures": 5,
+   "empty_polls": 0,
+   "bad_frames": 0,
+   "seq_resets": 0
+  },
+  "age_ms": {
+   "n": 219,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "bridge_ms": {
+   "n": 219,
+   "mean": 3.16,
+   "p50": 2.94,
+   "p95": 4.41,
+   "max": 5.42
+  },
+  "decode_ms": {
+   "n": 219,
+   "mean": 1.75,
+   "p50": 1.61,
+   "p95": 2.87,
+   "max": 3.61
+  }
+ },
+ "scenario": {
+  "events": [
+   {
+    "t": 5.04,
+    "action": "카메라 멈춤(서버 204) 3초",
+    "published": 51
+   },
+   {
+    "t": 8.01,
+    "action": "다시 찍음",
+    "published": 51
+   },
+   {
+    "t": 11.03,
+    "action": "연결 강제로 끊기",
+    "published": 77
+   },
+   {
+    "t": 14.04,
+    "action": "서버 끄기 3초",
+    "published": 108
+   },
+   {
+    "t": 17.04,
+    "action": "서버 다시 켜기(번호 1부터)",
+    "published": 108
+   }
+  ],
+  "stall_windows": [
+   {
+    "start": 6.25,
+    "end": 8.76,
+    "published_during": 3
+   },
+   {
+    "start": 15.79,
+    "end": 18.25,
+    "published_during": 4
+   }
+  ]
+ }
+}

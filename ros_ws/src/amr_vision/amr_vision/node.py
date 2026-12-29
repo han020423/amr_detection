@@ -43,6 +43,7 @@ from amr_vision_msgs.msg import ObjectHintArray, PathBlock, TrackedObject, Track
 from . import legacy_core as core
 from . import scene
 from . import orientation
+from . import display
 from dataclasses import replace
 from .hints import HintStore, NameCarry, apply_hints, apply_yolo_names, entry_points
 from .objects3d import floor_axes, footprint_near, label_grid, nearest_own_point, obstacle_objects_3d, yolo_objects_3d, yolo_points
@@ -144,6 +145,7 @@ class VisionNode(Node):
         defaults = dict(model_path="", coco_model_path="", person_fusion="off", backend="pt", ov_precision="auto", inference_num_threads=0, device="auto", confidence=.25, min_depth_m=.3, max_depth_m=20.,
             roi_fraction=.4, sync_slop_ms=15., max_source_age_ms=500., stale_timeout_ms=1000.,
             depth_16u_scale_m=.001, publish_annotated=True, show_window=False, show_segments=True,
+            display_style="names_ko", display_font_path="", display_font_size=20,
             snapshot_dir="~/amr_vision_ws/captures", color_topic="/camera/color/image_raw",
             depth_topic="/camera/depth/image_raw", color_info_topic="/camera/color/camera_info",
             depth_info_topic="/camera/depth/camera_info", objects_topic="/amr/vision/objects",
@@ -168,6 +170,13 @@ class VisionNode(Node):
             raise ValueError("임계값/시간/거리 범위를 확인하세요")
         if s["person_fusion"] not in ("wbf", "off"):
             raise ValueError("person_fusion은 wbf 또는 off만 지원합니다.")
+        if s["display_style"] not in display.STYLES or not 8 <= s["display_font_size"] <= 96:
+            raise ValueError(f"display_style은 {'/'.join(display.STYLES)}, display_font_size는 8~96만 지원합니다.")
+        # 화면 이름 글씨(names_ko). 글꼴·Pillow가 없으면 경고 한 번 하고 영어 이름으로 그린다(멈추지 않음).
+        self.painter = display.TextPainter(s["display_font_path"], s["display_font_size"],
+                                           warn=self.get_logger().warning) if s["display_style"] == "names_ko" else None
+        if self.painter is not None and self.painter.korean:
+            self.get_logger().info(f"화면 표시 names_ko: 한글 글꼴 {self.painter.font_path}")
         self.rotation = orientation.check(s["image_rotation_deg"])
         # 장면 설정은 YOLO 모델을 열기 전에 검사한다(잘못된 설정으로 긴 모델 준비를 하지 않음).
         self.obstacle_config = obstacle_config(s) if s["detections_enable"] else None
@@ -789,7 +798,8 @@ class VisionNode(Node):
         겹치던 방식은 노트북 부하에서 장애물·3D 분할이 44% 장에서 빠졌다). published=False는 오래돼 발행하지 않은 프레임."""
         s = self.settings
         # 화면: ROI 깊이가 없던 YOLO 박스도 발행한 거리(겹친 장애물 등)를 보이게 한다.
-        scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"])
+        # 이름(class_id)은 화면 names_ko용: YOLO 물체에 등록 이름(registered:<이름>)이 붙었으면 그 이름으로 쓴다.
+        scene_yolo = (source_ns, [(e["track_id"], e["box_xyxy"], e["position"], e["position_source"], e["class_id"])
                                   for e in entries if e["kind"] == "yolo"])
         # 화면 3D 분할용: 장애물마다 점(화면 entries와 같은 순서)과 3D 상자. 창을 켰을 때만 만든다.
         segments = None
@@ -1114,10 +1124,22 @@ class VisionNode(Node):
                         uu = np.clip(pu + du + offset, 0, canvas.shape[1] - 1)
                         canvas[vv, uu] = (canvas[vv, uu] // 2 + np.array(tint, np.uint8))
         segmented = self.preview_segments and segments is not None
+        names = self.settings["display_style"] == "names_ko"
         if segmented:
             left = np.ascontiguousarray(canvas[:, :width])
-            draw_segments(left, segments, segments["entries"], segments["boxes"], segments["k"], segments["stride"])
+            if names:
+                # 이름 있는 물체(YOLO·등록 이름)만 점·3D 상자·한글 이름. 이름 없는 장애물 점은 칠하지 않는다.
+                shown = display.named_segments(segments)
+                draw_segments(left, shown, shown["entries"], shown["boxes"], shown["k"], shown["stride"],
+                              label=display.entry_name_label, painter=self.painter,
+                              fallback=lambda e: display.object_name(e["class_id"], e.get("yolo_class")))
+            else:
+                draw_segments(left, segments, segments["entries"], segments["boxes"], segments["k"], segments["stride"])
             canvas[:, :width] = left
+        if names:
+            # 등록 이름이 붙은 장애물만 상자 + 한글 이름. 이름 없는 장애물·벽 상자는 그리지 않는다.
+            display.draw_entries(canvas, entries, self.painter, offsets=(width,) if segmented else (0, width))
+            return
         for entry in entries:
             x1, y1, x2, y2 = (int(round(v)) for v in entry["box_xyxy"])
             if entry["kind"] == "wall":
@@ -1160,13 +1182,18 @@ class VisionNode(Node):
             return items
         shown = []
         for item in items:
-            match = None
-            for track_id, box, position, source in scene[1]:
+            match = name = None
+            for track_id, box, position, source, class_id in scene[1]:
                 same = track_id == item["track_id"] if item["track_id"] is not None else                     all(abs(a - b) < 0.5 for a, b in zip(box, item["box_xyxy"]))
-                if same and position[2] is not None and math.isfinite(position[2]):
+                if not same:
+                    continue
+                name = name or class_id
+                if position[2] is not None and math.isfinite(position[2]):
                     match = (position[2], source)
                     break
-            shown.append(dict(item, depth=dict(item["depth"], z_m=match[0], status=match[1])) if match else item)
+            item = dict(item, depth=dict(item["depth"], z_m=match[0], status=match[1])) if match else item
+            # 화면 names_ko는 등록 이름(display_class)을 YOLO 종류 대신 쓴다. detail 화면은 class_name 그대로.
+            shown.append(dict(item, display_class=name) if name is not None and name != item["class_name"] else item)
         return shown
 
     @staticmethod
@@ -1182,14 +1209,18 @@ class VisionNode(Node):
         사람이 보는 영상이므로 image_rotation_deg 적용 후 정방향 영상에 그린다(원본과 방향이 다를 수 있음).
         """
         canvas = color.copy()
-        for item in self.labeled(items):
-            points = [entry["center_xy"] for entry in item["observed_history"]]
-            if len(points) > 1:
-                cv2.polylines(canvas, [np.asarray(points, dtype=np.int32).reshape(-1,1,2)], False, (0,220,0), 1)
-            x1,y1,x2,y2 = [round(v) for v in item["box_xyxy"]]
-            cv2.rectangle(canvas, (x1,y1), (x2,y2), (0,220,0), 2)
-            text = f"{item['class_name']} ID:{item['track_id']} {item['confidence']:.2f} " + core.z_label(item["depth"])
-            cv2.putText(canvas, text, (x1,max(16,y1-4)), cv2.FONT_HERSHEY_SIMPLEX,.45,(0,220,0),1)
+        if self.settings["display_style"] == "names_ko":
+            # YOLO 물체는 모두 이름이 있다: 상자 + 한글 이름만(확인용 토픽은 YOLO 단계라 등록 이름·장애물 없음, 예전과 같음).
+            display.draw_items(canvas, items, self.painter)
+        else:
+            for item in self.labeled(items):
+                points = [entry["center_xy"] for entry in item["observed_history"]]
+                if len(points) > 1:
+                    cv2.polylines(canvas, [np.asarray(points, dtype=np.int32).reshape(-1,1,2)], False, (0,220,0), 1)
+                x1,y1,x2,y2 = [round(v) for v in item["box_xyxy"]]
+                cv2.rectangle(canvas, (x1,y1), (x2,y2), (0,220,0), 2)
+                text = f"{item['class_name']} ID:{item['track_id']} {item['confidence']:.2f} " + core.z_label(item["depth"])
+                cv2.putText(canvas, text, (x1,max(16,y1-4)), cv2.FONT_HERSHEY_SIMPLEX,.45,(0,220,0),1)
         msg = self.bridge.cv2_to_imgmsg(canvas, encoding="bgr8")
         msg.header = deepcopy(header)
         self.image_pub.publish(msg)
@@ -1235,8 +1266,13 @@ class VisionNode(Node):
             # 3D 분할을 그릴 수 있는 프레임이면 YOLO 2D 박스는 오른쪽 깊이에만(왼쪽은 draw_scene이 YOLO도 3D로 그림).
             segmented = (self.preview_segments and self.settings["detections_enable"] and preview is not None and
                          preview[4] is not None and abs(preview[0] - stamp_ns(message.header.stamp)) <= 300_000_000)
-            canvas = core.draw_frame(color, depth, self.labeled(shown), reference, self.args, self.preview_overlay,
-                                     boxes_on_left=not segmented)
+            names = self.settings["display_style"] == "names_ko"
+            # names_ko: 깊이 색·십자·Center Z 글씨는 그대로 두고 YOLO 상자만 한글 이름으로 따로 그린다(거리 표본 칸·지나온 선 없음).
+            canvas = core.draw_frame(color, depth, [] if names else self.labeled(shown), reference, self.args,
+                                     self.preview_overlay, boxes_on_left=not segmented)
+            if names:
+                display.draw_items(canvas, shown, self.painter,
+                                   offsets=(color.shape[1],) if segmented else (0, color.shape[1]))
             if use_scene:
                 self.draw_scene(canvas, stamp_ns(message.header.stamp), color.shape[1], preview)
             mode ="person WBF" if self.settings["person_fusion"] == "wbf" else "single"
@@ -1300,6 +1336,8 @@ class VisionNode(Node):
             published_frames=self.processed, dropped_waiting_pairs=self.dropped, error_frames=self.errors,
             last_result_age_ms=age, processing_ms=self.processing_ms,
             average_output_fps=self.processed/max(now-self.started,.001), tracking_resets=self.track_state["resets"])
+        fields.update(display_style=self.settings["display_style"],
+                      display_font=(self.painter.font_path or self.painter.problem) if self.painter is not None else "")
         fields.update(show_window=self.settings["show_window"],preview_shown_frames=self.preview_shown,
                       preview_scene_frames=self.preview_scene_shown,
                       preview_sequence=self.preview_sequence,python_executable=sys.executable,

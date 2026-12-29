@@ -1,0 +1,182 @@
+{
+ "seconds": 20.0,
+ "warmup": 3.0,
+ "topics": {
+  "color": {
+   "count": 255,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 254,
+    "mean": 66.66,
+    "p50": 66.64,
+    "p95": 68.22,
+    "max": 69.1
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "rgb8"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 255,
+    "mean": 14.02,
+    "p50": 14.01,
+    "p95": 15.01,
+    "max": 16.12
+   }
+  },
+  "depth": {
+   "count": 255,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 254,
+    "mean": 66.66,
+    "p50": 66.66,
+    "p95": 68.28,
+    "max": 69.13
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "16UC1"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 255,
+    "mean": 14.19,
+    "p50": 14.15,
+    "p95": 15.17,
+    "max": 16.31
+   }
+  },
+  "color_info": {
+   "count": 255,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 254,
+    "mean": 66.67,
+    "p50": 66.66,
+    "p95": 68.17,
+    "max": 68.88
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "None"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 255,
+    "mean": 13.4,
+    "p50": 13.36,
+    "p95": 14.41,
+    "max": 15.48
+   }
+  },
+  "depth_info": {
+   "count": 255,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 254,
+    "mean": 66.67,
+    "p50": 66.65,
+    "p95": 68.17,
+    "max": 68.89
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "None"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 255,
+    "mean": 13.47,
+    "p50": 13.42,
+    "p95": 14.47,
+    "max": 15.55
+   }
+  }
+ },
+ "stamp_match": {
+  "color_with_depth": 1.0,
+  "color_with_color_info": 1.0,
+  "color_with_depth_info": 1.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 40,
+  "passed": 40,
+  "errors": {}
+ },
+ "compare_record": {
+  "frames": 40,
+  "output_valid_ratio": {
+   "n": 40,
+   "mean": 0.87,
+   "p50": 0.87,
+   "p95": 0.91,
+   "max": 0.91
+  },
+  "kept_vs_original": {
+   "n": 40,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "abs_err_mm_median": {
+   "n": 40,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "abs_err_mm_p95": {
+   "n": 40,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "original_valid_ratio": 0.8403
+ },
+ "frames_published_by_fake": 397,
+ "status_last": {
+  "color_age_s": "0.00",
+  "depth_age_s": "0.06",
+  "depth_info_age_s": "0.06",
+  "color_info_age_s": "",
+  "color_calibration": "파일",
+  "extrinsic": "파일 cal.json",
+  "engine": "numba 0.68.1",
+  "paired": "365",
+  "dropped_far": "0",
+  "dropped_nodepth": "0",
+  "last_pair_dt_ms": "-3.00",
+  "register_ms_mean": "1.45",
+  "published": "365",
+  "received_color": "366",
+  "received_depth": "365",
+  "level": 0,
+  "message": "정상"
+ },
+ "status_levels": [
+  0
+ ],
+ "status_messages": [
+  "정상"
+ ]
+}

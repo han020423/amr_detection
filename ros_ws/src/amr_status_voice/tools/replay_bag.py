@@ -87,10 +87,12 @@ def main():
     ap.add_argument('--dump-out', default='')
     ap.add_argument('--llm', default='')
     ap.add_argument('--translate', default='')
+    ap.add_argument('--set', action='append', default=[], help='엔진 설정 덮어쓰기 key=JSON값(예: anomaly.warn_on_s=0), 여러 번')
     a = ap.parse_args()
 
     p = flat(yaml.safe_load(open(a.config, encoding='utf-8'))['amr_status_voice']['ros__parameters'])
     ov = {k.strip(): json.loads(v) for k, v in pairs(p.get('engine_overrides')).items()}
+    ov.update({k.strip(): json.loads(v) for k, v in (x.split('=', 1) for x in a.set)})
     cfg = core.load_config(p.get('engine_config') or None, ov)
     core.set_change_only(p.get('change_only.mode', 'latched'), p.get('change_only.max_age_s', 60.0),
                          p.get('change_only.keys', ['route_status', 'velocity_status']))
@@ -165,13 +167,15 @@ def main():
             voice.append(dict(v, clock=clock(v['t']), text_ko=src['text_ko'], mode_ko=src['mode_ko']))
             continue
         k_, m_ = ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-        voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if core._ko.PUBLIC_SPLIT else k_, mode_ko=m_))
+        split = core._ko.PUBLIC_SPLIT and v['kind'] not in core.NO_SPLIT_KINDS
+        voice.append(dict(v, clock=clock(v['t']), text_ko=core._ko.public_ko(k_) if split else k_, mode_ko=m_))
     status = []
     for s in eng.status_log:
-        k_, m_ = ko(s['text'], s['mode'], s.get('tmpl_ko'))
+        k_, m_ = ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko'))  # 12/22 모터 사건: 한국어 확정 문장
         status.append(dict(s, clock=clock(s['t']), text_ko=k_, mode_ko=m_))
     res = {'bag': a.bag, 'config': a.config, 'overrides': ov, 'fed': fed, 't0': t0, 'synth': synth, 'llm': a.llm or None,
            'voice': voice, 'dropped': eng.dropped, 'status': status, 'voice_cancels': getattr(eng, 'voice_cancels', []),
+           'motor_llm': getattr(eng, 'motor_llm_log', []), 'warn_log': getattr(eng, 'warn_log', []),  # 12/24 진단 원문은 여기에만
            'summaries': [dict(m, clock=clock(m['t'])) for m in eng.summaries],
            'llm_log': eng.llm_log,
            'events': [dict(t=round(e['t'], 2), clock=clock(e['t']), kind=e['kind'], detail=e['detail']) for e in eng.fb.events],

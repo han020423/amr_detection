@@ -1,0 +1,224 @@
+{
+ "source": "pair",
+ "url": "http://127.0.0.1:18091",
+ "seconds": 15.0,
+ "warmup": 3.0,
+ "qos": "default",
+ "executor": "split",
+ "topics": {
+  "color": {
+   "count": 139,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 138,
+    "mean": 99.96,
+    "p50": 99.96,
+    "p95": 104.04,
+    "max": 106.75
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 139,
+    "mean": 7.81,
+    "p50": 7.59,
+    "p95": 9.41,
+    "max": 13.36
+   },
+   "encodings": [
+    "rgb8"
+   ],
+   "steps": [
+    1920
+   ],
+   "bytes": [
+    921600
+   ]
+  },
+  "depth": {
+   "count": 139,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 138,
+    "mean": 99.96,
+    "p50": 99.93,
+    "p95": 104.05,
+    "max": 106.75
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 139,
+    "mean": 7.99,
+    "p50": 7.76,
+    "p95": 9.63,
+    "max": 13.52
+   },
+   "encodings": [
+    "16UC1"
+   ],
+   "steps": [
+    1280
+   ],
+   "bytes": [
+    614400
+   ]
+  },
+  "color_info": {
+   "count": 139,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 138,
+    "mean": 99.96,
+    "p50": 99.99,
+    "p95": 104.1,
+    "max": 106.73
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 139,
+    "mean": 7.32,
+    "p50": 7.12,
+    "p95": 8.89,
+    "max": 12.96
+   },
+   "k": [
+    369.0672302246094,
+    0.0,
+    317.5751037597656,
+    0.0,
+    368.92608642578125,
+    239.91424560546875,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distortion_model": "rational_polynomial"
+  },
+  "depth_info": {
+   "count": 139,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 138,
+    "mean": 99.96,
+    "p50": 99.98,
+    "p95": 104.09,
+    "max": 106.73
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 139,
+    "mean": 7.44,
+    "p50": 7.25,
+    "p95": 9.01,
+    "max": 13.04
+   },
+   "k": [
+    369.0672302246094,
+    0.0,
+    317.5751037597656,
+    0.0,
+    368.92608642578125,
+    239.91424560546875,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distortion_model": "rational_polynomial"
+  }
+ },
+ "stamp_match": {
+  "color": 139,
+  "color_with_depth": 1.0,
+  "color_with_color_info": 1.0,
+  "color_with_depth_info": 1.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 30,
+  "passed": 30,
+  "errors": {}
+ },
+ "bridge": {
+  "status": {
+   "published": 170,
+   "stale_dropped": 0,
+   "errors": 0,
+   "repeated": 0,
+   "connected": true,
+   "connects": 1,
+   "failures": 0,
+   "empty_polls": 0,
+   "bad_frames": 0,
+   "seq_resets": 0,
+   "tcp_connects": 172,
+   "info_waits": 0,
+   "calibration_changes": 0,
+   "duplicates": 0
+  },
+  "age_ms": {
+   "n": 139,
+   "mean": 3.14,
+   "p50": 2.89,
+   "p95": 4.56,
+   "max": 8.2
+  },
+  "bridge_ms": {
+   "n": 139,
+   "mean": 3.77,
+   "p50": 3.72,
+   "p95": 4.35,
+   "max": 4.93
+  },
+  "decode_ms": {
+   "n": 139,
+   "mean": 1.28,
+   "p50": 1.29,
+   "p95": 1.67,
+   "max": 2.23
+  }
+ },
+ "compare_record": {
+  "pairs": 30,
+  "depth_equal_to_record_mm": 30,
+  "color_equal_to_jpeg_decode": 30,
+  "color_max_diff": 0
+ }
+}

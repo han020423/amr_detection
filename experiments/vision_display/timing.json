@@ -1,0 +1,107 @@
+{
+ "font": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+ "font_size": 20,
+ "update_preview_ms": {
+  "3d_names_ko": {
+   "median": 5.6,
+   "p90": 7.73,
+   "n": 120
+  },
+  "3d_detail": {
+   "median": 6.5,
+   "p90": 6.93,
+   "n": 120
+  },
+  "2d_names_ko": {
+   "median": 4.74,
+   "p90": 5.33,
+   "n": 120
+  },
+  "2d_detail": {
+   "median": 4.96,
+   "p90": 5.38,
+   "n": 120
+  }
+ },
+ "label_ms": {
+  "korean_first": 0.451,
+  "korean_cached": 0.0226,
+  "english_puttext": 0.0141
+ },
+ "shots": [
+  {
+   "record": "20261026_145614_1792994363652771000",
+   "scene_entries": [
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "registered",
+     "registered:black_chair"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ]
+   ],
+   "yolo": [
+    [
+     1,
+     "person"
+    ]
+   ]
+  },
+  {
+   "record": "20261026_145614_1792994279821402000",
+   "scene_entries": [
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "registered",
+     "registered:black_chair"
+    ],
+    [
+     "registered",
+     "registered:our_amr"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ],
+    [
+     "obstacle",
+     "obstacle"
+    ]
+   ],
+   "yolo": [
+    [
+     3,
+     "person"
+    ]
+   ]
+  }
+ ]
+}

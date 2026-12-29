@@ -1,0 +1,1 @@
+bridge_cpu_pct_one_core 52.6

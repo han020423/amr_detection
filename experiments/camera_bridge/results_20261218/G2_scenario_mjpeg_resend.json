@@ -1,0 +1,139 @@
+{
+ "source": "mjpeg",
+ "url": "http://127.0.0.1:44881/stream.mjpg",
+ "seconds": 30.0,
+ "warmup": 1.0,
+ "qos": "default",
+ "executor": "split",
+ "topics": {
+  "color": {
+   "count": 217,
+   "hz": 7.46,
+   "gap_ms": {
+    "n": 216,
+    "mean": 134.06,
+    "p50": 100.62,
+    "p95": 102.56,
+    "max": 3706.47
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 217,
+    "mean": 3.71,
+    "p50": 3.66,
+    "p95": 4.86,
+    "max": 5.9
+   },
+   "encodings": [
+    "rgb8"
+   ],
+   "steps": [
+    1920
+   ],
+   "bytes": [
+    921600
+   ]
+  },
+  "depth": {
+   "count": 0
+  },
+  "color_info": {
+   "count": 0
+  },
+  "depth_info": {
+   "count": 0
+  }
+ },
+ "stamp_match": {
+  "color": 217,
+  "color_with_depth": 0.0,
+  "color_with_color_info": 0.0,
+  "color_with_depth_info": 0.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 0,
+  "passed": 0,
+  "errors": {}
+ },
+ "bridge": {
+  "status": {
+   "published": 226,
+   "stale_dropped": 0,
+   "errors": 0,
+   "repeated": 30,
+   "connected": true,
+   "connects": 3,
+   "failures": 4,
+   "empty_polls": 0,
+   "bad_frames": 0,
+   "seq_resets": 0
+  },
+  "age_ms": {
+   "n": 217,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "bridge_ms": {
+   "n": 217,
+   "mean": 3.11,
+   "p50": 2.97,
+   "p95": 4.2,
+   "max": 4.78
+  },
+  "decode_ms": {
+   "n": 217,
+   "mean": 1.66,
+   "p50": 1.58,
+   "p95": 2.47,
+   "max": 2.9
+  }
+ },
+ "scenario": {
+  "events": [
+   {
+    "t": 5.01,
+    "action": "카메라 멈춤(서버 204) 3초",
+    "published": 49
+   },
+   {
+    "t": 8.02,
+    "action": "다시 찍음",
+    "published": 51
+   },
+   {
+    "t": 11.03,
+    "action": "연결 강제로 끊기",
+    "published": 79
+   },
+   {
+    "t": 14.04,
+    "action": "서버 끄기 3초",
+    "published": 108
+   },
+   {
+    "t": 17.05,
+    "action": "서버 다시 켜기(번호 1부터)",
+    "published": 108
+   }
+  ],
+  "stall_windows": [
+   {
+    "start": 6.27,
+    "end": 8.27,
+    "published_during": 1
+   },
+   {
+    "start": 15.49,
+    "end": 18.27,
+    "published_during": 2
+   }
+  ]
+ }
+}

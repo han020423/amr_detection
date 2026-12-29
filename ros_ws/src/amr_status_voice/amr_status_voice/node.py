@@ -288,19 +288,19 @@ class StatusVoiceNode(Node):
         if ai and ai['ai_delay']['state'] != getattr(self, 'ai_last', 'ok') and e.status_log and self.sent['status'] == len(e.status_log):
             s = e.status_log[-1]  # AI 처리 지연이 생기거나 풀리면 문장이 그대로여도 상태를 다시 낸다
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         if ai:
             self.ai_last = ai['ai_delay']['state']
         for s in e.status_log[self.sent['status']:]:
             self._out(self.pub_status, s['text'], 'status', None, s['mode'], s.get('why'), {'t': s['t'], **ai},
-                      self._ko(s['text'], s['mode'], s.get('tmpl_ko')))
+                      self._ko(s['text'], 'template' if s.get('ko_fixed') else s['mode'], s.get('tmpl_ko')))
         self.sent['status'] = len(e.status_log)
         for i, v in enumerate(e.voice_log[self.sent['voice']:], self.sent['voice']):
             if v.get('repeat_of') in self.hold_ko:  # 12/22 장애물 정지 반복: 처음 말한 한국어 그대로(번역 다시 안 함, TTS도 같은 글)
                 ko = self.hold_ko[v['repeat_of']]
             else:
                 ko = self._ko(v['text'], v['mode'], v.get('text_ko_tmpl'))
-                if ko and core._ko.PUBLIC_SPLIT:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
+                if ko and core._ko.PUBLIC_SPLIT and v['kind'] not in core.NO_SPLIT_KINDS:  # 12/18 주변 안내 끊어 말하기(번역 결과에도, 틀 문장은 이미 바뀜)
                     ko = (core._ko.public_ko(ko[0]),) + tuple(ko[1:])
                 if v.get('hold') is not None:
                     self.hold_ko = {i: ko}
@@ -312,6 +312,9 @@ class StatusVoiceNode(Node):
         for c in e.voice_cancels[self.sent.get('cancel', 0):]:
             self.pub_cancel.publish(String(data=json.dumps({'kinds': c['kinds'], 'hold': c['hold'], 't': c['t'], 'stamp': self._stamp()})))
         self.sent['cancel'] = len(e.voice_cancels)
+        for w in getattr(e, 'warn_log', [])[self.sent.get('warn', 0):]:  # 12/24 경고·오류 목록: 진단 원문은 노드 기록(로그)에만, LLM·토픽에는 표의 말만
+            self.get_logger().info(f"경고·오류 {w['event']} {w['item']}({w['stage']}) 원문: {w['raw']}")
+        self.sent['warn'] = len(getattr(e, 'warn_log', []))
         for m in e.summaries[self.sent['summary']:]:
             en = m.get('out') or m['tmpl_en']
             self._out(self.pub_summary, en, m['kind'], None, m.get('mode', 'template'), None, {'t': m['t']},
@@ -326,7 +329,7 @@ class StatusVoiceNode(Node):
         if e.status_log:
             e.status_log[-1].setdefault('shown_s', 0)
         r = {'id': self.get_parameter('dump_id').value, 'stage': self.get_parameter('dump_stage').value,
-             'status': e.status_log, 'voice': e.voice_log, 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
+             'status': e.status_log, 'voice': e.voice_log, 'warn': getattr(e, 'warn_log', []), 'dropped': e.dropped, 'llm': e.llm_log, 'summaries': e.summaries,
              'events': e.fb.events, 'recv': self.n_recv, 'skipped': self.n_skipped, 'missing_types': self.missing_types,
              'model': getattr(self.model, 'name', 'none') if self.model else 'none', 'tick_gap_max_s': round(self.gap_max, 3),
              'prebuilt_log': e.prebuilt_log, 'prebuilt': e.prebuilt, 'prebuilt_used': e.prebuilt_used, 'ai_errors_n': e.ai_errors_n,

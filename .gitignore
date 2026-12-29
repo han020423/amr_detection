@@ -40,3 +40,6 @@ tmp/
 !rag/**
 .bak_*
 *.bak_*
+
+# IPC 묶음 출력(make_bundle.sh)
+dist/

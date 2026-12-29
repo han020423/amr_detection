@@ -50,6 +50,41 @@ amr_status_voice:
       - "voice.obstacle_repeat_gap_s=2.0"
       - "voice.obstacle_cause_gone_s=3.0"
       - "voice.obstacle_release_s=1.0"   # 바퀴가 이 초 넘게 돌아야 정지가 풀린 것(짧게 밀어 본 것은 같은 정지 → 같은 글 처음부터 다시), 움직이면 말하던 장애물 문장 바로 끊음
+      # 12/22 모터 고장·이상 동작(/amr_motor_state applied·actual만): 두 바퀴 목표 ≥cmd_rpm인데 실제 <still_rpm가 stall_s → 바퀴 안 돎,
+      #   한쪽만 그렇고 다른 쪽 실제 ≥follow_rpm → 한쪽만 안 돎, 목표 0인데 실제 ≥spin_rpm가 spin_s → 명령 없이 돎(주변 안내 우선 1 한 번, 관제 확정 문장)
+      #   clear_s 풀려 있어야 지움, 같은 종류는 reannounce_s 안에 다시 안내 안 함. AMR-02는 encoder_enabled 키가 없어 actual이 한 번이라도 바뀐 뒤부터 판단
+      # 12/23 경고류(진단 경고·신호 끊김 등)가 깜빡여도 관제 상태가 매번 바뀌지 않게: 켜져 이 초 넘게 이어져야 있음, 이 초 넘게 꺼져야 없음(비상정지·모터 고장·장애물 정지·주변 안내는 바로)
+      - "anomaly.warn_on_s=3.0"
+      - "anomaly.warn_off_s=5.0"
+      # 12/24 경고·오류 목록(사용자와 확정, config/warn_list_amr02.yaml): 장치 진단·카메라 끊김을 표 항목으로. LLM에는 표의 말만(진단 원문은 기록 파일 warn_log에만).
+      #   경고는 위 warn_on_s(3초), 오류는 error_on_s(1초) 넘게 이어지면 켜짐, warn_off_s(5초) 넘게 안 보이면 풀림. 켜짐·풀림 때 관제 문장 한 번(notice_hold_s 동안 유지),
+      #   켜진 채면 remind_s마다 관제 다시 알림, 다른 관제 문장 "참고:"에는 안 붙임. 오류는 주변 문장 한 번(우선 2, 비상정지·모터 고장이 끊을 수 있음). 같은 쪽 장애물 정지면 관제 정지 문장 뒤에 붙이는 말
+      - "warn_list.file=\"warn_list_amr02.yaml\""
+      - "warn_list.error_on_s=1.0"
+      - "warn_list.remind_s=600"
+      - "warn_list.notice_hold_s=5.0"
+      # 12/28 12/24 테스트 고침: 관제 원인 붙잡기(같은 정지 안 원인이 바뀌면 2초 넘게 이어질 때만, 정지 중 1초 안 움직임 떨림은 정지로 — 관제만, 주변·정지 판단은 그대로),
+      #   바퀴 3.5rpm 아래는 움직임 아님(제어가 막아 rpm 2·-3 한순간 돈 것을 주행으로 보던 것, 주행은 보통 280~300rpm. 5rpm은 회전 안내가 1초 늦어 3.5)
+      - "status.cause_hold_s=2.0"
+      - "status.move_hold_s=1.0"
+      - "drive.rpm_moving=3.5"
+      # 12/28 장애물 정지 안내(주변 처음·반복, 관제 정지 원인)는 최근 10초(위 safety.idle_release_s와 같게) 안에 주행 명령(조작 키·출발·ACS 수락·경로·바퀴 움직임)이 있었을 때만.
+      #   명령 없이 정지 신호만 켜져 있으면 관제 "대기 중", 주변 없음. 비상정지·모터 고장·이상 동작·장치 오류는 그대로
+      - "voice.need_cmd_s=10.0"
+      - "motor_check.cmd_rpm=100"
+      - "motor_check.still_rpm=10"
+      - "motor_check.follow_rpm=50"
+      - "motor_check.stall_s=1.0"
+      - "motor_check.spin_rpm=50"
+      - "motor_check.spin_s=2.0"
+      - "motor_check.clear_s=1.0"
+      - "motor_check.reannounce_s=60"
+      # 관제 2단계: llm_delay_s 뒤 LLM이 앞뒤 기록과 묶어 다시 씀(사실 지킴 검사, llm_timeout_s 넘으면 버림), llm_guess=false면 추정 원인 없이 묶기만
+      - "motor_check.llm_rewrite=true"
+      - "motor_check.llm_guess=false"   # 12/22 시험: 추정 켜면 21개 중 틀린 추정·사실을 추정으로 5건 → 끔(묶기만)
+      - "motor_check.llm_delay_s=2.0"
+      - "motor_check.llm_timeout_s=15"
+      - "motor_check.llm_ko_translate=false"   # 12/22: 모터 사건 LLM 관제 문장의 한국어는 번역하지 않고 확정 문장(true면 번역 + 번역 검사)
 
     drive:
       stop_signal_immediate: true   # 12/09: 제어 비상정지·감속정지 신호(완전 정지일 때만 True)가 오면 바퀴 0 1초 확인 없이 그 tick에 정지로, 끄려면 false

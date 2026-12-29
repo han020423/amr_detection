@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>amr_ai_bringup</name><version>0.1.0</version>
+  <description>AMR-02 IPC AI 묶음 실행: 다리 노드·객체탐지·가짜 ACS·VLM·상태 안내·녹화를 launch 하나로(묶음마다 환경을 따로 둔 자식 프로세스)</description>
+  <maintainer email="dev@example.com">AMR Development Team</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>launch</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>std_msgs</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

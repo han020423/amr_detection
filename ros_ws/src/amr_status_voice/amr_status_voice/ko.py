@@ -11,7 +11,7 @@
 """
 import re
 
-WHAT_KO = {'person': '사람', 'kiosk': '키오스크', 'black chair': '검은 의자', 'another AMR': '다른 AMR', 'forklift': '지게차',
+WHAT_KO = {'person': '사람', 'kiosk': '키오스크', 'black chair': '검은 의자', 'AMR': 'AMR', 'forklift': '지게차',
            'cart': '카트', 'pallet jack': '핸드 파렛트', 'chair': '의자', 'box': '상자', 'pallet': '파렛트', 'desk': '책상',
            'table': '탁자', 'rack': '선반', 'door': '문', 'obstacle': '장애물'}
 
@@ -92,6 +92,15 @@ def public_ko(text):
     if m and _jong_ss(m.group(1)[-1]):
         return f'{m.group(1)}습니다. {m.group(2)}'
     return rest
+
+
+def fix_ko(s):
+    """12/24 사용자 "AMR로 바꾸고": 한국어 마지막 단계에서 "다른 AMR" → "AMR"(번역 모델이 another AMR를 옮긴 것 등, 조사는 그대로 맞음).
+    12/28: "(등록된 물체)" 표시도 뺌."""
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r'\s*\(\s*등록(?:된|한) 물체\s*\)', '', s.replace('다른 AMR', 'AMR'))  # 12/28 ①: "AMR(등록된 물체)이" → "AMR이"
+    return re.sub(r'등록(?:된|한) 물체(?:인|로 확인된)\s+', '', s)
 
 
 def what_ko(what):

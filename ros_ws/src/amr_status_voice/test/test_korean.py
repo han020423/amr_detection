@@ -44,7 +44,7 @@ def test_english_unchanged():
     orig = importlib.import_module('templates')
     from amr_status_voice import core
     f = ko_cases.base()
-    for kind in ('estop', 'motor_fault', 'backup', 'obstacle_stop', 'start', 'arrive', 'lift'):
+    for kind in ('estop', 'backup', 'obstacle_stop', 'start', 'arrive', 'lift'):  # 12/23 motor_fault는 관제 원인 문장(test_motor_fault_cause_and_josa)
         for o in (None, ko_cases.ob('person'), ko_cases.ob('kiosk'), ko_cases.ob('white box', 'rear')):
             g = dict(f, obstacle=o, drive='stopped', reason='obstacle_front')
             assert core.engine4.T.public(kind, g, 'en') == orig.public(kind, g, 'en')
@@ -60,17 +60,18 @@ def test_obstacle_wording():
 def test_glossary_wording():
     """12/14 사용자 확인: 틀 문장도 낱말 규칙(재계획·구간·모터 오류·경고 N건)을 따른다."""
     rows = {(k, n): ko for k, n, en, ko in ko_cases.cases()}
-    assert rows[('public', '모터 오류')] == '모터 오류가 생겼으니 로봇에서 떨어져 주세요.'  # 12/15: 멈췄는지 모르니 "멈췄으니" 안 씀
+    assert rows[('public', '모터 오류')] == '모터 오류(과전류)로 멈췄습니다. 모터 구동기를 확인하세요.'  # 12/23: 관제 확정 원인 문장 그대로
     assert rows[('control', '경로 다시 계산')].startswith('로봇이 경로를 재계획하고 있습니다')
     assert rows[('summary', '진행 중(정지 없음)')].startswith('구간 진행 중:')
     assert '모터 경고 4건 누적' in rows[('control', '주행 + 모터 경고')]
 
 
-def test_motor_fault_not_stopped_and_josa():
-    """12/15: 모터 오류 안내는 멈췄다고 말하지 않음(영어도), 영어 끝 낱말 조사는 읽는 소리대로."""
+def test_motor_fault_cause_and_josa():
+    """12/23: 모터 오류 주변 안내는 관제 확정 원인 문장과 같음(12/15 "멈췄다고 말하지 않음"은 사용자 "② 원인만"으로 바뀜),
+    영어 끝 낱말 조사는 읽는 소리대로."""
     rows = {(k, n): (en, ko) for k, n, en, ko in ko_cases.cases()}
     en, ko_ = rows[('public', '모터 오류')]
-    assert '멈췄' not in ko_ and 'stopped' not in en
+    assert en == 'The robot stopped because of a motor fault (overcurrent). Check the motor driver.' and '떨어져' not in ko_
     from amr_status_voice.ko import josa
     assert josa('다른 AMR', '이', '가') == '다른 AMR이' and josa('CCTV', '이', '가') == 'CCTV가'
     assert josa('키오스크', '이', '가') == '키오스크가' and josa('상자', '이', '가') == '상자가' and josa('선반', '이', '가') == '선반이'

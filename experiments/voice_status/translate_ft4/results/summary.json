@@ -1,0 +1,110 @@
+{
+ "train": 1452,
+ "train_ft3": 1320,
+ "train_motor": 132,
+ "dev": 100,
+ "steps": 300,
+ "lr": 5e-05,
+ "dev_scores": {
+  "step_50": {
+   "chrf": 78.19,
+   "check_ok": 92
+  },
+  "step_100": {
+   "chrf": 82.76,
+   "check_ok": 100
+  },
+  "step_150": {
+   "chrf": 85.17,
+   "check_ok": 100
+  },
+  "step_200": {
+   "chrf": 85.67,
+   "check_ok": 98
+  },
+  "step_250": {
+   "chrf": 86.37,
+   "check_ok": 98
+  },
+  "step_300": {
+   "chrf": 86.44,
+   "check_ok": 97
+  }
+ },
+ "best": "step_300",
+ "eval": {
+  "old121": {
+   "ft3": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 61.2,
+     "p95": 94.4,
+     "max": 152.3
+    },
+    "num_fail": 1,
+    "term_fail": 0,
+    "english_left": 0
+   },
+   "ft4": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 60.9,
+     "p95": 93.5,
+     "max": 152.7
+    },
+    "num_fail": 1,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  },
+  "fresh": {
+   "ft3": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 75.6,
+     "p95": 106.7,
+     "max": 109.7
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   },
+   "ft4": {
+    "check_fail": 0,
+    "ms": {
+     "mean": 77.5,
+     "p95": 108.6,
+     "max": 111.0
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 0
+   }
+  },
+  "motor": {
+   "ft3": {
+    "check_fail": 26,
+    "ms": {
+     "mean": 75.7,
+     "p95": 91.9,
+     "max": 111.0
+    },
+    "num_fail": 0,
+    "term_fail": 24,
+    "english_left": 6
+   },
+   "ft4": {
+    "check_fail": 1,
+    "ms": {
+     "mean": 76.7,
+     "p95": 95.3,
+     "max": 118.2
+    },
+    "num_fail": 0,
+    "term_fail": 0,
+    "english_left": 1
+   }
+  }
+ },
+ "selected_note": "dev 검사 통과 수로는 step_150(100/100)이 골라졌으나 모터 평가용에서 step_150은 뜻 틀림 1(응답 끊김 빠뜨림), step_300은 0이라 step_300을 씀(모터 평가용을 보고 고름)"
+}

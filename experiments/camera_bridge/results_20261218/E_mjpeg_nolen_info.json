@@ -1,0 +1,140 @@
+{
+ "source": "mjpeg",
+ "url": "http://127.0.0.1:18090/stream.mjpg",
+ "seconds": 15.0,
+ "warmup": 3.0,
+ "qos": "default",
+ "executor": "split",
+ "topics": {
+  "color": {
+   "count": 120,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 119,
+    "mean": 99.99,
+    "p50": 100.12,
+    "p95": 102.97,
+    "max": 105.62
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 120,
+    "mean": 4.98,
+    "p50": 5.05,
+    "p95": 6.19,
+    "max": 6.63
+   },
+   "encodings": [
+    "rgb8"
+   ],
+   "steps": [
+    1920
+   ],
+   "bytes": [
+    921600
+   ]
+  },
+  "depth": {
+   "count": 0
+  },
+  "color_info": {
+   "count": 120,
+   "hz": 10.0,
+   "gap_ms": {
+    "n": 119,
+    "mean": 99.99,
+    "p50": 100.01,
+    "p95": 102.96,
+    "max": 105.66
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 120,
+    "mean": 4.62,
+    "p50": 4.72,
+    "p95": 5.82,
+    "max": 6.47
+   },
+   "k": [
+    369.0672302246094,
+    0.0,
+    317.5751037597656,
+    0.0,
+    368.92608642578125,
+    239.91424560546875,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "d": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "distortion_model": "rational_polynomial"
+  },
+  "depth_info": {
+   "count": 0
+  }
+ },
+ "stamp_match": {
+  "color": 120,
+  "color_with_depth": 0.0,
+  "color_with_color_info": 1.0,
+  "color_with_depth_info": 0.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 0,
+  "passed": 0,
+  "errors": {}
+ },
+ "bridge": {
+  "status": {
+   "published": 150,
+   "stale_dropped": 0,
+   "errors": 0,
+   "connected": true,
+   "connects": 1,
+   "failures": 0,
+   "empty_polls": 0,
+   "bad_frames": 0,
+   "seq_resets": 0
+  },
+  "age_ms": {
+   "n": 120,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "bridge_ms": {
+   "n": 120,
+   "mean": 4.19,
+   "p50": 4.27,
+   "p95": 5.46,
+   "max": 5.78
+  },
+  "decode_ms": {
+   "n": 120,
+   "mean": 2.43,
+   "p50": 2.51,
+   "p95": 3.44,
+   "max": 3.94
+  }
+ }
+}
