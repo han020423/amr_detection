@@ -121,3 +121,42 @@ ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving
 ```
 
 결과 원본: `results_20261229_driving/`(R1~R5 json·CPU·다리 노드 로그, 가짜 보정값, 만들어진 Fast DDS 설정, 시험 스크립트).
+
+## AMR-02 실제 카메라 시험 (12/29 오후, 사용자 "저거 가져와서 테스트해보는건어떰")
+
+- 주행 카메라 노드: 주행 저장소(hana-amr-lift develop 8c84fa1)의 `integrations/base_runtime/depth_camera.py`·`src/amr_manual_mapping/orbbec_depth_filter.py`를 고치지 않고 IPC `~/ai_test/driving_camera/`에 복사해 실행(도메인 61, Cyclone, LOCALHOST). 시험 중 제어 카메라 프로그램은 꺼 둠(카메라는 한 프로그램만 열 수 있음), 로봇은 세워 둠.
+- AI: 설치판 bca7643(이 브랜치) + IPC VLM 641f4f4, `ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving record:=true vlm_record:=true tts:=false`. 젯슨 VLM·LLM(c6b3b82) 켬. IPC에 numba 0.60.0 설치.
+- 보정값: 카메라가 비었을 때 `read_orbbec_calibration.py --robot AMR-02`로 읽음. Gemini 335L CP28563000F5, 컬러 fx 369.07 fy 368.93 cx 321.42 cy 239.09, 깊이→컬러 [-23.66, 0.08, 0.09] mm(주행 저장소 보정 파일 fx 367.0과 다름 → 카메라마다 값이 다름).
+
+알게 된 것
+- AMR-02 카메라 펌웨어 1.4.60: FalsePositiveFilter가 없어 필터 3단계만 적용(AMR-01 명세는 1.8.10, 4단계).
+- IPC SDK는 pyorbbecsdk2 2.1.3(내부 2.10.6). ROS를 불러오면 /opt/ros/jazzy/lib의 libOrbbecSDK 2.9.3이 먼저 잡혀 `undefined symbol`로 실패 → `LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/pyorbbecsdk:...`로 실행(11/14 제어 문서와 같은 방법).
+- 제어 카메라 프로그램(`~/amr_remote_client/amr_openvino_camera_depth_amr02.py`)은 12/23부터 `amr02_camera_ros_publisher.py`로 같은 원본 토픽 3개도 냄(노드 amr_orbbec_depth_only). 지금 방식(camera:=control)의 다리 노드도 `/camera/depth/image_raw`를 내므로 이름이 겹칠 수 있음(확인 안 함).
+- 백그라운드로 켠 묶음 실행은 Ctrl+C(SIGINT)를 무시함(셸의 백그라운드 작업 규칙). 터미널에서 켜면 해당 없음. 끌 때는 TERM.
+
+결과(1차 13:57~14:01은 젯슨 VLM이 꺼져 있었고 단계가 섞여 거리 판정 못 함, 아래는 2차 14:13~14:17)
+
+| 항목 | 결과 |
+|---|---|
+| 주행 카메라 토픽 | 깊이·JPEG·깊이 내부값 모두 15Hz, 깊이 32FC1·camera_depth_optical_frame |
+| 다리 노드 | 15Hz, 빠진 장 0, 받기→발행 평균 26ms(디코드 2ms), CPU 코어 27% |
+| 객체탐지 | detections 8.7Hz, 오류 0(12/28 지금 방식 테스트는 "프레임이 너무 오래됨" 28) |
+| VLM | /ai/camera에서 영상 받음, 젯슨으로 보냄, 사진 저장됨 |
+| 장착값 자동 추정 | 높이 0.613m(12/24 지금 방식 0.661m) |
+
+정면 가장 가까운 거리(객체탐지 detections, 정면 |x|<0.35m, 사용자가 둔 거리)
+
+| 단계 | 시각 | 객체탐지 | 차이 |
+|---|---|---|---|
+| 의자 50cm | 14:15:51~54 | 0.53m | +3cm |
+| 사람 50cm | 14:15:47~49 | 0.50m | 0 |
+| 사람 100cm | 14:15:56~16:01 | 1.01~1.07m | +1~7cm |
+| 의자 100cm | 14:16:02~05 | 0.91~0.94m | −6~9cm |
+| 사람 150cm | 14:16:08~11 | 1.39~1.44m | −6~11cm |
+| 의자 150cm | 14:16:19~24 | 1.47~1.48m | −2~3cm |
+| 사람 걸어오기 | 14:16:25~43 | 1.42 → 0.28m 연속 | — |
+
+- 객체탐지 거리는 물체의 가장 가까운 점이라 다리·팔·몸 앞쪽이 튀어나오면 줄자보다 짧게 나옴. 사용자 판단 "오차범위 안" → 지금 방식과 따로 비교하지 않음.
+- 의자는 obstacle/cart로 잡힘(등록 의자와 다른 의자).
+- 녹화: IPC `~/bags/amr02_ai_1229_135721`(1차), `~/bags/amr02_ai_1229_141350`(2차). 로그 `~/ai_logs/20261229_135721`, `~/ai_logs/20261229_141350`.
+- 시험 뒤 주행 카메라 노드·AI는 끔. 설치판 기본값은 camera:=control(지금 방식).
