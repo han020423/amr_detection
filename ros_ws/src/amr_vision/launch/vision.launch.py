@@ -10,6 +10,8 @@ params_file:=<파일>을 주면 그 파일을 쓴다. 컴퓨터 이름과 무관
 장면 기능은 vision.yaml에서 켜거나 아래 인자로 덮어쓴다(비우면 vision.yaml 값):
   detections_enable:=true  registry_enable:=true  registry_threshold:=0.xx  record_enable:=true
 화면 표시(창·확인용 영상 토픽): display_style:=names_ko(기본, 이름 있는 물체만 상자+한글 이름) 또는 detail(예전 상세 표시)
+카메라 토픽 앞머리(12/29): camera_prefix:=/ai/camera 이면 <앞머리>/color/image_raw·/color/camera_info·/depth/image_raw·
+/depth/camera_info를 받는다(다리 노드 source:=driving_topics 출력). 비우면 vision.yaml 값(/camera/...). VLM camera_prefix와 같은 뜻.
 """
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
@@ -63,6 +65,13 @@ def choose_params(context):
 def vision_node(context):
     params_file, lines = choose_params(context)
     overrides = {}
+    prefix = LaunchConfiguration("camera_prefix").perform(context).strip().rstrip("/")
+    if prefix:
+        if not prefix.startswith("/"):
+            raise ValueError(f"camera_prefix는 /로 시작: {prefix!r}")
+        overrides.update(color_topic=f"{prefix}/color/image_raw", depth_topic=f"{prefix}/depth/image_raw",
+                         color_info_topic=f"{prefix}/color/camera_info", depth_info_topic=f"{prefix}/depth/camera_info")
+        lines.append(f"카메라 토픽: {prefix}/color/image_raw 등")
     for name, kind in SCENE_OVERRIDES.items():
         text = LaunchConfiguration(name).perform(context).strip()
         if text:
@@ -102,6 +111,8 @@ def generate_launch_description():
         DeclareLaunchArgument("camera_rotation", default_value="180",
                               description="start_camera일 때 카메라 장착 방향: 180 = 뒤집어 닮(기본) / 0 = 바로 닮"),
         DeclareLaunchArgument("show_window", default_value="false"),
+        DeclareLaunchArgument("camera_prefix", default_value="",
+                              description="카메라 토픽 앞머리(예: /ai/camera). 비우면 vision.yaml 값(/camera/...)"),
         *[DeclareLaunchArgument(name, default_value="", description="비우면 vision.yaml 값")
           for name in SCENE_OVERRIDES],
         # IPC에서 이미 카메라 토픽을 발행하면 false 유지. true일 때만 공식 드라이버를

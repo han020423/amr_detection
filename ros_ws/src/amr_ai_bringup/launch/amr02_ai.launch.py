@@ -4,6 +4,9 @@
   ros2 launch amr_ai_bringup amr02_ai.launch.py record:=true          # 녹화판(~/bags/amr02_ai_<월일_시분초>)
   ros2 launch amr_ai_bringup amr02_ai.launch.py show_window:=true     # 화면판(객체탐지 창·VLM 창)
   인자: acs:=mock|real|off  record:=false  vlm_record:=false(VLM record_enable)  tts:=true  show_window:=false
+  카메라(12/29): camera:=control(기본, 제어 8091 → /camera/*) | driving(주행 카메라 토픽 → 다리 노드 → /ai/camera/*)
+                domain:=61(기본, AMR-01은 31)  camera_rotate_deg:=0(AMR-01 주행 토픽은 180)  calibration_file:=(비우면 다리 노드 기본)
+  ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 camera_rotate_deg:=180   # AMR-01
 
 - 묶음마다 지금 터미널 명령 그대로를 `source ai_env.bash <환경>; exec <명령>` 자식 프로세스로 켠다(있는 launch는 그대로 부름).
   그래서 VLM(자기 Fast DDS xml·젯슨 peer)과 상태 안내(제어 토픽도 받는 Fast DDS xml)의 통신 설정이 섞이지 않는다.
@@ -30,7 +33,11 @@ launch.logging.launch_config.level = logging.WARNING
 # 묶음이 꺼지면 아래 exited()가 쉬운 알림(로그 끝 3줄)을 낸다. launch의 긴 "process has died … cmd 'bash -c …'" 줄은 화면에서만 뺌(launch 로그 파일엔 남음).
 launch.logging.launch_config.get_screen_handler().addFilter(lambda r: not str(r.msg).startswith('process has died'))
 
-ARGS = dict(acs=('mock', '가짜 ACS(mock, 127.0.0.1:acs_mock_port) / 실제 ACS(real) / 안 보냄(off)'),
+ARGS = dict(camera=('control', 'control = 제어 8091(/camera/*) / driving = 주행 카메라 토픽 → 다리 노드 → /ai/camera/*'),
+            domain=('61', 'ROS 도메인(AMR-01 31, AMR-02 61). 다리 노드·객체탐지·VLM·상태 안내·녹화가 같이 씀'),
+            camera_rotate_deg=('0', 'camera:=driving일 때 다리 노드 회전(0/180). 카메라가 뒤집혀 달린 AMR-01은 180'),
+            calibration_file=('', 'camera:=driving일 때 보정값 파일. 비우면 ~/.config/amr_camera_bridge/camera_calibration.json'),
+            acs=('mock', '가짜 ACS(mock, 127.0.0.1:acs_mock_port) / 실제 ACS(real) / 안 보냄(off)'),
             record=('false', 'true면 녹화(ros2 bag, 상태 안내 통신 설정, 영상 빼고)'),
             vlm_record=('false', 'VLM 사진·결과 저장(VLM record_enable)'),
             tts=('true', '음성(TTS) 노드'),
@@ -67,12 +74,12 @@ def setup(context):
     share = Path(get_package_share_directory('amr_ai_bringup'))
     env_script = str(share / 'scripts' / 'ai_env.bash')
     env = {'AI_VOICE_WS': str(Path(a['voice_ws']).expanduser()), 'AI_VISION_WS': str(Path(a['vision_ws']).expanduser()),
-           'AI_VLM_DIR': str(Path(a['vlm_dir']).expanduser())}
+           'AI_VLM_DIR': str(Path(a['vlm_dir']).expanduser()), 'AI_ROS_DOMAIN_ID': a['domain'] or '61'}
     console = Group('console', '안내 문장 보기', 'voice_dds',
                     f'python3 -u {share / "scripts" / "ai_console.py"} --run-dir {run} --out /proc/{os.getpid()}/fd/1',
                     groups[-1].delay + 2.0, stop_wait=5.0)
     print(f'[{time.strftime("%H:%M:%S")}] AI 켜는 중: ' + ' → '.join(g.label for g in groups + [console])
-          + f' (acs={a["acs"]}, 녹화={a["record"]}, 화면={a["show_window"]}, 음성={a["tts"]})\n'
+          + f' (카메라={a["camera"]}, 도메인={a["domain"]}, acs={a["acs"]}, 녹화={a["record"]}, 화면={a["show_window"]}, 음성={a["tts"]})\n'
           f'          로그 {run}/<묶음>.log. 끄기: Ctrl+C 한 번', flush=True)
     (run / 'plan.txt').write_text('\n'.join(f'{g.delay:5.1f}s {g.name} [{g.env}] {g.cmd}' for g in groups + [console]) + '\n',
                                   encoding='utf-8')

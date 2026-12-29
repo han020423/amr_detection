@@ -1,0 +1,184 @@
+{
+ "seconds": 30.0,
+ "warmup": 3.0,
+ "topics": {
+  "color": {
+   "count": 406,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 405,
+    "mean": 66.67,
+    "p50": 66.61,
+    "p95": 69.79,
+    "max": 79.38
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "rgb8"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 406,
+    "mean": 42.76,
+    "p50": 41.91,
+    "p95": 44.65,
+    "max": 633.46
+   }
+  },
+  "depth": {
+   "count": 406,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 405,
+    "mean": 66.67,
+    "p50": 66.59,
+    "p95": 69.78,
+    "max": 78.77
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "16UC1"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 406,
+    "mean": 42.86,
+    "p50": 41.96,
+    "p95": 44.76,
+    "max": 633.69
+   }
+  },
+  "color_info": {
+   "count": 406,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 405,
+    "mean": 66.67,
+    "p50": 66.6,
+    "p95": 69.68,
+    "max": 79.19
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "None"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 406,
+    "mean": 42.14,
+    "p50": 41.3,
+    "p95": 43.91,
+    "max": 632.95
+   }
+  },
+  "depth_info": {
+   "count": 406,
+   "hz": 15.0,
+   "gap_ms": {
+    "n": 405,
+    "mean": 66.67,
+    "p50": 66.58,
+    "p95": 69.68,
+    "max": 79.23
+   },
+   "frame_ids": [
+    "camera_color_optical_frame"
+   ],
+   "size": [
+    "640x480"
+   ],
+   "encodings": [
+    "None"
+   ],
+   "recv_minus_stamp_ms": {
+    "n": 406,
+    "mean": 42.21,
+    "p50": 41.39,
+    "p95": 44.03,
+    "max": 633.02
+   }
+  }
+ },
+ "stamp_match": {
+  "color_with_depth": 1.0,
+  "color_with_color_info": 1.0,
+  "color_with_depth_info": 1.0
+ },
+ "amr_vision_validate_pair": {
+  "checked": 40,
+  "passed": 39,
+  "errors": {
+   "오래되거나 미래 시각의 RGB 프레임": 1
+  }
+ },
+ "compare_record": {
+  "frames": 40,
+  "output_valid_ratio": {
+   "n": 40,
+   "mean": 0.86,
+   "p50": 0.86,
+   "p95": 0.89,
+   "max": 0.9
+  },
+  "kept_vs_original": {
+   "n": 40,
+   "mean": 0.98,
+   "p50": 0.98,
+   "p95": 0.98,
+   "max": 0.99
+  },
+  "abs_err_mm_median": {
+   "n": 40,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "abs_err_mm_p95": {
+   "n": 40,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "original_valid_ratio": 0.8403
+ },
+ "frames_published_by_fake": 543,
+ "status_last": {
+  "color_age_s": "0.04",
+  "depth_age_s": "0.03",
+  "depth_info_age_s": "0.03",
+  "color_info_age_s": "",
+  "color_calibration": "파일",
+  "extrinsic": "파일 cal.json",
+  "engine": "numpy",
+  "paired": "522",
+  "dropped_far": "0",
+  "dropped_nodepth": "0",
+  "last_pair_dt_ms": "-3.00",
+  "register_ms_mean": "29.31",
+  "published": "522",
+  "received_color": "522",
+  "received_depth": "522",
+  "level": 0,
+  "message": "정상"
+ },
+ "status_levels": [
+  0
+ ],
+ "status_messages": [
+  "정상"
+ ]
+}

@@ -176,3 +176,139 @@ def test_mjpeg_repeats_count_as_no_new_image(make):
     node.on_jpeg(other, time.time(), time.perf_counter())       # 새 장면 → 다시 냄, 감시 풀림
     node.watchdog()
     assert node.published == 2 and node.stalled_since is None
+
+
+# ---- source=driving_topics(주행 카메라 원본 토픽) ----
+import json as _json                                       # noqa: E402
+
+from sensor_msgs.msg import CameraInfo, CompressedImage, Image as RosImage   # noqa: E402
+
+from test_register import COLOR as DCOLOR, DEPTH as DDEPTH, DRIVING_FILE, scene_depth   # noqa: E402
+
+BASE_NS = 1_797_000_000_000_000_000
+
+
+def drive_node(make, tmp_path, calibration=True, **kw):
+    path = ""
+    if calibration:
+        p = tmp_path / "amr01.json"
+        p.write_text(_json.dumps(DRIVING_FILE))
+        path = str(p)
+    node, sent = make(source="driving_topics", calibration_file=path, use_numba=False, **kw)
+    status = []
+    node.client.status_pub.publish = lambda msg: status.append(msg)
+    return node, sent, status
+
+
+def header(msg, ns, frame):
+    msg.header.stamp.sec, msg.header.stamp.nanosec = ns//1_000_000_000, ns % 1_000_000_000
+    msg.header.frame_id = frame
+    return msg
+
+
+def depth_msgs(ns, z):
+    info = header(CameraInfo(width=640, height=480, distortion_model="plumb_bob", d=[0.0]*5,
+                             k=[DDEPTH.fx, 0., DDEPTH.cx, 0., DDEPTH.fy, DDEPTH.cy, 0., 0., 1.]), ns, "camera_depth_optical_frame")
+    img = header(RosImage(width=640, height=480, encoding="32FC1", is_bigendian=0, step=640*4, data=z.astype("<f4").tobytes()),
+                 ns, "camera_depth_optical_frame")
+    return info, img
+
+
+def color_msg(ns, w=640, h=480):
+    bgr = np.zeros((h, w, 3), np.uint8)
+    bgr[:, : w//2] = (255, 0, 0)
+    return header(CompressedImage(format="jpeg", data=cv2.imencode(".png", bgr)[1].tobytes()), ns, "camera_color_optical_frame")
+
+
+def feed(node, ns_color, ns_depth, z):
+    info, img = depth_msgs(ns_depth, z)
+    node.client.on_depth_info(info)
+    node.client.on_color(color_msg(ns_color))
+    node.client.on_depth(img)
+
+
+def stamp_of(msg):
+    return msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+
+
+def test_driving_topics_and_values(make, tmp_path):
+    node, sent, _ = drive_node(make, tmp_path)
+    s = node.settings
+    assert (s["color_topic"], s["depth_topic"], s["color_info_topic"], s["depth_info_topic"]) == (
+        "/ai/camera/color/image_raw", "/ai/camera/depth/image_raw", "/ai/camera/color/camera_info", "/ai/camera/depth/camera_info")
+    now = time.time_ns()
+    feed(node, now, now - 4_000_000, scene_depth(back_z=2.0))       # 깊이가 컬러보다 4ms 앞
+    msgs = dict(sent)
+    assert [n for n, _ in sent] == ["color_info_pub", "depth_info_pub", "depth_pub", "color_pub"]
+    assert {stamp_of(m) for m in msgs.values()} == {now}                 # 넷 다 컬러 시각
+    assert {m.header.frame_id for m in msgs.values()} == {"camera_color_optical_frame"}
+    d = np.frombuffer(bytes(msgs["depth_pub"].data), "<u2").reshape(480, 640)
+    # 파일의 실제 회전(0.1° 안쪽)·z 위치 차이 때문에 깊이 렌즈 앞 평면이 컬러 쪽에서 조금 기울어 보임 → ±5mm
+    v = d[d > 0].astype(int)
+    assert msgs["depth_pub"].encoding == "16UC1" and np.abs(v - 2000).max() <= 5 and (d > 0).mean() > 0.9
+    k = list(msgs["color_info_pub"].k)
+    assert k[0] == pytest.approx(DRIVING_FILE["color"]["fx"]) and k[2] == pytest.approx(DRIVING_FILE["color"]["cx"])
+    assert list(msgs["color_info_pub"].d)[0] == pytest.approx(DRIVING_FILE["color_distortion"][0])
+    assert list(msgs["depth_info_pub"].k) == k
+    st = node.status()
+    assert st["paired"] == 1 and st["published"] == 1 and st["register_ms"]["n"] == 1
+
+
+def test_driving_pair_too_far_dropped(make, tmp_path):
+    node, sent, _ = drive_node(make, tmp_path)
+    now = time.time_ns()
+    feed(node, now, now + 31_000_000, scene_depth(back_z=2.0))      # 31ms 차이
+    assert not sent and node.client.pairer.dropped_far == 1
+
+
+def test_driving_rotate_180(make, tmp_path):
+    node, sent, _ = drive_node(make, tmp_path, rotate_deg=180)
+    box = (1.0, -0.30, -0.10, -0.08, 0.08)                           # 컬러 화면 왼쪽에 1m 상자
+    now = time.time_ns()
+    feed(node, now, now, scene_depth(box=box))
+    msgs = dict(sent)
+    d = np.frombuffer(bytes(msgs["depth_pub"].data), "<u2").reshape(480, 640)
+    cols = np.flatnonzero((d == 1000).any(0))
+    assert cols.min() > 320                                           # 돌린 뒤에는 오른쪽
+    rgb = np.frombuffer(bytes(msgs["color_pub"].data), np.uint8).reshape(480, 640, 3)
+    assert rgb[240, 600, 2] > 200 and rgb[240, 40, 2] < 50            # 파란 왼쪽 절반이 오른쪽으로
+    k = msgs["color_info_pub"].k
+    assert k[2] == pytest.approx(639 - DRIVING_FILE["color"]["cx"]) and list(msgs["depth_info_pub"].k) == list(k)
+
+
+def test_driving_color_info_topic_first(make, tmp_path):
+    """/camera/color/camera_info가 오면 파일보다 그것을 씀."""
+    node, sent, _ = drive_node(make, tmp_path)
+    node.client.on_color_info(header(CameraInfo(width=640, height=480, distortion_model="plumb_bob", d=[0.0]*5,
+                                                k=[400., 0., 320., 0., 400., 240., 0., 0., 1.]), 1, "camera_color_optical_frame"))
+    now = time.time_ns()
+    feed(node, now, now, scene_depth(back_z=2.0))
+    assert list(dict(sent)["color_info_pub"].k)[0] == 400. and node.client.color_model()[1] == "토픽"
+
+
+def test_driving_no_calibration(make, tmp_path):
+    node, sent, _ = drive_node(make, tmp_path, calibration=False)
+    now = time.time_ns()
+    feed(node, now, now, scene_depth(back_z=2.0))
+    assert not sent and node.client.no_calibration == 1
+    node.client.publish_status()
+
+
+def test_driving_input_timeout_status(make, tmp_path):
+    node, sent, status = drive_node(make, tmp_path, input_timeout_s=0.2)
+    now = time.time_ns()
+    feed(node, now, now, scene_depth(back_z=2.0))
+    node.client.check_inputs()
+    assert not node.client.down
+    time.sleep(0.3)
+    node.client.on_color(color_msg(time.time_ns()))                   # 컬러만 계속, 깊이·깊이 내부값은 끊김
+    node.client.check_inputs()
+    assert node.client.down == {"depth", "depth_info"} and status            # 바로 상태 토픽도 냄
+    st = status[-1].status[0]
+    assert st.level == st.WARN and "깊이" in st.message
+    assert "깊이" in node.client.state_text()
+
+
+def test_driving_rejects_camera_namespace(make, tmp_path):
+    with pytest.raises(ValueError, match="/camera/"):
+        make(source="driving_topics", color_topic="/camera/color/image_raw2")

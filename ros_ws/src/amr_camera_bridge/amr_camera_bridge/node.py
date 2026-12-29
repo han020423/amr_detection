@@ -3,6 +3,8 @@
 
 source=pair  : 127.0.0.1:8091 /info·/pair → 컬러 rgb8, 깊이 16UC1(mm), 컬러·깊이 camera_info. 시각 = X-Stamp
 source=mjpeg : 8090 /stream.mjpg → 컬러만. camera_info는 camera_info_file(/info와 같은 JSON)이 있을 때만. 시각 = 받은 시각
+source=driving_topics : 주행 카메라 프로그램의 원본 토픽(driving.py) → 깊이를 컬러 시점 mm로 맞춰 /ai/camera/*로. 시각 = 컬러 시각.
+               /camera/ 아래로는 아무것도 내지 않는다(주행 카메라 토픽과 이름이 겹치지 않게).
 
 - 네 토픽은 같은 header(stamp·frame_id)를 쓴다. amr_vision은 frame_id·K·왜곡 계수가 컬러와 깊이에서 같아야 받는다.
 - 새 영상이 stale_timeout_s 넘게 없으면 아무것도 내지 않고 경고(warn_interval_s마다 한 번).
@@ -26,15 +28,25 @@ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPo
 from sensor_msgs.msg import CameraInfo, Image
 
 from .client import LogLimiter, MjpegClient, PairClient
+from .driving import DrivingInput
 from .protocol import camera_info_fields, depth_to_mm, parse_info
 
-DEFAULT_URLS = {"pair": "http://127.0.0.1:8091", "mjpeg": "http://127.0.0.1:8090/stream.mjpg"}
+DEFAULT_URLS = {"pair": "http://127.0.0.1:8091", "mjpeg": "http://127.0.0.1:8090/stream.mjpg", "driving_topics": ""}
 DEFAULTS = dict(source="pair", url="", frame_id="camera_color_optical_frame",
                 color_topic="/camera/color/image_raw", depth_topic="/camera/depth/image_raw",
                 color_info_topic="/camera/color/camera_info", depth_info_topic="/camera/depth/camera_info",
                 rotate_deg=0, camera_info_file="", qos="default", qos_depth=10,
                 stale_timeout_s=1.0, max_age_s=1.0, warn_interval_s=10.0, stats_interval_s=10.0,
-                timeout_s=3.0, retry_min_s=0.5, retry_max_s=1.0)
+                timeout_s=3.0, retry_min_s=0.5, retry_max_s=1.0,
+                # source=driving_topics
+                driving_color_topic="/camera/color/image_raw/compressed", driving_depth_topic="/camera/depth/image_raw",
+                driving_depth_info_topic="/camera/registered_color/camera_info",
+                driving_color_info_topic="/camera/color/camera_info",
+                calibration_file="", use_numba=True, pair_slop_ms=30.0, pair_wait_s=0.15, input_timeout_s=2.0,
+                status_topic="/ai/camera/status")
+# driving_topics에서 내는 이름(출력 토픽을 따로 주지 않았을 때)
+AI_TOPICS = dict(color_topic="/ai/camera/color/image_raw", depth_topic="/ai/camera/depth/image_raw",
+                 color_info_topic="/ai/camera/color/camera_info", depth_info_topic="/ai/camera/depth/camera_info")
 
 
 def make_qos(name, depth):
@@ -58,7 +70,14 @@ class CameraBridge(Node):
         super().__init__("camera_bridge")
         s = {key: self.declare_parameter(key, overrides.get(key, value)).value for key, value in DEFAULTS.items()}
         if s["source"] not in DEFAULT_URLS:
-            raise ValueError(f"source는 pair 또는 mjpeg: {s['source']!r}")
+            raise ValueError(f"source는 pair / mjpeg / driving_topics: {s['source']!r}")
+        if s["source"] == "driving_topics":
+            for key, name in AI_TOPICS.items():
+                if s[key] == DEFAULTS[key]:
+                    s[key] = name
+            clash = [s[k] for k in (*AI_TOPICS, "status_topic") if s[k].startswith("/camera/")]
+            if clash:
+                raise ValueError(f"driving_topics에서는 /camera/ 아래로 내지 않음(주행 카메라 토픽과 겹침): {clash}")
         if int(s["rotate_deg"]) not in (0, 180):
             raise ValueError(f"rotate_deg는 0 또는 180: {s['rotate_deg']}")
         if min(s["stale_timeout_s"], s["max_age_s"], s["warn_interval_s"], s["stats_interval_s"]) <= 0:
@@ -70,7 +89,7 @@ class CameraBridge(Node):
         self.color_pub = self.create_publisher(Image, s["color_topic"], qos)
         self.color_info_pub = self.create_publisher(CameraInfo, s["color_info_topic"], qos)
         self.depth_pub = self.depth_info_pub = None
-        if s["source"] == "pair":
+        if s["source"] in ("pair", "driving_topics"):
             self.depth_pub = self.create_publisher(Image, s["depth_topic"], qos)
             self.depth_info_pub = self.create_publisher(CameraInfo, s["depth_info_topic"], qos)
         self.say = LogLimiter(self._log, s["warn_interval_s"])
@@ -89,16 +108,20 @@ class CameraBridge(Node):
                       log_interval_s=s["warn_interval_s"])
         if s["source"] == "pair":
             self.client = PairClient(s["url"], self.on_info, self.on_pair, log, **common)
+        elif s["source"] == "driving_topics":
+            self.client = DrivingInput(self, s)
         else:
             self.client = MjpegClient(s["url"], self.on_jpeg, log, **common)
         self.create_timer(0.25, self.watchdog)
         self.create_timer(s["stats_interval_s"], self.log_stats)
         self.get_logger().info(
-            f"source={s['source']} url={s['url']} frame_id={s['frame_id']} rotate={s['rotate_deg']}° qos={s['qos']} "
+            f"source={s['source']} url={s['url'] or '-'} frame_id={s['frame_id']} rotate={s['rotate_deg']}° qos={s['qos']} "
             f"토픽: {s['color_topic']}" + (f", {s['depth_topic']}" if self.depth_pub else "") +
             (f", camera_info({'파일 ' + s['camera_info_file'] if s['camera_info_file'] else '/info'})"
-             if (self.model or s['source'] == 'pair') else ", camera_info 없음"))
-        self.client.start()
+             if (self.model or s['source'] == 'pair') else ", camera_info 없음" if s['source'] == 'mjpeg' else
+             f", {s['color_info_topic']}, {s['depth_info_topic']}, 상태 {s['status_topic']}"))
+        if hasattr(self.client, "start"):
+            self.client.start()
 
     def _log(self, level, text):
         # rclpy 로거는 같은 호출 위치에서 수준을 바꾸면 ValueError를 낸다(12/18 시험에서 받기 스레드가 죽었음). 수준마다 따로 부른다.
@@ -145,7 +168,8 @@ class CameraBridge(Node):
             if self.context.ok():
                 raise
 
-    def publish(self, stamp, jpeg, depth_raw, depth_scale_mm, model, recv_wall, recv_perf):
+    def publish(self, stamp, jpeg, depth_raw, depth_scale_mm, model, recv_wall, recv_perf, exact_stamp=None):
+        """exact_stamp: 받은 header 시각 그대로 낼 때(주행 토픽). 없으면 stamp(초)로 만든다."""
         s = self.settings
         age_ms = (recv_wall - stamp)*1000.
         if abs(age_ms) > s["max_age_s"]*1000.:
@@ -175,7 +199,7 @@ class CameraBridge(Node):
                 depth = depth_to_mm(depth_raw, depth_scale_mm)
                 if s["rotate_deg"]:
                     depth = cv2.rotate(depth, cv2.ROTATE_180)
-        header_stamp = stamp_msg(stamp)
+        header_stamp = exact_stamp if exact_stamp is not None else stamp_msg(stamp)
         info = None
         if model is not None:
             if (model.width, model.height) != (w, h):
@@ -218,7 +242,7 @@ class CameraBridge(Node):
                 self.last_stall_warn = now
                 state = self.client.state_text()
                 what = "아직 영상 없음" if last is None else f"새 영상이 {idle:.1f}초째 없음"
-                self.get_logger().warning(f"{what} — 아무것도 내지 않음. {s['url']} {state}")
+                self.get_logger().warning(f"{what} — 아무것도 내지 않음. {s['url'] or ''} {state}".replace(".  ", ". "))
         elif self.stalled_since is not None:
             self.get_logger().info(f"영상 다시 들어옴({now - self.stalled_since:.1f}초 끊겼음)")
             self.stalled_since = self.last_stall_warn = None
@@ -228,11 +252,18 @@ class CameraBridge(Node):
             window, self.window = self.window, []
             stale, errors, repeated = self.stale_dropped, self.errors, self.repeated
         c = self.client
+        if self.settings["source"] == "driving_topics":
+            tail = c.stats_text() + f", 오래돼 버림 {stale}, 오류 {errors}"
+            self._log_window(window, tail)
+            return
         tail = f"빈 응답 {c.empty_polls}, 연결 {c.connects}회, 끊김 {c.failures}, 형식 오류 {c.bad_frames}, 오래돼 버림 {stale}, 오류 {errors}"
         if self.settings["source"] == "mjpeg":
             tail += f", 같은 장 반복 건너뜀 {repeated}"
         else:
             tail += f", TCP 연결 {c.tcp_connects}, /info 503 {c.info_waits}, 보정 번호 바뀜 {c.calibration_changes}"
+        self._log_window(window, tail)
+
+    def _log_window(self, window, tail):
         if not window:
             self.get_logger().info(f"최근 {self.settings['stats_interval_s']:.0f}초 발행 0장. 누적: {tail}")
             return
@@ -249,6 +280,10 @@ class CameraBridge(Node):
     def status(self):
         """시험 도구용 요약."""
         c = self.client
+        if self.settings["source"] == "driving_topics":
+            with self.lock:
+                base = dict(published=self.published, stale_dropped=self.stale_dropped, errors=self.errors)
+            return {**base, **c.status()}
         with self.lock:
             return dict(published=self.published, stale_dropped=self.stale_dropped, errors=self.errors, repeated=self.repeated,
                         connected=c.connected, connects=c.connects, failures=c.failures, empty_polls=c.empty_polls,

@@ -10,6 +10,8 @@ from dataclasses import dataclass
 REAL_ACS_URL = 'http://192.168.0.177/api/acs/v1/vlm/events'
 RECORD_REGEX = '^/(amr|vlm_live|amr_motor_state|amr_motion_authorized|wheel_rpm|rpm_topic_timeout|sensor_calibration)'
 RECORD_EXCLUDE = 'image|object_labels|points'
+DEFAULT_DOMAIN = '61'
+AI_CAMERA_PREFIX = '/ai/camera'   # camera:=driving일 때 다리 노드가 내는 토픽 앞머리(객체탐지·VLM camera_prefix)
 
 
 @dataclass
@@ -43,13 +45,30 @@ def make_plan(args, stamp=None):
     step = float(args['step_s'])
     jetson, ipc, serial = args['jetson'], args['ipc_addr'], args['serial']
     q = shlex.quote
+    camera = str(args.get('camera', 'control')).strip().lower()
+    if camera not in ('control', 'driving'):
+        raise ValueError('camera:=control / driving')
+    domain = str(args.get('domain', DEFAULT_DOMAIN)).strip() or DEFAULT_DOMAIN
+    if not domain.isdigit() or not 0 <= int(domain) <= 232:
+        raise ValueError('domain:=0~232 (AMR-01 31, AMR-02 61)')
+    rotate = str(args.get('camera_rotate_deg', '0')).strip() or '0'
+    if rotate not in ('0', '180'):
+        raise ValueError('camera_rotate_deg:=0 / 180')
+    # 도메인이 기본(61)이 아닐 때만 각 launch에 넘긴다(기본 명령은 전과 같게)
+    dom = f' domain_id:={domain}' if domain != DEFAULT_DOMAIN else ''
 
-    groups = [Group('bridge', '다리 노드', 'vision', 'ros2 launch amr_camera_bridge camera_bridge.launch.py nice:=10', 0.0),
-              Group('vision', '객체탐지', 'vision',
-                    f'nice -n 10 ros2 launch amr_vision vision.launch.py show_window:={str(show).lower()}', step)]
+    bridge = 'ros2 launch amr_camera_bridge camera_bridge.launch.py nice:=10'
+    vision = f'nice -n 10 ros2 launch amr_vision vision.launch.py show_window:={str(show).lower()}'
+    if camera == 'driving':   # 주행 카메라 토픽 → 다리 노드가 /ai/camera/*로 → 객체탐지·VLM이 그것을 받음
+        bridge += f' source:=driving_topics domain_id:={domain} rotate_deg:={rotate}'
+        if args.get('calibration_file'):
+            bridge += f' calibration_file:={q(args["calibration_file"])}'
+        vision += f' camera_prefix:={AI_CAMERA_PREFIX}'
+    groups = [Group('bridge', '다리 노드', 'vision', bridge, 0.0), Group('vision', '객체탐지', 'vision', vision, step)]
     vlm = (f'nice -n 10 ros2 launch vlm_bridge ipc.launch.py camera_source:=ros block_trigger:=stop '
            f'acs_serial_number:={q(serial)} peer:={q(jetson)} headless:={str(not show).lower()} '
-           f'record_enable:={str(vlm_record).lower()}')
+           f'record_enable:={str(vlm_record).lower()}' + dom
+           + (f' camera_prefix:={AI_CAMERA_PREFIX}' if camera == 'driving' else ''))
     if acs == 'mock':
         port = int(args['acs_mock_port'])
         groups.append(Group('acs', '가짜 ACS', 'acs',
@@ -62,7 +81,7 @@ def make_plan(args, stamp=None):
     groups.append(Group('vlm', 'VLM', 'vlm', vlm, 2 * step, stop_wait=40.0))
     groups.append(Group('voice', '상태 안내', 'voice',
                         f'ros2 launch amr_status_voice ai_status_voice.launch.py ipc_addr:={q(ipc)} jetson_peer:={q(jetson)} '
-                        f'tts:={str(tts).lower()}', 3 * step, stop_wait=30.0))
+                        f'tts:={str(tts).lower()}' + dom, 3 * step, stop_wait=30.0))
     if record:
         bag = f'"$HOME/bags/amr02_ai_{stamp[4:8]}_{stamp[9:15]}"'
         groups.append(Group('record', '녹화', 'voice_dds',
