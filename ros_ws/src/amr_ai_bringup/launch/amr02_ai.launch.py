@@ -40,7 +40,8 @@ ARGS = dict(camera=('control', 'control = 제어 8091(/camera/*) / driving = 주
             calibration_file=('', 'camera:=driving일 때 보정값 파일. 비우면 ~/.config/amr_camera_bridge/camera_calibration.json'),
             vision_device=('intel:cpu', '객체탐지 추론 장치: intel:cpu / intel:gpu(내장 GPU) / intel:gpu.N / intel:npu'),
             acs=('mock', '가짜 ACS(mock, 127.0.0.1:acs_mock_port) / 실제 ACS(real) / 안 보냄(off)'),
-            record=('false', 'true면 녹화(ros2 bag, 상태 안내 통신 설정, 영상 빼고)'),
+            record=('false', 'true면 녹화(ros2 bag, 상태 안내 통신 설정, 영상 빼고, 주행 상태 글 토픽 포함) + 실행 폴더에 '
+                    '상태 안내 기록(status_voice_dump.jsonl)·TTS 기록(tts.jsonl)·CPU 기록(sysmon.jsonl)'),
             vlm_record=('false', 'VLM 사진·결과 저장(VLM record_enable)'),
             tts=('true', '음성(TTS) 노드'),
             show_window=('false', '객체탐지 창·VLM 창'),
@@ -70,16 +71,16 @@ def setup(context):
         token = Path('~/.config/vlm/acs_token').expanduser()
         a['acs_token_file'] = str(token) if token.is_file() else ''
     stamp = time.strftime('%Y%m%d_%H%M%S')
-    groups = make_plan(a, stamp)
     run = Path(a['log_root']).expanduser() / stamp
     run.mkdir(parents=True, exist_ok=True)
     share = Path(get_package_share_directory('amr_ai_bringup'))
+    groups = make_plan(a, stamp, run_dir=str(run), sysmon_script=str(share / 'scripts' / 'ai_sysmon.py'))
     env_script = str(share / 'scripts' / 'ai_env.bash')
     env = {'AI_VOICE_WS': str(Path(a['voice_ws']).expanduser()), 'AI_VISION_WS': str(Path(a['vision_ws']).expanduser()),
            'AI_VLM_DIR': str(Path(a['vlm_dir']).expanduser()), 'AI_ROS_DOMAIN_ID': a['domain'] or '61'}
     console = Group('console', '안내 문장 보기', 'voice_dds',
                     f'python3 -u {share / "scripts" / "ai_console.py"} --run-dir {run} --out /proc/{os.getpid()}/fd/1',
-                    groups[-1].delay + 2.0, stop_wait=5.0)
+                    max(g.delay for g in groups) + 2.0, stop_wait=5.0)
     print(f'[{time.strftime("%H:%M:%S")}] AI 켜는 중: ' + ' → '.join(g.label for g in groups + [console])
           + f' (카메라={a["camera"]}, 도메인={a["domain"]}, acs={a["acs"]}, 녹화={a["record"]}, 화면={a["show_window"]}, 음성={a["tts"]})\n'
           f'          로그 {run}/<묶음>.log. 끄기: Ctrl+C 한 번', flush=True)

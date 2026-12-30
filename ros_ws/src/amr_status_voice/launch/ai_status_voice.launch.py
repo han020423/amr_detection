@@ -48,6 +48,8 @@ def _node(context):
     ipc_addr, jetson, domain = a('ipc_addr'), a('jetson_peer'), a('domain_id')
     model, pylib = os.path.expanduser(a('translate_model')), os.path.expanduser(a('translate_pylib'))
     over = {'lift_present': a('lift_present').lower() == 'true'}
+    if a('dump_path'):  # 12/30: 끝날 때 엔진 기록(상태·안내·LLM·경고·사건)을 jsonl 한 줄로. 묶음 실행 record:=true가 줌
+        over['dump_path'] = os.path.expanduser(a('dump_path'))
     logs = []
     if model and os.path.isfile(os.path.join(model, 'model.bin')):
         over['ko.translate_model'] = model
@@ -98,5 +100,6 @@ def generate_launch_description():
         DeclareLaunchArgument('tts_pylib', default_value='~/ai_status_voice/tts/pylib'),
         DeclareLaunchArgument('tts_play_mode', default_value='pw-play'),
         DeclareLaunchArgument('tts_log_path', default_value=''),
+        DeclareLaunchArgument('dump_path', default_value=''),  # 비우면 기록 안 함(설정 파일 값)
         OpaqueFunction(function=_node),
     ])

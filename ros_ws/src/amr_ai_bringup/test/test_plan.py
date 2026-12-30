@@ -105,6 +105,35 @@ def test_vision_device():
             plan(vision_device=bad)
 
 
+def test_record_extras():
+    """record:=true: 녹화에 주행 상태 글 토픽, 실행 폴더에 상태 안내·TTS·CPU 기록. 끄면 전과 같음."""
+    import re
+    rx = re.compile(make_plan.__globals__['RECORD_REGEX'])
+    for t in ('/amr/voice/text', '/amr/vision/status', '/real_amr/saved_map/route_status',
+              '/real_amr/saved_map/localization_status', '/frontier/path_stop_active', '/mapex/collision_monitor_state'):
+        assert rx.search(t), t
+    for t in ('/camera/color/image_raw/compressed', '/map', '/tf', '/real_amr/lidar/points'):
+        assert not rx.search(t), t
+    groups = make_plan({**BASE, 'record': 'true'}, stamp='20261224_120102', run_dir='/r/x', sysmon_script='/s/ai_sysmon.py')
+    p = {g.name: g for g in groups}
+    assert p['voice'].cmd.endswith('dump_path:=/r/x/status_voice_dump.jsonl tts_log_path:=/r/x/tts.jsonl')
+    assert p['sysmon'].cmd == 'python3 -u /s/ai_sysmon.py --out /r/x/sysmon.jsonl' and p['sysmon'].delay == 0
+    assert 'tts_log_path' not in plan(record='true', tts='false')['voice'].cmd
+    off = {g.name: g for g in make_plan(BASE, stamp='20261224_120102', run_dir='/r/x', sysmon_script='/s/ai_sysmon.py')}
+    assert 'sysmon' not in off and 'dump_path' not in off['voice'].cmd
+
+
+@pytest.mark.skipif(not os.path.exists('/proc/stat'), reason='리눅스 /proc 필요')
+def test_sysmon_once(tmp_path):
+    import json
+    script = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'ai_sysmon.py')
+    out = tmp_path / 'sysmon.jsonl'
+    subprocess.run([sys.executable, script, '--out', str(out), '--period', '0.3', '--once'], check=True, timeout=20)
+    row = json.loads(out.read_text().splitlines()[0])
+    assert set(row) >= {'t', 'load', 'cpu', 'psi_cpu', 'mem', 'temp_max', 'top', 'kernel'}
+    assert row['mem']['total_mb'] > 0 and 0 <= row['cpu']['idle'] <= 100
+
+
 def test_env_domain(tmp_path):
     """ai_env.bash voice_dds가 AI_ROS_DOMAIN_ID를 쓰는지(ROS·xml은 가짜)."""
     env_script = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'ai_env.bash')

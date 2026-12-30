@@ -9,7 +9,11 @@ import time
 from dataclasses import dataclass
 
 REAL_ACS_URL = 'http://192.168.0.177/api/acs/v1/vlm/events'
-RECORD_REGEX = '^/(amr|vlm_live|amr_motor_state|amr_motion_authorized|wheel_rpm|rpm_topic_timeout|sensor_calibration)'
+RECORD_REGEX = ('^/(amr|vlm_live|amr_motor_state|amr_motion_authorized|wheel_rpm|rpm_topic_timeout|sensor_calibration|diagnostics'
+                # 12/30: 주행(hana-amr-lift) 상태 글 토픽. 주행 녹화는 다음 주행 때 지워져서 AI 녹화만으로 안내를 맞춰 보게
+                '|real_amr/saved_map/(route_status|velocity_status|localization_status|geometry_hold|selected_route)'
+                '|real_amr/localization/(status|matcher_status|pose)|lidar_icp/status'
+                '|mapex/(collision_monitor_state|safety_router/status)|frontier/path_stop_(active|target|decelerate))')
 RECORD_EXCLUDE = 'image|object_labels|points'
 DEFAULT_DOMAIN = '61'
 DEFAULT_VISION_DEVICE = 'intel:cpu'
@@ -34,8 +38,9 @@ def flag(text, name):
     return value == 'true'
 
 
-def make_plan(args, stamp=None):
-    """args: launch 인자 dict(문자열). 반환: Group 목록(켜는 순서)."""
+def make_plan(args, stamp=None, run_dir=None, sysmon_script=None):
+    """args: launch 인자 dict(문자열). 반환: Group 목록(켜는 순서).
+    run_dir·sysmon_script(launch가 줌): record:=true일 때 상태 안내 기록·TTS 기록·CPU 기록을 그 실행 폴더에 남긴다."""
     stamp = stamp or time.strftime('%Y%m%d_%H%M%S')
     acs = args['acs'].strip().lower()
     if acs not in ('mock', 'real', 'off'):
@@ -87,14 +92,19 @@ def make_plan(args, stamp=None):
         if args['acs_token_file']:
             vlm += f' acs_token_file:={q(args["acs_token_file"])}'
     groups.append(Group('vlm', 'VLM', 'vlm', vlm, 2 * step, stop_wait=40.0))
-    groups.append(Group('voice', '상태 안내', 'voice',
-                        f'ros2 launch amr_status_voice ai_status_voice.launch.py ipc_addr:={q(ipc)} jetson_peer:={q(jetson)} '
-                        f'tts:={str(tts).lower()}' + dom, 3 * step, stop_wait=30.0))
+    voice = (f'ros2 launch amr_status_voice ai_status_voice.launch.py ipc_addr:={q(ipc)} jetson_peer:={q(jetson)} '
+             f'tts:={str(tts).lower()}' + dom)
+    if record and run_dir:  # 12/30: 상태 안내가 끝날 때 엔진 기록(상태·안내·LLM·경고·사건), TTS가 안내마다 한 줄(받음→소리 시작·버림)
+        voice += f' dump_path:={q(f"{run_dir}/status_voice_dump.jsonl")}' + (f' tts_log_path:={q(f"{run_dir}/tts.jsonl")}' if tts else '')
+    groups.append(Group('voice', '상태 안내', 'voice', voice, 3 * step, stop_wait=30.0))
     if record:
         bag = f'"$HOME/bags/amr02_ai_{stamp[4:8]}_{stamp[9:15]}"'
         groups.append(Group('record', '녹화', 'voice_dds',
                             f'ros2 bag record -s mcap -o {bag} --regex {q(RECORD_REGEX)} --exclude-regex {q(RECORD_EXCLUDE)}',
                             4 * step, pre='mkdir -p "$HOME/bags"'))
+        if run_dir and sysmon_script:  # 12/30: 2초마다 CPU(전체·프로세스별 순간값)·대기 압력·메모리·온도·새 커널 메시지
+            groups.append(Group('sysmon', 'CPU 기록', 'voice',
+                                f'python3 -u {q(sysmon_script)} --out {q(f"{run_dir}/sysmon.jsonl")}', 0.0, stop_wait=5.0))
     return groups
 
 
