@@ -92,6 +92,19 @@ def test_camera_control_default_unchanged_and_domain_only():
             plan(**bad)
 
 
+def test_vision_device():
+    """vision_device: 기본(intel:cpu)이면 명령 그대로, intel:gpu면 객체탐지에만 device:=intel:gpu."""
+    assert 'device:=' not in plan()['vision'].cmd and 'device:=' not in plan(vision_device='intel:cpu')['vision'].cmd
+    p = plan(vision_device='Intel:GPU', camera='driving', domain='31')
+    assert p['vision'].cmd == ('nice -n 10 ros2 launch amr_vision vision.launch.py show_window:=false device:=intel:gpu '
+                               'camera_prefix:=/ai/camera')
+    assert all('device:=' not in p[n].cmd for n in ('bridge', 'vlm', 'voice'))
+    assert plan(vision_device='intel:gpu.0')['vision'].cmd.endswith('device:=intel:gpu.0')
+    for bad in ('gpu', 'cuda:0', 'intel:gpu;rm', 'intel:tpu'):
+        with pytest.raises(ValueError):
+            plan(vision_device=bad)
+
+
 def test_env_domain(tmp_path):
     """ai_env.bash voice_dds가 AI_ROS_DOMAIN_ID를 쓰는지(ROS·xml은 가짜)."""
     env_script = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'ai_env.bash')

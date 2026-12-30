@@ -3,6 +3,7 @@
 각 묶음은 지금 쓰는 터미널 명령 그대로다. 묶음마다 `bash -c 'source ai_env.bash <환경>; exec <명령>'`인 자식 프로세스로 켜서
 통신 설정(Fast DDS xml·rmw·주소)과 불러온 워크스페이스가 서로 섞이지 않게 한다. 있는 launch는 고치지 않고 그대로 부른다.
 """
+import re
 import shlex
 import time
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ REAL_ACS_URL = 'http://192.168.0.177/api/acs/v1/vlm/events'
 RECORD_REGEX = '^/(amr|vlm_live|amr_motor_state|amr_motion_authorized|wheel_rpm|rpm_topic_timeout|sensor_calibration)'
 RECORD_EXCLUDE = 'image|object_labels|points'
 DEFAULT_DOMAIN = '61'
+DEFAULT_VISION_DEVICE = 'intel:cpu'
 AI_CAMERA_PREFIX = '/ai/camera'   # camera:=driving일 때 다리 노드가 내는 토픽 앞머리(객체탐지·VLM camera_prefix)
 
 
@@ -54,11 +56,17 @@ def make_plan(args, stamp=None):
     rotate = str(args.get('camera_rotate_deg', '0')).strip() or '0'
     if rotate not in ('0', '180'):
         raise ValueError('camera_rotate_deg:=0 / 180')
-    # 도메인이 기본(61)이 아닐 때만 각 launch에 넘긴다(기본 명령은 전과 같게)
+    # 객체탐지 추론 장치(12/30): intel:cpu(기본) / intel:gpu(내장 GPU, GPU 실행 환경 필요) / intel:gpu.N / intel:npu
+    vision_device = str(args.get('vision_device', DEFAULT_VISION_DEVICE)).strip().lower() or DEFAULT_VISION_DEVICE
+    if not re.fullmatch(r'intel:(cpu|gpu(\.\d+)?|npu)', vision_device):
+        raise ValueError('vision_device:=intel:cpu / intel:gpu / intel:gpu.N / intel:npu')
+    # 도메인이 기본(61)이 아닐 때만 각 launch에 넘긴다(기본 명령은 전과 같게). 장치도 기본(intel:cpu)이 아닐 때만.
     dom = f' domain_id:={domain}' if domain != DEFAULT_DOMAIN else ''
 
     bridge = 'ros2 launch amr_camera_bridge camera_bridge.launch.py nice:=10'
     vision = f'nice -n 10 ros2 launch amr_vision vision.launch.py show_window:={str(show).lower()}'
+    if vision_device != DEFAULT_VISION_DEVICE:
+        vision += f' device:={vision_device}'
     if camera == 'driving':   # 주행 카메라 토픽 → 다리 노드가 /ai/camera/*로 → 객체탐지·VLM이 그것을 받음
         bridge += f' source:=driving_topics domain_id:={domain} rotate_deg:={rotate}'
         if args.get('calibration_file'):

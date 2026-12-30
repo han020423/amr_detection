@@ -7,6 +7,7 @@
   카메라(12/29): camera:=control(기본, 제어 8091 → /camera/*) | driving(주행 카메라 토픽 → 다리 노드 → /ai/camera/*)
                 domain:=61(기본, AMR-01은 31)  camera_rotate_deg:=0(AMR-01 주행 토픽은 180)  calibration_file:=(비우면 다리 노드 기본)
   ros2 launch amr_ai_bringup amr02_ai.launch.py camera:=driving domain:=31 camera_rotate_deg:=180   # AMR-01
+  객체탐지 장치(12/30): vision_device:=intel:cpu(기본) | intel:gpu(내장 GPU, GPU 실행 환경 설치 필요 — docs/install.md)
 
 - 묶음마다 지금 터미널 명령 그대로를 `source ai_env.bash <환경>; exec <명령>` 자식 프로세스로 켠다(있는 launch는 그대로 부름).
   그래서 VLM(자기 Fast DDS xml·젯슨 peer)과 상태 안내(제어 토픽도 받는 Fast DDS xml)의 통신 설정이 섞이지 않는다.
@@ -37,6 +38,7 @@ ARGS = dict(camera=('control', 'control = 제어 8091(/camera/*) / driving = 주
             domain=('61', 'ROS 도메인(AMR-01 31, AMR-02 61). 다리 노드·객체탐지·VLM·상태 안내·녹화가 같이 씀'),
             camera_rotate_deg=('0', 'camera:=driving일 때 다리 노드 회전(0/180). 카메라가 뒤집혀 달린 AMR-01은 180'),
             calibration_file=('', 'camera:=driving일 때 보정값 파일. 비우면 ~/.config/amr_camera_bridge/camera_calibration.json'),
+            vision_device=('intel:cpu', '객체탐지 추론 장치: intel:cpu / intel:gpu(내장 GPU) / intel:gpu.N / intel:npu'),
             acs=('mock', '가짜 ACS(mock, 127.0.0.1:acs_mock_port) / 실제 ACS(real) / 안 보냄(off)'),
             record=('false', 'true면 녹화(ros2 bag, 상태 안내 통신 설정, 영상 빼고)'),
             vlm_record=('false', 'VLM 사진·결과 저장(VLM record_enable)'),
