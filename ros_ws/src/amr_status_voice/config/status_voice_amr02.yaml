@@ -50,6 +50,10 @@ amr_status_voice:
       - "voice.obstacle_repeat_gap_s=2.0"
       - "voice.obstacle_cause_gone_s=3.0"
       - "voice.obstacle_release_s=1.0"   # 바퀴가 이 초 넘게 돌아야 정지가 풀린 것(짧게 밀어 본 것은 같은 정지 → 같은 글 처음부터 다시), 움직이면 말하던 장애물 문장 바로 끊음
+      # 12/30 경로 안전 제동 정지(15:47 테스트 15:53 사람 앞 제동 뒤 재계획 대기로 10초 섰는데 안내 없던 것): 제동 뒤 정지·재계획·경로 계산 단계도 같은 정지,
+      #   바퀴가 실제로 1초(voice.path_brake_still_s, 기본 1.0) 넘게 멈추면 장애물 정지 안내. 물체 이름이 없으면 앞쪽 AI 감지(사람 먼저)로.
+      #   경로 정지 신호 /frontier/path_stop_active도 앞 정지(/frontier/front_stop_active)처럼 근거로(주행 중·이번 주행에 켜진 것만, 끄려면 줄을 뺌)
+      - "voice.path_stop_as_front=true"
       # 12/22 모터 고장·이상 동작(/amr_motor_state applied·actual만): 두 바퀴 목표 ≥cmd_rpm인데 실제 <still_rpm가 stall_s → 바퀴 안 돎,
       #   한쪽만 그렇고 다른 쪽 실제 ≥follow_rpm → 한쪽만 안 돎, 목표 0인데 실제 ≥spin_rpm가 spin_s → 명령 없이 돎(주변 안내 우선 1 한 번, 관제 확정 문장)
       #   clear_s 풀려 있어야 지움, 같은 종류는 reannounce_s 안에 다시 안내 안 함. AMR-02는 encoder_enabled 키가 없어 actual이 한 번이라도 바뀐 뒤부터 판단

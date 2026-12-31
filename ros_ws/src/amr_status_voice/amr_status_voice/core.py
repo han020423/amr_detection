@@ -54,6 +54,19 @@ def _control_v5(f, lang='en'):
 
 
 engine4.T.control = _control_v5
+import facts6 as _F6  # noqa: E402
+_identify0 = _F6.FactBuilder._identify
+
+
+def _identify_safe(self, ob, dets):
+    """12/30: 앞 정지(/frontier/front_stop_active) 물체는 라이다 거리 토픽이 없으면(AMR-02 자율주행) 거리 None → 엔진 _identify가
+    거리 빼기에서 TypeError(판단 tick 전체가 건너뛰어져 안내·관제가 멈춤). 거리가 없으면 이름 맞추기를 건너뜀(주변 안내 이름은 LiveEngine._voice_f)."""
+    if ob is not None and ob.get('dist_m') is None:
+        return
+    return _identify0(self, ob, dets)
+
+
+_F6.FactBuilder._identify = _identify_safe
 # 12/14 한국어 틀 고침(주변 장애물 정지 "치워 주세요" → "길을 비워 주세요", 표에 없는 이름 → 물건). 영어 틀은 그대로.
 from . import ko as _ko  # noqa: E402
 from . import motor_watch as MW  # noqa: E402
@@ -483,6 +496,21 @@ class LiveEngine(engine8.Engine):
                 self._ctl_hold(f, now)
                 return f
             self.fb.build = build_c
+        # 12/30 경로 안전 제동 정지(사용자 "ㅇㅇ 고치고 녹화로 확인해봐"): 15:47 테스트 15:53:10.8 사람 0.35m 앞 제동 뒤 0.17초 만에
+        # REPLANNING(재계획 대기)·PLANNING이 번갈아 10초 서 있었는데 장애물 정지 안내가 없던 것. 제동으로 선 뒤 주행 단계가 정지·재계획·경로 계산인
+        # 동안은 같은 정지(_pb)로 보고, 1초 조건은 바퀴가 실제로 멈춰 있는 시간(fb.zero_since)으로 셈
+        self._pb, self._ps_prev, self._ps_on_t = False, False, -1e9
+        self.pb_still_s = float(self.vcfg.get('path_brake_still_s', 1.0))
+        # voice.path_stop_as_front: 주행 프로그램 경로 정지 신호 /frontier/path_stop_active도 앞 정지(/frontier/front_stop_active)처럼
+        # 장애물 정지 근거로. 주행 중(route_status busy)이고 이번 주행 시작 뒤 참이 된 때만(임무 취소·끝난 뒤 참으로 남은 것은 안 씀)
+        self.path_stop_as_front = bool(self.vcfg.get('path_stop_as_front'))
+        _bp = self.fb.build
+
+        def build_p(inp, now):
+            f = _bp(inp, now)
+            self._pb_update(f)
+            return f
+        self.fb.build = build_p
         self._hold, self._hold_n = None, 0  # 12/22 장애물 정지 안내 붙잡기(_hold_tick): 이번 정지에 처음 말한 문장·원인
         self.voice_cancels = []  # 12/22 움직이면 말하던 장애물 정지 문장 끊기 요청(노드가 /amr/voice/cancel로 냄 → TTS가 끊음)
         self._tts = {'seen': False, 'on': False, 'on_t': -1e9, 'off_t': -1e9}  # 12/22 TTS 말하는 중(/amr/voice/speaking, 노드가 넣음)
@@ -618,6 +646,8 @@ class LiveEngine(engine8.Engine):
         self.log(f"주변 안내 미리 만들기: {len(self.prebuilt)}/{len(seeds)}개 " + '; '.join(f'{k}={v}' for k, v in self.prebuilt.items()))
 
     def _request(self, kind, f, now):
+        if kind == 'obstacle_stop':
+            f = self._voice_f(f)  # 12/30 경로 제동 정지에 물체 이름이 없으면 앞쪽 AI 감지로(틀 문장·LLM 사실 둘 다)
         if kind == 'rotate':  # 12/18 E: 회전이 출발과 겹치면 회전 안내가 출발 안내를 대신함(회전이 끝난 뒤 늦게 말하지 않게)
             for q in [q for q in self.queue if q['kind'] == 'start']:
                 self.queue.remove(q)
@@ -765,19 +795,93 @@ class LiveEngine(engine8.Engine):
     # ---- 12/22 장애물 정지 안내 붙잡기(사용자: 원인이 사라질 때까지 같은 문장 계속 반복) ----
     HOLD_DRIVES = ('stopped', 'replanning', 'planning', 'failed', 'unknown')  # 이 상태 밖으로 나가면 정지가 풀린 것
 
+    PB_DRIVES = ('stopped', 'replanning', 'planning')  # 경로 제동·앞 정지 뒤 같은 정지로 보는 주행 단계
+
     def _ob_now(self, f):
-        """장애물 이유로 서 있음: 엔진 정지 이유(앞·뒤 장애물·안전 정지) 또는 12/21 ⑩ 경로 안전 제동(1초 넘게·근접 보호 침범).
+        """장애물 이유로 서 있음: 엔진 정지 이유(앞·뒤 장애물·안전 정지) 또는 map_ 경로 안전 제동·근접 보호 침범.
+        12/30: 경로 안전 제동으로 선 뒤 주행 단계가 정지·재계획·경로 계산이면 바퀴가 실제로 voice.path_brake_still_s(1초) 넘게 멈춰 있을 때,
+        앞 정지(/frontier/front_stop_active)나 voice.path_stop_as_front일 때 경로 정지 신호(/frontier/path_stop_active)가 참이면 바로.
         12/28 ⑤: 최근 주행 명령이 없으면(세워 둔 로봇 옆 물건) 아님."""
         if not self._cmd_ok(f['t']):
             return False
         if f['drive'] == 'stopped' and f['reason'] in engine4.OB_REASONS:
             return True
-        return self.map_profile and ((f['reason'] == 'path_brake' and f['drive'] == 'stopped' and (f['stopped_s'] or 0) >= 1)
-                                     or (bool(f.get('front_stop')) and f['drive'] in ('stopped', 'replanning', 'planning')))
+        if not self.map_profile or f['drive'] not in self.PB_DRIVES:
+            return False
+        if f.get('front_stop'):
+            return True
+        if self._loc_recovering(f):
+            return False  # 위치 복구 중 경로 정지(14:44 테스트 14:46:42 '국소 위치추정 3회 연속 실패')는 장애물 정지 아님
+        return self._path_stop_on(f) or (self._pb and self._still_s(f) >= self.pb_still_s)
 
-    @staticmethod
-    def _cause_of(f):
-        ob = f.get('obstacle') or {}
+    def _loc_recovering(self, f):
+        """route_status localization_recovering(위치 추정 복구 중) — 이때 켜진 경로 정지 신호는 장애물이 아니라 위치 문제."""
+        rs = self.inp.get('route_status', f['t'])
+        return isinstance(rs, dict) and bool(rs.get('localization_recovering'))
+
+    def _path_stop_fresh(self, f):
+        """경로 정지 신호가 참이고 이번 주행(route_status busy) 시작 뒤 참이 됨. route_status를 못 받으면 주행 구분 없이 참."""
+        if not self.inp.get('path_stop', f['t']):
+            return False
+        if self.fb.map_busy is None:
+            return True
+        return self.fb.map_busy is True and self._ps_on_t >= self.fb.session_t
+
+    def _path_stop_on(self, f):
+        return self.path_stop_as_front and self._path_stop_fresh(f)
+
+    def _pb_update(self, f):
+        """경로 안전 제동 정지(_pb): 제동으로 섬(route_status '안전 제동' 또는 이번 주행에 켜진 경로 정지 신호)에 켜고,
+        주행 단계가 정지·재계획·경로 계산 밖으로 나가거나 급한 정지 이유(비상정지·모터 고장·위치 잃음·고장)로 바뀌면 끔."""
+        if not self.map_profile:
+            return
+        ps = bool(self.inp.get('path_stop', f['t']))
+        if ps and not self._ps_prev:
+            self._ps_on_t = f['t']  # 경로 정지 신호가 참이 된 시각(같은 값이 다시 와도 그대로)
+        self._ps_prev = ps
+        d = f['drive']
+        if d not in self.PB_DRIVES or (d == 'stopped' and f['reason'] in self.URGENT_REASONS):
+            self._pb = False
+        elif d == 'stopped' and f['reason'] == 'path_brake' and not self._loc_recovering(f) \
+                and ('안전 제동' in str(f.get('route_message') or '') or self._path_stop_fresh(f)):
+            self._pb = True
+
+    def _still_s(self, f):
+        """바퀴가 실제로 멈춰 있는 시간(엔진 fb.zero_since: 바퀴 rpm이 drive.rpm_moving 아래로 내려간 시각). 바퀴 값이 없으면 엔진 정지 시간."""
+        now = f['t']
+        if self.inp.get('encoder', now) is None:
+            return f['stopped_s'] or 0
+        zs = self.fb.zero_since
+        return 0.0 if zs is None else now - zs
+
+    def _voice_f(self, f):
+        """12/30: 경로 제동·앞 정지·경로 정지 신호로 선 정지에 물체 이름이 없으면(AMR-02 자율주행은 라이다 거리 토픽이 없어 엔진 물체가 비어 있음)
+        앞쪽 AI 감지(voice.obstacle_cause_range_m 안, 사람 > 등록 물체 > 이름 있는 물체, 가까운 것)로 원인 이름을 채운 사실(주변 안내만, 관제는 그대로)."""
+        ob = f.get('obstacle')
+        if not self.map_profile or (ob and (ob.get('what') or ob.get('dir') == 'rear')) or f['drive'] not in self.PB_DRIVES:
+            return f
+        if not (self._pb or f.get('front_stop') or (self._path_stop_on(f) and not self._loc_recovering(f))) \
+                or (not ob and self.fb.move_dir == 'reverse'):
+            return f
+        dets = self.inp.get('detections', f['t'])
+        if not dets:
+            return f
+        import facts6 as F6
+        rng, lat = float(self.vcfg.get('obstacle_cause_range_m', 2.0)), self.cfg['obstacle']['ai_lateral_m']
+        front = [d for d in dets if d.get('dist_m') is not None and d['dist_m'] <= rng and abs(d.get('x_m') or 0) <= lat]
+        for test, src in ((lambda d: d['cls'] == 'person', 'YOLO'), (lambda d: d['cls'] == 'registered', 'registered object'),
+                          (lambda d: d['cls'] in F6.NAMES, 'YOLO')):
+            m = [d for d in front if test(d)]
+            if m:
+                d = min(m, key=lambda d: d['dist_m'])
+                base = ob or {'dir': 'front', 'dist_m': round(d['dist_m'], 1), 'src': 'ai', 'signal': 'path stop'}
+                nm = d.get('name') or d['cls']
+                return dict(f, obstacle=dict(base, what=F6.NAMES.get(nm, nm), what_src=src,
+                                             what_id=d.get('id')))
+        return f
+
+    def _cause_of(self, f):
+        ob = self._voice_f(f).get('obstacle') or {}
         return {'what': ob.get('what'), 'id': ob.get('what_id'), 'dir': ob.get('dir')}
 
     def _cause_present(self, c, now):

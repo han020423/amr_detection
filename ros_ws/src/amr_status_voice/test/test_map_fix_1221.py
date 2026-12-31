@@ -74,9 +74,9 @@ def test_1_unknown_new_phase_does_not_break_start():
     assert kinds(e).count('start') == 1
 
 
-def test_2_brake_quick_replan_no_voice_long_brake_voice():
-    def s(t, brake_len=0.2, front=False):
-        if t < 2:
+def test_2_brake_quick_resume_no_voice_long_brake_voice():
+    def s(t, brake_len=0.2, front=False, resume=None):
+        if t < 2 or (resume is not None and t >= 2 + resume):
             return st('RUNNING', True, '다음 정지 지점까지 2.0 m', 300)
         if t < 2 + brake_len:
             d = st('STOPPING', True, 'SLAM 경로 안전 제동 · 정지 확인 중', 0)
@@ -85,8 +85,12 @@ def test_2_brake_quick_replan_no_voice_long_brake_voice():
         d['/frontier/path_stop_active'] = True
         d['/frontier/front_stop_active'] = front and t >= 2.4
         return d
-    e = run(lambda t: s(t), 6)
+    e = run(lambda t: s(t, resume=0.7), 6)  # 제동 뒤 1초 안에 다시 달림 → 안내 없음
     assert 'obstacle_stop' not in kinds(e) and [x for x in e.fb.events if x['kind'] == 'stop' and x['detail'] == 'path brake']
+    # 12/30 바뀜: 제동 0.2초 뒤 재계획 대기로 바뀌어도 바퀴가 1초 넘게 서 있으면 안내(15:47 테스트 15:53 사람 앞 정지, 예전에는 안내 없음)
+    e = run(lambda t: s(t), 6)
+    v = [x for x in e.voice_log if x['kind'] == 'obstacle_stop']
+    assert len(v) == 1 and 2.9 <= v[0]['t'] <= 3.2, [(x['t'], x['kind']) for x in e.voice_log]
     e = run(lambda t: s(t, brake_len=2.0), 6)  # 1초 넘게 서 있음
     assert kinds(e).count('obstacle_stop') == 1 and e.voice_log[-1]['text_ko_tmpl'] == '앞에 장애물이 있어 멈췄습니다. 길을 비워 주세요.'
     e = run(lambda t: s(t, front=True), 6)  # 재계획 중 근접 보호 침범

@@ -72,6 +72,12 @@ AMR 토픽을 받아 세 가지 문장을 낸다. 엔진은 개발 PC 가상 시
     켜진 채면 `warn_list.remind_s`(600초)마다 다시 알림, 다른 관제 문장 "참고:"에는 안 붙임. 같은 쪽 장애물 정지면 관제 정지 문장 뒤에 붙이는 말.
   - 오류는 주변 문장 한 번(`device_error`, 우선 2: 멈춰 있으면 "뒤 라이다 오류로 멈췄습니다.", 움직이면 "뒤 라이다에 오류가 생겼습니다.").
   - 장치마다 따로 오는 `/diagnostics` 배열은 이름별로 합침(`anomaly.diag_keep_s` 3초, 0이면 예전처럼 마지막 메시지만).
+- 12/30 경로 안전 제동 정지 안내(map_ 프로필, 15:47 테스트 15:53 사람 앞 정지에 안내 없던 것)
+  - 제동(route_status 'SLAM 경로 안전 제동')으로 선 뒤 주행 단계가 정지·재계획(REPLANNING)·경로 계산(PLANNING·VALIDATING)인 동안은 같은 정지로 본다.
+    바퀴가 실제로 `voice.path_brake_still_s`(1초) 넘게 멈춰 있으면 장애물 정지 안내(반복·움직이면 끊기는 12/22 규칙 그대로).
+  - `voice.path_stop_as_front`(AMR-02 켬): `/frontier/path_stop_active`가 참이면 `/frontier/front_stop_active`처럼 바로 장애물 정지로 본다.
+    route_status busy이고 이번 주행 시작 뒤 참이 된 것만(임무 취소·끝난 뒤 참으로 남은 신호는 안 씀), 위치 추정 복구 중(`localization_recovering`)은 장애물 아님.
+  - 엔진 물체에 이름이 없으면(AMR-02 자율주행은 라이다 거리 토픽이 없음) 앞쪽 AI 감지(`voice.obstacle_cause_range_m` 2m 안, 사람 먼저)로 주변 안내 원인 이름. 관제 문장은 그대로.
 - 12/28 12/24 테스트 고침(결과 `experiments/voice_status/RESULT_20261228_voice_fixes.md`): LLM 사실 글에 "(registered object)" 안 넣음·물체 이름 전체("a black chair"), 이름 빠진 LLM 문장은 틀 문장으로,
   관제 원인 붙잡기(`status.cause_hold_s` 2초·`status.move_hold_s` 1초, 관제만), 정지 신호가 켜진 채 누른 키 쪽이 가까우면 그 방향, AMR-02 `drive.rpm_moving` 3.5.
 - 12/24 물체 이름 "다른 AMR" → "AMR"(영어 LLM 이름 "an AMR", 한국어 틀·요약, 번역 결과도 마지막에 고침 `ko.fix_ko`).
